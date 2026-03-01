@@ -74,9 +74,10 @@ function GM:PlayerSpawn(ply)
    end
 
    -- latejoiner, send him some info
---   if GetRoundState() == ROUND_ACTIVE then
-      -- TODO: send update with round info
-   --   end
+   if GetRoundState() == ROUND_ACTIVE then
+      SendRoundState(GetRoundState(), ply)
+      SendRoundEnd(GAMEMODE.round_end, ply)
+   end
 
    ply:UnSpectate()
 
@@ -315,6 +316,8 @@ function GM:PlayerDeathThink(ply)
 
       local alive = util.GetAlivePlayers()
 
+      if #alive < 1 then return end
+
       local target = table.Random(alive)
       if ValidEntity(target) then
          ply:SetPos(target:EyePos())
@@ -323,15 +326,23 @@ function GM:PlayerDeathThink(ply)
       -- spectate random guy in chase
       local alive = util.GetAlivePlayers()
 
+      if #alive < 1 then return end
+
       local target = table.Random(alive)
       if ValidEntity(target) then
          ply:Spectate(OBS_MODE_CHASE)
          ply:SpectateEntity(target)
       end
    elseif ply:KeyPressed(IN_JUMP) then
+      local pos = ply:GetPos()
+      local ang = ply:EyeAngles()
+
       -- reset
       ply:Spectate(OBS_MODE_ROAMING)
       ply:SpectateEntity(nil)
+
+      ply:SetPos(pos)
+      ply:SetEyeAngles(ang)
    end
 end
 

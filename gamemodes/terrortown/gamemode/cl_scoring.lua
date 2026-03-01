@@ -158,7 +158,7 @@ function CLSCORE:BuildEventLogPanel(dpanel)
 
    local dlist = vgui.Create("DListView", dpanel)
    dlist:SetPos(0, 0)
-   dlist:SetSize(w, h)
+   dlist:SetSize(w, h - margin)
    dlist:SetSortable(true)
    dlist:SetMultiSelect(false)
 

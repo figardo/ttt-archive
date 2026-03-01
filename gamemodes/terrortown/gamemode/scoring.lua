@@ -123,7 +123,7 @@ function SCORE:ApplyEventLogScores()
    local ply = nil
    for id, s in pairs(scored_log) do
       ply = player.GetByUniqueID(id)
-      if ply then
+      if ply and ply:ShouldScore() then
          ply:AddFrags(KillsToPoints(s, ply.is_traitor))
       end
    end
@@ -133,7 +133,7 @@ function SCORE:ApplyEventLogScores()
 
    for id, s in pairs(scored_log) do
       ply = player.GetByUniqueID(id)
-      if ply then
+      if ply and ply:ShouldScore() then
          ply:AddFrags(ply.is_traitor and bonus.traitors or bonus.innos)
       end
    end

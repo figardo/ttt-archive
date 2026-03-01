@@ -169,7 +169,12 @@ end
 
 local function CleanUp()
    game.CleanUpMap()
+--   ReplaceEntities()
+end
+
+local function SpawnEntities()
    ReplaceEntities()
+   SpawnWillingPlayers()
 end
 
 function PrepareRound()
@@ -192,15 +197,15 @@ function PrepareRound()
    -- New look
    GAMEMODE.playermodel = GetRandomPlayerModel()
 
-   -- Spawn in players
-   SpawnWillingPlayers()
-
    -- Schedule round start
    local ptime = GetConVar("ttt_preptime_seconds"):GetInt()
    timer.Create("prep2begin", ptime, 1, BeginRound)
 
    GameMsg("A NEW ROUND BEGINS IN " .. ptime .. " SECONDS. PREPARE YOURSELF.")
    SetRoundState(ROUND_PREP)
+
+   -- Delay spawning until next frame to avoid ent overload
+   timer.Simple(0.01, SpawnEntities)
 end
 
 function SendRoundEnd(endtime, ply)

@@ -91,3 +91,14 @@ function plymeta:GiveEquipmentItem(id)
    return false
 end
 
+-- Forced specs and latejoin specs should not get points
+function plymeta:ShouldScore()
+   if self:GetForceSpec() then 
+      return false 
+   elseif self:IsSpec() and self:Alive() then
+      return false
+   else
+      return true
+   end
+end
+

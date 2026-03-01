@@ -36,7 +36,7 @@ function ReplaceAmmoSingle(ent, cls)
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_box_buckshot_ttt")
    elseif cls == "item_ammo_smg1" then
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_smg1_ttt")
-   elseif cls == "item_ammo_357" then
+   elseif cls == "item_ammo_357" or cls == "item_ammo_357_large" then
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
    -- HL2DM ammo to ammo and ammo to weapon replacements
    elseif cls == "item_ammo_ar2" then
@@ -55,6 +55,14 @@ function ReplaceAmmoSingle(ent, cls)
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_mac10")
    elseif cls == "item_rpg_round" then
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
+   elseif cls == "item_ammo_crossbow" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_box_buckshot_ttt")
+   elseif cls == "item_healthvial" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_molotov")
+   elseif cls == "item_healthcharger" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_pistol_ttt")
+   elseif cls == "item_ammo_crate" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_molotov")
    end
 end
 
@@ -103,6 +111,8 @@ function ReplaceWeaponSingle(ent, cls)
             return ReplaceSingle(ent, "item_ammo_pistol_ttt")
          elseif cls == "weapon_frag" then
             return ReplaceSingle(ent, "weapon_zm_revolver")
+         elseif cls == "weapon_crowbar" then
+            return ReplaceSingle(ent, "weapon_ttt_smokegrenade")
          end
       end
    end
@@ -137,8 +147,11 @@ function RemoveCrowbars()
 end
 
 function ReplaceEntities()
+--   print("replacing ammo")
    ReplaceAmmo()
+--   print("replacing weapons")
    ReplaceWeapons()
+--   print("replacing misc")
    RemoveRagdolls()
    RemoveCrowbars()
 end

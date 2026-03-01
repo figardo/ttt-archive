@@ -105,6 +105,17 @@ concommand.Add("ttt_am_i_traitor", am_i_traitor)
 
 concommand.Add("ttt_spectate", force_spectate)
 
+function PrintTraitors(ply)
+   if not ply or ply:IsAdmin() or ply:IsSuperAdmin() then
+      for _, p in pairs(player.GetAll()) do
+         if ValidEntity(p) then
+            print(p:Nick(), "is", p:GetTraitor() and "TRAITOR" or "innocent")
+         end
+      end
+   end
+end
+concommand.Add("ttt_print_traitors", PrintTraitors)
+
 -- Debug
 function windebug()
    local win = CheckForWin()

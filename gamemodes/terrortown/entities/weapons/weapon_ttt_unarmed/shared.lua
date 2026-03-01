@@ -56,7 +56,7 @@ function SWEP:Draw()
 end
 
 function SWEP:Deploy()
-   if ValidEntity(self.Owner) then
+   if ValidEntity(self.Owner) and SERVER then
       self.Owner:DrawViewModel(false)
       self.Owner:DrawWorldModel(false)
    end

@@ -8,7 +8,7 @@ ENT.Type = "anim"
 --ENT.Base = ""
 
 -- Override these values
-ENT.AmmoForWeapon = {"weapon_zm_pistol"}
+ENT.AmmoForWeapon = nil
 ENT.AmmoType = "Pistol"
 ENT.AmmoAmount = 1
 ENT.AmmoMax = 10
@@ -42,6 +42,7 @@ function ENT:RealInit()
        self.Entity:SetTrigger(true)
     end
 
+    self.taken = false
 
 	-- this made the ammo get physics'd too early, meaning it would fall
 	-- through physics surfaces it was lying on on the client, leading to
@@ -81,20 +82,21 @@ function ENT:CheckForWeapon(ply, weps)
 end
 
 function ENT:Touch(ent)
-	if SERVER then
-       if (ent:IsValid() and ent:IsPlayer() and self:CheckForWeapon(ent, self.AmmoForWeapon) and self:PlayerCanPickup(ent)) then
+   if SERVER and self.taken != true then
+      if (ent:IsValid() and ent:IsPlayer() and self:CheckForWeapon(ent, self.AmmoForWeapon) and self:PlayerCanPickup(ent)) then
 
-          local ammo = ent:GetAmmoCount(self.AmmoType)
-          -- need clipmax info and room for at least 1/4th
-          if self.AmmoMax >= (ammo + math.ceil(self.AmmoAmount * 0.25)) then
-             local given = self.AmmoAmount
-             given = math.min(given, self.AmmoMax - ammo)
-             ent:GiveAmmo( given, self.AmmoType)
+         local ammo = ent:GetAmmoCount(self.AmmoType)
+         -- need clipmax info and room for at least 1/4th
+         if self.AmmoMax >= (ammo + math.ceil(self.AmmoAmount * 0.25)) then
+            local given = self.AmmoAmount
+            given = math.min(given, self.AmmoMax - ammo)
+            ent:GiveAmmo( given, self.AmmoType)
              
-             self:Remove()
-             
-          end
-       end
-	
-	end
+            self:Remove()
+            
+            -- just in case remove does not happen soon enough
+            self.taken = true
+         end
+      end
+   end
 end
