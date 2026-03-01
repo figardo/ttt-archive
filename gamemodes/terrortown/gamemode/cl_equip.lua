@@ -147,17 +147,16 @@ local function PreqLabels(form)
    tbl.credits = vgui.Create("DLabel", form)
    tbl.credits:SetToolTip("Every piece of equipment you buy costs 1 credit.")
    tbl.credits.Check = function(s, sel)
-                          local credits = (LocalPlayer().cl_credits or 0)
+                          local credits = LocalPlayer():GetCredits()
                           return credits > 0, "You have " .. credits .. " credit(s) remaining."
                        end
 
    tbl.owned = vgui.Create("DLabel", form)
    tbl.owned:SetToolTip("You can only buy things you do not already have.")
    tbl.owned.Check = function(s, sel)
-                        local eq = LocalPlayer().cl_equipment_items or {}
                         if ItemIsWeapon(sel) and LocalPlayer():HasEquipmentWeapon() then
                            return false, "You are already carrying a special weapon."
-                        elseif table.HasValue(eq, sel.id) then
+                        elseif LocalPlayer():HasEquipmentItem(sel.id) then
                            return false, "You are already carrying this item."
                         else
                            return true, "You can carry this equipment."
@@ -167,8 +166,7 @@ local function PreqLabels(form)
    tbl.bought = vgui.Create("DLabel", form)
    tbl.bought:SetToolTip("You can only buy one of each item per round.")
    tbl.bought.Check = function(s, sel)
-                         local bought = LocalPlayer().cl_bought or {}
-                         if table.HasValue(bought, tostring(sel.id)) then
+                         if LocalPlayer():HasBought(tostring(sel.id)) then
                             return false, "You have already bought this item this round."
                          else
                             return true, "You have not bought this item yet this round."
@@ -196,7 +194,7 @@ end
 local eqframe = nil
 function TraitorMenuPopup()
    local ply = LocalPlayer()
-   if not ply or not (ply:GetTraitor() or ply:GetDetective()) or not GAMEMODE.round_state == ROUND_ACTIVE then
+   if not IsValid(ply) or not ply:IsActiveSpecial() then
       return 
    end
 
@@ -206,7 +204,7 @@ function TraitorMenuPopup()
    -- Close any existing traitor menu
    if eqframe and ValidPanel(eqframe) then eqframe:Close() end
 
-   local credits = ply.cl_credits or 0
+   local credits = ply:GetCredits()
    local can_order = credits > 0
 
    local dframe = vgui.Create("DFrame")
@@ -231,8 +229,7 @@ function TraitorMenuPopup()
    dequip:StretchToParent(padding,padding,padding,padding)
    
    -- Determine if we already have equipment
-   local owned_ids = table.Copy(ply.cl_equipment_items) or {}
-
+   local owned_ids = ply:GetEquipmentItems()
    for _, wep in pairs(ply:GetWeapons()) do
       if ValidEntity(wep) and wep.IsEquipment then
          table.insert(owned_ids, wep:GetClass())
@@ -280,7 +277,7 @@ function TraitorMenuPopup()
           -- already carrying a weapon
           (ItemIsWeapon(item) and LocalPlayer():HasEquipmentWeapon()) or
           -- already bought the item before
-          table.HasValue(LocalPlayer().cl_bought, tostring(item.id))) then
+          ply:HasBought(tostring(item.id))) then
 
          ic:SetAlpha(80)
       end
@@ -437,10 +434,10 @@ local function ReceiveEquipment(um)
    local ply = LocalPlayer()
    if not ValidEntity(ply) then return end
 
-   ply.cl_equipment_items = {}
+   ply.equipment_items = {}
    local num = um:ReadChar()
    for i=1,num do
-      table.insert(ply.cl_equipment_items, um:ReadChar())
+      table.insert(ply.equipment_items, um:ReadChar())
    end
 end
 usermessage.Hook("equipment", ReceiveEquipment)
@@ -449,7 +446,7 @@ local function ReceiveCredits(um)
    local ply = LocalPlayer()
    if not ValidEntity(ply) then return end
 
-   ply.cl_credits = um:ReadChar()
+   ply.equipment_credits = um:ReadChar()
 end
 usermessage.Hook("credits", ReceiveCredits)
 
@@ -457,10 +454,10 @@ local function ReceiveBought(um)
    local ply = LocalPlayer()
    if not ValidEntity(ply) then return end
 
-   ply.cl_bought = {}
+   ply.bought = {}
    local num = um:ReadChar()
    for i=1,num do
-      table.insert(ply.cl_bought, um:ReadString())
+      table.insert(ply.bought, um:ReadString())
    end
 end
 usermessage.Hook("bought", ReceiveBought)

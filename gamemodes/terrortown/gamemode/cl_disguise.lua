@@ -7,7 +7,7 @@ function CreateDisguiseMenu(parent)
    dform:StretchToParent(0,0,0,0)
    dform:SetAutoSize(false)
 
-   local owned = table.HasValue(LocalPlayer().cl_equipment_items, EQUIP_DISGUISE)
+   local owned = LocalPlayer():HasEquipmentItem(EQUIP_DISGUISE)
 
    if not owned then
       dform:Help("You are not carrying a disguise!")

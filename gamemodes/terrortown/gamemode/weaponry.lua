@@ -67,6 +67,8 @@ function GM:PlayerCanPickupWeapon(ply, wep)
       return false
    elseif not CanCarryWeapon(wepclass, ply:GetWeapons()) then
       return false
+   elseif (wep2type[wepclass] == WEAPON_EQUIP) and wep.IsDropped and not ply:KeyDown(IN_USE) then
+      return false
    end
 
    local tr = util.TraceEntity({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID}, wep)
@@ -105,6 +107,10 @@ function DropNotifiedWeapon(ply, wep)
       if wep.PreDrop then
          wep:PreDrop()
       end
+
+      -- Tag this weapon as dropped, so that if it's a special weapon we do not
+      -- auto-pickup when nearby.
+      wep.IsDropped = true
 
       ply:DropWeapon(wep)
 

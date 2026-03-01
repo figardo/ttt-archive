@@ -157,16 +157,16 @@ function TOOL.BuildCPanel(panel) -- note that this is not a method, REAL NICE
    panel:AddControl("Button", {Label="Report counts", Command="tttweaponplacer_count", Text="Count"})
 
    panel:AddControl("Label", {Text="Export", Description="Export weapon placements"})
-   --panel:AddControl("CheckBox", {Label="Export frozen ents only", "Only export weapon dummies that have been frozen", "tttweaponplacer_frozen"})
 
    panel:AddControl("CheckBox", {Label="Replace existing player spawnpoints", Command="tttweaponplacer_replacespawns", Text="Replace spawns"})
 
    panel:AddControl( "Button",  { Label	= "Export to file", Command = "tttweaponplacer_queryexport", Text = "Export"})
 
    panel:AddControl("Label", {Text="Import", Description="Import weapon placements"})
-   --panel:AddControl("CheckBox", {Label="Auto-freeze imported ents", "Freeze entities after importing and creating them", "tttweaponplacer_freezeimports"})
 
    panel:AddControl( "Button",  { Label	= "Import from file", Command = "tttweaponplacer_queryimport", Text = "Import"})
+
+   panel:AddControl("Button", {Label="Remove all existing weapon/ammo", Command = "tttweaponplacer_removeall", Text="Remove all existing items"})
 end
 
 -- STOOLs not being loaded on client = headache bonanza
@@ -386,4 +386,29 @@ if SERVER or CLIENT then
       ply:ChatPrint("Spawned " .. num .. " dummy ents")
    end
    concommand.Add("tttweaponplacer_import", Import)
+
+   local function RemoveAll(ply, cmd, args)
+      if not IsValid(ply) then return end
+
+      local num = 0
+      local delete = function(ent)
+                        if not IsValid(ent) then return end
+                        print("\tRemoving", ent, ent:GetClass())
+                        ent:Remove()
+                        num = num + 1
+                     end
+
+      print("Removing ammo...")
+      for k, ent in pairs(ents.FindByClass("item_*")) do
+         delete(ent)
+      end
+
+      print("Removing weapons...")
+      for k, ent in pairs(ents.FindByClass("weapon_*")) do
+         delete(ent)
+      end
+
+      ply:ChatPrint("Removed " .. num .. " weapon/ammo ents")
+   end
+   concommand.Add("tttweaponplacer_removeall", RemoveAll)
 end

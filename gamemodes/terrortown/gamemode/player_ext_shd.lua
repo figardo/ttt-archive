@@ -6,17 +6,28 @@ if not plymeta then return end
 function plymeta:IsTerror() return self:Team() == TEAM_TERROR end
 function plymeta:IsSpec() return self:Team() == TEAM_SPEC end
 
-AccessorFunc(plymeta, "is_traitor", "Traitor", FORCE_BOOL)
-AccessorFunc(plymeta, "is_detective", "Detective", FORCE_BOOL)
+AccessorFunc(plymeta, "role", "Role", FORCE_NUMBER)
 
--- only works for the localplayer on the client right now
-function plymeta:IsActiveTraitor() 
-   return self:GetTraitor() and self:IsTerror() and GAMEMODE.round_state == ROUND_ACTIVE
+-- Role access
+function plymeta:GetTraitor() return self:GetRole() == ROLE_TRAITOR end
+function plymeta:GetDetective() return self:GetRole() == ROLE_DETECTIVE end
+
+plymeta.IsTraitor = plymeta.GetTraitor
+plymeta.IsDetective = plymeta.GetDetective
+
+function plymeta:IsSpecial() return self:GetRole() != ROLE_INNOCENT end
+
+-- Player is alive and in an active round
+function plymeta:IsActive()
+   return self:IsTerror() and GetRoundState() == ROUND_ACTIVE
 end
 
-function plymeta:IsActiveDetective()
-   return self:GetDetective() and self:IsTerror() and GAMEMODE.round_state == ROUND_ACTIVE
-end
+-- convenience functions for common patterns
+function plymeta:IsRole(role) return self:GetRole() == role end
+function plymeta:IsActiveRole(role) return self:IsRole(role) and self:IsActive() end
+function plymeta:IsActiveTraitor() return self:IsActiveRole(ROLE_TRAITOR) end
+function plymeta:IsActiveDetective() return self:IsActiveRole(ROLE_DETECTIVE) end
+function plymeta:IsActiveSpecial() return self:IsSpecial() and self:IsActive() end
 
 function plymeta:GetBaseKarma() return self:GetNWFloat("karma", 1000) end
 
@@ -33,6 +44,29 @@ end
 
 function plymeta:IsDeadTerror()
    return (self:IsSpec() and not self:Alive())
+end
+
+
+function plymeta:HasBought(id)
+   return self.bought and table.HasValue(self.bought, id)
+end
+
+function plymeta:GetCredits() return self.equipment_credits or 0 end
+
+function plymeta:GetEquipmentItems() return self.equipment_items or {} end
+
+-- Given an equipment id, returns if player owns this. Given nil, returns if
+-- player has any equipment item.
+function plymeta:HasEquipmentItem(id)
+   if not id then
+      return #self:GetEquipmentItems() != 0
+   else
+      return table.HasValue(self:GetEquipmentItems(), id)
+   end
+end
+
+function plymeta:HasEquipment()
+   return self:HasEquipmentItem() or self:HasEquipmentWeapon()
 end
 
 if CLIENT then

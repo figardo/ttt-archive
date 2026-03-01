@@ -1,19 +1,14 @@
 
 if SERVER then
-
    AddCSLuaFile( "shared.lua" )
-   
    SWEP.HoldType			= "ar2"
-   
 end
 
 if CLIENT then
-
    SWEP.PrintName			= "Poltergeist"
    SWEP.Author				= "TTT"
    SWEP.Slot				= 6
    SWEP.SlotPos			= 0
-   SWEP.IconLetter			= "u"
    
    SWEP.ViewModelFlip = false
    SWEP.ViewModelFOV = 54
@@ -36,7 +31,7 @@ SWEP.WorldModel	= "models/weapons/w_IRifle.mdl"
 
 SWEP.Primary.Sound = Sound( "weapons/airboat/airboat_gun_energy1.wav" )
 
-local maxrange = 512
+local maxrange = 650
 
 local math = math
 

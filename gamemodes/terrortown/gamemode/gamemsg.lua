@@ -31,7 +31,7 @@ end
 -- Traitorchat
 function TraitorChatMsg(msg)
    for k, v in pairs(player.GetAll()) do
-      if ValidEntity(v) and v.is_traitor then
+      if ValidEntity(v) and v:IsTraitor() then
          v:ChatPrint(msg)
       end
    end
@@ -77,7 +77,7 @@ function GM:PlayerSay(ply, text, to_all)
    if not ValidEntity(ply) then return end
 
    if not to_all and ply:Team() != TEAM_SPEC and GetRoundState() == ROUND_ACTIVE then
-      if ply.is_traitor then
+      if ply:IsTraitor() then
          -- traitor chat handling
          TraitorChatMsg("(TRAITOR) ".. ply:Nick() .. "\t" .. text)
          return "" -- don't show as normal chat

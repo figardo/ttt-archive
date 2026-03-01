@@ -38,23 +38,23 @@ function GM:Initialize()
 
    GAMEMODE.round_state = ROUND_WAIT
 
-   -- sync some cvars setting
-   timer.Simple(1, function ()
-                      RunConsoleCommand("ttt_spectate", GetConVar("ttt_spectator_mode"):GetInt())
-                        
-                      if GetConVar("myinfo_bytes"):GetInt() < 1000 then
-                         MsgN("Increasing net buffer size...")
-                         RunConsoleCommand("myinfo_bytes", "1024")
-                      end
-                   end)
+   self.BaseClass:Initialize()
+end
+
+function GM:InitPostEntity()
+   MsgN("TTT Client post-init...")
+   RunConsoleCommand("ttt_spectate", GetConVar("ttt_spectator_mode"):GetInt())
+   
+   if GetConVar("myinfo_bytes"):GetInt() < 1000 then
+      MsgN("Increasing net buffer size...")
+      RunConsoleCommand("myinfo_bytes", "1024")
+   end
 
    if not SinglePlayer() then
       timer.Create("idlecheck", 5, 0, CheckIdle)
    end
 
    ClearClientState()
-
-   self.BaseClass:Initialize()
 end
 
 KARMA = {}
@@ -80,98 +80,47 @@ function RoundStateChange(o, n)
    end
 end
 
--- Traitor state communication
-local function ReceiveTraitorState(um)
-   local state = um:ReadBool()
-
-   Msg(state and "You are a traitor.\n" or "You are NOT a traitor.\n")
-
-   LocalPlayer():SetTraitor(state)
-
-   -- Clean out any old traitor ids if we have any, to avoid scoreboard showing
-   -- them
-   if not state then
-      LocalPlayer().traitor_ids = {}
-   else
-      LocalPlayer():SetDetective(false)
+function RoleToString(ply)
+   local r = ply:GetRole()
+   if r == ROLE_INNOCENT then return "INNOCENT"
+   elseif r == ROLE_TRAITOR then return "TRAITOR"
+   elseif r == ROLE_DETECTIVE then return "DETECTIVE"
    end
 end
-usermessage.Hook("traitor_state", ReceiveTraitorState)
 
-local function ReceiveTraitorList(um)
-   local num_traitors = um:ReadChar()
-   if LocalPlayer().is_traitor then
-      Msg("Traitor count: " .. num_traitors .. "\n")
-   else
-      Msg("Confirmed traitor count: " .. num_traitors .. "\n")
-   end
+local function ReceiveRole(um)
+   local client = LocalPlayer()
+   local role = um:ReadChar()
 
-   -- This should not be necessary, but I have had a report of traitor state
-   -- persisting across rounds.
-   for _, ply in pairs(player.GetAll()) do
-      ply:SetTraitor(false)
-   end
+   client:SetRole(role)
 
-   local traitors = {}
-   for i=1, num_traitors do
-      traitors[i] = um:ReadShort()
+   Msg("You are: ")
+   if client:IsTraitor() then MsgN("TRAITOR")
+   elseif client:IsDetective() then MsgN("DETECTIVE")
+   else MsgN("INNOCENT") end
+end
+usermessage.Hook("ttt_role", ReceiveRole)
 
-      local ply = player.GetByID(traitors[i])
+local function ReceiveRoleList(um)
+   local role = um:ReadChar()
+   local num_ids = um:ReadChar()
+
+   for i=1, num_ids do
+      local eidx = um:ReadShort()
+
+      local ply = player.GetByID(eidx)
       if ValidEntity(ply) then
-         Msg("  Traitor: " .. ply:Nick() .. "\n")
+         ply:SetRole(role)
 
-         ply.is_traitor = true
-         ply.traitor_gvoice = false -- assume traitorchat by default
-      else
-         Msg("  Traitor: <no player found for id, disconnected?>\n")
+         if ply:IsTraitor() then
+            ply.traitor_gvoice = false -- assume traitorchat by default
+         end
+         
+         print(ply, "is", RoleToString(ply))
       end
    end
-
-   LocalPlayer().traitor_ids = traitors
 end
-usermessage.Hook("traitor_list", ReceiveTraitorList)
-
--- Detective state communication
-local function ReceiveDetectiveState(um)
-   local state = um:ReadBool()
-
-   Msg(state and "You are a detective.\n" or "You are NOT a detective.\n")
-
-   LocalPlayer():SetDetective(state)
-
-   if state then
-      LocalPlayer():SetTraitor(false)
-   end
-end
-usermessage.Hook("detective_state", ReceiveDetectiveState)
-
-local function ReceiveDetectiveList(um)
-   local num_dets = um:ReadChar()
-   Msg("Detective count: " .. num_dets .. "\n")
-
-   for _, ply in pairs(player.GetAll()) do
-      ply:SetDetective(false)
-   end
-
-   local dets = {}
-   for i=1, num_dets do
-      dets[i] = um:ReadShort()
-
-      local ply = player.GetByID(dets[i])
-      if IsValid(ply) then
-         Msg("  Detective: " .. ply:Nick() .. "\n")
-
-         ply:SetDetective(true)
-      else
-         Msg("  Detective: <no player found for id, disconnected?>\n")
-      end
-   end
-
-   LocalPlayer().detective_ids = dets
-end
-usermessage.Hook("detective_list", ReceiveDetectiveList)
-
-
+usermessage.Hook("role_list", ReceiveRoleList)
 
 -- Round state comm
 local function ReceiveRoundState(um)
@@ -200,21 +149,18 @@ function ClearClientState()
    RADAR:Clear()
 
    local client = LocalPlayer()
-   client.is_traitor = false
-   client.is_detective = false
-   client.traitor_ids = {}
-   client.detective_ids = {}
-   client.cl_equipment_items = {}
-   client.cl_credits = 0
-   client.cl_bought = {}
+   client:SetRole(ROLE_INNOCENT)
+
+   client.equipment_items = {}
+   client.equipment_credits = 0
+   client.bought = {}
    client.last_id = nil
    client.radio = nil
 
    for _, p in pairs(player.GetAll()) do
       if IsValid(p) then
          p.sb_tag = nil
-         p.is_traitor = false
-         p.is_detective = false
+         p:SetRole(ROLE_INNOCENT)
          p.search_result = nil
       end
    end

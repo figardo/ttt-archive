@@ -262,7 +262,7 @@ function GM:HUDPaint()
    local traitor_y = y - 30
    local text = "No Round"
    if GAMEMODE.round_state == ROUND_ACTIVE then
-      text = client.is_traitor and "TRAITOR" or (client.is_detective and "DETECTIVE" or "INNOCENT")
+      text = RoleToString(client)
    else
       text = FormatRoundState()
    end

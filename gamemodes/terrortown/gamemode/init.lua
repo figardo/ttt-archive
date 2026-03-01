@@ -323,7 +323,7 @@ end
 function TellTraitorsAboutTraitors()
    local traitornicks = {}
    for k,v in pairs(player.GetAll()) do
-      if v.is_traitor then
+      if v:IsTraitor() then
          table.insert(traitornicks, v:Nick())
       end
    end
@@ -331,7 +331,7 @@ function TellTraitorsAboutTraitors()
    -- This is ugly as hell, but it's kinda nice to filter out the names of the
    -- traitors themselves in the messages to them
    for k,v in pairs(player.GetAll()) do
-      if v.is_traitor then
+      if v:IsTraitor() then
          if #traitornicks < 2 then
             TraitorMsg(v, "TRAITOR, YOU STAND ALONE.")
             return
@@ -441,9 +441,7 @@ function BeginRound()
    RemoveRagdolls(true)
 
    -- Select traitors & co
-   SelectTraitors()
-   
-   SelectDetectives()
+   SelectRoles()
 
 
    GameMsg("THE TRAITORS HAVE BEEN SELECTED.")
@@ -465,7 +463,7 @@ function BeginRound()
    -- Start the win condition check timer
    StartWinChecks()
 
-   timer.Create("selectmute", 1.5, 1, MuteForRestart, false)
+   timer.Create("selectmute", 1, 1, MuteForRestart, false)
 
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)
@@ -604,110 +602,84 @@ function GetTraitorCount(ply_count)
    return traitor_count
 end
 
-function SelectTraitors()
-   -- build a table of all players who can be traitor
-   local choices = {}
-   local prev_traitors = {}
-   for k,v in pairs(player.GetAll()) do
-      if v:GetTraitor() then
-         table.insert(prev_traitors, v)
-      end
-
-      v:SetTraitor(false)
-
-      -- It's simply impossible to be a viable traitor without being alive
-      -- when this happens. BeginRound respawns everyone who could get picked.
---      if not (v:Team() == TEAM_SPECTATE and v.force_spectate) then
-      if not v:IsSpec() then
-         table.insert(choices, v)
-      end
-   end
-
-   -- count the number of available players
-   local ply_count = table.Count(choices)
-   local traitor_count = GetTraitorCount(ply_count)
-
-   local ts = 0
-   while ts < traitor_count do
-      -- select random index in choices table
-      local pick = math.random(1, ply_count - ts)
-
-      -- the player we consider
-      local pply = choices[pick]
-
-      -- make this guy traitor if he was not a traitor last time, or if he makes
-      -- a roll
-      pply:MakeTraitor(not table.HasValue(prev_traitors, pply) or
-                       math.random(1, 3) == 2)
-
-      -- if he was picked, remove from choices table and count
-      if pply:GetTraitor() then
-         table.remove(choices, pick)
-         ts = ts + 1
-      end
-   end
-end
 
 function GetDetectiveCount(ply_count)
-   if ply_count < GetConVar("ttt_detective_min_players"):GetInt() then
-      return 0
-   end
+   if ply_count < GetConVar("ttt_detective_min_players"):GetInt() then return 0 end
 
    local det_count = math.floor(ply_count * GetConVar("ttt_detective_pct"):GetFloat())
-
    -- limit to a max   
    det_count = math.Clamp(det_count, 1, GetConVar("ttt_detective_max"):GetInt())
 
    return det_count
 end
 
-function SelectDetectives()
-   -- need to count differently than SelectTraitors because we want to count
-   -- traitors but not consider them as choices
-   local base_count = 0
 
-   -- build a table of all players who can be detective
+function SelectRoles()
    local choices = {}
-   local prev_dets = {}
+   local prev_roles = {
+      [ROLE_INNOCENT] = {},
+      [ROLE_TRAITOR] = {},
+      [ROLE_DETECTIVE] = {}
+   };
    for k,v in pairs(player.GetAll()) do
-      if v:GetDetective() then
-         table.insert(prev_dets, v)
+      -- everyone on the spec team is in specmode
+      if IsValid(v) and (not v:IsSpec()) then
+         -- save previous role and sign up as possible traitor/detective
+         table.insert(prev_roles[v:GetRole()], v)
+
+         table.insert(choices, v)
       end
 
-      v:SetDetective(false)
-
-      -- specs and those who got picked as traitor are not an option
-      if not v:IsSpec() then
-         if not v:GetTraitor() then
-            table.insert(choices, v)
-         end
-
-         base_count = base_count + 1
-      end
+      v:SetRole(ROLE_INNOCENT)
    end
 
-   local choice_count = table.Count(choices)
-   -- base the detective count on the count that includes traitors
-   local det_count = GetDetectiveCount(base_count)
+   -- determine how many of each role we want
+   local choice_count = #choices
+   local traitor_count = GetTraitorCount(choice_count)
+   local det_count = GetDetectiveCount(choice_count)
 
+   -- first select traitors
    local ts = 0
-   while ts < det_count do
+   while ts < traitor_count do
       -- select random index in choices table
-      local pick = math.random(1, choice_count - ts)
+      local pick = math.random(1, #choices)
 
       -- the player we consider
       local pply = choices[pick]
 
-      pply:MakeDetective(not table.HasValue(prev_dets, pply) or
-                         math.random(1, 3) == 2)
+      -- make this guy traitor if he was not a traitor last time, or if he makes
+      -- a roll
+      if (not table.HasValue(prev_roles[ROLE_TRAITOR], pply)) or (math.random(1, 3) == 2) then
+         pply:SetRole(ROLE_TRAITOR)
 
-      -- if he was picked, remove from choices table and count
-      if pply:GetDetective() then
          table.remove(choices, pick)
          ts = ts + 1
       end
    end
+
+   -- now select detectives, explicitly choosing from players who did not get
+   -- traitor, so becoming detective does not mean you lost a chance to be
+   -- traitor
+   local ds = 0
+   while ds < det_count do
+      local pick = math.random(1, #choices)
+      local pply = choices[pick]
+
+      -- we are less likely to be a detective unless we were innocent last round
+      if table.HasValue(prev_roles[ROLE_INNOCENT], pply) or math.random(1,3) == 2 then
+         pply:SetRole(ROLE_DETECTIVE)
+
+         table.remove(choices, pick)
+         ds = ds + 1
+      end
+   end
+
+   -- initialize credit count for everyone based on their role
+   for _, ply in pairs(player.GetAll()) do
+      ply:SetDefaultCredits()
+   end
 end
+
 
 function ForceRoundRestart(ply, command, args)
    -- ply is nil on dedicated server console

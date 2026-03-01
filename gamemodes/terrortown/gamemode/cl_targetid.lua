@@ -22,19 +22,29 @@ local function HealthToString(health)
    end
 end
 
-local karmacolors = {
+local karmacolors_greenred = {
    max= Color(0,255,0,180),
    high= Color(170,230,10,180),
    med= Color(230,215,10,180),
    low= Color(255,140,0,180),
    min=Color(255,0,0,180),
-}
+};
+
+local karmacolors_yellows = {
+   max= Color(255,250,0,200),
+   high= Color(255,211,45,200),
+   med= Color(245,187,65,200),
+   low= Color(230,160,0,220),
+   min=Color(215,100,5,250),
+};
+
+local karmacolors = karmacolors_yellows
 
 local function KarmaToString(karma)
-   if karma > 900 then
+   if karma > 890 then
       return "Reputable", karmacolors.max
-   elseif karma > 799 then
-      return "Shady", karmacolors.high
+   elseif karma > 800 then
+      return "Crude", karmacolors.high
    elseif karma > 650 then
       return "Trigger-happy", karmacolors.med
    elseif karma > 500 then
@@ -86,7 +96,7 @@ function GM:HUDDrawTargetID()
       if ent:GetNWBool("disguised", false) then
          client.last_id = nil
 
-         if client.is_traitor or client:IsSpec() then
+         if client:IsTraitor() or client:IsSpec() then
             text = ent:Nick() .. "(DISGUISED)"
          else
             -- Do not show anything
@@ -104,11 +114,11 @@ function GM:HUDDrawTargetID()
          _, color = HealthToString(ent:Health())
       end
 
-      if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
-         target_traitor = table.HasValue(client.traitor_ids, ent:EntIndex())
+      if client:IsTraitor() and GAMEMODE.round_state == ROUND_ACTIVE then
+         target_traitor = ent:IsTraitor()
       end
 
-      target_detective = table.HasValue(client.detective_ids, ent:EntIndex())
+      target_detective = ent:IsDetective()
 
    elseif cls == "prop_ragdoll" then
       -- only show this if the ragdoll has a nick, else it could be a mattress
@@ -209,7 +219,7 @@ function GM:HUDDrawTargetID()
       text = "FELLOW TRAITOR"
       clr = COLOR_RED
    elseif target_detective then
-      text = "LOYALIST"
+      text = "DETECTIVE"
       clr = COLOR_BLUE
    elseif ent.sb_tag and ent.sb_tag.txt != nil then
       text = ent.sb_tag.txt

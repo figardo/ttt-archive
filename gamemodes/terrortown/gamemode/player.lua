@@ -94,6 +94,8 @@ end
 
 
 function GM:PlayerSpawn(ply)
+   -- Some spawns may be tilted
+   ply:ResetViewRoll()
 
    -- Clear out stuff like whether we ordered guns or what bomb code we used
    ply:ResetRoundFlags()
@@ -460,8 +462,7 @@ concommand.Add("ttt_spec_use", SpecUseKey)
 function GM:PlayerDisconnected(ply)
    -- Prevent the disconnecter from being in the resends
    if IsValid(ply) then
-      ply:SetTraitor(false)
-      ply:SetDetective(false)
+      ply:SetRole(ROLE_NONE)
    end
 
    -- Keep traitor entindices in sync on traitor clients
@@ -596,7 +597,7 @@ function ShowRagdollSearch(ply, rag, covert)
 
    local lastid = -1
    local lastid_time = -1
-   if rag.lastid then
+   if rag.lastid and ply:IsActiveDetective() then
       -- if the person this victim last id'd has since disconnected, send -1 to
       -- indicate this
       lastid = IsValid(rag.lastid.ent) and rag.lastid.ent:EntIndex() or -1
@@ -924,7 +925,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       if reward > 0 then
          attacker:AddCredits(reward)
 
-         TraitorMsg(attacker, "YOU HAVE RECEIVED " ..  reward .. ((reward == 1) and " CREDIT" or "CREDITS") .. " FOR KILLING A " .. (ply:GetTraitor() and "TRAITOR" or "LOYALIST") .. ".")
+         TraitorMsg(attacker, "YOU HAVE RECEIVED " ..  reward .. ((reward == 1) and " CREDIT" or "CREDITS") .. " FOR KILLING A " .. (ply:GetTraitor() and "TRAITOR" or "DETECTIVE") .. ".")
       end
    end
 end
@@ -934,7 +935,7 @@ function GM:PlayerDeath( victim, infl, attacker)
    self:PlayerSilentDeath(victim)
 
    victim:SetTeam(TEAM_SPEC)
-
+   victim:Freeze(false)
    victim:SetRagdollSpec(true)
    victim:Spectate(OBS_MODE_CHASE)
 

@@ -139,7 +139,8 @@ if SERVER then
          local wep = ents.Create("weapon_ttt_knife")
          wep:SetPos(self:GetPos())
          wep:SetAngles(self:GetAngles())
-
+         wep.IsDropped = true
+         
          self:Remove()
 
          wep:Spawn()

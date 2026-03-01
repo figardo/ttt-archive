@@ -190,7 +190,7 @@ function PreprocSearch(raw)
          if d and d.idx != -1 then
             local ent = Entity(d.idx)
             if IsValid(ent) and ent:IsPlayer() then
-               search[t].text = "In the corpse's eyes you found the reflection of the last person he saw: " .. ent:Nick() .. ". The reflection will have faded in " .. string.FormattedTime(d.t, "%02i:%02i").."."
+               search[t].text = "Using your detective skills, you identified the last person he saw: " .. ent:Nick() .. ". The killer, or a coincidence? The info will fade in " .. string.FormattedTime(d.t, "%02i:%02i").."."
 
                search[t].ply = ent
             end
@@ -444,8 +444,6 @@ local function ReceiveRagdollSearch(um)
 
       if search.owner then
          search.owner.search_result = search
-
-         print("recv search result of", search.owner, search.owner.search_result)
       end
 
       search = nil

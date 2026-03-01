@@ -3,27 +3,26 @@
 ---- Round start
 
 local function GetTraitorText()
-   local cl_traitor_ids = LocalPlayer().traitor_ids
+   local traitors = {}
+   for _, ply in pairs(player.GetAll()) do
+      if ply:IsTraitor() then
+         table.insert(traitors, ply)
+      end
+   end
 
-   local numtraitors = table.Count(cl_traitor_ids)
    local text = "You are a TRAITOR!"
-
-   if numtraitors > 1 then
+   if #traitors > 1 then
       text = text .. " Work with fellow traitors to kill all others to win.\n"
       local w = string.len(text)
 
       text = text .. "But take care, or your treason may be discovered...\n\n"
       text = text .. "These are your comrades:\n"
       
-      -- somehow, doing GetByID here did not always return a proper player
-      -- probably something related to Lua tables being SHIT
-      for k, ply in pairs(player.GetAll()) do
-         local pidx = ply:EntIndex()
-         if ply != LocalPlayer() and table.HasValue(cl_traitor_ids, pidx) then
+      local spacing = 42
+      for k, ply in pairs(traitors) do
+         if ply != LocalPlayer() then
             local nick = ply:Nick()
             local nw = string.len(nick)
-
-            local spacing = 42
             
             text = text .. string.rep(" ", spacing) .. nick  .. "\n"
          end

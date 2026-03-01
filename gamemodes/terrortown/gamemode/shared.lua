@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "030210"
+GM.Version = "050210"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -23,10 +23,16 @@ GM.SelectColor = false
 GM.NoAutomaticSpawning = true -- doing our own spawning, thanks
 
 -- Round status consts
-ROUND_WAIT = 1
-ROUND_PREP = 2
+ROUND_WAIT   = 1
+ROUND_PREP   = 2
 ROUND_ACTIVE = 3
-ROUND_POST = 4
+ROUND_POST   = 4
+
+-- Player roles
+ROLE_INNOCENT  = 0
+ROLE_TRAITOR   = 1
+ROLE_DETECTIVE = 2
+ROLE_NONE = ROLE_INNOCENT
 
 -- Game event log defs
 EVENT_KILL = 1

@@ -46,6 +46,8 @@ SWEP.StoredAmmo = 0
 SWEP.AllowDrop = true
 SWEP.IsSilent = false
 
+SWEP.IsDropped = false
+
 SWEP.PrimaryAnim = ACT_VM_PRIMARYATTACK
 SWEP.ReloadAnim = ACT_VM_RELOAD
 

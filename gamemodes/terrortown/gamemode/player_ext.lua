@@ -44,7 +44,6 @@ function plymeta:InitKarma()
 end
 
 --- Equipment credits
-function plymeta:GetCredits(amt) return self.equipment_credits end
 function plymeta:SetCredits(amt)
    self.equipment_credits = amt
    self:SendCredits()
@@ -60,6 +59,8 @@ function plymeta:SetDefaultCredits()
       self:SetCredits(math.ceil(GetConVarNumber("ttt_credits_starting")))
    elseif self:GetDetective() then
       self:SetCredits(math.ceil(GetConVarNumber("ttt_det_credits_starting")))
+   else
+      self:SetCredits(0)
    end
 end
 
@@ -70,7 +71,6 @@ function plymeta:SendCredits()
 end
 
 --- Equipment items
-function plymeta:GetEquipmentItems() return self.equipment_items end
 function plymeta:AddEquipmentItem(id)
    table.insert(self.equipment_items, tonumber(id))
 
@@ -105,9 +105,6 @@ function plymeta:AddBought(id)
    self:SendBought()
 end
 
-function plymeta:HasBought(id)
-   return self.bought and table.HasValue(self.bought, id)
-end
 
 -- Strips player of all equipment
 function plymeta:StripAll()
@@ -120,10 +117,9 @@ function plymeta:StripAll()
    self:SetCredits(0)
 end
 
--- Sets all flags (is_traitor, force_spec, etc) to their default
+-- Sets all flags (force_spec, etc) to their default
 function plymeta:ResetStatus()
-   self:SetTraitor(false)
-   self:SetDetective(false)
+   self:SetRole(ROLE_INNOCENT)
    self:SetRagdollSpec(false)
    self:SetForceSpec(false)
 
@@ -161,25 +157,6 @@ function plymeta:ResetRoundFlags()
    self:Freeze(false)
 end
 
--- Given an equipment id, returns if player owns this. Given nil, returns if
--- player has any equipment item.
-function plymeta:HasEquipmentItem(id)
-   if not id then
-      return #self:GetEquipmentItems() != 0
-   else
-      for _,v in pairs(self:GetEquipmentItems()) do
-         if v == id then
-            return true
-         end
-      end
-      return false
-   end
-end
-
-function plymeta:HasEquipment()
-   return self:HasEquipmentItem() or self:HasEquipmentWeapon()
-end
-
 function plymeta:GiveEquipmentItem(id)
    if self:HasEquipmentItem(id) then
       return false
@@ -187,16 +164,6 @@ function plymeta:GiveEquipmentItem(id)
       self:AddEquipmentItem(id)
       return true
    end
-end
-
-function plymeta:MakeTraitor(state)
-   self:SetTraitor(state)
-   self:SetDefaultCredits()
-end
-
-function plymeta:MakeDetective(state)
-   self:SetDetective(state)
-   self:SetDefaultCredits()
 end
 
 -- Forced specs and latejoin specs should not get points

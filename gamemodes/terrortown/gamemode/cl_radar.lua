@@ -61,7 +61,7 @@ local indicator = surface.GetTextureID("effects/select_ring")
 local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 
 function RADAR:Draw(client)
-   if (not client) or (not client:IsActiveTraitor()) and (not client:IsActiveDetective()) then return end
+   if (not client) or (not client:IsActiveSpecial()) then return end
 
    surface.SetFont("HudSelectionText")
 
@@ -84,20 +84,23 @@ function RADAR:Draw(client)
    local remaining = math.max(0, RADAR.endtime - CurTime())
    local alpha = 50 + 180 * (remaining / RADAR.duration)
 
+   local ply = nil
    for k, tgt in pairs(RADAR.targets) do
+      ply = Entity(tgt.idx)
+      if IsValid(ply) then
+         if ply:IsTraitor() then
+            surface.SetDrawColor(255, 0, 0, alpha)
+            surface.SetTextColor(255, 0, 0, alpha)
+         elseif ply:IsDetective() then
+            surface.SetDrawColor(0, 0, 255, alpha)
+            surface.SetTextColor(0, 0, 255, alpha)
+         else
+            surface.SetDrawColor(0, 255, 0, alpha)
+            surface.SetTextColor(0, 255, 0, alpha)
+         end
 
-      if table.HasValue(client.traitor_ids, tgt.idx) then
-         surface.SetDrawColor(255, 0, 0, alpha)
-         surface.SetTextColor(255, 0, 0, alpha)
-      elseif table.HasValue(client.detective_ids, tgt.idx) then
-         surface.SetDrawColor(0, 0, 255, alpha)
-         surface.SetTextColor(0, 0, 255, alpha)
-      else
-         surface.SetDrawColor(0, 255, 0, alpha)
-         surface.SetTextColor(0, 255, 0, alpha)
+         DrawTarget(tgt, 32)
       end
-
-      DrawTarget(tgt, 32)
    end
 
    -- Time until next scan
@@ -158,7 +161,7 @@ function CreateRadarMenu(parent, frame)
    dform:StretchToParent(0,0,0,0)
    dform:SetAutoSize(false)
 
-   local owned = table.HasValue(LocalPlayer().cl_equipment_items, EQUIP_RADAR)
+   local owned = LocalPlayer():HasEquipmentItem(EQUIP_RADAR)
 
    if not owned then
       dform:Help("You are not carrying a radar!")

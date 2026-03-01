@@ -12,7 +12,6 @@ ENT.Weaponised = false
 ENT.PunchMax = 6
 ENT.PunchRemaining = 6
 
---PrecacheParticleSystem("combineball")
 
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
@@ -72,7 +71,7 @@ function ENT:StartEffects()
    local sprite = ents.Create("env_sprite")
    if ValidEntity(sprite) then
 --      local angpos = self:GetAttachment(ball)
-      -- For some reason attachments don't work (Lua-side) on dedicated servers,
+      -- sometimes attachments don't work (Lua-side) on dedicated servers,
       -- so have to fudge it
       local ang = self:GetAngles()
       local pos = self:GetPos() + self:GetAngles():Up() * 6
@@ -116,7 +115,7 @@ if SERVER then
 
          local pos = self:GetPos()
 
-         util.BlastDamage(self, self:GetOwner(), pos, 384, 125)
+         util.BlastDamage(self, self:GetOwner(), pos, 300, 125)
 
          WorldSound(diesound, pos, 100, 100)
          self:Remove()
@@ -152,14 +151,9 @@ if SERVER then
 
             local vel = math.max(base * 2, base + bonus)
 
---            local phys = self:GetPhysicsObject()
---            if ValidEntity(phys) then
---               phys:AddVelocity(phys:GetVelocity() + norm * vel)
---            end
-
             punchphys:AddVelocity(norm * vel)
 
-            util.BlastDamage(self, self:GetOwner(), self:GetPos(), 250, 50)
+            util.BlastDamage(self, self:GetOwner(), self:GetPos(), 200, 50)
 
             local effect = EffectData()
             effect:SetStart(self:GetPos())

@@ -71,18 +71,18 @@ function PANEL:Paint()
 --      color = Color( 236, 181, 113, 255 )	
 --   end
 
-   local client = LocalPlayer()
+   local ply = self.Player
 
-   if table.HasValue(client.traitor_ids, self.Player:EntIndex()) then
+   if ply:IsTraitor() then
       surface.SetDrawColor(255, 0, 0, 30)
       surface.DrawRect(0, 0, self:GetWide(), SB_ROW_HEIGHT)
-   elseif table.HasValue(client.detective_ids, self.Player:EntIndex()) then
+   elseif ply:IsDetective() then
       surface.SetDrawColor(0, 0, 255, 30)
       surface.DrawRect(0, 0, self:GetWide(), SB_ROW_HEIGHT)      
    end
 
    
-   if self.Player == client then
+   if ply == LocalPlayer() then
       surface.SetDrawColor( 200, 200, 200, math.Clamp(math.sin(RealTime() * 2) * 50, 0, 100))
       surface.DrawRect(0, 0, self:GetWide(), SB_ROW_HEIGHT ) 
    end
