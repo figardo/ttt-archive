@@ -56,7 +56,14 @@ end
 
 local ClassHint = {
    prop_ragdoll = {name="Corpse", hint="USE to search. WALK + USE to search covertly."},
-   ttt_c4 = {name="C4", hint="USE to arm or disarm."}
+   ttt_c4 = {name="C4", hint="USE to arm or disarm."},
+   ttt_health_station = {
+      name="Health Station",
+      hint="USE to receive health. Charge: %d.",
+      fmt=function(ent, str)
+             return Format(str, IsValid(ent) and ent:GetStoredHealth() or "0")
+          end
+   }
 };
 
 
@@ -207,7 +214,12 @@ function GM:HUDDrawTargetID()
 
    -- Draw key hint
    if hint then
-      text = hint.hint
+      if not hint.fmt then
+         text = hint.hint
+      else
+         text = hint.fmt(ent, hint.hint)
+      end
+
       w, h = surface.GetTextSize(text)
       x = x_orig - w / 2
       y = y + h + 5

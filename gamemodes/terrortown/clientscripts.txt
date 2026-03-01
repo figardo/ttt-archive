@@ -235,6 +235,7 @@ weapons\weapon_ttt_phammer\shared.lua
 weapons\weapon_ttt_radio\shared.lua
 weapons\weapon_ttt_beacon\shared.lua
 weapons\weapon_ttt_wtester\shared.lua
+weapons\weapon_ttt_health_station\shared.lua
 weapons\weapon_zm_carry\shared.lua
 weapons\weapon_zm_improvised\shared.lua
 weapons\weapon_zm_mac10\shared.lua
@@ -269,6 +270,7 @@ entities\ttt_knife_proj\shared.lua
 entities\ttt_physhammer\shared.lua
 entities\ttt_radio\shared.lua
 entities\ttt_beacon\shared.lua
+entities\ttt_health_station\shared.lua
 entities\sent_ball\cl_init.lua
 entities\sent_ball\shared.lua
 entities\base_ai\cl_init.lua

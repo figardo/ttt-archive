@@ -151,6 +151,14 @@ local detective_items = {
       desc="Broadcasts a location to everyone.\n\nUse to warn or group innocents."
    },
 
+   {  id="weapon_ttt_health_station",
+      type="Weapon",
+      model="models/props/cs_office/microwave.mdl",
+      material="icon_health",
+      name="Health Station",
+      desc="Allows people to heal when placed.\n\nLimited charge. Anyone can use it, and\nit can be damaged. Can be checked for\nfingerprints of its users."
+   },
+
    -- Teleport
    {  id="weapon_ttt_teleport",
       type="Weapon",

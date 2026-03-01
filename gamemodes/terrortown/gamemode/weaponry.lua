@@ -38,6 +38,7 @@ wep2type = {
    ["weapon_ttt_defuser"] = WEAPON_EQUIP,
    ["weapon_ttt_wtester"] = WEAPON_EQUIP,
    ["weapon_ttt_beacon"] = WEAPON_EQUIP,
+   ["weapon_ttt_health_station"] = WEAPON_EQUIP,
    ["weapon_ttt_teleport"] = WEAPON_EQUIP
 };
 
@@ -170,6 +171,7 @@ local detective_whitelist = {
    "weapon_ttt_defuser",
    "weapon_ttt_wtester",
    "weapon_ttt_teleport",
+   "weapon_ttt_health_station",
    "weapon_ttt_beacon"
 };
 

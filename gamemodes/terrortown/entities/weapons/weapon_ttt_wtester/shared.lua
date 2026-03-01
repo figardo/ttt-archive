@@ -48,7 +48,7 @@ function SWEP:PrimaryAttack()
 
    local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT})
 
-   if IsValid(tr.Entity) and tr.Entity:IsWeapon() then
+   if IsValid(tr.Entity) and tr.Entity.fingerprints then
       util.SendTable("showprints", self.Owner, tr.Entity.fingerprints or {}, "Entity")
    end
 end
@@ -74,7 +74,7 @@ if CLIENT then
       local length = 20
       local gap = 5
 
-      if IsValid(tr.Entity) and tr.Entity:IsWeapon() then
+      if IsValid(tr.Entity) and (tr.Entity:IsWeapon() or tr.Entity.CanHavePrints) then
          surface.SetDrawColor(100, 150, 255, 255)
 
          gap = 0
@@ -112,7 +112,7 @@ if CLIENT then
       dbut.DoClick = function() dpanel:Close() end
 
       local dhelp = vgui.Create("DLabel", dpanel)
-      dhelp:SetText("The following people left fingerprints on this weapon:")
+      dhelp:SetText("The following people left fingerprints on this item:")
       dhelp:SizeToContents()
       dhelp:SetPos(m, m + 20)
       dhelp:SetWrap(true)

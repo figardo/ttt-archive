@@ -63,6 +63,18 @@ if SERVER then
    function ENT:Think()
       if SERVER then
          WorldSound(beep, self:GetPos(), 100, 80)
+      else
+         local dlight = DynamicLight(self:EntIndex())
+         if dlight then
+            dlight.Pos = self:GetPos()
+            dlight.r = 0
+            dlight.g = 0
+            dlight.b = 255
+            dlight.Brightness = 1
+            dlight.Size = 128
+            dlight.Decay = 500
+            dlight.DieTime = CurTime() + 0.1
+         end
       end
 
       self.Entity:NextThink(CurTime() + 5)

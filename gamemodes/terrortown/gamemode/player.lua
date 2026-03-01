@@ -910,7 +910,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    end
 
    -- Check for T killing D or vice versa
-   if IsValid(attacker) then
+   if IsValid(attacker) and attacker:IsPlayer() then
       local reward = 0
       if attacker:IsActiveTraitor() and ply:GetDetective() then
          reward = math.ceil(GetConVarNumber("ttt_credits_detectivekill"))

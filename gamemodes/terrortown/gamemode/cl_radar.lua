@@ -87,7 +87,7 @@ local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 local det_beacon = surface.GetTextureID("VGUI/ttt/det_beacon")
 
 function RADAR:Draw(client)
-   if (not client) or (not client:IsActiveSpecial()) then return end
+   if not client then return end
 
    surface.SetFont("HudSelectionText")
 
@@ -114,7 +114,7 @@ function RADAR:Draw(client)
    end
 
    -- Player radar
-   if not self.enable then return end
+   if (not self.enable) or (not client:IsActiveSpecial()) then return end
 
    surface.SetTexture(indicator)
 
