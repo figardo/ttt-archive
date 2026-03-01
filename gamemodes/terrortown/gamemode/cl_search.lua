@@ -72,6 +72,7 @@ local TypeToMat = {
    eq_armor="armor",
    eq_radar="radar",
    eq_disg="disguise",
+   eq_foot="foot",
    traitor={[true]="traitor", [false]="inno"},
    code="code",
    dmg=DmgToMat,
@@ -137,6 +138,12 @@ function PreprocSearch(raw)
 
             search[t].p = 19
          end
+      elseif t == "eq_foot" then
+         if d then
+            search[t].text = "He was carrying a footstep detector."
+
+            search[t].p = 20
+         end
       elseif t == "code" then
          if d != "" then
             search[t].text="In a pocket you found a note with the bomb code '".. d .. "' on it."
@@ -185,7 +192,7 @@ function PreprocSearch(raw)
             search[t].text = txt .. "."
          end
 
-         search[t].p = 20
+         search[t].p = 30
       elseif t == "lastid" then
          if d and d.idx != -1 then
             local ent = Entity(d.idx)
@@ -391,16 +398,13 @@ local function ReceiveRagdollSearch(um)
    search.nick = um:ReadString()
 
    -- Equipment
-   local eq_num = um:ReadChar()
-   local eq = {}
-   for i=1,eq_num do
-      table.insert(eq, um:ReadChar())
-   end
+   local eq = um:ReadChar()
 
    -- All equipment pieces get their own icon
-   search.eq_armor = table.HasValue(eq, EQUIP_ARMOR)
-   search.eq_radar = table.HasValue(eq, EQUIP_RADAR)
-   search.eq_disg = table.HasValue(eq, EQUIP_DISGUISE)
+   search.eq_armor = eq & EQUIP_ARMOR == EQUIP_ARMOR
+   search.eq_radar = eq & EQUIP_RADAR == EQUIP_RADAR
+   search.eq_disg = eq & EQUIP_DISGUISE == EQUIP_DISGUISE
+   search.eq_foot = eq & EQUIP_FOOTSTEPS == EQUIP_FOOTSTEPS
 
    -- Traitor things
    search.traitor = um:ReadBool()

@@ -36,6 +36,10 @@ function PANEL:Init()
    self.tag:SetText("")
    self.tag:SetMouseInputEnabled(false)
    
+   self.sresult = vgui.Create("DImage", self)
+   self.sresult:SetSize(16,16)
+   self.sresult:SetMouseInputEnabled(false)
+
    self.avatar = vgui.Create( "AvatarImage", self )
    self.avatar:SetSize(SB_ROW_HEIGHT, SB_ROW_HEIGHT)
    self.avatar:SetMouseInputEnabled(false)
@@ -57,7 +61,7 @@ local function ColorForPlayer(ply)
    if IsValid(ply) then
       if ply:SteamID() == "STEAM_0:0:1963640" then
          return namecolor.dev
-      elseif ply:IsAdmin() then
+      elseif ply:IsAdmin() and GetGlobalBool("ttt_adminhl", true) then
          return namecolor.admin
       end
    end
@@ -141,6 +145,11 @@ function PANEL:UpdatePlayerData()
    self.tag:SetText(ptag and ptag.txt or "")
    self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)
 
+   self.sresult:SetVisible(ply.search_result and true or false)
+   if ply.search_result and not ply.search_result.show then
+      self.sresult:SetImageColor(Color(200, 200, 255))
+   end
+
    -- cols are likely to need re-centering
    self:LayoutColumns()
 
@@ -161,6 +170,9 @@ function PANEL:ApplySchemeSettings()
    local ptag = self.Player and self.Player.sb_tag
    self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)
    self.tag:SetFont("treb_small")
+
+   self.sresult:SetImage("gui/silkicons/magnifier")
+   self.sresult:SetImageColor(Color(170, 170, 170, 150))
 end
 
 function PANEL:LayoutColumns()
@@ -171,6 +183,8 @@ function PANEL:LayoutColumns()
 
    self.tag:SizeToContents()
    self.tag:SetPos(self:GetWide() - (50 * 6) - self.tag:GetWide()/2, (SB_ROW_HEIGHT - self.tag:GetTall()) / 2)
+
+   self.sresult:SetPos(self:GetWide() - (50*6) - 8, (SB_ROW_HEIGHT - 16) / 2)
 end
 
 function PANEL:PerformLayout()

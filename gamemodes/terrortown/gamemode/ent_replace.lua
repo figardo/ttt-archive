@@ -160,6 +160,42 @@ function SetReplaceChecking(state)
    end
 end
 
+-- GMod's game.CleanUpMap destroys rope entities that are parented. This is an
+-- experimental fix where the rope is unparented, the map cleaned, and then the
+-- rope reparented.
+function FixRopesPreCleanup()
+   for _, rcls in pairs({"move_rope", "keyframe_rope"}) do
+      for k,v in pairs(ents.FindByClass(rcls)) do
+         if IsValid(v:GetParent()) then
+            v.CachedParentName = v:GetParent():GetName()
+            v:SetParent(nil)
+
+            if not v.OrigPos then
+               v.OrigPos = v:GetPos()
+            end
+         end
+      end
+   end
+end
+
+function FixRopesPostCleanup()
+   for _, rcls in pairs({"move_rope", "keyframe_rope"}) do
+      for k,v in pairs(ents.FindByClass(rcls)) do
+         if v.CachedParentName then
+            local parents = ents.FindByName(v.CachedParentName)
+            if #parents == 1 then
+               local parent = parents[1]
+               v:SetParent(parent)
+            end
+
+            if v.OrigPos then
+               v:SetPos(v.OrigPos)
+            end
+         end
+      end
+   end
+end
+
 
 -- CS:S and TF2 maps have a bunch of ents we'd like to abuse for weapon spawns,
 -- but to do that we need to register a SENT with their class name, else they
@@ -538,3 +574,5 @@ function ImportEntities(map)
 
    return true
 end
+
+

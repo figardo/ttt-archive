@@ -85,6 +85,10 @@ function SWEP:BombDrop()
 
          bomb:PointAtEntity(ply)
 
+         local ang = bomb:GetAngles()
+         ang:RotateAroundAxis(ang:Up(), 180)
+         bomb:SetAngles(ang)
+
          bomb:PhysWake()
          local phys = bomb:GetPhysicsObject()
          if ValidEntity(phys) then

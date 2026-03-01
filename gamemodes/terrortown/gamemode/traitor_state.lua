@@ -75,6 +75,7 @@ function SendInnocentList(ply_or_rf)
    -- detectives and innocents get an expanded version of the truth so that they
    -- reset everyone who is not detective
    table.Add(inno_ids, traitor_ids)
+   table.Shuffle(inno_ids)
    SendRoleListMessage(ROLE_INNOCENT, inno_ids, GetInnocentFilter())
 end
 
@@ -224,5 +225,40 @@ function PrintReport(ply)
 end
 concommand.Add("ttt_print_adminreport", PrintReport)
 
+-- TODO: separate all the admin stuff out sometime
+local function SetAdminHighlight(ply, cmd, args)
+   if not IsValid(ply) or ply:IsAdmin() then
+      if #args == 1 then
+         local state = tobool(args[1])
+         SetGlobalBool("ttt_adminhl", state)
+      end
+   end
+end
+concommand.Add("ttt_highlight_admins", SetAdminHighlight)
 
+local function PrintDamageLog(ply)
+   local pr = GetPrintFn(ply)
 
+   if not ValidEntity(ply) or ply:IsSuperAdmin() then
+      pr("*** Damage log:\n")
+      for k, txt in pairs(GAMEMODE.DamageLog) do
+         pr(txt)
+      end
+
+      pr("*** Damage log end.")
+   else
+      if ValidEntity(ply) then
+         pr("You do not appear to be RCON or a superadmin!")
+      end
+   end
+end
+concommand.Add("ttt_print_damagelog", PrintDamageLog)
+
+local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
+function DamageLog(txt)
+   ServerLog(txt)
+
+   if dmglog:GetBool() then
+      table.insert(GAMEMODE.DamageLog, txt)
+   end
+end

@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "070210b"
+GM.Version = "110210"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -80,12 +80,14 @@ OPEN_ROT = 2
 OPEN_BUT = 3
 OPEN_NOTOGGLE = 4 --movelinear
 
--- Traitor menu equipment
+-- Special equipment bitflags
 EQUIP_NONE = 0
 EQUIP_ARMOR = 1
 EQUIP_RADAR = 2
-EQUIP_DISGUISE = 3
-EQUIP_MAX = 4 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
+EQUIP_DISGUISE = 4
+EQUIP_FOOTSTEPS = 8
+EQUIP_MAX = 16 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
+
 
 --include("fretta_enabler.lua")
 function IsFretta() return true end
@@ -128,6 +130,10 @@ end
 
 -- Kill footsteps on player and client
 function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
+   if SERVER then
+      GAMEMODE:SendFootStep(ply, pos, foot)
+   end
+
    if ValidEntity(ply) and (ply:Crouching() or ply:GetMaxSpeed() < 150) then
       -- do not play anything, just prevent normal sounds from playing
       return true

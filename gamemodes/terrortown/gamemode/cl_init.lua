@@ -119,7 +119,7 @@ local function ReceiveRoleList(um)
             ply.traitor_gvoice = false -- assume traitorchat by default
          end
          
-         print(ply, "is", RoleToString(ply))
+         --print(ply, "is", RoleToString(ply))
       end
    end
 end
@@ -154,7 +154,7 @@ function ClearClientState()
    local client = LocalPlayer()
    client:SetRole(ROLE_INNOCENT)
 
-   client.equipment_items = {}
+   client.equipment_items = EQUIP_NONE
    client.equipment_credits = 0
    client.bought = {}
    client.last_id = nil
@@ -193,6 +193,19 @@ function GM:Tick()
    WSWITCH:Think()
    RADIO:StoreTarget()
 end
+
+local function RecvFootStep(um)
+   local foot = um:ReadChar()
+   local pos = um:ReadVector()
+   local ang = um:ReadAngle()
+
+   local eff = EffectData()
+   eff:SetOrigin(pos)
+   eff:SetAngle(ang)
+   eff:SetMagnitude(foot)
+   util.Effect("footstep", eff)
+end
+usermessage.Hook("tttfs", RecvFootStep)
 
 
 -- Simple client-based idle checking
@@ -247,6 +260,5 @@ function CheckIdle()
       end
    end
 end
-
 
 

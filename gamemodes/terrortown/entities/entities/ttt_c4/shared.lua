@@ -33,6 +33,7 @@ AccessorFuncDT(ENT, "armed", "Armed")
 
 ENT.Beep = 0
 
+ENT.DetectiveNearRadius = 300
 
 function ENT:SetupDataTables()
    self:DTVar("Int", 0, "explode_time")
@@ -117,7 +118,7 @@ end
 
 function ENT:SphereDamage(center, radius)
    -- It seems intuitive to use FindInSphere here, but that will find all ents
-   -- in the radius, whereas there exist only 16 players. Hence it is more
+   -- in the radius, whereas there exist only ~16 players. Hence it is more
    -- efficient to cycle through all those players and do a Lua-side distance
    -- check.
 
@@ -129,26 +130,27 @@ function ENT:SphereDamage(center, radius)
    local diff = nil
    local dmg = 0
    for _, ent in pairs(player.GetAll()) do
-      if not ValidEntity(ent) or not ent:Team() == TEAM_TERROR then return end
+      if ValidEntity(ent) and ent:Team() == TEAM_TERROR then
 
-      -- dot of the difference with itself is distance squared
-      diff = center - ent:GetPos()
-      d = diff:DotProduct(diff)
+         -- dot of the difference with itself is distance squared
+         diff = center - ent:GetPos()
+         d = diff:DotProduct(diff)
 
-      if d < r then
-         -- deadly up to a certain range, then a quick falloff within 100 units
-         d = math.max(0, math.sqrt(d) - 490)
-         dmg = -0.01 * (d^2) + 125
+         if d < r then
+            -- deadly up to a certain range, then a quick falloff within 100 units
+            d = math.max(0, math.sqrt(d) - 490)
+            dmg = -0.01 * (d^2) + 125
 
-         local dmginfo = DamageInfo()
-         dmginfo:SetDamage(dmg)
-         dmginfo:SetAttacker(dmgowner)
-         dmginfo:SetInflictor(self.Entity)
-         dmginfo:SetDamageType(DMG_BLAST)
-         dmginfo:SetDamageForce(center - ent:GetPos())
-         dmginfo:SetDamagePosition(ent:GetPos())
+            local dmginfo = DamageInfo()
+            dmginfo:SetDamage(dmg)
+            dmginfo:SetAttacker(dmgowner)
+            dmginfo:SetInflictor(self.Entity)
+            dmginfo:SetDamageType(DMG_BLAST)
+            dmginfo:SetDamageForce(center - ent:GetPos())
+            dmginfo:SetDamagePosition(ent:GetPos())
 
-         ent:TakeDamageInfo(dmginfo)
+            ent:TakeDamageInfo(dmginfo)
+         end
       end
    end
 end
@@ -223,6 +225,28 @@ function ENT:Explode(tr)
    end
 end
 
+function ENT:IsDetectiveNear()
+   local center = self:GetPos()
+   local r = self.DetectiveNearRadius ^ 2
+   local d = 0.0
+   local diff = nil
+   for _, ent in pairs(player.GetAll()) do
+      if IsValid(ent) and ent:IsActiveDetective() then
+         -- dot of the difference with itself is distance squared
+         diff = center - ent:GetPos()
+         d = diff:DotProduct(diff)
+
+         if d < r then
+            if ent:HasWeapon("weapon_ttt_defuser") then
+               return true
+            end
+         end
+      end
+   end
+
+   return false
+end
+
 --local beep = Sound("Buttons.snd17")
 local beep = Sound("weapons/c4/c4_beep1.wav")
 function ENT:Think()
@@ -240,11 +264,30 @@ function ENT:Think()
          
          ErrorNoHalt("ERROR CAUGHT: ttt_c4: " .. err .. "\n")
       end
-   elseif SERVER and self:GetArmed() and CurTime() > self.Beep then
-      WorldSound(beep, self:GetPos(), 59, 100)
+   elseif self:GetArmed() and CurTime() > self.Beep then
+      local amp = 59
+
+      if self:IsDetectiveNear() then
+         amp = 75
+
+         local dlight = CLIENT and DynamicLight(self:EntIndex())
+         if dlight then
+            dlight.Pos = self:GetPos()
+            dlight.r = 255
+            dlight.g = 0
+            dlight.b = 0
+            dlight.Brightness = 1
+            dlight.Size = 128
+            dlight.Decay = 500
+            dlight.DieTime = CurTime() + 0.1
+         end
+      end
+
+      if SERVER then
+         WorldSound(beep, self:GetPos(), amp, 100)
+      end
       self.Beep = CurTime() + 1.1 - (1 / (etime - CurTime()))
    end
-
 end
 
 -- Timer configuration handlign

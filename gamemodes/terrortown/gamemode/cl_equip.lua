@@ -121,7 +121,23 @@ local detective_items = {
       model="models/weapons/w_defuser.mdl",
       material="icon_defuser",
       name="Defuser",
-      desc="Instantly defuse a C4 explosive.\n\nUnlimited uses."
+      desc="Instantly defuse a C4 explosive.\n\nUnlimited uses. C4 will be easier to\nnotice if you carry this."
+   },
+
+   {  id=EQUIP_FOOTSTEPS,
+      type="Passive effect item",
+      model="models/props_lab/eyescanner.mdl",
+      material="icon_foot",
+      name="Footstep Scanner",
+      desc="Shows footsteps of all players."
+   },
+
+   {  id="weapon_ttt_wtester",
+      type="Weapon",
+      model="models/props_lab/eyescanner.mdl",
+      material="icon_wtester",
+      name="Weapon Examiner",
+      desc="Shows fingerprints on weapons.\n\nUse on a weapon to find out who has\ncarried it."
    },
 
    -- Teleport
@@ -156,7 +172,7 @@ local function PreqLabels(form)
    tbl.owned.Check = function(s, sel)
                         if ItemIsWeapon(sel) and LocalPlayer():HasEquipmentWeapon() then
                            return false, "You are already carrying a special weapon."
-                        elseif LocalPlayer():HasEquipmentItem(sel.id) then
+                        elseif (not ItemIsWeapon(sel)) and LocalPlayer():HasEquipmentItem(sel.id) then
                            return false, "You are already carrying this item."
                         else
                            return true, "You can carry this equipment."
@@ -229,7 +245,7 @@ function TraitorMenuPopup()
    dequip:StretchToParent(padding,padding,padding,padding)
    
    -- Determine if we already have equipment
-   local owned_ids = ply:GetEquipmentItems()
+   local owned_ids = {}
    for _, wep in pairs(ply:GetWeapons()) do
       if ValidEntity(wep) and wep.IsEquipment then
          table.insert(owned_ids, wep:GetClass())
@@ -274,8 +290,9 @@ function TraitorMenuPopup()
       if ((not can_order) or 
           -- already owned
           table.HasValue(owned_ids, item.id) or
+          (tonumber(item.id) and ply:HasEquipmentItem(tonumber(item.id))) or
           -- already carrying a weapon
-          (ItemIsWeapon(item) and LocalPlayer():HasEquipmentWeapon()) or
+          (ItemIsWeapon(item) and ply:HasEquipmentWeapon()) or
           -- already bought the item before
           ply:HasBought(tostring(item.id))) then
 
@@ -434,11 +451,7 @@ local function ReceiveEquipment(um)
    local ply = LocalPlayer()
    if not ValidEntity(ply) then return end
 
-   ply.equipment_items = {}
-   local num = um:ReadChar()
-   for i=1,num do
-      table.insert(ply.equipment_items, um:ReadChar())
-   end
+   ply.equipment_items = um:ReadChar()
 end
 usermessage.Hook("equipment", ReceiveEquipment)
 

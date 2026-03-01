@@ -58,7 +58,7 @@ end
 function SWEP:SecondaryAttack()
 
     if not self.IronSightsPos then return end
-    if self.NextSecondaryAttack > CurTime() then return end
+    if self.Weapon:GetNextSecondaryFire() > CurTime() then return end
     
     bIronsights = not self.Weapon:GetNetworkedBool( "Ironsights", false )
     
@@ -68,7 +68,7 @@ function SWEP:SecondaryAttack()
         self:SetZoom(bIronsights)
     end
     
-    self.NextSecondaryAttack = CurTime() + 0.3
+    self.Weapon:SetNextSecondaryFire( CurTime() + 0.3)
     
 end
 

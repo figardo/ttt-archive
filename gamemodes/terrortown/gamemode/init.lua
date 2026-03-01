@@ -122,9 +122,12 @@ function GM:Initialize()
    GAMEMODE.MapWin = WIN_NONE
    GAMEMODE.AwardedCredits = false
 
+   GAMEMODE.DamageLog = {}
+
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
    SetGlobalInt("ttt_rounds_played", 0)
    SetGlobalInt("ttt_idle_limit", GetConVar("ttt_idle_limit"):GetInt())
+   SetGlobalBool("ttt_adminhl", true)
 
    KARMA.InitState()
 
@@ -139,6 +142,8 @@ function GM:Initialize()
    if ttt_detective:GetBool() and not server_settings.Bool("sv_scriptenforcer", false) then
       ErrorNoHalt("WARNING: ttt_sherlock_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
    end
+
+   timer.Create("footstepcheck", 0.5, 0, GAMEMODE.CheckFootStep)
 end
 
 function SendRoundState(state, ply)
@@ -232,7 +237,11 @@ local function CleanUp()
    -- soon as they spawn, because they'll be removed anyway
    SetReplaceChecking(not CanImportEntities(game.GetMap()))
 
+   FixRopesPreCleanup()
+
    game.CleanUpMap()
+
+   FixRopesPostCleanup()
 
    -- Strip players now, so that their weapons are not seen by ReplaceEntities
    for k,v in pairs(player.GetAll()) do
@@ -472,6 +481,8 @@ function BeginRound()
    StartWinChecks()
 
    timer.Create("selectmute", 1, 1, MuteForRestart, false)
+
+   GAMEMODE.DamageLog = {}
 
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)

@@ -53,15 +53,17 @@ end
 
 function plymeta:GetCredits() return self.equipment_credits or 0 end
 
-function plymeta:GetEquipmentItems() return self.equipment_items or {} end
+function plymeta:GetEquipmentItems() return self.equipment_items or EQUIP_NONE end
 
 -- Given an equipment id, returns if player owns this. Given nil, returns if
 -- player has any equipment item.
 function plymeta:HasEquipmentItem(id)
    if not id then
-      return #self:GetEquipmentItems() != 0
+      return self:GetEquipmentItems() != EQUIP_NONE
    else
-      return table.HasValue(self:GetEquipmentItems(), id)
+      -- eh, 1 << x returns a string?
+      --return self:GetEquipmentItems() & (1 << id) > 0
+      return self:GetEquipmentItems() & id == id
    end
 end
 

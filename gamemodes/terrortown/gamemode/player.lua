@@ -561,7 +561,7 @@ function ShowRagdollSearch(ply, rag, covert)
    local traitor = (rag.was_role == ROLE_TRAITOR)
    local detective = (rag.was_role == ROLE_DETECTIVE)
    -- these might be nil
-   local eq = rag.equipment or {}
+   local eq = rag.equipment or EQUIP_NONE
    local code = rag.bomb_code or ""
    local dmg = rag.dmgtype or DMG_GENERIC
    local wep = rag.dmgwep or -1
@@ -633,10 +633,7 @@ function ShowRagdollSearch(ply, rag, covert)
    umsg.Short(rag:EntIndex()) -- 2 bytes
    umsg.Short(owner)  -- 2 bytes
    umsg.String(nick)
-   umsg.Char(#eq)     -- 1 byte
-   for k,item in pairs(eq) do
-      umsg.Char(item) -- 1 byte a piece, often just 1
-   end
+   umsg.Char(eq)      -- 1 byte
    umsg.Bool(traitor) -- 1 byte
    umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
    umsg.Long(dmg)     -- 4 bytes, enum goes high
@@ -893,9 +890,9 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       if ValidEntity(attacker) and attacker:IsPlayer() then
          attacker:RecordKill(ply)
 
-         ServerLog(string.format("KILL:\t %s [%s] killed %s [%s]\n", attacker:Nick(), (attacker:GetTraitor() and "TRAITOR" or "innocent"), ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
+         DamageLog(string.format("KILL:\t %s [%s] killed %s [%s]\n", attacker:Nick(), (attacker:GetTraitor() and "TRAITOR" or "innocent"), ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
       else
-         ServerLog(string.format("KILL:\t <something/world> killed %s [%s]\n", ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
+         DamageLog(string.format("KILL:\t <something/world> killed %s [%s]\n", ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
       end
    end
 
@@ -1096,7 +1093,7 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       end
    elseif ent:IsPlayer() then
       if IsValid(att) and ent != att and att:IsPlayer() and rs == ROUND_ACTIVE then
-         ServerLog(string.format("DMG:\t %s [%s] damaged %s [%s] for %d dmg\n", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
+         DamageLog(string.format("DMG:\t %s [%s] damaged %s [%s] for %d dmg\n", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
       end
 
       -- scale phys damage
@@ -1214,4 +1211,36 @@ function GM:PlayerLeaveVehicle(ply, vehicle)
    end
 end
 
+function GM:SendFootStep(ply, pos, foot)
+   if self.FootStepRecv then
+      umsg.Start("tttfs", self.FootStepRecv)
+      umsg.Char(foot)
+      umsg.Vector(pos)
+      umsg.Angle(ply:GetAngles())
+      umsg.End()
+   end
+end
+
+function GM:CheckFootStep()
+   local recv = {}
+   for k,v in pairs(player.GetAll()) do
+      if v:Alive() and v:HasEquipmentItem(EQUIP_FOOTSTEPS) then
+         table.insert(recv, v)
+      end
+   end
+
+   if #recv > 0 then
+      if not GAMEMODE.FootStepRecv then
+         GAMEMODE.FootStepRecv = RecipientFilter()
+      else
+         GAMEMODE.FootStepRecv:RemoveAllPlayers()
+      end
+
+      for k,v in pairs(recv) do
+         GAMEMODE.FootStepRecv:AddPlayer(v)
+      end
+   else
+      GAMEMODE.FootStepRecv = nil
+   end
+end
 

@@ -36,6 +36,7 @@ wep2type = {
    ["weapon_ttt_knife"] = WEAPON_EQUIP,
    ["weapon_ttt_radio"] = WEAPON_EQUIP,
    ["weapon_ttt_defuser"] = WEAPON_EQUIP,
+   ["weapon_ttt_wtester"] = WEAPON_EQUIP,
    ["weapon_ttt_teleport"] = WEAPON_EQUIP
 };
 
@@ -162,9 +163,11 @@ local traitor_whitelist = {
 local detective_whitelist = {
    -- item
    EQUIP_RADAR,
+   EQUIP_FOOTSTEPS,
 
    -- weapons
    "weapon_ttt_defuser",
+   "weapon_ttt_wtester",
    "weapon_ttt_teleport"
 };
 

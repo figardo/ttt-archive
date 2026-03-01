@@ -14,6 +14,133 @@ The changelogs are posted in a forum thread, and are pasted here unmodified, so
 if anything looks like it was supposed to be a link, it probably was one.
 
 --------
+
+v070210b:
+
+- Fixed issue where player roles would desync if a player disconnected during the preparation phase.
+
+- Added full role reset when the round starts, so that the issue should never arise again.
+---
+v070210:
+- Fixed player roles not being reset when a new round starts in some cases, causing players to see others as detective/traitor even if they are not.
+
+- Removed timeout on "eye reflections" now that only detectives can see them.
+
+- Prevented scoreboard body search results received from a detective from being overwritten if you search the same corpse yourself.
+
+- Made detective voicechat indicator and text chat name blue.
+
+- Tweaked Karma indicator colour scheme.
+---
+v060210b:
+
+- Searching a body during the preparation phase now simpler, without meaningless traitor confirmation etc. Fixes player showing as traitor even though he isn't if he was a traitor last round, dies during preparation and is found.
+
+- Teleporter can no longer be used after the round has ended, to prevent players teleporting across the round restart.
+---
+v060210:
+
+- Equipment weapons dropped by traitors or detectives is no longer picked up when you are nearby, unless you press the USE key (ie. it's not automatic anymore).
+
+- Changed Karma indicator colour scheme to be different from health.
+
+- "Reflection" search result is only shown when detective searches the corpse. Other players can still see it on the scoreboard after a detective does this.
+
+- Detectives now no longer get a credit reward for killing a traitor, but the entire Detective "team" is awarded a credit if one of them searches a traitor corpse that had not been searched by a detective before.
+
+- Detective selection now makes players with low karma (below ttt_detective_karma_min) less likely to become detective (as if they were detective/traitor last round).
+
+- Reduced Poltergeist punching-blast damage range (it was a bit huge), increased firing range to compensate.
+
+- Fixed view being tilted if player is spawned on a (spawn script) spawnpoint that is tilted.
+
+- Fixed teleporting player who dies while frozen (between initiating the teleport and the moment of teleportation) staying frozen as spectator.
+
+- Changed some leftover loyalist mentions to detective.
+
+- Cleaned up and overhauled code related to traitor/detective/innocent roles (including traitor/detective selection) and some other bits and bobs of client state. Negligible performance improvements.
+
+- Added function to weapon placer STOOL to remove all existing weapon_* and item_* entities from the map.
+---
+v030210:
+
+- Renamed Loyalists to Detectives.
+
+- Added some Detective-related notes to the help and tutorial, as well as updating some tutorial images.
+
+- Added Defuser as special Detective equipment:
+  * Instantly disarms C4, short range, infinite uses.
+  * Can be dropped (with Q) for a normal innocent to pick up and use. Not sure if that will remain possible, depends on how it works out.
+
+- Reduced minimum C4 timer from 60 to 45 seconds.
+
+- Fixed the Radar not automatically re-scanning when owner is a Detective rather than a Traitor.
+
+- Disallowed weapons as Poltergeist targets.
+
+- Fixed possessed prop names, properly this time.
+
+- Fixed teleporter clientside code getting blocked by scriptenforcer (had only cosmetic consequences).
+---
+v020210:
+
+- Fixed mapper-placed ammo boxes not dropping to the ground when they spawned.
+
+- Server log will now contain who won the round when it ends.
+
+- Fixed spectators not seeing possessed prop names.
+
+- Voice is muted for a second around traitor selection. This should hopefully prevent an exploit where the fact that someone's voice indicator disappeared for a moment upon the moment of becoming traitor would reveal one's traitor/innocent-ness.
+
+- Added Loyalists:
+  * Some innocents get extra support from Terrorist HQ in the form of equipment credits and such. These select few are the Loyalists.
+  * Everyone can see who is a Loyalist. They are high value targets for the traitors.
+  * Traitors get a credit reward for killing a Loyalist, and vice versa. Both types can also find unused credits on each other's corpses.
+  * When a Loyalist searches a corpse, the information is available for all players via the scoreboard (even if the death was already confirmed). If a Loyalist is the first to identify a corpse, he gets 3 points compared to a normal innocent's 1 point.
+  * Loyalists can currently only buy a Radar and a Teleporter. More will be added in the future.
+  * By default, there are 0 loyalists selected until a playercount of 10 is reached. From that point on, there are about half as many loyalists as there are traitors, rounded down. There are convars to control all this
+
+- Renamed ttt_detective_mode to ttt_sherlock_mode in order to prevent confusion with loyalist/detective related convars.
+---
+v290110:
+
+- Traitor Equipment menu improvements:
+
+    * Made it use nicer icons (most of which were already used in the body search results + some new ones). Standard spawn icons will still be used for items that do not have a nice icon (such as custom stuff added by a server).
+    * Made items that are not buyable (because you're already carrying one etc) be a darker shade.
+    * Made menu taller, and extended the descriptions of most items.
+
+
+- Weapon balancing:
+
+    * Removed death scream for silenced pistol bodyshot kills
+    * Increased Poltergeist ammo from 5 to 6 shots
+    * Slightly reduced Teleporter loudness
+
+
+- Score balancing:
+
+    * Identifying a body now gives a point
+    * Traitor team bonus now only rewards half a point per dead innocent instead of a full point (total is rounded up)
+
+
+- Made health text on target ID stand out more compared to karma text.
+
+- Added setting that makes target ID more minimalist, showing only the target's name, coloured in accordance to his health, rather than separate health text and karma text.
+
+- Added setting that disables crosshair entirely, for those who enjoy pain.
+
+- Fixed possessed object names not showing for everyone after round end.
+
+- Fixed crowbar impact effect spam (finally)
+
+- Minor Karma balancing: reverted kill penalty to original amount, and increased traitor hurting/killing reward a bit further.
+
+- Behind the scenes:
+
+    * Moved to gmod's bitwise operators for damage type checking instead of custom method (had their existence been more obvious I never would have had to make a custom method! joy). Small performance improvement.
+    * Removed dependency on the gmod CS:S Lua addon (servers still need to install CS:S for the models etc)
+---
 v250110:
 
 - Added Teleporter traitor weapon:

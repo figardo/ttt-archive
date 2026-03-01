@@ -11,7 +11,7 @@ if CLIENT then
    SWEP.CSMuzzleFlashes = true
 end
 
-SWEP.Base = "weapon_cs_base"
+--SWEP.Base = "weapon_cs_base"
 
 SWEP.Category           = "TTT"
 SWEP.Spawnable          = false
@@ -51,6 +51,11 @@ SWEP.IsDropped = false
 SWEP.PrimaryAnim = ACT_VM_PRIMARYATTACK
 SWEP.ReloadAnim = ACT_VM_RELOAD
 
+SWEP.fingerprints = {}
+
+local sparkle = CLIENT and CreateConVar("ttt_crazy_sparks", "0", FCVAR_ARCHIVE)
+
+-- crosshair
 if CLIENT then
    local sights_opacity = CreateConVar("ttt_ironsights_crosshair_opacity", "0.6")
 
@@ -139,6 +144,15 @@ function SWEP:CanSecondaryAttack()
    return true
 end
 
+local function Sparklies(attacker, tr, dmginfo)
+   if tr.HitWorld and tr.MatType == MAT_METAL then
+      local eff = EffectData()
+      eff:SetOrigin(tr.HitPos)
+      eff:SetNormal(tr.HitNormal)
+      util.Effect("cball_bounce", eff)
+   end
+end
+
 function SWEP:ShootBullet( dmg, recoil, numbul, cone )
    local sights = self.Weapon:GetNWBool("Ironsights", false)
 
@@ -156,6 +170,9 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
    bullet.Tracer = 4
    bullet.Force  = 5
    bullet.Damage = dmg
+   if CLIENT and sparkle:GetBool() then
+      bullet.Callback = Sparklies
+   end
    --bullet.Attacker = self.Owner
    
    self.Owner:FireBullets( bullet )
@@ -270,6 +287,10 @@ function SWEP:Equip(newowner)
       if self:IsOnFire() then
          self:Extinguish()
       end
+
+      if not table.HasValue(self.fingerprints, newowner) then
+         table.insert(self.fingerprints, newowner)
+      end
    end
 
    if SERVER and ValidEntity(newowner) and self.StoredAmmo > 0 and self.Primary.Ammo != "none" then
@@ -286,6 +307,8 @@ function SWEP:Initialize()
       self.Weapon:SetClip1(self.Primary.DefaultClip)
    elseif SERVER then
       self:SetWeaponHoldType( self.HoldType )
+
+      self.fingerprints = {}
    end
    
    self.Weapon:SetNetworkedBool( "Ironsights", false )

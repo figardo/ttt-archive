@@ -72,18 +72,22 @@ end
 
 --- Equipment items
 function plymeta:AddEquipmentItem(id)
-   table.insert(self.equipment_items, tonumber(id))
-
-   self:SendEquipment()
+   id = tonumber(id)
+   if id then
+      self.equipment_items = self.equipment_items | id
+      self:SendEquipment()
+   end
 end
 
--- We do this instead of an NW var in order to limit the info to just this player
+-- We do this instead of an NW var in order to limit the info to just this ply
 function plymeta:SendEquipment()
-   util.SendTable("equipment", self, self.equipment_items, "Char")
+   umsg.Start("equipment", self)
+   umsg.Char(self.equipment_items)
+   umsg.End()
 end
 
 function plymeta:ResetEquipment()
-   self.equipment_items = {}
+   self.equipment_items = EQUIP_NONE
    self:SendEquipment()
 end
 

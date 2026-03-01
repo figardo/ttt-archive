@@ -282,3 +282,6 @@ effects\base\init.lua
 effects\base\init.lua
 effects\dof_node\init.lua
 effects\tooltracer\init.lua
+effects\footstep\init.lua
+effects\teleport_beamup\init.lua
+effects\teleport_beamdown\init.lua

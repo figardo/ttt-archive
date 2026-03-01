@@ -208,13 +208,10 @@ function CLSCORE:BuildEventLogPanel(dpanel)
    eventcol.Header:SetDisabled(true)
 
    self:FillDList(dlist)
-
---   dtab1:SizeToContents()
 end
 
 function CLSCORE:BuildScorePanel(dpanel)
    local margin = 10
-
    local w, h = dpanel:GetSize()
 
    local dlist = vgui.Create("DListView", dpanel)
@@ -223,7 +220,6 @@ function CLSCORE:BuildScorePanel(dpanel)
    dlist:SetSortable(true)
    dlist:SetMultiSelect(false)
 
-   local cols = {}
    local colnames = {"", "Player", "Role", "Innocent kills", "Traitor kills", "Points", "Team bonus", "Total points"}
    for k, name in pairs(colnames) do
       local c = dlist:AddColumn(name)
@@ -232,7 +228,6 @@ function CLSCORE:BuildScorePanel(dpanel)
       if name == "" then
          c:SetFixedWidth(22)
       end
-         
    end
 
    local scores = self.Scores
