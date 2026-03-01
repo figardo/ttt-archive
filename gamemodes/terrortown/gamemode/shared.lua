@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "141109"
+GM.Version = "151109"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -48,6 +48,13 @@ KILL_NORMAL = 0
 KILL_SUICIDE = 1
 KILL_FALL = 2
 KILL_BURN = 3
+
+-- Entity types a crowbar might open
+OPEN_NO = 0
+OPEN_DOOR = 1
+OPEN_ROT = 2
+OPEN_BUT = 3
+OPEN_NOTOGGLE = 4 --movelinear
 
 -- Traitor menu equipment
 EQUIP_NONE = 0
@@ -106,7 +113,7 @@ local e2w = {
 
 -- something the client can display
 function EnumToWep(ammo)
-   return e2w[ammo] or "something"
+   return e2w[ammo] or nil
 end
 
 local w2e = {

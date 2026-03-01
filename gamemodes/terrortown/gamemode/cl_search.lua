@@ -389,6 +389,8 @@ local function ReceiveRagdollSearch(um)
       search.kills = nil
    end
 
+--   PrintTable(search)
+
    ShowSearchScreen(search)
    
 end

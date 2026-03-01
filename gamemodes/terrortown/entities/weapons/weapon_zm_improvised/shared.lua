@@ -52,14 +52,9 @@ if SERVER then
    CreateConVar("ttt_crowbar_pushforce", "395", FCVAR_NOTIFY)
 end
 
-OPEN_NO = 0
-OPEN_DOOR = 1
-OPEN_ROT = 2
-OPEN_BUT = 3
-OPEN_NOTOGGLE = 4
-
--- only open things that have a name (and are therefore likely to be meant to open) and are the
--- right class. Opening behaviour also differs per class, so return one of the OPEN_ values
+-- only open things that have a name (and are therefore likely to be meant to
+-- open) and are the right class. Opening behaviour also differs per class, so
+-- return one of the OPEN_ values
 local function OpenableEnt(ent)
    local cls = ent:GetClass()
    if ent:GetName() == "" then
@@ -77,6 +72,11 @@ local function OpenableEnt(ent)
    end
 end
 
+
+local function CrowbarCanUnlock(t)
+   return not GAMEMODE.crowbar_unlocks or GAMEMODE.crowbar_unlocks[t]
+end
+
 -- will open door AND return what it did
 function SWEP:OpenEnt(hitEnt)
    -- Get ready for some prototype-quality code, all ye who read this
@@ -84,21 +84,28 @@ function SWEP:OpenEnt(hitEnt)
       local openable = OpenableEnt(hitEnt)
 
       if openable == OPEN_DOOR or openable == OPEN_ROT then
-         self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, door!")
-         hitEnt:Fire("Unlock", nil, 0)
+         if CrowbarCanUnlock(openable) then
+            self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, door!")
+            hitEnt:Fire("Unlock", nil, 0)
+         end
+
          if openable == OPEN_ROT then
             hitEnt:Fire("OpenAwayFrom", self.Owner, 0)
          end
          hitEnt:Fire("Toggle", nil, 0)
       elseif openable == OPEN_BUT then
-         self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, button!")
-         hitEnt:Fire("Unlock", nil, 0)
+         if CrowbarCanUnlock(openable) then
+            self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, button!")
+            hitEnt:Fire("Unlock", nil, 0)
+         end
+
          hitEnt:Fire("Press", nil, 0)
       elseif openable == OPEN_NOTOGGLE then
-         self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, sliding door!") -- only movelinear atm
-         hitEnt:Fire("Open", nil, 0)
+         if CrowbarCanUnlock(openable) then
+            self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, sliding door!")
+            hitEnt:Fire("Open", nil, 0)
+         end
       end
-
       return openable
    else
       return OPEN_NO

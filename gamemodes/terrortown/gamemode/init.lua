@@ -84,6 +84,16 @@ function GameInit()
    GAMEMODE.round_start = -1
    GAMEMODE.round_end = -1
 
+   -- Default crowbar unlocking settings, may be overridden by config entity
+   GAMEMODE.crowbar_unlocks = {
+      [OPEN_DOOR] = true,
+      [OPEN_ROT] = true,
+      [OPEN_BUT] = true,
+      [OPEN_NOTOGGLE]= true
+   };
+
+   GAMEMODE.force_plymodel = ""
+
    GAMEMODE.MapWin = WIN_NONE
    GAMEMODE.AwardedCredits = false
 
@@ -222,8 +232,8 @@ function PrepareRound()
 
    SCORE:Reset()
 
-   -- New look
-   GAMEMODE.playermodel = GetRandomPlayerModel()
+   -- New look. Random if no forced model set.
+   GAMEMODE.playermodel = GAMEMODE.force_plymodel == "" and GetRandomPlayerModel() or GAMEMODE.force_plymodel
 
    -- Schedule round start
    local ptime = GetConVar("ttt_preptime_seconds"):GetInt()
@@ -550,19 +560,6 @@ function AnnounceVersion()
       end
    end
 end
-
-
---function TestConCom(ply, cmd, args)
---   local data = args[1]
---   print("Attempting to parse args")
---   local n = 0
---   for k,v in string.gmatch(data, "(%d+)\t(%d+)\n?") do
---      print(k, v)
---      n = n + 1
---   end
---   print(n)
---end
---concommand.Add("__t", TestConCom)
 
 
 

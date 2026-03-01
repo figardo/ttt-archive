@@ -47,7 +47,7 @@ function CLSCORE:TextForEvent(e)
          end
       elseif util.HasDamageBit(dmg.t, DMG_BULLET) then
          local gun = EnumToWep(dmg.g)
-         if gun != nil then
+         if gun then
             return string.format("%s killed %s using a %s", e.att.ni, e.vic.ni, gun)
          else
             return string.format("%s killed %s", e.att.ni, e.vic.ni)

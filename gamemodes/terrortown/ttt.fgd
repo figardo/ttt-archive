@@ -73,4 +73,27 @@
 
 ]
 
+@PointClass base(Targetname, Origin, Angles) = ttt_map_settings :
+	"Point ent allowing map to specify some behaviors, such as whether crowbars unlock things."
+[
+	cbar_doors(choices) : "Crowbar unlocks doors" : 1 : "Enable crowbar unlocking func_door and func_door_rotating entities that have a targetname set, using an Unlock input." =
+	[
+		0 : "No"
+		1 : "Yes"
+	] 
+
+	cbar_buttons(choices) : "Crowbar unlocks buttons" : 1  : "Enable crowbar unlocking func_button entities that have a targetname set, using an Unlock input." =
+	[
+		0 : "No"
+		1 : "Yes"
+	]
+	
+	cbar_other(choices) : "Crowbar opens func_movelinear" : 1 : "Enable crowbar opening func_movelinear entities that have a targetname set, using an Open input." =
+	[
+		0 : "No"
+		1 : "Yes"
+	] 
+	
+	plymodel(string) : "Force player model" : "" : "Sets playermodels. Should look like 'models/player/phoenix.mdl'. Set to empty for random."
+]
 

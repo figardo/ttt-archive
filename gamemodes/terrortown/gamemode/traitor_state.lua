@@ -118,7 +118,10 @@ concommand.Add("ttt_spectate", force_spectate)
 
 function PrintTraitors(ply)
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
-      for _, p in pairs(player.GetAll()) do
+      local ps = player.GetAll()
+      table.sort(ps, function(a, b) return a and a:GetTraitor() end)
+
+      for _, p in pairs(ps) do
          if ValidEntity(p) then
             print(p:Nick(), "is", p:GetTraitor() and "TRAITOR" or "innocent")
          end
@@ -143,6 +146,8 @@ function PrintReport(ply)
       end
 
       local scored_log = ScoreEventLog(SCORE.Events, scores) 
+      table.sort(scored_log, function(a, b) return a and a:GetTraitor() end)
+      
       for id, s in pairs(scored_log) do
          local p = player.GetByUniqueID(id)
          if ValidEntity(p) then
@@ -157,39 +162,4 @@ function PrintReport(ply)
 end
 concommand.Add("ttt_print_adminreport", PrintReport)
 
--- Debug
-function windebug()
-   local win = CheckForWin()
-   if win == WIN_NONE then
-      print("windebug: TTT thinks no one should win right now")
-   elseif win == WIN_TRAITOR then
-      print("windebug: TTT thinks traitors have won")
-   elseif win == WIN_INNOCENT then
-      print("windebug: TTT thinks innocent have won")
-   end
-
-   if GetConVar("ttt_debug_preventwin"):GetBool() then
-      print("windebug: the ttt_debug_preventwin cvar is turned on, preventing a win")
-   end
-
-   local traitor_alive = false
-   local innocent_alive = false
-   for k,v in pairs(player.GetAll()) do
-      if v:Alive() then
-         if v.is_traitor then
-            print("windebug: a traitor is alive:", v:Nick())
-            traitor_alive = true
-         else
-            print("windebug: an innocent is alive:", v:Nick())
-            innocent_alive = true
-         end
-      end
-
-      if traitor_alive and innocent_alive then
-         print("windebug: both teams have a living player")
-      end
-   end
-end
-
-concommand.Add("ttt_debug_wincondition", windebug)
 

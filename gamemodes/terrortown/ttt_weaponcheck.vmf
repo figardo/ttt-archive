@@ -1,8 +1,8 @@
 versioninfo
 {
 	"editorversion" "400"
-	"editorbuild" "4703"
-	"mapversion" "5"
+	"editorbuild" "4715"
+	"mapversion" "7"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -20,7 +20,7 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "5"
+	"mapversion" "7"
 	"classname" "worldspawn"
 	"detailmaterial" "detail/detailsprites"
 	"detailvbsp" "detail.vbsp"
@@ -1258,13 +1258,31 @@ entity
 		"logicalpos" "[0 500]"
 	}
 }
+entity
+{
+	"id" "128"
+	"classname" "ttt_map_settings"
+	"angles" "0 0 0"
+	"cbar_buttons" "0"
+	"cbar_doors" "1"
+	"cbar_other" "1"
+	"origin" "9.14 293.61 -295"
+	"plymodel" "models/player/arctic.mdl"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 500]"
+	}
+}
 cameras
 {
 	"activecamera" "0"
 	camera
 	{
-		"position" "[-87 -49 -233]"
-		"look" "[-105.123 -46.9853 -233.388]"
+		"position" "[26.9582 205.415 -191.077]"
+		"look" "[25.4098 216.932 -205.134]"
 	}
 }
 cordon
