@@ -172,13 +172,6 @@ function SCORE:StreamToClients()
       return -- error occurred
    end
 
-   -- orig len doing nothing: 277
-   -- after time_added -> t: 232
-   -- after att/vic and type->id: 
---   Msg("Report len: " .. #s .. "\n")
-
---   Msg("Roundreport message will be of length: " ..#s .. "\n") 
-
    -- divide into happy lil bits
    local cut = {}
    while #s != 0 do

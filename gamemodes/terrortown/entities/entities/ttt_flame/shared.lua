@@ -146,7 +146,11 @@ function ENT:Think()
          local dmg = DamageInfo()
          dmg:SetDamageType(DMG_BURN)
          dmg:SetDamage(math.random(4,6))
-         dmg:SetAttacker(self:GetDamageParent())
+         if ValidEntity(self:GetDamageParent()) then
+            dmg:SetAttacker(self:GetDamageParent())
+         else
+            dmg:SetAttacker(self)
+         end
          dmg:SetInflictor(self.firechild)
          
          RadiusDamage(dmg, self:GetPos(), 132, self)

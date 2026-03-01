@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "191009b"
+GM.Version = "221009"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -43,7 +43,8 @@ AMMO_KNIFE = 54
 -- Traitor menu equipment
 EQUIP_NONE = 0
 EQUIP_ARMOR = 1
-EQUIP_MAX = 2 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
+EQUIP_RADAR = 2
+EQUIP_MAX = 3 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
 
 function DetectiveMode() return GetGlobalBool("detective", false) end
 

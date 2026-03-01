@@ -81,9 +81,25 @@ function SWEP:CheckValidity()
    end   
 end
 
+local ent_diff = Vector()
+local ent_diff_time = CurTime()
 function SWEP:Think()
    if SERVER then
       if not self:CheckValidity() then return end
+
+      -- If we are too far from our object, force a drop. To avoid doing this
+      -- vector math extremely often (esp. when everyone is carrying something)
+      -- even though the occurrence is very rare, limited to once per
+      -- second. This should be plenty to catch the rare glitcher.
+      if CurTime() > ent_diff_time then
+         ent_diff = self:GetPos() - self.EntHolding:GetPos()
+         if ent_diff:Dot(ent_diff) > 20000 then
+            self:reset()
+            return
+         end
+         
+         ent_diff_time = CurTime() + 1
+      end
 
       self.CarryHack:SetPos(self.Owner:EyePos() + self.Owner:GetAimVector() * 70)
       self.CarryHack:SetAngles(self.Owner:GetAngles())

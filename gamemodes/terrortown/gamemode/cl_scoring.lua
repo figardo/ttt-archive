@@ -4,6 +4,9 @@ require("glon")
 
 include("cl_awards.lua")
 
+local table = table
+local string = string
+
 CLSCORE = {}
 CLSCORE.Events = {}
 CLSCORE.Scores = {}

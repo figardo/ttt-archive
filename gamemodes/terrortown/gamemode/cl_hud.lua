@@ -1,5 +1,10 @@
 -- HUD HUD HUD
 
+local table = table
+local surface = surface
+local draw = draw
+local math = math
+
 -- Fonts
 surface.CreateFont("Trebuchet24", 28, 1000, true, false, "TraitorState")
 surface.CreateFont("Trebuchet24", 24, 800, true, false, "TimeLeft")
@@ -237,4 +242,3 @@ local function HideHUD(name)
 	end
 end
 hook.Add("HUDShouldDraw", "Hidehud", HideHUD)
-

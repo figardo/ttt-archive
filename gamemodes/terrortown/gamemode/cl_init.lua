@@ -19,6 +19,8 @@ include("player_ext_shd.lua")
 
 include("vgui/SimpleIcon.lua")
 
+include("cl_search.lua")
+include("cl_radar.lua")
 include("cl_scoreboard.lua")
 include("cl_help.lua")
 include("cl_hud.lua")
@@ -137,6 +139,8 @@ function ClearClientState()
    LocalPlayer().cl_has_ordered = false
 
    ToggleMuteLiving(false)
+
+   RADAR:Clear()
 end
 
 function CleanUpMap()
@@ -150,6 +154,7 @@ function CleanUpMap()
    end
 
    -- Kill all decals including sprays, which need a second clear
+   RunConsoleCommand("r_cleardecals")
    RunConsoleCommand("r_cleardecals")
 end
 

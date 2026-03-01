@@ -1,0 +1,370 @@
+-- Body search popup
+
+local util = util
+
+local function BasicKeyHandler(pnl, kc)
+   -- passthrough F5
+   if kc == KEY_F5 then
+      RunConsoleCommand("jpeg")
+   elseif kc == KEY_SPACE or kc == KEY_ENTER then
+      pnl:Close()
+   end
+end
+
+-- "From his body you can tell XXX"
+local function DmgToText(d)
+   if util.HasDamageBit(d, DMG_CRUSH) then
+      return "the impact of a heavy object killed him"
+   elseif util.HasDamageBit(d, DMG_BULLET) then
+      return "he was shot to death"
+   elseif util.HasDamageBit(d, DMG_FALL) then
+      return "he fell to his death"
+   elseif util.HasDamageBit(d, DMG_BLAST) then
+      return "an explosion caused his end"
+   elseif util.HasDamageBit(d, DMG_CLUB) then
+      return "he was clubbed to death like a baby seal"
+   elseif util.HasDamageBit(d, DMG_DROWN) then
+      return "he drowned"
+   elseif util.HasDamageBit(d, DMG_SLASH) then
+      return "he was stabbed"
+   elseif util.HasDamageBit(d, DMG_BURN) or util.HasDamageBit(d, DMG_DIRECT) then
+      return "he burned to death"
+--   elseif util.HasDamageBit(d, DMG_SHOCK) then
+--      return "he was electrocuted"
+--   elseif util.HasDamageBit(d, DMG_VEHICLE) then
+--      return "he was run over"
+   else
+      return "he was hurt, but not what killed him"
+   end
+end
+
+-- Info type to icon mapping
+
+-- Some icons have different appearances based on the data value. These have a
+-- separate table inside the TypeToMat table.
+
+-- Those that have a lot of possible data values are defined separately, either
+-- as a function or a table.
+
+local function DmgToMat(d)
+   if util.HasDamageBit(d, DMG_BULLET) then
+      return "bullet"
+   elseif util.HasDamageBit(d, DMG_CRUSH) then
+      return "rock"
+   elseif util.HasDamageBit(d, DMG_BLAST) then
+      return "splode"
+   elseif util.HasDamageBit(d, DMG_FALL) then
+      return "fall"
+   else
+      return "skull"
+   end
+end
+
+local WepToMat = {
+   [AMMO_PISTOL]="pistol",
+   [AMMO_MAC10]="mac",
+   [AMMO_SHOTGUN]="shotgun",
+   [AMMO_RIFLE]="scout",
+   [AMMO_DEAGLE]="deagle",
+   [AMMO_CROWBAR]="cbar",
+   [AMMO_SIPISTOL]="silenced",
+   [AMMO_C4]="c4",
+   [AMMO_KNIFE]="knife",
+   [AMMO_FLARE]="flare"
+}
+
+local TypeToMat = {
+   nick="id",
+   words="halp",
+   eq= {[EQUIP_ARMOR]="armor", [EQUIP_RADAR]="radar"},
+   traitor={[true]="traitor", [false]="inno"},
+   code="code",
+   dmg=DmgToMat,
+   wep=WepToMat,
+   head="head",
+   dtime="time",
+   kills="list"
+};
+
+-- Accessor for better fail handling
+local function IconForInfoType(t, data)
+   local base = "VGUI/ttt/icon_"
+   local mat = TypeToMat[t]
+
+   if type(mat) == "table" then
+      mat = mat[data]
+   elseif type(mat) == "function" then
+      mat = mat(data)
+   end
+
+   if not mat then
+      mat = TypeToMat["nick"]
+   end
+
+   return base .. mat
+end
+
+local function PreprocSearch(raw)
+   local search = {}
+   for t, d in pairs(raw) do
+      search[t] = {img=nil, text="", p=10}
+
+      if t == "nick" then
+         search[t].text = "This is the body of " .. d .. "."
+         search[t].p = 1
+         search[t].nick = d
+      elseif t == "traitor" then
+         if d then
+            search[t].text = "This person was a traitor!"
+         else
+            search[t].text = "This person was an innocent terrorist."
+         end
+
+         search[t].p = 2
+      elseif t == "words" then
+         if d != "" then
+            search[t].text = "Something tells you some of this person's last words were: \"" .. d .. "--.\""
+         end
+      elseif t == "eq" then
+         if d == EQUIP_ARMOR then
+            search[t].text = "He was wearing nonstandard body armor."
+         elseif d == EQUIP_RADAR then
+            search[t].text = "He was carrying some sort of radar. It is no longer functioning."
+         end
+      elseif t == "code" then
+         if d != "" then
+            search[t].text="In a pocket you find a note with the bomb code '".. d .. "' on it."
+         end
+      elseif t == "dmg" then
+         search[t].text = "From his wounds you can tell " .. DmgToText(d) .. "."
+      elseif t == "wep" then
+         local wep = EnumToWep(d)
+         if wep then
+            search[t].text = "It appears a " .. wep .. " was used to kill him."
+         end
+      elseif t == "head" then
+         if d then
+            search[t].text = "The fatal wound was a headshot."
+         end
+      elseif t == "dtime" then
+         if d != 0 then
+            search[t].text = "He died roughly " .. string.FormattedTime(d, "%02i:%02i") .. " ago."
+         end
+      elseif t == "kills" then
+         local num = table.Count(d)
+         if num == 1 then
+            local vic = Entity(d[1])
+            if ValidEntity(vic) and vic:IsPlayer() then
+               search[t].text = "You find a list of kills that confirms the death of " .. vic:Nick() .. "."
+            end
+         elseif num > 1 then
+            local txt = "You find a list of kills that confirms the deaths of "
+
+            local nicks = {}
+            for k, idx in pairs(d) do
+               local vic = Entity(idx)
+               if ValidEntity(vic) and vic:IsPlayer() then
+                  table.insert(nicks, vic:Nick())
+               end
+            end
+
+            local last = #nicks
+            txt = txt .. table.concat(nicks, ", ", 1, last - 1) .. " and " .. nicks[last]
+
+            search[t].text = txt .. "."
+         end
+      else
+         -- Not matching a type, so don't display
+         search[t] = nil
+         ErrorNoHalt("Body search preproc got unknown type: " .. t)
+      end
+
+      -- anything matching a type but not given a text should be removed
+      if search[t] and search[t].text == "" then
+         search[t] = nil
+      end
+
+      -- if there's still something here, we'll be showing it, so find an icon
+      if search[t] then
+         search[t].img = IconForInfoType(t, d)
+      end
+   end
+
+   return search
+end
+
+
+-- Returns a function meant to override OnActivePanelChanged, which modifies
+-- dactive and dtext based on the search information that is associated with the
+-- newly selected panel
+local function SearchInfoController(search, dactive, dtext)
+   return function(s, pold, pnew)
+             local t = pnew.info_type
+             local data = search[t]
+             if not data then 
+                ErrorNoHalt("Search: data not found", t, data)
+                return
+             end
+
+             dtext:SetText(data.text)
+             dactive:SetImage(data.img)
+          end
+end
+
+function ShowSearchScreen(search_raw)
+   local client = LocalPlayer()
+   if not ValidEntity(client) then return end
+
+   local m = 8
+   local bw, bh = 75, 25
+   local w, h = 410, 260
+
+   local rw, rh = (w - m*2), (h - 25 - m*2)
+   local rx, ry = 0, 0
+
+   local rows = 1
+   local listw, listh = rw, (64 * rows + 6)
+   local listx, listy = rx, ry
+
+   ry = ry + listh + m
+   rx = m
+
+   local descw, desch = rw - m*2, 80
+   local descx, descy = rx, ry
+
+   ry = ry + desch + m
+
+   local butx, buty = rx, ry
+
+   local dframe = vgui.Create("DFrame")
+   dframe:SetSize(w, h)
+   dframe:Center()
+   dframe:SetTitle("Body Search Results")
+   dframe:SetVisible(true)
+   dframe:ShowCloseButton(true)
+   dframe:SetMouseInputEnabled(true)
+   dframe:SetKeyboardInputEnabled(true)
+   dframe:SetDeleteOnClose(true)
+
+   dframe.OnKeyCodePressed = BasicKeyHandler
+
+   local dcont = vgui.Create("DPanel", dframe)
+   dcont:SetSize(rw, rh)
+   dcont:SetPos(m, 25 + m)
+   
+   local dlist = vgui.Create("DPanelSelect", dcont)
+   dlist:SetPos(listx, listy)
+   dlist:SetSize(listw, listh)
+   dlist:EnableHorizontal(true)
+   dlist:SetSpacing(1)
+   dlist:SetPadding(2)
+
+   if dlist.VBar then 
+      dlist.VBar:Remove()
+      dlist.VBar = nil
+   end
+
+   local dscroll = vgui.Create("DHorizontalScroller", dlist)
+   dscroll:StretchToParent(3,3,3,3)
+
+--   local ddesc = vgui.Create("DColouredBox", dcont)
+   local ddesc = vgui.Create("DForm", dcont)
+   ddesc:SetName("Information")
+   ddesc:SetPos(descx, descy)
+   ddesc:SetSize(descw, desch)
+   ddesc:SetPadding(10)
+
+   local dactive = vgui.Create("DImage", ddesc)
+--   dactive:SetKeepAspect(true)
+   dactive:SetImage("VGUI/ttt/icon_id")
+
+
+   local dtext = vgui.Create("DLabel", ddesc)
+--   dtext:SetPos(m*2 + 64, m)
+   dtext:SetSize(descw - 120, desch - m*2)
+   dtext:SetContentAlignment(4)
+   dtext:SetText("Placeholder")
+   dtext:SetWrap(true)
+   
+   ddesc:AddItem(dactive, dtext)
+   
+
+   local dconfirm = vgui.Create("DButton", dcont)
+   dconfirm:SetPos(m, rh - bh - (m/2))
+   dconfirm:SetSize(bw, bh)
+   dconfirm:SetText("Close")
+   dconfirm:CenterHorizontal()
+   dconfirm.DoClick = function() dframe:Close() end
+
+   -- Finalize search data, prune stuff that won't be shown etc
+   -- search is a table of tables that have an img and text key
+   local search = PreprocSearch(search_raw)
+
+   -- Install info controller that will link up the icons to the text etc
+   dlist.OnActivePanelChanged = SearchInfoController(search, dactive, dtext)
+
+   -- Create table of SimpleIcons, each standing for a piece of search
+   -- information.
+   local start_icon = nil
+   for t, info in SortedPairsByMemberValue(search, "p") do
+      local ic = nil
+      if t == "nick" then
+         local name = info.nick
+         local avply = nil
+         for k, ply in pairs(player.GetAll()) do
+            if not avply and ValidEntity(ply) and ply:Nick() == name then
+               avply = ply
+            end
+         end
+
+         ic = vgui.Create("SimpleIconAvatar", dlist)
+         ic:SetPlayer(avply)
+
+         start_icon = ic
+      else
+         ic = vgui.Create("SimpleIcon", dlist)
+      end
+
+      ic:SetIconSize(64)
+      ic:SetIcon(info.img)
+
+      ic.info_type = t
+
+      dlist:AddPanel(ic)
+      dscroll:AddPanel(ic)
+   end
+
+   dlist:SelectPanel(start_icon)
+
+   dframe:MakePopup()
+end
+
+local function ReceiveRagdollSearch(um)
+   local search = {}
+   search.nick = um:ReadString()
+   search.eq = um:ReadChar()
+   search.traitor = um:ReadBool()
+   search.code = um:ReadString()
+   search.dmg = um:ReadLong()
+   search.wep = um:ReadChar()
+   search.head = um:ReadBool()
+   search.dtime = um:ReadShort()
+   search.words = um:ReadString()
+
+   local num_kills = um:ReadChar()
+   if num_kills > 0 then
+      search.kills = {}
+      for i=1,num_kills do
+         table.insert(search.kills, um:ReadShort())
+      end
+   else
+      search.kills = nil
+   end
+
+   ShowSearchScreen(search)
+   
+end
+usermessage.Hook("ragsearch", ReceiveRagdollSearch)
+
+
+

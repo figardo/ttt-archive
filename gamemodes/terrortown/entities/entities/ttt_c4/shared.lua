@@ -44,8 +44,8 @@ function ENT:Initialize()
    self:SetExplodeTime(0)
    if not self:GetThrower() then self:SetThrower(nil) end
 
-   if not self:GetRadius() then self:SetRadius(1100) end
-   if not self:GetDmg() then self:SetDmg(150) end
+   if not self:GetRadius() then self:SetRadius(1200) end
+   if not self:GetDmg() then self:SetDmg(180) end
 
 --   self.is_welded = false
 end
@@ -124,8 +124,9 @@ function ENT:SphereDamage(center, radius)
       d = diff:DotProduct(diff)
 
       if d < r then
-         -- somewhat parabolic fallof beyond 300 units
-         dmg = -0.01 * (math.sqrt(d) ^ 1.45) + 150
+         -- deadly up to a certain range, then a quick falloff within 100 units
+         d = math.max(0, math.sqrt(d) - 475)
+         dmg = -0.01 * (d^2) + 110
 
          local dmginfo = DamageInfo()
          dmginfo:SetDamage(dmg)
@@ -133,6 +134,7 @@ function ENT:SphereDamage(center, radius)
          dmginfo:SetInflictor(self.Entity)
          dmginfo:SetDamageType(DMG_BLAST)
          dmginfo:SetDamageForce(center - ent:GetPos())
+         dmginfo:SetDamagePosition(ent:GetPos())
 
          ent:TakeDamageInfo(dmginfo)
       end
@@ -158,7 +160,7 @@ function ENT:Explode(tr)
       end
 
       -- damage through walls
-      self:SphereDamage(pos, 730)
+      self:SphereDamage(pos, 750)
 
       -- explosion damage
       util.BlastDamage(self, self:GetThrower(), pos, self:GetRadius(), self:GetDmg())
@@ -225,7 +227,7 @@ function ENT:Think()
          ErrorNoHalt("ERROR CAUGHT: ttt_c4: " .. err .. "\n")
       end
    elseif SERVER and self:GetArmed() and CurTime() > self.Beep then
-      WorldSound(beep, self:GetPos(), 61, 100)
+      WorldSound(beep, self:GetPos(), 59, 100)
       self.Beep = CurTime() + 1.1 - (1 / (etime - CurTime()))
    end
 
@@ -255,7 +257,7 @@ if SERVER then
       if ValidEntity(bomb) and not bomb:GetArmed()then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to arm it."), false)
-         elseif time < 30 or time > 600 or string.len(code) != CODELENGTH then
+         elseif time < 60 or time > 600 or string.len(code) != CODELENGTH then
             PlayerMsg(ply, string.upper("Failed to arm bom due to invalid time or code."), false)
          else
             PlayerMsg(ply, string.upper("You have successfully armed the bomb."), false)

@@ -5,6 +5,11 @@ MSTACK = {}
 MSTACK.msgs = {}
 MSTACK.last = 0
 
+-- Localise some libs
+local table = table
+local surface = surface
+local draw = draw
+
 -- Constants for configuration
 local msgfont = "DefaultBold"
 
@@ -77,18 +82,15 @@ function MSTACK:WrapText(text, width)
    
    local words = string.Explode(" ", text) -- No spaces means you're screwed
 
-   -- Skipping the first few words should be safe enough and saves time
-   local skip = 5
-   local lines = {table.concat(words, " ", 1, skip)}
-
-   for i=skip, #words do
+   local lines = {""}
+   for i, wrd in pairs(words) do
       local l = #lines
-      local added = lines[l] .. " " .. words[i]
+      local added = lines[l] .. " " .. wrd
       w, _ = surface.GetTextSize(added)
 
       if w > text_width then
          -- New line needed
-         table.insert(lines, words[i])
+         table.insert(lines, wrd)
       else
          -- Safe to tack it on
          lines[l] = added

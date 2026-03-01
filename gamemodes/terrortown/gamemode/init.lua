@@ -17,6 +17,8 @@ AddCSLuaFile("cl_voice.lua")
 AddCSLuaFile("scoring_shd.lua")
 AddCSLuaFile("util.lua")
 AddCSLuaFile("player_ext_shd.lua")
+AddCSLuaFile("cl_radar.lua")
+AddCSLuaFile("cl_search.lua")
 AddCSLuaFile("vgui/SimpleIcon.lua")
 
 include("resources.lua")
@@ -25,6 +27,7 @@ include("shared.lua")
 include("entity.lua")
 include("scoring_shd.lua")
 include("util.lua")
+include("radar.lua")
 include("traitor_state.lua")
 include("weaponry.lua")
 include("gamemsg.lua")
@@ -39,8 +42,10 @@ CreateConVar("ttt_roundtime_minutes", "15", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 --CreateConVar("ttt_latejoin_seconds", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-CreateConVar("ttt_traitor_pct", "0.24", FCVAR_NOTIFY)
+CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+
+CreateConVar("ttt_traitor_max", "3", FCVAR_NOTIFY)
 
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
@@ -57,7 +62,12 @@ local ttt_detective = CreateConVar("ttt_detective_mode", "0", FCVAR_ARCHIVE + FC
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
 --local ttt_dbgdumpwin = CreateConVar("ttt_debug_show_win_checks", "0")
 
-
+-- Localise stuff we use often. It's like Lua go-faster stripes.
+local math = math
+local table = table
+local umsg = umsg
+local player = player
+local timer = timer
 
 ---- Round mechanics
 function GameInit()
@@ -158,10 +168,6 @@ function WinChecker()
             EndRound(win)
             return
          end
-
---         if ttt_dbgdumpwin:GetBool() then
---            Msg("Checked for win at " .. CurTime() .. ", no winner ("..win..")\n")
---         end
       end
    end
 end
@@ -447,6 +453,15 @@ function CheckForWin()
    return WIN_NONE
 end
 
+function GetTraitorCount(ply_count)
+   -- get number of traitors: pct of players rounded down
+   local traitor_count = math.floor(ply_count * GetConVar("ttt_traitor_pct"):GetFloat())
+   -- make sure there is at least 1 traitor
+   traitor_count = math.Clamp(traitor_count, 1, GetConVar("ttt_traitor_max"):GetInt())
+
+   return traitor_count
+end
+
 function SelectTraitors()
    -- build a table of all players who can be traitor
    local choices = {}
@@ -468,10 +483,7 @@ function SelectTraitors()
 
    -- count the number of available players
    local ply_count = table.Count(choices)
-   -- get number of traitors: pct of players rounded down
-   local traitor_count = math.floor(ply_count * GetConVar("ttt_traitor_pct"):GetFloat())
-   -- make sure there is at least 1 traitor
-   traitor_count = math.Clamp(traitor_count, 1, ply_count)
+   local traitor_count = GetTraitorCount(ply_count)
 
    local ts = 0
    while ts < traitor_count do

@@ -1,6 +1,12 @@
 
 ---- Player spawning/dying
 
+local math = math
+local table = table
+local umsg = umsg
+local player = player
+local timer = timer
+
 CreateConVar("ttt_server_ragdolls", "1", FCVAR_CHEAT)
 
 CreateConVar("ttt_bots_are_spectators", "0", FCVAR_ARCHIVE)
@@ -622,6 +628,8 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
    -- For unknown reasons, damage is doubled after we see it. Compensate for
    -- that here.
    dmginfo:SetDamage(dmginfo:GetBaseDamage() / 2)
+
+   ply.was_headshot = false
 
    -- actual damage scaling
    if hitgroup == HITGROUP_HEAD then

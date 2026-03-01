@@ -56,6 +56,9 @@ function plymeta:ResetRoundFlags()
    -- c4
    self.bomb_code = nil
 
+   -- radar
+   self.radar_charge = 0
+
    -- corpse
    self:SetNWBool("body_found", false)
 
@@ -63,6 +66,8 @@ function plymeta:ResetRoundFlags()
    self.kills = {}
 
    self.mute_living = false
+
+   self.was_headshot = false
 end
 
 -- Given an equipment id, returns if player owns this. Given nil, returns if

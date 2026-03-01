@@ -1,5 +1,11 @@
 -- a much requested darker scoreboard
 
+local table = table
+local surface = surface
+local draw = draw
+local math = math
+local team = team
+
 -- server should replace these with its values
 CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
@@ -232,7 +238,7 @@ hook.Add("HUDDrawScoreBoard", "TTTScoreBoard", HUDDrawScoreBoard)
 --end
 --hook.Add("ScoreboardHide", "TTTScoreHide", ScoreHide)
 
-function ReceiveKill(um)
+local function ReceiveKill(um)
    local idx = um:ReadShort()
    
    table.insert(cl_kill_ids, idx)
