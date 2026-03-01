@@ -192,7 +192,7 @@ function CLSCORE:BuildScorePanel(dpanel)
    dlist:SetMultiSelect(false)
 
    local cols = {}
-   local colnames = {"", "Player", "Role", "Innocents killed", "Traitors killed", "Points"}
+   local colnames = {"", "Player", "Role", "Innocent kills", "Traitor kills", "Points", "Team bonus", "Total points"}
    for k, name in pairs(colnames) do
       local c = dlist:AddColumn(name)
 
@@ -220,10 +220,11 @@ function CLSCORE:BuildScorePanel(dpanel)
          surv:SetSize(16,16)
       end
 
-      local points = KillsToPoints(s, was_traitor)
-      points = points + (was_traitor and bonus.traitors or bonus.innos)
+      local points_own = KillsToPoints(s, was_traitor)
+      local points_team = (was_traitor and bonus.traitors or bonus.innos)
+      local points_total = points_own + points_team
 
-      local l = dlist:AddLine(surv, nicks[id], role, s.innos, s.traitors, points)
+      local l = dlist:AddLine(surv, nicks[id], role, s.innos, s.traitors, points_own, points_team, points_total)
 
       for k, col in pairs(l.Columns) do
          col:SetContentAlignment(5)

@@ -37,7 +37,8 @@ SWEP.Primary.DefaultClip = 10
 SWEP.ViewModel			= "models/weapons/v_snip_scout.mdl"
 SWEP.WorldModel			= "models/weapons/w_snip_scout.mdl"
 
-SWEP.Primary.Sound			= Sound( "Weapon_Scout.Single" )
+SWEP.Primary.Sound = Sound("weapons/scout/scout_fire-1.wav")
+--SWEP.Primary.Sound			= Sound( "Weapon_Scout.Single" )
 
 --SWEP.IronSightsPos 		= Vector( 5, 0, 1 )
 SWEP.IronSightsPos 		= Vector( 5, -15, -2 )

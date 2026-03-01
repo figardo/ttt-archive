@@ -41,12 +41,22 @@ function ShowRoundStartPopup()
    end   
 end
 
-function AddTraitorsToFilter(filter, alive_only)
+local function GetPlayerFilter(pred)
+   local filter = RecipientFilter()
    for k, v in pairs(player.GetAll()) do
-      if ValidEntity(v) and v:GetTraitor() and (not alive_only or v:Alive()) then
+      if ValidEntity(v) and pred(v) then
          filter:AddPlayer(v)
       end
-   end   
+   end
+   return filter
+end
+
+function GetTraitorFilter(alive_only)
+   return GetPlayerFilter(function(p) return p:GetTraitor() and (not alive_only or p:Alive()) end)
+end
+
+function GetInnocentFilter(alive_only)
+   return GetPlayerFilter(function(p) return not p:GetTraitor() and (not alive_only or p:Alive()) end)
 end
 
 ---- Communication control

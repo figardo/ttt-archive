@@ -32,9 +32,26 @@ include("cl_voice.lua")
 
 local function ClientInit()
    GAMEMODE.round_state = ROUND_WAIT
-   GAMEMODE.round_end = -1   
+   GAMEMODE.round_end = -1
 end
 hook.Add("Initialize", "TTTClientInit", ClientInit)
+
+
+function GetRoundState() return GAMEMODE.round_state end
+
+function RoundStateChange(o, n)
+   if n == ROUND_PREP then
+      ClearClientState()
+      CleanUpMap()
+   elseif n == ROUND_ACTIVE then
+      ToggleMuteLiving(false)
+   end
+
+   -- whatever round state we get, clear out the voice flags
+   for k,v in pairs(player.GetAll()) do
+      v.traitorvoice = false
+   end
+end
 
 -- Traitor state communication
 local function traitor_state_hook(um)
@@ -54,7 +71,11 @@ usermessage.Hook("traitor_state", traitor_state_hook)
 
 local function traitor_list_hook(um)
    local num_traitors = um:ReadChar()
-   Msg("Traitor count: " .. num_traitors .. "\n")
+   if LocalPlayer().is_traitor then
+      Msg("Traitor count: " .. num_traitors .. "\n")
+   else
+      Msg("Confirmed traitor count: " .. num_traitors .. "\n")
+   end
 
    local traitors = {}
    for i=1, num_traitors do
@@ -72,35 +93,13 @@ local function traitor_list_hook(um)
 end
 usermessage.Hook("traitor_list", traitor_list_hook)
 
--- found a traitor's body, add it to cl_traitor_ids if it wasn't already there
--- so that he is highlighted on scoreboard
-local function traitor_body_hook(um)
-   local id = um:ReadShort()
-   local ply = player.GetByID(id)
-   if ValidEntity(ply) then
-      if not table.HasValue(cl_traitor_ids, id) then
-         table.insert(cl_traitor_ids, id)
-      end
-   end
-end
-usermessage.Hook("traitor_body", traitor_body_hook)
 
 -- Round state comm
 local function round_state_hook(um)
+   local o = GetRoundState()
    GAMEMODE.round_state = um:ReadChar()
 
-   if GAMEMODE.round_state == ROUND_PREP then
-      ClearClientState()
-      CleanUpMap()
-   elseif GAMEMODE.round_state == ROUND_ACTIVE then
-      -- Really ought to move to a more general system for round changes
-      ToggleMuteLiving(false)
-   end
-
-   -- whatever round state we get, clear out the voice flags
-   for k,v in pairs(player.GetAll()) do
-      v.traitorvoice = false
-   end
+   RoundStateChange(o, GAMEMODE.round_state)
 
    Msg("Round state: " .. FormatRoundState() .. "\n")
 end
@@ -121,9 +120,7 @@ local function game_msg_hook(um)
    local text = um:ReadString()
    local special = um:ReadBool()
 
---   Msg("Adding message to mstack: " .. text .. "\n")
-
-   Msg(text .."\n")
+   print(text)
 
    MSTACK:AddMessage(text, special)
 end
@@ -151,6 +148,9 @@ function CleanUpMap()
          ent:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
       end
    end
+
+   -- Kill all decals including sprays, which need a second clear
+   RunConsoleCommand("r_cleardecals")
 end
 
 -- Overrides

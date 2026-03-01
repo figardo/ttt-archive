@@ -418,6 +418,8 @@ local function DmgToMat(d)
       return "rock"
    elseif util.HasDamageBit(d, DMG_BLAST) then
       return "splode"
+   elseif util.HasDamageBit(d, DMG_FALL) then
+      return "fall"
    else
       return "skull"
    end

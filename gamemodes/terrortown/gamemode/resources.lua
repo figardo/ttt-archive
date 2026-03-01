@@ -50,4 +50,5 @@ resource.AddFile("materials/VGUI/ttt/icon_inno.vmt")
 resource.AddFile("materials/VGUI/ttt/icon_list.vmt")
 resource.AddFile("materials/VGUI/ttt/icon_shotgun.vmt")
 
-
+resource.AddFile("materials/VGUI/ttt/icon_fall.vmt")
+resource.AddFile("materials/VGUI/ttt/icon_fall.vtf")

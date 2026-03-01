@@ -3,7 +3,7 @@
 
 -- Send every player their traitor state
 function SendTraitorState()
-   -- Sort into RPs
+   -- Sort into RPs, faster than doing two GetPlayerFilter calls
    local innocent_rp = RecipientFilter()
    local traitor_rp = RecipientFilter()
    local traitor_ids = {}
@@ -32,23 +32,27 @@ end
 -- Only way to identify players on client is by entidx, which is not unique. All
 -- we can do about this is re-send the list whenever a player connects or
 -- disconnects
-function SendTraitorList()
-   local traitor_rp = RecipientFilter()
+function SendTraitorList(ply_or_rf, pred)
    local traitor_ids = {}
    for k, v in pairs(player.GetAll()) do
-      if v.is_traitor then
-         traitor_rp:AddPlayer(v)
-         table.insert(traitor_ids, v:EntIndex())
+      if v:GetTraitor() then
+         if not pred or (pred and pred(v)) then
+            table.insert(traitor_ids, v:EntIndex())
+         end
       end
    end
 
-   umsg.Start("traitor_list", traitor_rp)
+   umsg.Start("traitor_list", ply_or_rf)
    local num_traitors = #traitor_ids
    umsg.Char(num_traitors)
    for i=1, num_traitors do
       umsg.Short(traitor_ids[i])
    end
    umsg.End()
+end
+
+function SendConfirmedTraitors(ply_or_rf)
+   SendTraitorList(ply_or_rf, function(p) return p:GetNWBool("body_found") end)
 end
 
 ---- Console commands

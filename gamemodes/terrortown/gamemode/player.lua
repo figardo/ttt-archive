@@ -48,13 +48,15 @@ function GM:PlayerInitialSpawn( ply )
    local rstate = GetRoundState()
    -- We should update the traitor list, if we are not about to send it
    if rstate <= ROUND_PREP then
-      SendTraitorList()
+      SendTraitorList(GetTraitorFilter())
+      SendConfirmedTraitors(GetInnocentFilter())
    end
 
    -- Game has started, tell this guy where the round is at
    if rstate != ROUND_WAIT then
       SendRoundState(rstate, ply)
       SendRoundEnd(GAMEMODE.round_end, ply)
+      SendConfirmedTraitors(ply)
    end
 
    -- Handle spec bots
@@ -203,7 +205,10 @@ concommand.Add("ttt_spec_use", SpecUseKey)
 
 local function PlayerDisconnect(ply)
    -- Keep traitor entindices in sync on traitor clients
-   SendTraitorList()
+   SendTraitorList(GetTraitorFilter(false), nil)
+
+   -- Same for confirmed traitors on innocent clients
+   SendConfirmedTraitors(GetInnocentFilter(false))
 end
 hook.Add("PlayerDisconnected", "TTTPlayerDisconnect", PlayerDisconnect)
 
@@ -239,9 +244,8 @@ function IdentifyBody(ply, rag)
          deadply:SetNWBool("body_found", true)
 
          if traitor then
-            umsg.Start("traitor_body")
-            umsg.Short(deadply:EntIndex())
-            umsg.End()
+            -- update innocent's list of traitors
+            SendConfirmedTraitors(GetInnocentFilter(false))
          end
 
          SCORE:HandleBodyFound(ply, deadply)
@@ -585,11 +589,10 @@ hook.Add("KeyPress", "TTTSpecKeys", SpectatorKeys)
 
 local function SendTraitorVoiceState(speaker, state)
    -- send umsg to living traitors that this is traitor-only talk
-   local rf = RecipientFilter()
-   AddTraitorsToFilter(rf, true)
+   local rf = GetTraitorFilter(true)
    
    -- tiny umsg in the hope of it arriving asap
-   umsg.Start("tvo")
+   umsg.Start("tvo", rf)
    umsg.Short(speaker:EntIndex())
    umsg.Bool(state)
    umsg.End()
@@ -616,14 +619,15 @@ end
 hook.Add("KeyRelease", "TTTVoiceRelease", VoiceChatKeyRelease)
 
 function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
-   ply.was_headshot = (hitgroup == HITGROUP_HEAD)
-
    -- For unknown reasons, damage is doubled after we see it. Compensate for
    -- that here.
    dmginfo:SetDamage(dmginfo:GetBaseDamage() / 2)
 
    -- actual damage scaling
    if hitgroup == HITGROUP_HEAD then
+      -- headshot if it was dealt by a bullet
+      ply.was_headshot = dmginfo:IsBulletDamage()
+
       local wep = util.WeaponFromDamage(dmginfo)
       local cls = wep:GetClass()
       -- standard multiplier is three times the damage for headshots

@@ -141,7 +141,7 @@ function SWEP:DoAttack(pickup)
       local ent = trace.Entity
       local phys = trace.Entity:GetPhysicsObject()
 
-      if not ValidEntity(phys) or not phys:IsMoveable() then
+      if not ValidEntity(phys) or not phys:IsMoveable() or phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
          return
       end
 
@@ -249,7 +249,7 @@ function SWEP:Pickup()
 end
 
 local down = Vector(0, 0, -1)
-function SWEP:AllowDrop()
+function SWEP:AllowEntityDrop()
    local ply = self.Owner
    local ent = self.CarryHack
    if not ValidEntity(ply) or not ValidEntity(ent) then return false end
@@ -270,7 +270,7 @@ end
 function SWEP:Drop()
    if not self:CheckValidity() then return end
 
-   if not self:AllowDrop() then return end
+   if not self:AllowEntityDrop() then return end
 
    if SERVER then
       self.Constr:Remove()

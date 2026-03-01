@@ -80,10 +80,7 @@ function GameInit()
 
    math.randomseed(os.time())
 
---   SetRoundState(ROUND_WAIT)
    WaitForPlayers()
-
---   timer.Create("specfixer", 3, 0, FixSpectators)
 
    GameMsg("GAME HAS LOADED, WAITING FOR PLAYERS...")
 end
@@ -106,9 +103,7 @@ function SetRoundState(state)
    
    SCORE:RoundStateChange(state)
 
-   umsg.Start("round_state")
-   umsg.Char(state)
-   umsg.End()
+   SendRoundState(state)
 end
 
 function GetRoundState()
@@ -332,7 +327,7 @@ function BeginRound()
    SelectTraitors()
    GameMsg("THE TRAITORS HAVE BEEN SELECTED.")
    SendTraitorState()
-   SendTraitorList()
+   SendTraitorList(GetTraitorFilter(false))
 
    SCORE:HandleTraitorSelection() -- log traitors
 
