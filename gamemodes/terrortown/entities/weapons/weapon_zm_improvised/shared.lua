@@ -126,7 +126,7 @@ function SWEP:PrimaryAttack()
       edata:SetOrigin(tr_main.HitPos)
       edata:SetNormal(tr_main.Normal)
 
-      edata:SetSurfaceProp(tr_main.MatType)
+      --edata:SetSurfaceProp(tr_main.MatType)
       --edata:SetDamageType(DMG_CLUB)
       edata:SetEntity(hitEnt)
 

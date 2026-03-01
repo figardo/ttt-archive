@@ -139,6 +139,13 @@ local function CanFlashlight(ply, on)
 end
 hook.Add("PlayerSwitchFlashlight", "TTTFlashlight", CanFlashlight)
 
+local function PlayerSpray(ply)
+   if not ValidEntity(ply) or ply:Team() != TEAM_TERROR then
+      return true -- block
+   end
+end
+hook.Add("PlayerSpray", "TTTPlayerSpray", PlayerSpray)
+
 local function CanUse(ply, ent)
    return ply:Team() == TEAM_TERROR
 end

@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "200909"
+GM.Version = "220909"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -59,8 +59,9 @@ end
 
 -- Kill footsteps on player and client
 function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
-   if ValidEntity(ply) and ply:Crouching() then
+   if ValidEntity(ply) and (ply:Crouching() or ply:KeyDown(IN_WALK)) then
       -- do not play anything, just prevent normal sounds from playing
       return true
    end
 end
+

@@ -58,8 +58,10 @@ function SWEP:reset()
    if ValidEntity(self.EntHolding) then
       self.EntHolding:SetOwner(nil)
 
-      if ValidEntity(self.EntHolding:GetPhysicsObject()) then
-         self.EntHolding:GetPhysicsObject():ClearGameFlag(FVPHYSICS_PLAYER_HELD)
+      local phys = self.EntHolding:GetPhysicsObject()
+      if ValidEntity(phys) then
+         phys:ClearGameFlag(FVPHYSICS_PLAYER_HELD)
+         phys:EnableCollisions(true)
       end
    end
 
@@ -130,7 +132,9 @@ function SWEP:DoAttack(pickup)
       return
    end
 
-   local trace = self.Owner:GetEyeTrace()
+   local ply = self.Owner
+
+   local trace = ply:GetEyeTrace()
    if ValidEntity(trace.Entity) then
       local ent = trace.Entity
       local phys = trace.Entity:GetPhysicsObject()
@@ -140,9 +144,9 @@ function SWEP:DoAttack(pickup)
       end
 
       if pickup then
-         if (self.Owner:EyePos() - trace.HitPos):Length() < 100 then
+         if (ply:EyePos() - trace.HitPos):Length() < 100 then
 
-            if phys:GetMass() < 45 and trace.Entity:GetClass() != "prop_ragdoll" then
+            if phys:GetMass() < 45 and trace.Entity:GetClass() != "prop_ragdoll" and ply:GetGroundEntity() != trace.Entity then
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                
@@ -171,8 +175,7 @@ function SWEP:DoAttack(pickup)
             end
          end
       else
-         local trace = self.Owner:GetEyeTrace()
-         if ValidEntity(trace.Entity) and (self.Owner:EyePos() - trace.HitPos):Length() < 100 then
+         if (ply:EyePos() - trace.HitPos):Length() < 100 then
             local phys = trace.Entity:GetPhysicsObject()
             if ValidEntity(phys) then
                if ValidEntity(phys) then
@@ -213,6 +216,7 @@ function SWEP:Pickup()
          self.CarryHack:SetHealth(999)
          self.CarryHack:SetOwner(ply)
          self.CarryHack:SetCollisionGroup(COLLISION_GROUP_NONE)
+         self.CarryHack:SetSolid(SOLID_NONE)
          self.CarryHack:SetNoDraw(true)
          --         self.CarryHack:SetParent(ply)
          --            self.CarryHack.Carried = self.EntHolding
@@ -231,9 +235,11 @@ function SWEP:Pickup()
          end
 
          entphys:AddGameFlag(FVPHYSICS_PLAYER_HELD)
-
          local bone = math.Clamp(trace.PhysicsBone, 0, 1)
          self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
+
+         --entphys:EnableCollisions(false)
+         --timer.Simple(0, entphys.EnableCollisions, entphys, true)
       end
       --      end
    end
