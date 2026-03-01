@@ -489,6 +489,12 @@ local bodyfound = CreateConVar("ttt_announce_body_found", "1")
 function IdentifyBody(ply, rag)
    if not ply:IsTerror() then return end
 
+   -- simplified case for those who die and get found during prep
+   if GetRoundState() == ROUND_PREP then
+      rag:SetNWBool("found", true)
+      return
+   end
+
    local finder = ply:Nick()
    local nick = rag:GetNWString("nick", "")
    local traitor = (rag.was_role == ROLE_TRAITOR)

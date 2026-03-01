@@ -70,6 +70,10 @@ function SWEP:SecondaryAttack()
       return
    end
 
+   -- Disallow initiating teleports during post, as it will occur across the
+   -- restart and allow the user an advantage during prep
+   if GetRoundState() == ROUND_POST then return end
+
    if SERVER then
       self:TeleportRecall()
    else
