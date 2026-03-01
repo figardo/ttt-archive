@@ -4,6 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
+GM.Version = "070909b"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -50,7 +51,6 @@ team.SetSpawnPoint(TEAM_SPEC, "info_player_deathmatch")
 
 -- Everyone's model
 ttt_playermodel = Model("models/player/phoenix.mdl")
-
 
 -- Server and client both need this for scoring event logs
 

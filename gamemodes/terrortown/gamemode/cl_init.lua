@@ -15,6 +15,7 @@ hud_round_end = -1
 
 cl_traitor_ids = {}
 
+include("cl_help.lua")
 include("cl_hud.lua")
 include("cl_msgstack.lua")
 include("cl_hudpickup.lua")

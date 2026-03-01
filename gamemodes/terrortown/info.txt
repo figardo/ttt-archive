@@ -1,8 +1,8 @@
 "Gamemode"
 {
         "name"  "Trouble in Terrorist Town"
-        "version "070909"
-        "up_date "07-09-2009"
+        "version "See GAMEMODE.Version"
+        "up_date "2009"
         "author_name" "theGreenBunny"
         "author_email" "thegreenbunny@gmail.com"
         "author_url" "zombiemaster.org"
@@ -13,7 +13,7 @@
 
         "mappattern"
         {
-			"1" "^zm_"
+			"0" "^zm_"
         }
 		
 		"GCFRequires"

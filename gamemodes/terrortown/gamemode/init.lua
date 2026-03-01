@@ -1,4 +1,4 @@
-
+---- TTT
 
 AddCSLuaFile("cl_init.lua")
 AddCSLuaFile("shared.lua")
@@ -10,6 +10,9 @@ AddCSLuaFile("cl_wepswitch.lua")
 AddCSLuaFile("cl_awards.lua")
 AddCSLuaFile("cl_scoring.lua")
 AddCSLuaFile("cl_popups.lua")
+AddCSLuaFile("cl_help.lua")
+
+resource.AddFile("gamemodes/terrortown/help/index.html")
 
 include("shared.lua")
 include("traitor_state.lua")
@@ -36,9 +39,11 @@ local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
 --local ttt_dbgdumpwin = CreateConVar("ttt_debug_show_win_checks", "0")
 
 
+
 ---- Round mechanics
 function GameInit()
    Msg("TTT init...\n")
+   ShowVersion()
 
 --   GAMEMODE.traitors = nil
    GAMEMODE.round_start = -1
@@ -250,6 +255,8 @@ function BeginRound()
       return
    end
 
+   AnnounceVersion()
+
    -- Init round values
    GAMEMODE.round_start = CurTime()
    SetRoundEnd(CurTime() + (GetConVar("ttt_roundtime_minutes"):GetInt() * 60))
@@ -399,4 +406,23 @@ end
 concommand.Add("ttt_roundrestart", ForceRoundRestart)
 
 
+function ShowVersion(ply)
+   local text = "This is TTT version " .. GAMEMODE.Version .. "\n"
+   if ValidEntity(ply) then
+      ply:PrintMessage(HUD_PRINTNOTIFY, text)
+   else
+      Msg(text)
+   end
+end
+concommand.Add("ttt_version", ShowVersion)
 
+function AnnounceVersion()
+   local text = "You are playing " .. GAMEMODE.Name .. ", version " .. GAMEMODE.Version .. "\n"
+
+   -- announce to players
+   for k, ply in pairs(player.GetAll()) do
+      if ValidEntity(ply) then
+         ply:PrintMessage(HUD_PRINTTALK, text)
+      end
+   end
+end

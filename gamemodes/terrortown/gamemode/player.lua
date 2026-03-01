@@ -127,9 +127,9 @@ hook.Add("CanPlayerSuicide", "TTTCanSuicide", CanSuicide)
 
 local function CanFlashlight(ply, on)
    if ply:Team() == TEAM_TERROR then
-      return on
+      return true
    else
-      return not on
+      return false
    end
 end
 hook.Add("PlayerSwitchFlashlight", "TTTFlashlight", CanFlashlight)
@@ -275,3 +275,10 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
 --   Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")
 end
 hook.Add("EntityTakeDamage", "TTTDamage", TakeDamage)
+
+local function ShowHelp(ply)
+   if ValidEntity(ply) then
+      ply:ConCommand("ttt_helpscreen")
+   end
+end
+hook.Add("ShowHelp", "TTTHelp", ShowHelp)
