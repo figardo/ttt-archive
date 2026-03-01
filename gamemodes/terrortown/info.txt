@@ -1,7 +1,7 @@
 "Gamemode"
 {
         "name"  "Trouble in Terrorist Town"
-        "version "030909"
+        "version "030909b"
         "up_date "03-09-2009"
         "author_name" "theGreenBunny"
         "author_email" "thegreenbunny@gmail.com"

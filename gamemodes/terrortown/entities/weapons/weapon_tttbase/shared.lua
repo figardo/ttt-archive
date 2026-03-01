@@ -99,6 +99,10 @@ end
 function SWEP:Initialize()
 	if CLIENT and self.Weapon:Clip1() == -1 then
 		self.Weapon:SetClip1(self.Primary.DefaultClip)
+	elseif SERVER then
+	    self:SetWeaponHoldType( self.HoldType )
 	end
+	
+	self.Weapon:SetNetworkedBool( "Ironsights", false )
 end
 

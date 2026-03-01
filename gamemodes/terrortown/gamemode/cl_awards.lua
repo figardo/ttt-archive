@@ -289,10 +289,10 @@ local function CrowbarUser(events, scores, players, traitors)
       award.title = "Opens Doors, Opens Heads"
       award.text = "humiliated someone with the crowbar."
    elseif kills > 1 and kills < 4 then
-      award.text = "Thunk Thunk Thunk"
-      award.title = "has a mean swing with the crowbar, as several victims found out."
+      award.title = "Thunk Thunk Thunk"
+      award.text = "has a mean swing with the crowbar, as several victims found out."
    elseif kills >= 4 then
-      award.text = "Freeman"
+      award.title = "Freeman"
       award.text = "covered his crowbar in the brains of no less than " .. kills .. " people."
    end
 
@@ -312,10 +312,10 @@ local function PistolUser(events, scores, players, traitors)
       award.title = "Pew Pew"
       award.text = "killed a guy with a pistol. Yes, that deserves an award."
    elseif kills > 1 and kills < 4 then
-      award.text = "Persistent Little Bugger"
-      award.title = "scored multiple kills using the pistol. Then he went on to hug someone to death."
+      award.title = "Persistent Little Bugger"
+      award.text = "scored multiple kills using the pistol. Then he went on to hug someone to death."
    elseif kills >= 4 then
-      award.text = "Small Caliber Slaughter"
+      award.title = "Small Caliber Slaughter"
       award.text = "killed a small army with the pistol. Presumably installed a tiny shotgun inside the barrel."
    end
 
@@ -335,10 +335,10 @@ local function ShotgunUser(events, scores, players, traitors)
       award.title = "Kaboom"
       award.text = "blew someone to pieces with the shotgun. Applause."
    elseif kills > 1 and kills < 4 then
-      award.text = "Easy Mode"
-      award.title = "applies the pellets where they hurt, murdering several targets."
+      award.title = "Easy Mode"
+      award.text = "applies the pellets where they hurt, murdering several targets."
    elseif kills >= 4 then
-      award.text = "A Thousand Little Pellets"
+      award.title = "A Thousand Little Pellets"
       award.text = "didn't really like his buckshot, so he gave it all away. Recipients did not live to enjoy it."
    end
 
@@ -358,10 +358,10 @@ local function CarbineUser(events, scores, players, traitors)
       award.title = "Wasn't This An Automatic?"
       award.text = "killed one guy with the carbine, then got bored."
    elseif kills > 1 and kills < 4 then
-      award.text = "Point and Click"
-      award.title = "shows all you need for some kills is a carbine and some high caliber ammo."
+      award.title = "Point and Click"
+      award.text = "shows all you need for some kills is a carbine and some high caliber ammo."
    elseif kills >= 4 then
-      award.text = "I Can See Your Head From Here"
+      award.title = "I Can See Your Head From Here"
       award.text = "knows his carbine. Now other people know his carbine too."
    end
 

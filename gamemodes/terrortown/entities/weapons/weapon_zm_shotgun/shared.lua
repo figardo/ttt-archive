@@ -3,7 +3,7 @@ if ( SERVER ) then
 
    AddCSLuaFile( "shared.lua" )
    
-   SWEP.HoldType			= "ar2"
+   SWEP.HoldType			= "shotgun"
    
 end
 

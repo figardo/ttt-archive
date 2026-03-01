@@ -100,3 +100,37 @@ concommand.Add("ttt_force_traitor", force_traitor)
 concommand.Add("ttt_am_i_traitor", am_i_traitor)
 
 concommand.Add("ttt_spectate", force_spectate)
+
+-- Debug
+function windebug()
+   local win = CheckForWin()
+   if win == WIN_NONE then
+      print("windebug: TTT thinks no one should win right now")
+   elseif win == WIN_TRAITOR then
+      print("windebug: TTT thinks traitors have won")
+   elseif win == WIN_INNOCENT then
+      print("windebug: TTT thinks innocent have won")
+   end
+
+   if GetConVar("ttt_debug_preventwin"):GetBool() then
+      print("windebug: the ttt_debug_preventwin cvar is turned on, preventing a win")
+   end
+
+   for k,v in pairs(player.GetAll()) do
+      if v:Alive() then
+         if v.is_traitor then
+            print("windebug: a traitor is alive:", v:Nick())
+         else
+            print("windebug: an innocent is alive:", v:Nick())
+            innocent_alive = true
+         end
+      end
+
+      if traitor_alive and innocent_alive then
+         print("windebug: both teams have a living player")
+      end
+   end
+end
+
+concommand.Add("ttt_debug_wincondition", windebug)
+

@@ -21,14 +21,14 @@ include("scoring.lua")
 CreateConVar("ttt_roundtime_minutes", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-CreateConVar("ttt_latejoin_seconds", "60", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+CreateConVar("ttt_latejoin_seconds", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_traitor_pct", "0.3", FCVAR_ARCHIVE)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
-CreateConVar("ttt_ammo_removed_pct", "0.25", FCVAR_ARCHIVE)
-CreateConVar("ttt_weapon_removed_pct", "0.25", FCVAR_ARCHIVE)
+CreateConVar("ttt_ammo_removed_pct", "0.0", FCVAR_ARCHIVE)
+CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
 
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0", FCVAR_ARCHIVE)
 
@@ -63,6 +63,18 @@ function EnoughPlayers()
    return #player.GetAll() >= ttt_minply:GetInt()
 end
 
+-- When a player initially spawns after mapload, everything is a bit strange
+-- just making him spectator for some reason does not work right. Therefore,
+-- we regularly check for these broken spectators while we wait for players
+-- and immediately fix them.
+local function FixSpectators()
+   for k, ply in pairs(player.GetAll()) do
+      if ply:Team() == TEAM_SPEC and ply:GetMoveType() != MOVETYPE_NOCLIP then
+         ply:Spectate(OBS_MODE_ROAMING)
+      end
+   end
+end
+
 next_check = 0
 function Think()
    local rstate = GetRoundState()
@@ -72,6 +84,7 @@ function Think()
             timer.Create("wait2prep", 1, 1, PrepareRound)
             next_check = CurTime() + 5 -- avoid multiple prepround calls
          else
+            FixSpectators()
             next_check = CurTime() + 1
          end
       end
@@ -297,7 +310,8 @@ function SelectTraitors()
 end
 
 function ForceRoundRestart(ply, command, args)
-   if ply:IsAdmin() or ply:IsSuperAdmin() or server_settings.Bool("sv_cheats", 0) then
+   -- ply is nil on dedicated server console
+   if ply == nil or ply:IsAdmin() or ply:IsSuperAdmin() or server_settings.Bool("sv_cheats", 0) then
       GameMsg("THE ROUND HAS BEEN FORCED TO RESTART BY WAY OF THE CONSOLE.")
 
       StopRoundTimers()
@@ -362,6 +376,11 @@ local function PlayerSpawn(ply)
       ply:StripWeapons()
       ply:Spectate(OBS_MODE_ROAMING)
       return
+   end
+
+   -- latejoiner, send him some info
+   if GetRoundState() == ROUND_ACTIVE then
+      -- TODO: send update with round info
    end
 
 --   ply:UnSpectate() -- happens in gmod's playerspawn
