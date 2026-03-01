@@ -40,11 +40,6 @@ local function CopyDmg(dmg)
 
    if wep then
       d.g = WepToEnum(wep)
-
-      -- override for melee damage
-      if wep:GetClass() == "weapon_zm_improvised" then
-         d.t = DMG_CLUB
-      end
    else
       d.g = -1
    end

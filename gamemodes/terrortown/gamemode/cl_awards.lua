@@ -450,6 +450,53 @@ local function SilencedPistolUser(events, scores, players, traitors)
    return award
 end
 
+local function KnifeUser(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_KNIFE)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick, priority=most.kills}
+   local kills = most.kills
+   if kills == 1 then
+      award.title = "Knife Knowing You"
+      award.text = "stabbed someone in the face over the internet."
+   elseif kills > 1 and kills < 4 then
+      award.title = "Such A Knife Man"
+      award.text = "found ".. kills .. " knives lying around, and made use of them."
+   elseif kills >= 4 then
+      award.title = "World's Knifest Man"
+      award.text = "killed ".. kills .." people with a knife. Don't ask me how."
+   else
+      return nil
+   end
+
+   return award
+end
+
+local function FlareUser(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_FLARE)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick, priority=most.kills}
+   local kills = most.kills
+   if kills > 1 and kills < 4 then
+      award.title = "To The Rescue"
+      award.text = "used his flares to signal for ".. kills .. " deaths."
+   elseif kills >= 4 then
+      award.title = "Flare Indicates Fire"
+      award.text = "taught ".. kills .." men about the danger of wearing flammable clothing."
+   else
+      return nil
+   end
+
+   return award
+end
+
 local function TeamKiller(events, scores, players, traitors)
    local num_traitors = table.Count(traitors)
    local num_inno = table.Count(players) - num_traitors
@@ -559,4 +606,4 @@ local function TestAward(events, scores, players)
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser }

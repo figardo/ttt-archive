@@ -124,10 +124,9 @@ function CleanUpMap()
    -- Ragdolls sometimes stay around
    for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
       if ValidEntity(ent) and ent:GetNWString("nick", "") != "" then
-         -- Hopefully we can just kill them on the client, if this does not work
-         -- an option is to nodraw them and wait for them to go away by
-         -- themselves. Such leftovers never seem to last more than one round.
-         ent:Remove()
+         ent:SetNoDraw(true)
+         ent:SetSolid(SOLID_NONE)
+         ent:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
       end
    end
 end

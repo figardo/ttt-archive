@@ -379,7 +379,7 @@ local function DmgToText(d)
    elseif util.HasDamageBit(d, DMG_DROWN) then
       return "he drowned"
    elseif util.HasDamageBit(d, DMG_SLASH) then
-      return "he was cut with a knife"
+      return "he was stabbed"
 --   elseif util.HasDamageBit(d, DMG_SHOCK) then
 --      return "he was electrocuted"
 --   elseif util.HasDamageBit(d, DMG_VEHICLE) then

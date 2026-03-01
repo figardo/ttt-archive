@@ -49,10 +49,20 @@ function IgniteTarget(att, path, dmginfo)
 
       local dur = ent:IsPlayer() and 5 or 10
 
-      ent:Ignite(dur, 128)
+      ent:Ignite(dur, 100)
+
+      if ent:IsPlayer() then
+         ent.ignite_info = {att=dmginfo:GetAttacker(), infl=dmginfo:GetInflictor()}
+
+         timer.Simple(dur + 0.1, function()
+                                    if ValidEntity(ent) then
+                                       ent.ignite_info = nil
+                                    end
+                                 end)
+      end
 
       if ent:GetClass() == "prop_ragdoll" then
-         ent:Fire("kill", nil, 5)
+         SafeRemoveEntityDelayed(ent, 5)
       end
    end
 end

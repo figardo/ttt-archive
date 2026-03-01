@@ -54,8 +54,12 @@ function CLSCORE:TextForEvent(e)
          return string.format("%s was exploded by %s", e.vic.ni, e.att.ni)
       elseif util.HasDamageBit(dmg.t, DMG_BURN) then
          return string.format("%s was fried by %s", e.vic.ni, e.att.ni)
+      elseif util.HasDamageBit(dmg.t, DMG_DIRECT) then
+         return string.format("%s was slowly burned by %s", e.vic.ni, e.att.ni)
       elseif util.HasDamageBit(dmg.t, DMG_CLUB) then
          return string.format("%s was beaten up by %s", e.vic.ni, e.att.ni)
+      elseif util.HasDamageBit(dmg.t, DMG_SLASH) then
+         return string.format("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
       else
          return string.format("%s killed %s", e.att.ni, e.vic.ni)
       end

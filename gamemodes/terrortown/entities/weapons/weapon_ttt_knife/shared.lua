@@ -43,10 +43,10 @@ SWEP.IsEquipment = true
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
-   local spos = self.Owner:GetShootPos() - Vector(0,0, 5)
-   local sdest = spos + (self.Owner:GetAimVector() * 45)
+   self.Owner:LagCompensation(true)
 
-   local hull = Vector() * 8
+   local spos = self.Owner:GetShootPos() - Vector(0,0, 5)
+   local sdest = spos + (self.Owner:GetAimVector() * 55)
 
    local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
 
@@ -66,7 +66,7 @@ function SWEP:PrimaryAttack()
       if hitEnt:IsPlayer() or hitEnt:GetClass() == "prop_ragdoll" then
          util.Effect("BloodImpact", edata)
 
-         self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=0})
+         --self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=0})
       end
    else
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
@@ -134,6 +134,8 @@ function SWEP:PrimaryAttack()
          self:Remove()      
       end
    end
+
+   self.Owner:LagCompensation(false)
 end
 
 function SWEP:SecondaryAttack()

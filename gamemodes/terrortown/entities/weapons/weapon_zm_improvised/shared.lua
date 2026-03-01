@@ -108,6 +108,8 @@ end
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
+   self.Owner:LagCompensation(true)
+
    local spos = self.Owner:GetShootPos()
    local sdest = spos + (self.Owner:GetAimVector() * 60)
 
@@ -192,6 +194,8 @@ function SWEP:PrimaryAttack()
          end
       end
    end
+
+   self.Owner:LagCompensation(false)
 end
 
 function SWEP:SecondaryAttack()

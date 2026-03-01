@@ -397,6 +397,8 @@ function GM:PlayerDeath( victim, infl, attacker)
 
    victim:Flashlight(false)
 
+   victim:Extinguish()
+
    -- Generic message
    if GetConVar("ttt_announce_deaths"):GetBool() then
       if victim:GetTraitor() then
@@ -626,6 +628,15 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
          end
       end
 
+      if ent.ignite_info and util.HasDamageBit(dmginfo:GetDamageType(), DMG_DIRECT) then
+         local datt = dmginfo:GetAttacker()
+         if not ValidEntity(datt) or not datt:IsPlayer() then
+            if ValidEntity(ent.ignite_info.att) and ValidEntity(ent.ignite_info.infl)then
+               dmginfo:SetAttacker(ent.ignite_info.att)
+               dmginfo:SetInflictor(ent.ignite_info.infl)
+            end
+         end
+      end
    end
 
    --Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")
