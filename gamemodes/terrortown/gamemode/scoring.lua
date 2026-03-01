@@ -129,7 +129,7 @@ function SCORE:ApplyEventLogScores()
    for id, s in pairs(ScoreEventLog(self.Events, scores)) do
       ply = player.GetByUniqueID(id)
       if ply then
-         ply:AddFrags(KillsToPoints(s))
+         ply:AddFrags(KillsToPoints(s, ply.is_traitor))
       end
    end
 end

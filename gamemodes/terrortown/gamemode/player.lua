@@ -126,16 +126,15 @@ end
 hook.Add("CanPlayerSuicide", "TTTCanSuicide", CanSuicide)
 
 local function CanFlashlight(ply, on)
-   if ply:Team() == TEAM_TERROR then
-      return true
-   else
-      return false
-   end
+   if not ValidEntity(ply) then return false end
+
+   -- always allow turning off
+   return (on == false) or (ply:Team() == TEAM_TERROR)
 end
 hook.Add("PlayerSwitchFlashlight", "TTTFlashlight", CanFlashlight)
 
 local function CanUse(ply, ent)
-   return ply:Team() != TEAM_SPEC      
+   return ply:Team() == TEAM_TERROR
 end
 hook.Add("PlayerUse", "TTTPlayerUse", CanUse)
 
@@ -202,6 +201,8 @@ function GM:PlayerDeath( victim, infl, attacker)
 --   victim:Spectate(OBS_MODE_NOCLIP)
    victim:Spectate(OBS_MODE_CHASE)
    victim:SpectateEntity(victim:GetRagdollEntity())
+
+   victim:Flashlight(false)
 
    -- Generic message
    if GetConVar("ttt_announce_deaths"):GetBool() then

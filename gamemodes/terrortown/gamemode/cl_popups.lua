@@ -11,15 +11,16 @@ local function GetTraitorText()
       text = text .. "But take care, or your treason may be discovered...\n\n"
       text = text .. "These are your comrades:\n"
       
-      for k, i in pairs(cl_traitor_ids) do
-         local ply = player.GetByID(cl_traitor_ids[i])
-         if ValidEntity(ply) and ply != LocalPlayer() then
+      -- somehow, doing GetByID here did not always return a proper player
+      -- probably something related to Lua tables being SHIT
+      for k, ply in pairs(player.GetAll()) do
+         local pidx = ply:EntIndex()
+         if ply != LocalPlayer() and table.HasValue(cl_traitor_ids, pidx) then
             local nick = ply:Nick()
             local nw = string.len(nick)
 
---            local spacing = math.Round((w - nw) / 2) + 10
             local spacing = 42
-
+            
             text = text .. string.rep(" ", spacing) .. nick  .. "\n"
          end
       end
@@ -43,6 +44,9 @@ end
 function RoundStartPopup()
    -- based on Derma_Message
 
+   -- TODO: if traitor list is not in yet and we are
+   -- traitor, then retry every second for a few times until it is?
+
    if not LocalPlayer() then return end
 
    local Window = vgui.Create( "DFrame" )
@@ -51,6 +55,7 @@ function RoundStartPopup()
    Window:ShowCloseButton( false )
    Window:SetBackgroundBlur( false )
    Window:SetDrawOnTop( true )
+   Window:SetMouseInputEnabled(false)
    
    local InnerPanel = vgui.Create( "DPanel", Window )
    InnerPanel:SetPaintBackground(false)
@@ -72,40 +77,23 @@ function RoundStartPopup()
    Text:SetContentAlignment( 5 )
 --   Text:SetTextColor( color_white )
      
-
-   local ButtonPanel = vgui.Create( "DPanel", Window )
-   ButtonPanel:SetTall( 30 )
-   
-   local Button = vgui.Create( "DButton", ButtonPanel )
-   Button:SetText( "OK" )
-   Button:SizeToContents()
-   Button:SetTall( 20 )
-   Button:SetWide( Button:GetWide() + 50 )
-   Button:SetPos( 5, 5 )
-   Button.DoClick = function() 
-                       Window:Close() 
-                       gui.EnableScreenClicker(false)
-                    end
-   
-   ButtonPanel:SetWide( Button:GetWide() + 10 )
-   
    local w, h = Text:GetSize()
    
-   Window:SetSize( w + 50, h + 25 + 45 + 10 )
+   Window:SetSize( w + 50, h + 50 )
    Window:Center()
    
-   InnerPanel:StretchToParent( 5, 25, 5, 45 )
+   InnerPanel:StretchToParent( 5, 25, 5, 5 )
    bg:StretchToParent(0,0,0,0)
    
    Text:StretchToParent( 5, 5, 5, 5 )	
    
-   ButtonPanel:CenterHorizontal()
-   ButtonPanel:AlignBottom( 8 )
-   
-   Window:MakePopup()
-   Window:DoModal()
+--   Window:MakePopup()
 
-   gui.EnableScreenClicker(true)
+   Window:AlignBottom( 10 )
+
+--   gui.EnableScreenClicker(false)
+
+   timer.Simple(15, function() Window:Close() end)
 end
 
 concommand.Add("ttt_cl_startpopup", RoundStartPopup)

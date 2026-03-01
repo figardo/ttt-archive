@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "070909b"
+GM.Version = "090909"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -66,6 +66,11 @@ function ScoreEvent(e, scores)
 
    local aid = e.att.uid
    local vid = e.vic.uid
+
+   -- make sure a score table exists for this person
+   -- he might have disconnected by now
+   if scores[vid] == nil then scores[vid] = ScoreInit() end
+   if scores[aid] == nil then scores[aid] = ScoreInit() end
 
    scores[vid].deaths = scores[vid].deaths + 1
 

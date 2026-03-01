@@ -11,8 +11,7 @@ AddCSLuaFile("cl_awards.lua")
 AddCSLuaFile("cl_scoring.lua")
 AddCSLuaFile("cl_popups.lua")
 AddCSLuaFile("cl_help.lua")
-
-resource.AddFile("gamemodes/terrortown/help/index.html")
+AddCSLuaFile("cl_help_text.lua")
 
 include("shared.lua")
 include("traitor_state.lua")
@@ -376,6 +375,8 @@ function SelectTraitors()
    while ts < traitor_count do
       -- select random index in choices table
       local pick = math.random(1, ply_count - ts)
+
+      print(pick)
 
       -- make this guy traitor if he was not a traitor last time, or if he makes
       -- a roll

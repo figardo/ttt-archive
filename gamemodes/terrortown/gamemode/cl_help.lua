@@ -1,5 +1,7 @@
 ---- Help screen
 
+include("cl_help_text.lua")
+
 HELPSCRN = {}
 
 function HELPSCRN:Show()
@@ -29,7 +31,7 @@ function HELPSCRN:Show()
    local html = vgui.Create("HTML", dframe)
    html:SetPos(margin, margin + 10)
    html:SetSize(w - margin*2, h - margin*2 - 10 - bh)
-   html:SetHTML(file.Read("../gamemodes/terrortown/help/index.html"))
+   html:SetHTML(HELPTEXT)
 
    dframe:MakePopup()
 end
