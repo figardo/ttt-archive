@@ -418,8 +418,6 @@ local function TeamKiller(events, scores, players, traitors)
    local num_traitors = table.Count(traitors)
    local num_inno = table.Count(players) - num_traitors
 
-   print(num_traitors, num_inno)
-
    -- find biggest tker
    local tker = nil
    local pct = 0

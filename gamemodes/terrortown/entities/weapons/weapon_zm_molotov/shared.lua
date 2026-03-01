@@ -215,7 +215,7 @@ function SWEP:Initialize()
 end
 
 function SWEP:OnRemove()
-   if CLIENT then
+   if CLIENT and self.Owner == LocalPlayer() then
       RunConsoleCommand("lastinv")
    end
 end

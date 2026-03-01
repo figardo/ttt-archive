@@ -407,8 +407,6 @@ function SelectTraitors()
       -- select random index in choices table
       local pick = math.random(1, ply_count - ts)
 
-      print(pick)
-
       -- make this guy traitor if he was not a traitor last time, or if he makes
       -- a roll
       choices[pick].is_traitor = (not table.HasValue(prev_traitors, pick) or

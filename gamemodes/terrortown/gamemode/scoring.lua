@@ -84,7 +84,7 @@ function SCORE:HandleKill( victim, attacker, dmginfo )
    end
 
    if victim:IsValid() and victim:IsPlayer() then
-      Msg("Kill headshot val: " .. tostring(victim.was_headshot) .. "\n")
+--      Msg("Kill headshot val: " .. tostring(victim.was_headshot) .. "\n")
       e.dmg.h = victim.was_headshot
    end
 
