@@ -2,7 +2,7 @@ versioninfo
 {
 	"editorversion" "400"
 	"editorbuild" "4715"
-	"mapversion" "10"
+	"mapversion" "11"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -20,7 +20,7 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "10"
+	"mapversion" "11"
 	"classname" "worldspawn"
 	"detailmaterial" "detail/detailsprites"
 	"detailvbsp" "detail.vbsp"
@@ -1281,6 +1281,7 @@ entity
 	"id" "147"
 	"classname" "ttt_random_weapon"
 	"angles" "75 180 -180"
+	"auto_ammo" "2"
 	"origin" "163 -2 -268"
 	editor
 	{
@@ -1351,8 +1352,8 @@ cameras
 	"activecamera" "0"
 	camera
 	{
-		"position" "[266.79 -144.686 -138.903]"
-		"look" "[264.781 -130.459 -150.136]"
+		"position" "[135.217 -53.123 -234.556]"
+		"look" "[139.727 -36.9286 -241.629]"
 	}
 }
 cordon

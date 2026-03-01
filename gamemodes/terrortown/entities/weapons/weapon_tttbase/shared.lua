@@ -203,6 +203,12 @@ function SWEP:PreDrop()
 end
 
 function SWEP:Equip(newowner)
+   if SERVER then
+      if self:IsOnFire() then
+         self:Extinguish()
+      end
+   end
+
    if SERVER and ValidEntity(newowner) and self.StoredAmmo > 0 and self.Primary.Ammo != "none" then
       local ammo = newowner:GetAmmoCount(self.Primary.Ammo)
       local given = math.min(self.StoredAmmo, self.Primary.ClipMax - ammo)

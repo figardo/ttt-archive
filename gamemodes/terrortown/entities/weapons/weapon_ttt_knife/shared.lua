@@ -47,14 +47,17 @@ function SWEP:PrimaryAttack()
    self.Owner:LagCompensation(true)
 
    local spos = self.Owner:GetShootPos() - Vector(0,0, 3)
-   local sdest = spos + (self.Owner:GetAimVector() * 60)
+   local sdest = spos + (self.Owner:GetAimVector() * 65)
 
-   local kmins = Vector() * -10
-   local kmaxs = Vector() * 10
+   local kmins = Vector(1,1,1) * -10
+   local kmaxs = Vector(1,1,1) * 10
 
    local tr = util.TraceHull({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL, mins=kmins, maxs=kmaxs})
 
---   local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
+   -- Hull might hit environment stuff that line does not hit
+   if not ValidEntity(tr.Entity) then
+      tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
+   end
 
    local hitEnt = tr.Entity
 

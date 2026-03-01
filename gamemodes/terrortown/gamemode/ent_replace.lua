@@ -399,6 +399,12 @@ function RemoveWeaponEntities()
    RemoveCrowbars()
 end
 
+function RemoveSpawnEntities()
+   for k, ent in pairs(GetSpawnEnts(false, true)) do
+      ent:Remove()
+   end
+end
+
 local function CreateImportedEnt(cls, pos, ang)
    if not cls or not pos or not ang then return false end
 
@@ -415,27 +421,84 @@ end
 function CanImportEntities(map)
    if not tostring(map) then return end
 
-   local fname = "ttt/maps/" .. map .. ".txt"
+   local fname = "../maps/" .. map .. "_ttt.txt"
 
    return file.Exists(fname)
 end
 
-function ImportEntities(map)
-   if not tostring(map) then return end
+function ImportSettings(map)
+   if not CanImportEntities(map) then return end
 
-   local fname = "ttt/maps/" .. map .. ".txt"
+   local fname = "../maps/" .. map .. "_ttt.txt"
+   local buf = file.Read(fname)
 
-   if not file.Exists(fname) then
-      MsgN("Custom weapon/ammo placement script not found at: " .. fname)
-      MsgN("Using default map entities.")
-      return false
+   local settings = {}
+
+   local lines = string.Explode("\n", buf)
+   for k, line in pairs(lines) do
+      if string.match(line, "^setting") then
+         local data = string.Explode("\t", line)
+
+         local fail = true
+
+         if #data == 2 then 
+            local raw = string.Explode(" ", data[2])
+            local key = raw[1]
+            local val = tonumber(raw[2])
+
+            if key and val then
+               settings[key] = val
+
+               fail = false
+            end
+         end
+
+         if fail then
+            ErrorNoHalt("Invalid line " .. k .. " in " .. fname .. "\n")
+         end
+      end
    end
+
+   return settings
+end
+
+function ProcessImportScript(map)
+   MsgN("Weapon/ammo placement script found, attempting import...")
+
+   MsgN("Reading settings from script...")
+   local settings = ImportSettings(map)
+
+   if tobool(settings.replacespawns) then
+      MsgN("Removing existing player spawns")
+      RemoveSpawnEntities()
+   end
+
+   MsgN("Removing existing weapons/ammo")
+   RemoveWeaponEntities()
+
+   MsgN("Importing entities...")
+   local result = ImportEntities(map)
+   if result then
+      MsgN("Weapon placement script import successful!")
+   else
+      ErrorNoHalt("Weapon placement script import failed!")
+   end
+end
+
+local classremap = {
+   ttt_playerspawn = "info_player_deathmatch"
+};
+
+function ImportEntities(map)
+   if not CanImportEntities(map) then return end
+
+   local fname = "../maps/" .. map .. "_ttt.txt"
 
    local buf = file.Read(fname)
    local lines = string.Explode("\n", buf)
    local num = 0
    for k, line in ipairs(lines) do
-      if not string.match(line, "^#") and line != "" then
+      if not string.match(line, "^#") and not string.match(line, "^setting") and line != "" then
          local data = string.Explode("\t", line)
 
          local fail = true -- pessimism
@@ -451,6 +514,9 @@ function ImportEntities(map)
             local angraw = string.Explode(" ", data[3])
             ang = Angle(tonumber(angraw[1]), tonumber(angraw[2]), tonumber(angraw[3]))
 
+            -- Some dummy ents remap to different, real entity names
+            cls = classremap[cls] or cls
+
             fail = not CreateImportedEnt(cls, pos, ang)
          end
 
@@ -462,7 +528,7 @@ function ImportEntities(map)
       end
    end
    
-   MsgN("Spawned " .. num .. " weapon/ammo ents found in script.")
+   MsgN("Spawned " .. num .. " entity found in script.")
 
    return true
 end

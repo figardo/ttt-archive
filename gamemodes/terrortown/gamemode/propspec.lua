@@ -26,7 +26,9 @@ local function IsBlacklistedClass(cls)
       string.match(cls, "ttt_*") or
       string.match(cls, "weapon_*") or
       string.match(cls, "item_*") or
-      string.match(cls, "prop_vehicle*")
+      string.match(cls, "prop_vehicle*") or
+      string.match(cls, "prop_door*") or
+      string.match(cls, "func_button*")
 end
 
 function PropSpecTarget(ply, ent)
@@ -37,7 +39,7 @@ function PropSpecTarget(ply, ent)
 
    local phys = ent:GetPhysicsObject()
 
-   if ent:GetName() != "" then return end
+   if ent:GetName() != "" and not GAMEMODE.propspec_allow_named then return end
    if not ValidEntity(phys) or not phys:IsMoveable() then return end
 
    if IsBlacklistedClass(ent:GetClass()) then return end

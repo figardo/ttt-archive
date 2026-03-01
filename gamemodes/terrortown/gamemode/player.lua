@@ -104,8 +104,12 @@ function GM:IsSpawnpointSuitable(ply, spwn, force, rigged)
    if not ValidEntity(ply) or not ply:IsTerror() then return true end
    if not rigged and (not ValidEntity(spwn) or not spwn:IsInWorld()) then return false end
 
-   -- spwn is normally an ent, but we sometimes use a vector for jury rigged positions
+   -- spwn is normally an ent, but we sometimes use a vector for jury rigged
+   -- positions
    local pos = rigged and spwn or spwn:GetPos()
+
+   if not util.IsInWorld(pos) then return false end
+
    local blocking = ents.FindInBox(pos + Vector( -16, -16, 0 ), pos + Vector( 16, 16, 64 ))
 
    for k, p in pairs(blocking) do
@@ -126,7 +130,7 @@ local SpawnTypes = {"info_player_deathmatch", "info_player_combine",
 "info_player_axis", "info_player_allies", "gmod_player_start",
 "info_player_teamspawn"}
 
-local function GetSpawnEnts()
+function GetSpawnEnts(shuffled, force_all)
    local tbl = {}
    for k, classname in pairs(SpawnTypes) do
       for _, e in pairs(ents.FindByClass(classname)) do
@@ -139,7 +143,7 @@ local function GetSpawnEnts()
    -- Don't use info_player_start unless absolutely necessary, because eg. TF2
    -- uses it for observer starts that are in places where players cannot really
    -- spawn well. At all.
-   if #tbl == 0 then
+   if force_all or #tbl == 0 then
       for _, e in pairs(ents.FindByClass("info_player_start")) do
          if ValidEntity(e) then
             table.insert(tbl, e)
@@ -147,8 +151,9 @@ local function GetSpawnEnts()
       end      
    end
 
-   -- give it a good shuffling
-   util.ShuffleTable(tbl)
+   if shuffled then
+      util.ShuffleTable(tbl)
+   end
 
    return tbl
 end
@@ -178,7 +183,7 @@ end
 function GM:PlayerSelectSpawn(ply)
    if not IsTableOfEntitiesValid(self.SpawnPoints) then
       
-      self.SpawnPoints = GetSpawnEnts()
+      self.SpawnPoints = GetSpawnEnts(true, false)
 
       --MsgN("Re-acquired playerspawn entity list")
 

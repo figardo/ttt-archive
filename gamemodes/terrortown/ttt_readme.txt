@@ -1,10 +1,20 @@
 Trouble in Terrorist Town
-GMod 10 gamemode
+GMod 10 (Fretta) gamemode
 
 *** Description:
 Disaster strikes in the Terrorist team! These plucky bomb-planting fighters 
 have traitors in their midst who are looking to kill them all! But who are 
 the traitors... and who will come out of this alive?
+
+*** Fretta:
+
+TTT is Fretta-compatible, which in this case means players get the chance to
+vote in order to switch to a different Fretta gamemode.
+
+If you run a server with only TTT on it, you can disable the voting by putting:
+fretta_voting 0
+In your server.cfg file. This will pretty much make TTT act like a non-Fretta
+gamemode.
 
 *** Installation:
 Extract .zip contents into:
@@ -48,12 +58,12 @@ spread out and gather items.
 At [1], the traitors are picked, and newly connected players will spawn as
 spectator. After this point the game is on, you could say. It keeps going until
 at [2] a victory condition happens: either the traitors win, or the innocents
-win, or the timelimit is reached.  Then a moment of contemplation and review
-occurs in the form of the post- round phase.
+win, or the timelimit is reached. Then a moment of contemplation and review
+occurs in the form of the post-round phase.
 
 **** Round structure convars:
 
-ttt_roundtime_minutes (def. 15, or 10 if in Fretta mode):
+ttt_roundtime_minutes (def. 10):
 The time limit for each round, given in minutes.
 
 ttt_preptime_seconds (def. 30):
@@ -113,6 +123,10 @@ ttt_weapon_removed_pct (def. 0.0):
 Percentage of weapons that will NOT be spawned. Again, increase to reduce the
 weapons available to players. At zero it will have no effect.
 
+ttt_use_weapon_spawn_scripts (def. 1):
+Toggles whether weapon scripts will be used. These .txt files in the /maps/
+folder can be used to override or add weapon, ammo and player spawnpoints in a
+map. This is very useful for CS:S or HL2DM maps.
 
 **** Traitor equipment credits convars:
 

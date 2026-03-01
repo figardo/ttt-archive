@@ -3,7 +3,7 @@ ABOUT:
 This is a STOOL addon that lets you spawn dummy versions of TTT weapons and ammo
 entities, which you can then manipulate with the physgun to position them.
 Their positioning can then be exported through the STOOL to a .txt in
-"/garrysmod/data/ttt/maps/". The text file will be named like "mapname.txt".  If
+"/garrysmod/data/ttt/maps/". The text file will be named like "mapname_ttt.txt". If
 this .txt is put in the "/garrysmod/maps/" directory, then next time you load up
 the map in TTT, the weapons/ammo will be created exactly where you put it in
 Sandbox. Any existing weapon/ammo entities placed by the mapper will be removed.

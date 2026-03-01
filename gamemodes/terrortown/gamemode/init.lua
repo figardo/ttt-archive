@@ -99,19 +99,14 @@ function GM:Initialize()
       [OPEN_NOTOGGLE]= true
    };
 
+   -- More map config ent defaults
    GAMEMODE.force_plymodel = ""
+   GAMEMODE.propspec_allow_named = true
 
    GAMEMODE.MapWin = WIN_NONE
    GAMEMODE.AwardedCredits = false
 
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
-
-   if ttt_detective:GetBool() and not server_settings.Bool("sv_scriptenforcer", false) then
-      ErrorNoHalt("WARNING: ttt_detective_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
-   end
-
-   -- can't stick networked vars onto GAMEMODE, so use a "global", where global
-   -- means conveniently networked
    SetGlobalInt("ttt_rounds_played", 0)
 
    GAMEMODE.playermodel = GetRandomPlayerModel()
@@ -121,6 +116,10 @@ function GM:Initialize()
    WaitForPlayers()
 
    GameMsg("GAME HAS LOADED, WAITING FOR PLAYERS...")
+
+   if ttt_detective:GetBool() and not server_settings.Bool("sv_scriptenforcer", false) then
+      ErrorNoHalt("WARNING: ttt_detective_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
+   end
 end
 
 function SendRoundState(state, ply)
@@ -229,18 +228,7 @@ local function SpawnEntities()
    local import = CanImportEntities(game.GetMap())
 
    if import and GetConVar("ttt_use_weapon_spawn_scripts"):GetBool() then
-      MsgN("Weapon/ammo placement script found, attempting import...")
-
-      MsgN("Removing existing weapons/ammo")
-      RemoveWeaponEntities()
-
-      MsgN("Importing entities...")
-      local result = ImportEntities(game.GetMap())
-      if result then
-         MsgN("Weapon/ammo placement import successful!")
-      else
-         ErrorNoHalt("Weapon/ammo placement import failed!")
-      end
+      ProcessImportScript(game.GetMap())
    else
       -- Replace HL2DM/ZM ammo/weps with our own
       ReplaceEntities()
