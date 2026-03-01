@@ -225,6 +225,14 @@ function TipsHide()
    if tips_panel then
       tips_panel:SetVisible(false)
    end
+
+   if GAMEMODE.ForcedMouse then
+      -- currently the only use of unlocking the mouse is screwing around with
+      -- the hints, and it makes sense to lock the mouse again when closing the
+      -- tips
+      gui.EnableScreenClicker(false)
+      GAMEMODE.ForcedMouse = false
+   end
 end
 concommand.Add("ttt_tips_hide", TipsHide)
 

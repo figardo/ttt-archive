@@ -1,5 +1,6 @@
 Trouble in Terrorist Town
-GMod 10 (Fretta) gamemode
+Garry's Mod 10 (Fretta) gamemode
+http://ttt.badking.net/
 
 *** Description:
 Disaster strikes in the Terrorist team! These plucky bomb-planting fighters 
@@ -7,7 +8,6 @@ have traitors in their midst who are looking to kill them all! But who are
 the traitors... and who will come out of this alive?
 
 *** Fretta:
-
 TTT is Fretta-compatible, which in this case means players get the chance to
 vote in order to switch to a different Fretta gamemode.
 
@@ -23,8 +23,9 @@ Extract .zip contents into:
 Or for a dedicated server:
   X:\srcds\orangebox\garrysmod\
 
-So that you get a \garrysmod\gamemodes\terrortown\ directory, and several
-textures are placed under \garrysmod\materials\ (eg. \materials\VGUI\ttt\*).
+So that you get a \garrysmod\gamemodes\terrortown\ directory, and several files
+are placed elsewhere, such as a number of textures under \garrysmod\materials\
+(eg. \materials\VGUI\ttt\*).
 
 Only the server needs to manually install it. Clients will automatically
 receive the necessary files when they connect.
@@ -38,7 +39,7 @@ A common problem is strange issues with floating grenades, floating weapons, and
 instant reloading. These are all caused by the server not having CS:S content
 installed.
 
-Note that in order to run the game in "Detective mode" (ie. extra detective-
+Note that in order to run the game in "Sherlock mode" (ie. extra detective-
 like gameplay elements such as hiding who died until the body has been found)
 you should enable GMod's ScriptEnforcer functionality. Without it, cheating
 will be very easy.
@@ -64,6 +65,7 @@ spectator. After this point the game is on, you could say. It keeps going until
 at [2] a victory condition happens: either the traitors win, or the innocents
 win, or the timelimit is reached. Then a moment of contemplation and review
 occurs in the form of the post-round phase.
+
 
 **** Round structure convars:
 
@@ -94,7 +96,9 @@ convar in seconds, so setting it to 5 will mean waves are 5 seconds apart.
 Spawn waves are probably the best method for large servers.
 
 IMPORTANT: make sure your ttt_preptime_seconds is large enough to fit all waves
-in it. Odd behaviour can occur if that is not the case.
+in it. Odd behaviour can occur if that is not the case. This spawn method is not
+widely used and is therefore not as well tested as the standard method.
+
 
 **** Gameplay convars:
 
@@ -141,6 +145,7 @@ purposes, so it's a free for all.
 ttt_dyingshot (def. 0):
 Experimental. Enables a feature that causes a player who is using his ironsights
 and is killed (by a gun, and not a headshot) to fire an inaccurate dying shot.
+
 
 **** Karma convars:
 ttt_karma (def. 0):
@@ -211,12 +216,14 @@ Bonus karma for killing a traitor. Scaled by the traitordmg_ratio.
 ttt_karma_debugspam (def. 0):
 Enables debug output to console about karma changes.
 
+
 **** Map-related convars:
 
 ttt_use_weapon_spawn_scripts (def. 1):
 Toggles whether weapon scripts will be used. These .txt files in the /maps/
 folder can be used to override or add weapon, ammo and player spawnpoints in a
 map. This is very useful for CS:S or HL2DM maps.
+
 
 **** Traitor equipment credits convars:
 
@@ -239,6 +246,7 @@ killed, 50% killed, and 75% killed.
 ttt_credits_detectivekill (def. 1):
 Number of credits a traitor receives when he kills a detective (detective)
 player.
+
 
 **** Detective equipment credits convars:
 
@@ -265,6 +273,8 @@ else.
 ttt_idle_limit (def. 180):
 Time in seconds a player is allowed to be idle after a round has started before
 he is moved to spectator.
+
+
 
 *** Concommands:
 
@@ -294,6 +304,7 @@ ttt_highlight_admins:
 Run "ttt_highlight admins 0" to make admins not appear gold/yellow on the
 scoreboard.
 
+
 **** General commands:
 
 ttt_version:
@@ -313,6 +324,7 @@ Moves you onto the spectator team. You will not spawn as Terrorist until you use
 "ttt_spectate 0" to turn this off again. Recommended you use the checkbox in the
 settings menu under F1 instead.
 
+
 **** Debug/cheat commands:
 
 ttt_force_terror:
@@ -329,7 +341,7 @@ Gives you many equipment credits. Cheat.
 
 
 *** Credits:
-Bad King Urgrain made this in 2009/2010
+Bad King Urgrain made this in 2009/2010.
 
 Weapon/ammo/player spawn placement scripts included in TTT (such as those for
 the CS:S maps) were contributed by the following people:

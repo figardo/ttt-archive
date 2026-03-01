@@ -15,6 +15,59 @@ if anything looks like it was supposed to be a link, it probably was one.
 
 --------
 
+v270210:
+
+- Made cursor hide itself when player closes the tips window, if he had unhidden the cursor to do so.
+
+---
+v250210:
+
+- DNA Sampler now displays more information on HUD about the crosshair target, including an ID number. This ID is also shown in the tooltips of collected item samples. You can use this to determine whether a certain sample is from a certain gun.
+
+- DNA Sampler can now retrieve dead player's DNA from their corpse.
+
+- Improved DNA Sampler's message about number of samples collected from a weapon. It only displayed the number of new samples it found, but did not tell you that, which was confusing. Now it states the number of new samples collected more clearly, and also notes the number of samples it ignored because you already have them (so you know if someone used the weapon since last time you checked).
+
+- Fixed DNA Sampler's matches of item samples to players going out of sync after removing an item.
+
+- Fixed DNA Sampler showing a green crosshair over items that can not have DNA samples on them, like ammo boxes. It will now be red as it should.
+
+- Added ttt_logic_role entity for mappers. Can be used to test the role (detective/innocent/traitor) of the !activator. It's in the FGD, so see documentation of the fields in Hammer for info on how to use it. The included ttt_traitorchecker.vmf example map also includes an example of it.
+
+---
+v230210:
+
+- Added tips about the game to the spectator interface, highlighting both introductory information and gameplay subtleties players may not be aware of.
+They cycle automatically, or you can switch through them manually. To do so, unlock the mouse by pressing crouch (ctrl) while you're not spectating a player/prop. Then you can click the buttons to see the prev/next tip and hide the tips panel. It can also be permanently disabled via the F1 settings menu. You can also cycle through tips using the mousewheel.
+Super-low resolutions like 640x480 will never see tips: it just doesn't fit, so they get hidden.
+
+- The Beacon equipment now allows you to place 3 beacons before you run out. They can be picked up again to refill your "ammo".
+
+- Fixed Radar not showing the distances to lifesigns.
+
+- Fixed Binoculars allowing players to collect unspent credits from corpses from far away. These credits can now only be gotten by doing a normal body search up close.
+
+---
+v220210:
+
+- Added Binoculars, a Detective item:
+  * Powerful zooming, four levels of zoom.
+  * Can perform body searches at long range: aim at a corpse, click, and hold your aim on the corpse for a few seconds.
+  * Long range search works exactly like normal search, the body is identified and a search result window is shown.
+
+- Removed Teleporter from the Detective equipment choices. It is now Traitor-only.
+
+- Removed Footstep Scanner because it was useless due to technical limitations.
+
+- Added an icon only shown for Detectives to the target ID of corpses, when they have been searched by a Detective already.
+
+- Added hint text only shown for Traitors or Detectives to target ID of corpses that have unspent credits on them, so players know to search those and get the goods.
+
+- Searching a Detective's corpse will now show him as detective in the death confirmation message and in the body search results, instead of showing as innocent.
+
+- Fixed Detective's name being green instead of blue in his Last Words.
+
+---
 v200210:
 
 - Overhauled Weapon Examiner detective equipment, turning it into a DNA sampler:
