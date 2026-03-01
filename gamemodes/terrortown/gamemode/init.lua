@@ -309,6 +309,9 @@ function BeginRound()
    -- Respawn dumb people who died during prep
    SpawnWillingPlayers(true)
 
+   -- Remove their ragdolls
+   RemoveRagdolls(true)
+
    -- Select traitors
    SelectTraitors()
    GameMsg("THE TRAITORS HAVE BEEN SELECTED.")

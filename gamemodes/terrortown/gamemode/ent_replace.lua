@@ -119,10 +119,10 @@ function ReplaceWeaponSingle(ent, cls)
 end
 
 -- Remove ZM ragdolls that don't work, AND old player ragdolls
-function RemoveRagdolls()
+function RemoveRagdolls(player_only)
    for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
       if ValidEntity(ent) then
-         if string.find(ent:GetModel(), "zm_", 6, true) then
+         if string.find(ent:GetModel(), "zm_", 6, true) and not player_only then
             Msg("Removing ragdoll: its model " .. ent:GetModel() .. " appears to be a Zombie Master model that won't work here!\n")
             ent:Remove()
          elseif ent.player_ragdoll then
@@ -152,7 +152,7 @@ function ReplaceEntities()
 --   print("replacing weapons")
    ReplaceWeapons()
 --   print("replacing misc")
-   RemoveRagdolls()
+   RemoveRagdolls(false)
    RemoveCrowbars()
 end
 

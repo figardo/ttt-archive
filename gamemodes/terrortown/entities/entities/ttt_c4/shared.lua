@@ -77,11 +77,20 @@ function ENT:WeldToGround(state)
       local tr = util.TraceEntity({start=self:GetPos(), endpos=self:GetPos() - Vector(0,0,16), filter=ignore, mask=MASK_SOLID}, self.Entity)
 
       if tr.Hit and (ValidEntity(tr.Entity) or tr.HitWorld) then
-         constraint.Weld(self, tr.Entity, 0, 0, 0, true)
-
          local phys = self:GetPhysicsObject()
-         if tr.HitWorld and ValidEntity(phys) then
-            phys:EnableMotion(false)
+         if ValidEntity(phys) then
+            if tr.HitWorld then
+               phys:EnableMotion(false)
+            else
+               self.OrigMass = phys:GetMass()
+               phys:SetMass(150)
+            end
+         end
+
+         -- only weld to objects we cannot pick up
+         local entphys = tr.Entity:GetPhysicsObject()
+         if ValidEntity(entphys) and entphys:GetMass() > CARRY_WEIGHT_LIMIT then
+            constraint.Weld(self, tr.Entity, 0, 0, 0, true)
          end
       end
    else
@@ -89,6 +98,7 @@ function ENT:WeldToGround(state)
       local phys = self:GetPhysicsObject()
       if ValidEntity(phys) then
          phys:EnableMotion(true)
+         phys:SetMass(self.OrigMass or 10)
       end
    end
 end
@@ -215,8 +225,7 @@ function ENT:Think()
          ErrorNoHalt("ERROR CAUGHT: ttt_c4: " .. err .. "\n")
       end
    elseif SERVER and self:GetArmed() and CurTime() > self.Beep then
-      --self:EmitSound(beep, 100, 100)
-      WorldSound(beep, self:GetPos(), 62, 100)
+      WorldSound(beep, self:GetPos(), 61, 100)
       self.Beep = CurTime() + 1.1 - (1 / (etime - CurTime()))
    end
 

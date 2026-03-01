@@ -346,13 +346,11 @@ function CLSCORE:BuildHilitePanel(dpanel)
    -- sort descending by priority
    table.SortByMember(award_choices, "priority")
 
-   PrintTable(award_choices)
-
    -- put the N most interesting awards in the menu
    for i=1,max_awards do
       local a = award_choices[i]
       if a then
-         self:AddAward(i * 42, wa, a, awardp)
+         self:AddAward((i - 1) * 42, wa, a, awardp)
       end
    end
 end
@@ -419,7 +417,13 @@ end
 function CLSCORE:ClearPanel()
 
    if self.Panel then
-      self.Panel:Remove()
+      -- move the mouse off any tooltips and then remove the panel next tick
+
+      -- we need this hack as opposed to just calling Remove because gmod does
+      -- not offer a means of killing the tooltip, and doesn't clean it up
+      -- properly on Remove
+      gui.SetMousePos( ScrW()/2, ScrH()/2 )
+      timer.Simple(0, self.Panel.Remove, self.Panel)
    end
 end
 

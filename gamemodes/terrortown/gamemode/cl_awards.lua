@@ -57,7 +57,7 @@ local function ExplosiveGrant(events, scores, players, traitors)
             award.nick = players[uid]
             if not award.nick then return nil end -- if player disconnected or something
 
-            award.text = "was recognized for his work in testing the human body's response to explosive force."
+            award.text = "was recognized for his research on the human body's response to explosive force. " .. num .. " test subjects helped out."
 
             -- rare award, high interest
             award.priority = 10 + num
@@ -101,7 +101,7 @@ local function FirstBlood(events, scores, players, traitors)
          end
 
          -- more interesting if there were many players and therefore many kills
-         award.priority = math.random(0, table.Count(players))
+         award.priority = math.random(0, table.Count(players) / 2)
 
          return award
       end
@@ -127,7 +127,7 @@ local function AllKills(events, scores, players, traitors)
          local killer = players[id]
          if not killer then return nil end
          
-         return {nick=killer, title="Deadliest Among Equals", text="was responsible for every kill made by the innocents this round.", priority=math.random(1, table.Count(players))}
+         return {nick=killer, title="Deadliest Among Equals", text="was responsible for every kill made by the innocent this round.", priority=math.random(1, table.Count(players))}
       end
    end
 
@@ -199,7 +199,7 @@ local function NumKills_Inno(events, scores, players, traitors)
 
       local kills = scores[uid].traitors
       if kills == 1 then
-         return {title="Betray This", nick=nick, text="found a traitor. Shot a traitor. This game is easy.", priority=kills}
+         return {title="Betray This", nick=nick, text="found a traitor. Shot a traitor. Easy.", priority=kills}
       elseif kills == 2 then
          return {title="Applied to the Justice Squad", nick=nick, text="escorted two traitors to the great beyond.", priority=kills}
       elseif kills == 3 then
@@ -252,18 +252,15 @@ local function Headshots(events, scores, players, traitors)
    if not nick then return nil end
 
    local award = {nick=nick, priority=m_num}
-   if m_num == 1 then
-      award.title = "Putting On A Brainy Clinic"
-      award.text = "shot someone in the head! Watch and learn."
-   elseif m_num > 1 and m_num < 4 then
+   if m_num > 1 and m_num < 4 then
       award.title = "Efficiency"
-      award.text = "discovered the joy of headshots and made a couple."
+      award.text = "discovered the joy of headshots and made ".. m_num .."."
    elseif m_num > 4 and m_num < 6 then
       award.title = "Neurology"
-      award.text = "removed a significant number of brains from heads for a closer examination."
+      award.text = "removed the brains from " .. m_num .. " heads for a closer examination."
    elseif m_num >= 6 then
       award.title = "Videogames Made Me Do It"
-      award.text = "finds it impossible not to shoot people in the head. Awkward in social situations."
+      award.text = "applied his murder simulation training and headshotted ".. m_num .. " foes."
       award.priority = m_num + 5
    else
       return nil
@@ -305,16 +302,15 @@ local function CrowbarUser(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills + math.random(0, 4)}
    local kills = most.kills
-   if kills == 1 then
-      award.title = "Opens Doors, Opens Heads"
-      award.text = "humiliated someone with the crowbar."
-   elseif kills > 1 and kills < 4 then
+   if kills > 1 and kills < 4 then
       award.title = "Thunk Thunk Thunk"
-      award.text = "has a mean swing with the crowbar, as several victims found out."
+      award.text = "has a mean swing with the crowbar, as " .. kills .. " victims found out."
    elseif kills >= 4 then
       award.title = "Freeman"
       award.text = "covered his crowbar in the brains of no less than " .. kills .. " people."
       award.priority = kills + math.random(5, 10)
+   else
+      return nil
    end
 
    return award
@@ -329,16 +325,15 @@ local function PistolUser(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
-   if kills == 1 then
-      award.title = "Pew Pew"
-      award.text = "killed a guy with a pistol. Yes, that deserves an award."
-   elseif kills > 1 and kills < 4 then
+   if kills > 1 and kills < 4 then
       award.title = "Persistent Little Bugger"
-      award.text = "scored multiple kills using the pistol. Then he went on to hug someone to death."
+      award.text = "scored " .. kills .. " kills using the pistol. Then he went on to hug someone to death."
    elseif kills >= 4 then
       award.title = "Small Caliber Slaughter"
-      award.text = "killed a small army with the pistol. Presumably installed a tiny shotgun inside the barrel."
+      award.text = "killed a small army of " .. kills .. " with the pistol. Presumably installed a tiny shotgun inside the barrel."
       award.priority = award.priority + math.random(0, 5)
+   else
+      return nil
    end
 
    return award
@@ -353,15 +348,14 @@ local function ShotgunUser(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
-   if kills == 1 then
-      award.title = "Kaboom"
-      award.text = "blew someone to pieces with the shotgun. Applause."
-   elseif kills > 1 and kills < 4 then
+   if kills > 1 and kills < 4 then
       award.title = "Easy Mode"
-      award.text = "applies the pellets where they hurt, murdering several targets."
+      award.text = "applies the pellets where they hurt, murdering ".. kills .." targets."
    elseif kills >= 4 then
       award.title = "A Thousand Little Pellets"
-      award.text = "didn't really like his buckshot, so he gave it all away. Recipients did not live to enjoy it."
+      award.text = "didn't really like his buckshot, so he gave it all away. " .. kills .. " recipients did not live to enjoy it."
+   else
+      return nil
    end
 
    return award
@@ -376,15 +370,14 @@ local function RifleUser(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
-   if kills == 1 then
-      award.title = "This Is My Rifle"
-      award.text = "killed one guy with the rifle, then went on to do better things."
-   elseif kills > 1 and kills < 4 then
+   if kills > 1 and kills < 4 then
       award.title = "Point and Click"
-      award.text = "shows all you need for some kills is a rifle and a steady hand."
+      award.text = "shows all you need for " .. kills .. " kills is a rifle and a steady hand."
    elseif kills >= 4 then
       award.title = "I Can See Your Head From Here"
-      award.text = "knows his rifle. Now other people know his rifle too."
+      award.text = "knows his rifle. Now " .. kills .. " other people know his rifle too."
+   else
+      return nil
    end
 
    return award
@@ -399,16 +392,15 @@ local function DeagleUser(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
-   if kills == 1 then
-      award.title = "Wrist watch"
-      award.text = "killed one with the deagle, but broke his wrist in the process."
-   elseif kills > 1 and kills < 4 then
+   if kills > 1 and kills < 4 then
       award.title = "It's Like A Tiny Rifle"
-      award.text = "is getting the hang of the Desert Eagle, killing a few of people."
+      award.text = "is getting the hang of the Desert Eagle and killed " .. kills .. " people."
    elseif kills >= 4 then
       award.title = "Eagle Master"
-      award.text = "killed a lot of people with the deagle. That's it."
+      award.text = "blew away ".. kills .." people with the deagle."
       award.priority = kills + math.random(2, 6)
+   else
+      return nil
    end
 
    return award
@@ -423,15 +415,14 @@ local function MAC10User(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
-   if kills == 1 then
-      award.title = "Have At Thee"
-      award.text = "beat a fellow gentleman in a fair joust using his MAC10."
-   elseif kills > 1 and kills < 4 then
+   if kills > 1 and kills < 4 then
       award.title = "Pray and Slay"
-      award.text = "killed a couple of people with the MAC10, but won't say how much ammo he needed."
+      award.text = "killed ".. kills .." people with the MAC10, but won't say how much ammo he needed."
    elseif kills >= 4 then
       award.title = "Mac and Cheese"
       award.text = "wonders what would happen if he could wield two MAC10s. Presumably even more death than he just caused."
+   else
+      return nil
    end
 
    return award
@@ -446,15 +437,14 @@ local function SilencedPistolUser(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
-   if kills == 1 then
-      award.title = "Silent But Violent"
-      award.text = "shot a terrorist with the silenced pistol."
-   elseif kills > 1 and kills < 4 then
+   if kills > 1 and kills < 4 then
       award.title = "Be Quiet"
-      award.text = "shut a few people up with the silenced pistol."
+      award.text = "shut ".. kills .. " people up with the silenced pistol."
    elseif kills >= 4 then
       award.title = "Silenced Assassin"
-      award.text = "killed numerous people who did not hear themselves die."
+      award.text = "killed ".. kills .." people who did not hear themselves die."
+   else
+      return nil
    end
 
    return award
@@ -546,10 +536,7 @@ local function Burner(events, scores, players, traitors)
    if not nick then return nil end
 
    local award = {nick=nick, priority=m_num}
-   if m_num == 1 then
-      award.title = "Up In Smoke"
-      award.text = "burned a man alive."
-   elseif m_num > 1 and m_num < 4 then
+   if m_num > 1 and m_num < 4 then
       award.title = "Like Grandma Used To Make Them"
       award.text = "fried several people to a nice crisp."
    elseif m_num >= 4 and m_num < 7 then

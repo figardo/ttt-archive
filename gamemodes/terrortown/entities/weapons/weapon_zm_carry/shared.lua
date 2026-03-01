@@ -46,6 +46,8 @@ SWEP.EntHolding = nil
 SWEP.CarryHack = nil
 SWEP.Constr = nil
 
+CARRY_WEIGHT_LIMIT = 45
+
 function SWEP:reset()
    if ValidEntity(self.CarryHack) then
       self.CarryHack:Remove()
@@ -146,7 +148,7 @@ function SWEP:DoAttack(pickup)
       if pickup then
          if (ply:EyePos() - trace.HitPos):Length() < 100 then
 
-            if phys:GetMass() < 45 and trace.Entity:GetClass() != "prop_ragdoll" and ply:GetGroundEntity() != trace.Entity then
+            if phys:GetMass() < CARRY_WEIGHT_LIMIT and trace.Entity:GetClass() != "prop_ragdoll" and ply:GetGroundEntity() != trace.Entity then
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                

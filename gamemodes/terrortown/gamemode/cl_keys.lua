@@ -37,8 +37,10 @@ local function TTTWeaponSwitchCmds(ply, bind, pressed)
       -- open or close radio
       RADIO:ShowRadioCommands(not RADIO.Show)
       return true
+   elseif bind == "+use" and pressed and ply:IsSpec() then
+      RunConsoleCommand("ttt_spec_use")
+      return true
    end
-
 end
 hook.Add("PlayerBindPress", "TTTWeaponSwitchCmds", TTTWeaponSwitchCmds)
 

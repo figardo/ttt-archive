@@ -118,6 +118,15 @@ function SWEP:FinishReload()
    self.Weapon:SetVar("reloadtimer", CurTime() + self.Weapon:SequenceDuration())
 end
 
+function SWEP:CanPrimaryAttack()
+   if self.Weapon:Clip1() <= 0 then
+      self:EmitSound( "Weapon_Shotgun.Empty" )
+      self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+      return false
+   end
+   return true
+end
+
 function SWEP:Think()
    local wep = self.Weapon
    if wep:GetNWBool("reloading", false) then

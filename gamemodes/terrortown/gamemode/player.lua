@@ -165,7 +165,7 @@ local function CanUse(ply, ent)
 end
 hook.Add("PlayerUse", "TTTPlayerUse", CanUse)
 
-local function KeyRelease(ply, key)
+local function UseKeyRelease(ply, key)
    if key == IN_USE and ValidEntity(ply) and ply:IsTerror() then
       -- see if we need to do some custom usekey overriding
       local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 84, ply)
@@ -180,7 +180,26 @@ local function KeyRelease(ply, key)
       end
    end
 end
-hook.Add("KeyRelease", "TTTKeyRelease", KeyRelease)
+hook.Add("KeyRelease", "TTTUseKeyRelease", UseKeyRelease)
+
+-- Normally all dead players are blocked from IN_USE on the server, meaning we
+-- can't let them search bodies. This sucks because searching bodies is
+-- fun. Hence on the client we override +use for specs and use this instead.
+local function SpecUseKey(ply, cmd, arg)
+   if ValidEntity(ply) and ply:IsSpec() then
+      -- longer range than normal use
+      local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 128, ply)
+      if tr.Hit and ValidEntity(tr.Entity) then
+         -- currently spectators can only search bodies, but there may be
+         -- spectator-specific stuff later on
+         if tr.Entity.player_ragdoll then
+            ShowRagdollSearch(ply, tr.Entity)
+            return
+         end
+      end      
+   end
+end
+concommand.Add("ttt_spec_use", SpecUseKey)
 
 local function PlayerDisconnect(ply)
    -- Keep traitor entindices in sync on traitor clients
@@ -416,7 +435,7 @@ function SpectatorKeys(ply, key)
          ply:Spectate(OBS_MODE_CHASE)
          ply:SpectateEntity(target)
       end
-   elseif key == IN_JUMP then
+   elseif key == IN_DUCK then
       local pos = ply:GetPos()
       local ang = ply:EyeAngles()
 
@@ -433,6 +452,11 @@ function SpectatorKeys(ply, key)
       ply:SetPos(pos)
       ply:SetEyeAngles(ang)
       return true
+   elseif key == IN_JUMP then
+      -- unfuck if you're on a ladder etc
+      if not (ply:GetMoveType() == MOVETYPE_NOCLIP) then
+         ply:SetMoveType(MOVETYPE_NOCLIP)
+      end
    end
 end
 hook.Add("KeyPress", "TTTSpecKeys", SpectatorKeys)
@@ -480,18 +504,27 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
    if hitgroup == HITGROUP_HEAD then
       local wep = util.WeaponFromDamage(dmginfo)
       local cls = wep:GetClass()
+      -- standard multiplier is three times the damage for headshots
       local s = 3
 
-      if cls == "weapon_zm_mac10" or cls == "weapon_zm_shotgun" then
-         -- these weapons have large spreads with high bullet counts and
-         -- therefore random headshots, which should not do as much damage
-         s = 3
+      if cls == "weapon_zm_shotgun" then
+         -- scale random headshots made at longer range down
+         local att = dmginfo:GetAttacker()
+         if not ValidEntity(att) then return end
+
+         local dist = ply:GetPos():Distance(att:GetPos())
+         local d = math.max(0, dist - 150)
+         
+         -- decay from 3.1 to 1 slowly as distance increases past 150 units
+         s = 1 + math.max(0, (2.1 - 0.002 * (d ^ 1.25)))
+
       elseif cls == "weapon_zm_rifle" or cls == "weapon_zm_revolver" then
          -- these weapons have instakill headshots
          s = 4 
       end
 
       dmginfo:ScaleDamage(s)
+
    elseif hitgroup == HITGROUP_STOMACH or hitgroup == HITGROUP_CHEST then
       if ply:HasEquipmentItem(EQUIP_ARMOR) then
          -- Body armor nets you a 20% damage reduction
@@ -515,6 +548,12 @@ end
 function GM:GetFallDamage(ply, speed)
    return 1
 end
+
+local fallsounds = {
+   Sound("player/damage1.wav"),
+   Sound("player/damage2.wav"),
+   Sound("player/damage3.wav")
+};
 
 function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
    if in_water or speed < 425 or not ValidEntity(ply) then return end
@@ -544,6 +583,10 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
 --      print("Dealing fall damage:", damage, "for speed", speed)
       ply:TakeDamageInfo(dmg)
 
+      -- play CS:S fall sound if we got somewhat significant damage
+      if damage > 5 then
+         WorldSound(table.Random(fallsounds), ply:GetShootPos(), 55 + math.Clamp(damage, 0, 50), 100)
+      end
    end
 end
 

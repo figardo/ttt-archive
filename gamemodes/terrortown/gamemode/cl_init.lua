@@ -75,6 +75,7 @@ local function round_state_hook(um)
 
    if GAMEMODE.round_state == ROUND_PREP then
       ClearClientState()
+      CleanUpMap()
    end
 
    -- whatever round state we get, clear out the voice flags
@@ -117,6 +118,18 @@ function ClearClientState()
 
    LocalPlayer().is_traitor = false
    LocalPlayer().cl_has_ordered = false
+end
+
+function CleanUpMap()
+   -- Ragdolls sometimes stay around
+   for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
+      if ValidEntity(ent) and ent:GetNWString("nick", "") != "" then
+         -- Hopefully we can just kill them on the client, if this does not work
+         -- an option is to nodraw them and wait for them to go away by
+         -- themselves. Such leftovers never seem to last more than one round.
+         ent:Remove()
+      end
+   end
 end
 
 -- Overrides
