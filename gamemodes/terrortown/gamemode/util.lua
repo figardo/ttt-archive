@@ -72,6 +72,10 @@ end
 -- Color unpacking
 function clr(color) return color.r, color.g, color.b, color.a; end
 
+function AccessorFuncDT(tbl, varname, name)
+   tbl["Get" .. name] = function(s) return s.dt[varname] end
+   tbl["Set" .. name] = function(s, v) s.dt[varname] = v end
+end
 
 if SERVER then
    function util.SendTable(umsgname, ply_or_filter, tbl, type)

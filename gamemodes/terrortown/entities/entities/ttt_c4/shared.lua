@@ -21,12 +21,22 @@ AccessorFunc( ENT, "dmg", "Dmg", FORCE_NUMBER )
 AccessorFunc( ENT, "armcode", "Code" )
 AccessorFunc( ENT, "arm_time", "ArmTime", FORCE_NUMBER)
 
-AccessorFuncNW( ENT, "explode_time", "ExplodeTime", 0 )
+--AccessorFuncNW( ENT, "explode_time", "ExplodeTime", 0 )
+--AccessorFuncNW( ENT, "Armed", "Armed", false)
 
-AccessorFuncNW( ENT, "Armed", "Armed", false)
+-- Generate accessors for DT vars. This way all consumer code can keep accessing
+-- the vars as they always did, the only difference is that behind the scenes
+-- they are set up as DT vars.
+AccessorFuncDT(ENT, "explode_time", "ExplodeTime")
+AccessorFuncDT(ENT, "armed", "Armed")
 
 ENT.Beep = 0
 
+
+function ENT:SetupDataTables()
+   self:DTVar("Int", 0, "explode_time")
+   self:DTVar("Bool", 0, "armed")
+end
 
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
@@ -43,6 +53,7 @@ function ENT:Initialize()
    end
 
    self:SetExplodeTime(0)
+   self:SetArmed(false)
    if not self:GetThrower() then self:SetThrower(nil) end
 
    if not self:GetRadius() then self:SetRadius(1000) end
@@ -52,12 +63,9 @@ function ENT:Initialize()
 end
 
 function ENT:SetDetonateTimer(length)
-   self:SetDetonateExact( CurTime() + length )
+   self:SetExplodeTime( CurTime() + length )
 end
 
-function ENT:SetDetonateExact(t)
-   self:SetExplodeTime(t)
-end
 
 --function ENT:Use(activator, caller)
 function ENT:UseOverride(activator)
@@ -200,7 +208,7 @@ function ENT:Explode(tr)
       -- few fire bits to ignite things
       timer.Simple(0.2, function(p) StartFires(pos, tr, 4, 5, true, p) end, self:GetThrower())
 
-      self:SetDetonateExact(0)
+      self:SetExplodeTime(0)
 
       SCORE:HandleC4Explosion(self:GetThrower(), self:GetArmTime(), CurTime())
 
@@ -210,12 +218,8 @@ function ENT:Explode(tr)
       local trs = util.TraceLine({start=spos + Vector(0,0,64), endpos=spos + Vector(0,0,-128), filter=self})
       util.Decal("Scorch", trs.HitPos + trs.HitNormal, trs.HitPos - trs.HitNormal)      
 
-      self:SetDetonateExact(0)
+      self:SetExplodeTime(0)
    end
-end
-
-function ENT:TestAttach()
-   PrintTable(self:GetAttachment(self:LookupAttachment("controlpanel0_ll")))
 end
 
 --local beep = Sound("Buttons.snd17")
@@ -330,7 +334,7 @@ if SERVER then
                PlayerMsg(ply, string.upper("You are too far from the bomb to disarm it."), false)
             else
                PlayerMsg(ply, string.upper("You have successfully disarmed the bomb."), false)
-               bomb:SetDetonateExact(0)
+               bomb:SetExplodeTime(0)
                bomb:SetArmed(false)
                bomb:WeldToGround(false)
 
@@ -390,9 +394,20 @@ if SERVER then
    concommand.Add("ttt_c4_pickup", ReceiveC4Pickup)
 end
 
---if CLIENT then
---   function ENT:Draw()
---      
---   end
---end
+if CLIENT then
+   local strtime = string.FormattedTime
+   local max = math.max
+   function ENT:Draw()
+      self.Entity:DrawModel()
+
+      if self:GetArmed() then
+         --local angpos_ll = self:GetAttachment(self:LookupAttachment("controlpanel0_ll"))
+         local angpos_ur = self:GetAttachment(self:LookupAttachment("controlpanel0_ur"))
+
+         cam.Start3D2D(angpos_ur.Pos, angpos_ur.Ang, 0.2)
+         draw.DrawText(strtime(max(0, self:GetExplodeTime() - CurTime()), "%02i:%02i"), "Default", -1, 1, COLOR_RED, TEXT_ALIGN_RIGHT)
+         cam.End3D2D()
+      end
+   end
+end
 
