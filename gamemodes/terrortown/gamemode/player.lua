@@ -244,7 +244,7 @@ function ShowRagdollSearch(ply, rag)
    end
 
    -- Register find
-   if DetectiveMode() and ply:IsTerror() then
+   if DetectiveMode() and ply:IsTerror() and not ply:GetNWBool("found", false) then
       -- will return either false or a valid ply
       local deadply = player.GetByUniqueID(rag.uqid)
       if deadply then
