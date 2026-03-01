@@ -69,9 +69,13 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
    local tm = 2
 
    local name = wep:GetPrintName()
-   local ammo = string.format("%i + %02i", wep:Clip1(), wep:Ammo1())
-   if wep:Clip1() == -1 then
-      ammo = false
+   local cl1, am1 = wep:Clip1(), wep:Ammo1()
+   local ammo = false
+
+   -- Clip1 will be -1 if a melee weapon
+   -- Ammo1 will be false if weapon has no owner (was just dropped)
+   if cl1 != -1 and am1 != false then
+      ammo = string.format("%i + %02i", cl1, am1)
    end
 
    -- Slot
@@ -94,10 +98,6 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
       spec = {text=ammo, font="TimeLeft", pos={ScrW() - margin*3, y}, xalign=TEXT_ALIGN_RIGHT, yalign=TEXT_ALIGN_CENTER, color=col}
       draw.Text(spec)
    end
-end
-
-local function SlotSort(a, b)
-   return a.Slot < b.Slot
 end
 
 function WSWITCH:Draw()
@@ -127,10 +127,28 @@ function WSWITCH:Draw()
 end
 
 
+local function SlotSort(a, b)
+   return a.Slot < b.Slot
+end
+
+local function CopyVals(src, dest)
+   table.Empty(dest)
+   for k, v in pairs(src) do
+      if ValidEntity(v) then
+         table.insert(dest, v)
+      end
+   end   
+end
+
 function WSWITCH:SetSelected(idx)
    self.Selected = idx
 
-   self.WeaponCache = LocalPlayer():GetWeapons()
+   -- GetWeapons does not always return a proper numeric table it seems
+--   self.WeaponCache = LocalPlayer():GetWeapons()
+   -- So copy over the weapon refs
+   self.WeaponCache = {}
+   CopyVals(LocalPlayer():GetWeapons(), self.WeaponCache)
+
    table.sort(self.WeaponCache, SlotSort)
 end
 
@@ -191,7 +209,8 @@ function WSWITCH:Enable()
       self.Show = true
       local ply = LocalPlayer()
       local wep_active = ply:GetActiveWeapon()
-      local weps = ply:GetWeapons()
+      local weps = {}
+      CopyVals(ply:GetWeapons(), weps)
       table.sort(weps, SlotSort)
 
       local toselect = 1
@@ -203,6 +222,10 @@ function WSWITCH:Enable()
       end
       self:SetSelected(toselect)
    end
+end
+
+function WSWITCH:Disable()
+   WSWITCH.Show = false
 end
 
 function WSWITCH:ConfirmSelection()

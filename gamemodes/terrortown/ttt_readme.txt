@@ -1,6 +1,6 @@
 Trouble in Terrorist Town
 GMod 10 gamemode
-Version of 02-09-2009
+Version of 03-09-2009
 
 *** Description:
 Disaster strikes in the Terrorist team! These plucky bomb-planting fighters 

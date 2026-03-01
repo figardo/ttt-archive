@@ -26,6 +26,9 @@ end
 function ReplaceAmmoSingle(ent, cls)
    if cls == nil then cls = ent:GetClass() end
 
+   -- there are item_* entities that we always want to keep, eg. item crates
+   -- hence chanceremove is behind the conditions
+
    if cls == "item_ammo_pistol" then
       -- fun with operators: if chanceremove returns false, runs replacesingle, else doesn't
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_pistol_ttt")
@@ -35,13 +38,37 @@ function ReplaceAmmoSingle(ent, cls)
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_smg1_ttt")
    elseif cls == "item_ammo_357" then
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
-   end   
+   -- HL2DM ammo to ammo and ammo to weapon replacements
+   elseif cls == "item_ammo_ar2" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_revolver_ttt")
+   elseif cls == "item_ammo_ar2_large" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_smg1_ttt")
+   elseif cls == "item_ammo_smg1_grenade" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_pistol")
+   elseif cls == "item_battery" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
+   elseif cls == "item_healthkit" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_shotgun")
+   elseif cls == "item_suitcharger" then -- not sure if this will work
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_mac10")
+   elseif cls == "item_ammo_ar2_altfire" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_mac10")
+   elseif cls == "item_rpg_round" then
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
+   end
 end
 
 function ReplaceAmmo()
    -- Could've searched on item_ammo but noooo shotgun has to have item_box instead
    for k, ent in pairs(ents.FindByClass("item_*")) do
       ReplaceAmmoSingle(ent)
+   end
+end
+
+-- replace hl2dm weapon ents with TTT ones
+function ReplaceWeapons(ent, cls)
+   for k, ent in pairs(ents.FindByClass("weapon_*")) do
+      ReplaceWeaponSingle(ent)
    end
 end
 
@@ -52,7 +79,32 @@ function ReplaceWeaponSingle(ent, cls)
    if ent.AllowDelete == false then
       return
    else
-      ChanceRemove(ent, weapons_removed)
+      -- test for removal
+      local remove = ChanceRemove(ent, weapons_removed)
+
+      -- if not removed, then check for replacement
+      if not remove then
+         if cls == nil then cls = ent:GetClass() end
+
+         -- replace hl2dm stuff with TTT ents
+         if cls == "weapon_smg1" then
+            return ReplaceSingle(ent, "weapon_zm_mac10")
+         elseif cls == "weapon_shotgun" then
+            return ReplaceSingle(ent, "weapon_zm_shotgun")
+         elseif cls == "weapon_ar2" then
+            return ReplaceSingle(ent, "weapon_zm_revolver")
+         elseif cls == "weapon_357" then
+            return ReplaceSingle(ent, "weapon_zm_rifle")
+         elseif cls == "weapon_crossbow" then
+            return ReplaceSingle(ent, "weapon_zm_pistol")
+         elseif cls == "weapon_rpg" then
+            return ReplaceSingle(ent, "weapon_zm_rifle")
+         elseif cls == "weapon_slam" then
+            return ReplaceSingle(ent, "item_ammo_pistol_ttt")
+         elseif cls == "weapon_frag" then
+            return ReplaceSingle(ent, "weapon_zm_revolver")
+         end
+      end
    end
 end
 
@@ -61,6 +113,7 @@ function FixRagdolls()
    for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
       Msg("Removing: " .. ent:GetClass() .. "\n")
       ent:Remove()
+      -- Replacing with Ts bugs out, maybe later
       --ent:SetModel("models/player/phoenix.mdl")
       --ent:PhysicsInit(SOLID_VPHYSICS)
    end
@@ -75,6 +128,7 @@ end
 
 function ReplaceEntities()
    ReplaceAmmo()
+   ReplaceWeapons()
    FixRagdolls()
    RemoveCrowbars()
 end

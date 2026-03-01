@@ -84,7 +84,7 @@ end
 -- Ammo1() and Think() are only here to fix a weird problem with updating the ammo values on the client
 
 function SWEP:Ammo1()
-	return self.Owner:GetAmmoCount(self.Primary.Ammo)
+	return ValidEntity(self.Owner) and self.Owner:GetAmmoCount(self.Primary.Ammo) or false
 end
 
 -- Initialize is probably a better place
