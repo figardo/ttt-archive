@@ -12,6 +12,7 @@ AddCSLuaFile("cl_scoring.lua")
 AddCSLuaFile("cl_popups.lua")
 AddCSLuaFile("cl_help.lua")
 AddCSLuaFile("cl_help_text.lua")
+AddCSLuaFile("cl_scoreboard.lua")
 AddCSLuaFile("scoring_shd.lua")
 
 include("shared.lua")

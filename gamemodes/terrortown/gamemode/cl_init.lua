@@ -17,6 +17,7 @@ cl_traitor_ids = {}
 
 include("scoring_shd.lua")
 
+include("cl_scoreboard.lua")
 include("cl_help.lua")
 include("cl_hud.lua")
 include("cl_msgstack.lua")
@@ -161,13 +162,42 @@ function GM:HUDDrawTargetID()
    end
 end
 
+function ChatText(idx, name, text, type)
+   if idx == 0 and type == "none" and string.sub(text, 1, 9) == "(TRAITOR)" then
+      -- do some extra handling because of our weird chat features
+      -- based on base gamemode's playerchat
+      local tab = {}
+      
+      -- (TRAITOR) nickname<TAB>text 
+      local nick, text_only = string.match(text, "%(TRAITOR%) (.-)\t(.*)")
+      
+      table.insert( tab, Color( 255, 30, 40 ) )
+      table.insert( tab, "(TRAITOR) " )
+      
+      table.insert( tab, Color( 255, 200, 20) )
+      table.insert( tab, nick)
+
+      table.insert( tab, Color( 255, 255, 255 ) )
+      table.insert( tab, ": ".. text_only )
+      
+      chat.AddText( unpack(tab) )
+
+      return true
+   end
+end
+hook.Add("ChatText", "TTTChatText", ChatText)
+
 local hintedmumble = false
-function MumbleHint( ply, text, teamchat, alive )
-   if not hintedmumble and not teamchat and ValidEntity(ply) and (not alive or ply:Team() == TEAM_SPEC) then
+function OnPlayerChat( ply, text, teamchat, dead )
+
+   -- Mumble hint
+   if not hintedmumble and not teamchat and ValidEntity(ply) and (dead or ply:Team() == TEAM_SPEC) then
       if string.sub(text, 1, 8) == "[MUMBLED" then
-         LocalPlayer():ChatPrint("HINT: When spectating, use team chat to chat to fellow spectators without mumbling.")
+         chat.AddText(Color(200, 200, 0, 255), "HINT: When spectating, use team chat to chat to fellow spectators without mumbling.")
          hintedmumble = true
       end
    end
 end
-hook.Add( "OnPlayerChat", "TTTMumbleHint", MumbleHint);
+hook.Add( "OnPlayerChat", "TTTOnPlayerChat", OnPlayerChat)
+
+

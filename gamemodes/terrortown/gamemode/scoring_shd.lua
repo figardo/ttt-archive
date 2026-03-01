@@ -69,8 +69,8 @@ function ScoreTeamBonus(scores)
    end
 
    local bonus = {}
-   bonus.traitors = (alive.traitors * 2) + (dead.innos * 1)
-   bonus.innos = (alive.innos * 1)
+   bonus.traitors = (alive.traitors * 1) + (dead.innos * 1)
+   bonus.innos = alive.innos * 1
    
    return bonus
 end
@@ -79,8 +79,8 @@ end
 -- we can convert them using this fn
 function KillsToPoints(score, was_traitor)
    return ((score.suicides * -1)
-           + (score.traitors * (was_traitor and -5 or 1))
-           + (score.innos * (was_traitor and 5 or -3))
+           + (score.traitors * (was_traitor and -10 or 4))
+           + (score.innos * (was_traitor and 1 or -6))
            + (score.deaths == 0 and 1 or 0)) --effectively 2 due to team bonus
                                              --for your own survival
 end

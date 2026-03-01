@@ -1,7 +1,7 @@
 
 ---- Player spawning/dying
 
-CreateConVar("ttt_server_ragdoll_test", "1")
+CreateConVar("ttt_server_ragdolls", "1")
 
 
 -- The team the player spawns on depends on the round state
@@ -175,11 +175,13 @@ end
 
 -- Creates client or server ragdoll depending on settings
 function MakeRagdoll(ply)
-   if not GetConVar("ttt_server_ragdoll_test"):GetBool() then
+   if not GetConVar("ttt_server_ragdolls"):GetBool() then
       ply:CreateRagdoll()
       return nil -- signifies we should spectate GetRagdollEntity
    else
       local rag = ents.Create("prop_ragdoll")
+      if not ValidEntity(rag) then return nil end
+
       rag:SetPos(ply:GetPos())
       rag:SetModel(ply:GetModel())
       rag:SetAngles(ply:GetAngles())
@@ -189,7 +191,13 @@ function MakeRagdoll(ply)
 
       -- nonsolid to players, but can be picked up and shot
       rag:SetCollisionGroup(COLLISION_GROUP_WEAPON)
-      
+
+      -- flag this ragdoll as being a player's
+      rag.player_ragdoll = true
+      -- will add more data when body discovery is in
+
+
+      -- position the bones
       local num = rag:GetPhysicsObjectCount()-1
       local v = ply:GetVelocity() / (num / 2)
       for i=0, num do

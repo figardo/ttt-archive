@@ -113,6 +113,8 @@ function SWEP:PrimaryAttack()
    local tr_main = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
    local hitEnt = tr_main.Entity
 
+   self.Weapon:EmitSound(sound_single)
+
    if CLIENT then
       if (hitEnt and hitEnt:IsValid()) or tr_main.HitWorld then
          self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
@@ -128,7 +130,6 @@ function SWEP:PrimaryAttack()
       tr_all = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner})
       
       self.Owner:SetAnimation( PLAYER_ATTACK1 )
-      self.Weapon:EmitSound(sound_single)
 
       if hitEnt and hitEnt:IsValid() then
          if self:OpenEnt(hitEnt) == OPEN_NO and tr_all.Entity and tr_all.Entity:IsValid() then

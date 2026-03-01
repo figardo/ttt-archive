@@ -27,7 +27,7 @@ end
 function TraitorChatMsg(msg)
    for k, v in pairs(player.GetAll()) do
       if ValidEntity(v) and v.is_traitor then
-         v:PrintMessage(HUD_PRINTTALK, msg)
+         v:ChatPrint(msg)
       end
    end
 end
@@ -57,7 +57,7 @@ local function HandleChat(ply, text, to_all)
    if not to_all and ply:Team() != TEAM_SPEC and GetRoundState() == ROUND_ACTIVE then
       if ply.is_traitor then
          -- traitor chat handling
-         TraitorChatMsg("[TRAITORCHAT] ".. ply:Nick() .. ": " .. text)
+         TraitorChatMsg("(TRAITOR) ".. ply:Nick() .. "\t" .. text)
          return "" -- don't show as normal chat
       else
          ply:PrintMessage(HUD_PRINTTALK, "When innocent, use global chat to communicate.")
@@ -94,14 +94,14 @@ hook.Add("PlayerSay", "TTTPlayerSay", HandleChat)
 
 -- Of course voice has to be limited as well
 function GM:PlayerCanHearPlayersVoice( listener, speaker )
-   local limit = GetConVar("ttt_limit_spectator_voice"):GetBool()
    if not ValidEntity(speaker) or not ValidEntity(listener) then
       return false
    end
 
+   local limit = GetConVar("ttt_limit_spectator_voice"):GetBool()
    if speaker:Team() == TEAM_SPEC and listener:Team() != TEAM_SPEC and limit and GetRoundState() == ROUND_ACTIVE then
       return false
-   elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and GetConVar("ttt_spectators_hear_living"):GetBool() then
+   elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and not GetConVar("ttt_spectators_hear_living"):GetBool() then
       return false
    end
 

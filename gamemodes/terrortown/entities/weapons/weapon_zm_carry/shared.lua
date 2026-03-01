@@ -87,7 +87,7 @@ function SWEP:SecondaryAttack()
    self:DoAttack(true)
 end
 
-function SWEP:MoveObject(phys, pdir, maxforce)
+function SWEP:MoveObject(phys, pdir, maxforce, is_ragdoll)
    if not ValidEntity(phys) then return end
    local speed = phys:GetVelocity():Length()
    
@@ -148,11 +148,14 @@ function SWEP:DoAttack(pickup)
 
                if is_ragdoll then
                   phys = ent:GetPhysicsObjectNum(trace.PhysicsBone)
+
+                  -- increase refire to make rags easier to drag
+                  self.Weapon:SetNextSecondaryFire(CurTime() + 0.05)
                end
 
                if ValidEntity(phys) then
                   local pdir = (trace.StartPos - ent:GetPos()):GetNormalized()
-                  self:MoveObject(phys, pdir, 5000)
+                  self:MoveObject(phys, pdir, 5000, is_ragdoll)
                   return
                end
             end
