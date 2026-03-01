@@ -8,7 +8,7 @@ end
 
 if ( CLIENT ) then
 
-	SWEP.PrintName			= "Carbine"			
+	SWEP.PrintName			= "Rifle"			
 	SWEP.Author				= "TTT"
 	SWEP.Slot				= 2
 	SWEP.SlotPos			= 1
@@ -21,7 +21,7 @@ end
 
 SWEP.Base				= "weapon_tttbase"
 
-SWEP.Primary.Delay			= 1.1
+SWEP.Primary.Delay			= 1.5
 SWEP.Primary.Recoil			= 7
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "357"
@@ -31,22 +31,28 @@ SWEP.Primary.ClipSize = 10
 SWEP.Primary.ClipMax = 20
 SWEP.Primary.DefaultClip = 10
 
-SWEP.ViewModel			= "models/weapons/v_rif_m4a1.mdl"
-SWEP.WorldModel			= "models/weapons/w_rif_m4a1.mdl"
+--SWEP.ViewModel			= "models/weapons/v_rif_m4a1.mdl"
+--SWEP.WorldModel			= "models/weapons/w_rif_m4a1.mdl"
 
-SWEP.Primary.Sound			= Sound( "Weapon_M4A1.Single" )
+SWEP.ViewModel			= "models/weapons/v_snip_scout.mdl"
+SWEP.WorldModel			= "models/weapons/w_snip_scout.mdl"
 
-SWEP.IronSightsPos 		= Vector( 6, 0, 1 )
+SWEP.Primary.Sound			= Sound( "Weapon_Scout.Single" )
+
+--SWEP.IronSightsPos 		= Vector( 5, 0, 1 )
+SWEP.IronSightsPos 		= Vector( 5, -15, -2 )
 SWEP.IronSightsAng 		= Vector( 2.6, 1.37, 3.5 )
 
-
 function SWEP:SetZoom(state)
-	if CLIENT then return end
-	if state then
-		self.Owner:SetFOV(35, 0.5)
-	else
-		self.Owner:SetFOV(0, 0.2)
-	end
+	if CLIENT then 
+       return
+    else
+       if state then
+          self.Owner:SetFOV(20, 0.3)
+       else
+          self.Owner:SetFOV(0, 0.2)
+       end
+    end
 end
 
 -- Add some zoom to ironsights for this gun
@@ -86,4 +92,52 @@ function SWEP:Holster()
 	return true
 end
 
+if CLIENT then
+--   local scopearc = surface.GetTextureID("sprites/scope_arc")
+--   local scopemat = Material("sprites/scope_arc")
+--
+   function SWEP:DrawHUD()
+      if self.Weapon:GetNetworkedBool( "Ironsights" ) then
+--         local wh = math.ceil(ScrW() / 2)
+--         local hh = math.ceil(ScrH() / 2)
+--         local wo = math.ceil(wh / 2)
+--         local ho = math.ceil(hh / 2)
+--
+--         local fix = math.floor(ho / 100)
 
+         surface.SetDrawColor( 0, 0, 0, 255 )
+         
+         local x = ScrW() / 2.0
+         local y = ScrH() / 2.0
+
+         local gap = 140
+         local length = 320
+         surface.DrawLine( x - length, y, x - gap, y )
+         surface.DrawLine( x + length, y, x + gap, y )
+         surface.DrawLine( x, y - length, x, y - gap )
+         surface.DrawLine( x, y + length, x, y + gap )
+
+         gap = 42
+         length = 120
+         surface.DrawLine( x - length, y, x - gap, y )
+         surface.DrawLine( x + length, y, x + gap, y )
+         surface.DrawLine( x, y - length, x, y - gap )
+         surface.DrawLine( x, y + length, x, y + gap )
+
+         surface.SetDrawColor(255, 255, 255, 255)
+
+         gap = 2
+         length = 10
+         surface.DrawLine( x - length, y, x - gap, y )
+         surface.DrawLine( x + length, y, x + gap, y )
+         surface.DrawLine( x, y - length, x, y - gap )
+         surface.DrawLine( x, y + length, x, y + gap )
+         
+         return
+      end
+
+
+      return self.BaseClass.DrawHUD(self)
+   end
+
+end

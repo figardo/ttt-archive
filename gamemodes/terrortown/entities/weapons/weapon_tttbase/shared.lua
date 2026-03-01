@@ -19,6 +19,9 @@ SWEP.Secondary.DefaultClip = 1
 
 SWEP.StoredAmmo = 0
 
+SWEP.AllowDrop = true
+
+
 function SWEP:DrawHUD()
 --	if ( self.Weapon:GetNetworkedBool( "Ironsights" ) ) then return end
 

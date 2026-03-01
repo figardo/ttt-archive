@@ -31,7 +31,7 @@ local function AmmoToGun(ammo)
     elseif ammo == AMMO_SHOTGUN then
        return "shotgun"
     elseif ammo == AMMO_RIFLE then
-       return "carbine"
+       return "rifle"
     elseif ammo == AMMO_DEAGLE then
        return "deagle"
     else
@@ -199,9 +199,10 @@ function CLSCORE:BuildScorePanel(dpanel)
 
    local scores = self.Scores
    local nicks = self.Players
+   local bonus = ScoreTeamBonus(scores)
 
    for id, s in pairs(scores) do
-      local was_traitor = table.HasValue(self.TraitorIDs, id)
+      local was_traitor = s.was_traitor
       local role = was_traitor and "Traitor" or ""
 --      local surv = s.deaths > 0 and "DEAD" or ""
       local surv = ""
@@ -213,7 +214,10 @@ function CLSCORE:BuildScorePanel(dpanel)
          surv:SetSize(16,16)
       end
 
-      local l = dlist:AddLine(surv, nicks[id], role, s.innos, s.traitors, KillsToPoints(s, was_traitor))
+      local points = KillsToPoints(s, was_traitor)
+      points = points + (was_traitor and bonus.traitors or bonus.innos)
+
+      local l = dlist:AddLine(surv, nicks[id], role, s.innos, s.traitors, points)
 
       for k, col in pairs(l.Columns) do
          col:SetContentAlignment(5)

@@ -1,0 +1,65 @@
+ //-------------------------------------------------------------------------
+//
+// Game data for TTT
+//
+//-------------------------------------------------------------------------
+
+@include "base.fgd" 
+
+@BaseClass color(0 0 200) base(Targetname, Angles, Shadow) = Item
+[
+	output OnPlayerTouch(void) : "Fires when the player touches this object"
+]
+
+@PointClass base(Item) studio("models/items/boxsrounds.mdl")= item_ammo_pistol : "Box of Pistol ammo" []
+@PointClass base(Item) studio("models/items/largeBoxSRounds.mdl")= item_ammo_pistol_large : "Large Box of Pistol ammo" []
+@PointClass base(Item) studio("models/items/357ammo.mdl")= item_ammo_357 : "Box of Carbine ammo" []
+@PointClass base(Item) studio("models/items/357ammobox.mdl")= item_ammo_357_large : "Large Box of Carbine ammo" []
+@PointClass base(Item) studio("models/items/BoxBuckshot.mdl")= item_box_buckshot : "Box Buckshot" []
+@PointClass base(Item) studio("models/items/revolverammo.mdl")= item_ammo_revolver : "Box of Deagle ammo" []
+
+@BaseClass color(0 0 200) base(Targetname, Angles) = Weapon
+[
+	spawnflags(Flags) =
+	[
+		1 : "Start constrained" : 0
+	]
+
+	output OnPlayerUse(void) : "Fires when the player +uses this weapon"
+	output OnPlayerPickup(void) : "Fires when the player picks up this weapon"
+	output OnNPCPickup(void) : "Fires when an NPC picks up this weapon"
+]
+
+@PointClass base(Weapon) studio("models/weapons/w_shot_xm1014.mdl") = weapon_zm_shotgun : "Shotgun" []
+@PointClass base(Weapon) studio("models/weapons/w_crowbar.mdl") = weapon_zm_improvised : "Crowbar" []
+@PointClass base(Weapon) studio("models/weapons/w_pist_fiveseven.mdl") = weapon_zm_pistol : "Pistol" []
+@PointClass base(Weapon) studio("models/weapons/w_rif_m4a1.mdl") = weapon_zm_rifle : "Carbine" []
+@PointClass base(Weapon) studio("models/weapons/w_eq_flashbang.mdl") = weapon_zm_molotov : "Incendiary Grenade" []
+@PointClass base(Weapon) studio("models/weapons/w_eq_smokegrenade.mdl") = weapon_ttt_smokegrenade : "Smoke Grenade" []
+@PointClass base(Weapon) studio("models/weapons/w_smg_mac10.mdl") = weapon_zm_mac10 : "Mac 10" []
+@PointClass base(Weapon) studio("models/weapons/w_pist_deagle.mdl") = weapon_zm_revolver : "Deagle" []
+
+
+@SolidClass base(Trigger, Targetname) = ttt_traitor_check :
+	"A trigger volume that checks if there is a traitor inside."
+[
+
+	// Inputs
+//	input Toggle(void) : "Toggles intial active state"
+//	input Hide(void) : "Hides"
+//	input Unhide(void) : "Unhides"
+
+	input CheckForTraitor(void) : "Performs a traitor test and will fire TraitorsFound output"
+	
+	// Outputs
+//	output TraitorFound(void) : "Fires if there is a traitor in the volume. Else 'NotFound' will fire."
+//	output NotFound(void) : "Fires if there is NOT a traitor in the volume. Else 'TraitorFound' will fire."
+
+	output TraitorsFound(void) : "Fires when CheckForTraitor input was received. Parameter will be the number of traitors in the volume."
+]
+
+@PointClass base(PlayerClass, Angles) studio("models/editor/playerstart.mdl") = info_player_deathmatch :
+	"This entity indicates the position and facing direction at which the player will spawn during a deathmatch map. Any number of "+
+	"info_player_deathmatch entities may be placed in a map."
+[
+]

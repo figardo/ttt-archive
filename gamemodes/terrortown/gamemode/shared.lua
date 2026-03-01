@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "140909b"
+GM.Version = "170909"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -18,10 +18,6 @@ EVENT_SPAWN = 2
 EVENT_GAME = 3
 EVENT_FINISH = 4
 EVENT_SELECTED = 5
-
---DMG_FALL = 1
---DMG_BULLET = 2
---DMG_EXPLODE = 3
 
 WIN_NONE = 1
 WIN_TRAITOR = 2

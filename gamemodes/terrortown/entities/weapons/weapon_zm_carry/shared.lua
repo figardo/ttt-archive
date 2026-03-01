@@ -40,6 +40,7 @@ SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 0.1
 
 SWEP.AllowDelete = false
+SWEP.AllowDrop = false
 
 SWEP.EntHolding = nil
 SWEP.CarryHack = nil

@@ -1,6 +1,7 @@
 
 ---- Weapon system, pickup limits, etc
 
+WEAPON_NONE = 0
 WEAPON_MELEE = 1
 WEAPON_PISTOL = 2
 WEAPON_HEAVY = 3
@@ -8,6 +9,8 @@ WEAPON_NADE = 4
 WEAPON_CARRY = 5
 
 wep2type = {
+   ["weapon_ttt_unarmed"] = WEAPON_NONE,
+
    ["weapon_zm_carry"] = WEAPON_CARRY,
 
    ["weapon_zm_improvised"] = WEAPON_MELEE,
@@ -98,8 +101,7 @@ function DropActiveWeapon(ply)
 
    if not ValidEntity(wep) then return end
 
-   local weptype = wep2type[wep:GetClass()]
-   if weptype == WEAPON_CARRY or weptype == WEAPON_MELEE then
+   if wep.AllowDrop == false then
       return
    end
 

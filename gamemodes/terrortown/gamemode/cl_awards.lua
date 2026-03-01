@@ -345,7 +345,7 @@ local function ShotgunUser(events, scores, players, traitors)
    return award
 end
 
-local function CarbineUser(events, scores, players, traitors)
+local function RifleUser(events, scores, players, traitors)
    local most = UsedAmmoMost(events, AMMO_RIFLE)
    if not most then return nil end
 
@@ -355,14 +355,14 @@ local function CarbineUser(events, scores, players, traitors)
    local award = {nick=nick}
    local kills = most.kills
    if kills == 1 then
-      award.title = "Wasn't This An Automatic?"
-      award.text = "killed one guy with the carbine, then got bored."
+      award.title = "This Is My Rifle"
+      award.text = "killed one guy with the rifle, then went on to do better things."
    elseif kills > 1 and kills < 4 then
       award.title = "Point and Click"
-      award.text = "shows all you need for some kills is a carbine and some high caliber ammo."
+      award.text = "shows all you need for some kills is a rifle and a steady hand."
    elseif kills >= 4 then
       award.title = "I Can See Your Head From Here"
-      award.text = "knows his carbine. Now other people know his carbine too."
+      award.text = "knows his rifle. Now other people know his rifle too."
    end
 
    return award
@@ -381,7 +381,7 @@ local function DeagleUser(events, scores, players, traitors)
       award.title = "Wrist watch"
       award.text = "killed one with the deagle, but broke his wrist in the process."
    elseif kills > 1 and kills < 4 then
-      award.title = "It's Like A Tiny Carbine"
+      award.title = "It's Like A Tiny Rifle"
       award.text = "is getting the hang of the Desert Eagle, killing a few of people."
    elseif kills >= 4 then
       award.title = "Eagle Master"
@@ -520,4 +520,4 @@ local function TestAward(events, scores, players)
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, CarbineUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner }

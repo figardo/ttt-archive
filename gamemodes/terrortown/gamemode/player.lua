@@ -97,6 +97,7 @@ local function LateLoadout(id)
 --      Msg(ply:Nick() .. " does not have guns. Trying to load out again.\n")
       ply:Give("weapon_zm_improvised")
       ply:Give("weapon_zm_carry")
+      ply:Give("weapon_ttt_unarmed")
 
       num = table.Count(ply:GetWeapons())
       if num > 0 then
@@ -111,6 +112,7 @@ function GM:PlayerLoadout( ply )
    if ply:Team() != TEAM_SPEC then
       ply:Give("weapon_zm_improvised")
       ply:Give("weapon_zm_carry")
+      ply:Give("weapon_ttt_unarmed")
 
       local num = table.Count(ply:GetWeapons())
       if num == 0 then
@@ -318,10 +320,10 @@ function GM:GetFallDamage(ply, speed)
 end
 
 function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
-   if in_water or speed < 340 or not ValidEntity(ply) then return end
+   if in_water or speed < 425 or not ValidEntity(ply) then return end
 
    -- Everything over a threshold hurts you, rising exponentially with speed
-   local damage = math.pow(0.05 * (speed - 340), 1.75)
+   local damage = math.pow(0.05 * (speed - 425), 1.75)
 
    -- I don't know exactly when on_floater is true, but it's probably when
    -- landing on something that is in water.
@@ -355,6 +357,10 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
       -- scale phys damage
       if dmginfo:GetDamageType() == DMG_CRUSH then
          dmginfo:ScaleDamage(0.25)
+         if ValidEntity(infl) and ValidEntity(infl:GetOwner()) and infl:GetOwner():IsPlayer() then
+            dmginfo:ScaleDamage(0)
+            dmginfo:SetDamage(0)
+         end
       end
 
    end

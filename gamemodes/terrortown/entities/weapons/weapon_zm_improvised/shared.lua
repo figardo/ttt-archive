@@ -39,6 +39,7 @@ SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
 
 SWEP.AllowDelete = false -- never removed for weapon reduction
+SWEP.AllowDrop = false
 
 local sound_single = Sound("Weapon_Crowbar.Single")
 local sound_open = Sound("DoorHandles.Unlocked3")

@@ -111,18 +111,23 @@ end
 -- Just remove ragdolls for now, they are typically zombie models we don't have here
 function FixRagdolls()
    for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
-      Msg("Removing: " .. ent:GetClass() .. "\n")
-      ent:Remove()
-      -- Replacing with Ts bugs out, maybe later
-      --ent:SetModel("models/player/phoenix.mdl")
-      --ent:PhysicsInit(SOLID_VPHYSICS)
+      if ValidEntity(ent) and string.find(ent:GetModel(), "zm_", 6, true) then
+         Msg("Removing ragdoll: its model " .. ent:GetModel() .. " appears to be a Zombie Master model that won't work here!\n")
+         ent:Remove()
+      end
    end
 end
 
 -- People spawn with these
 function RemoveCrowbars()
    for k, ent in pairs(ents.FindByClass("weapon_zm_improvised")) do
-      ent:Remove()
+      -- temporary measure: spawn new weapons in place of these
+      local p = math.Rand(0, 1)
+      if p < 0.25 then
+         ReplaceSingle(ent, "weapon_ttt_smokegrenade")
+      else
+         ent:Remove()
+      end
    end
 end
 

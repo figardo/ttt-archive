@@ -7,7 +7,7 @@
         "author_email" "thegreenbunny@gmail.com"
         "author_url" "zombiemaster.org"
         
-        "info"  "Disaster strikes in the Terrorist team! These plucky bomb-planting fighters have traitors in their midst who are looking to kill them all! But who are the traitors... and who will come out of this alive?"
+        "info"  "Disaster strikes in the Terrorist team! These plucky bomb-planting freedom fighters have traitors in their midst who are looking to kill them all! But who are the traitors... and who will come out of this alive?"
         "icon" ""
         "hide" "0"
 

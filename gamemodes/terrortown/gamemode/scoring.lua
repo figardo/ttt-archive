@@ -116,11 +116,25 @@ function SCORE:ApplyEventLogScores()
       scores[ply:UniqueID()] = {}
    end
 
+   -- individual scores, and count those left alive
+   local alive = {traitors = 0, innos = 0}
+   local dead = {traitors = 0, innos = 0}
+   local scored_log = ScoreEventLog(self.Events, scores) 
    local ply = nil
-   for id, s in pairs(ScoreEventLog(self.Events, scores)) do
+   for id, s in pairs(scored_log) do
       ply = player.GetByUniqueID(id)
       if ply then
          ply:AddFrags(KillsToPoints(s, ply.is_traitor))
+      end
+   end
+
+   -- team scores
+   local bonus = ScoreTeamBonus(scored_log)
+
+   for id, s in pairs(scored_log) do
+      ply = player.GetByUniqueID(id)
+      if ply then
+         ply:AddFrags(ply.is_traitor and bonus.traitors or bonus.innos)
       end
    end
 end
@@ -167,7 +181,7 @@ function SCORE:StreamToClients()
    -- orig len doing nothing: 277
    -- after time_added -> t: 232
    -- after att/vic and type->id: 
-   Msg("Report len: " .. #s .. "\n")
+--   Msg("Report len: " .. #s .. "\n")
 
 --   Msg("Roundreport message will be of length: " ..#s .. "\n") 
 

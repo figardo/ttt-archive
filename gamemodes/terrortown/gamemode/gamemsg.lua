@@ -44,6 +44,7 @@ end
 ---- Communication control
 CreateConVar("ttt_limit_spectator_chat", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_limit_spectator_voice", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+CreateConVar("ttt_spectators_hear_living", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 local mumbles = {"mumble", "mm", "hmm", "hum", "mum", "mbm", "mble", "ham", "mammaries", "political situation", "mrmm", "hrm", "uzbekistan", "mumu", "cheese export", "hmhm", "mmh", "mumble", "mphrrt", "mrh", "hmm", "mumble", "mbmm", "hmml", "mfrrm"}
 
@@ -99,6 +100,8 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
    end
 
    if speaker:Team() == TEAM_SPEC and listener:Team() != TEAM_SPEC and limit and GetRoundState() == ROUND_ACTIVE then
+      return false
+   elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and GetConVar("ttt_spectators_hear_living"):GetBool() then
       return false
    end
 
