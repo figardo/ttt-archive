@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "220909"
+GM.Version = "260909"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -33,6 +33,11 @@ AMMO_RIFLE = 5
 AMMO_SHOTGUN = 7
 -- Following are custom, intentionally out of ammo enum range
 AMMO_CROWBAR = 50
+
+-- Traitor menu equipment
+EQUIP_NONE = 0
+EQUIP_ARMOR = 1
+EQUIP_MAX = 2 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
 
 -- Create teams
 TEAM_TERROR = 1

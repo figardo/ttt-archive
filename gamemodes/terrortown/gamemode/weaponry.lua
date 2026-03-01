@@ -7,6 +7,7 @@ WEAPON_PISTOL = 2
 WEAPON_HEAVY = 3
 WEAPON_NADE = 4
 WEAPON_CARRY = 5
+WEAPON_EQUIP = 6
 
 wep2type = {
    ["weapon_ttt_unarmed"] = WEAPON_NONE,
@@ -22,7 +23,12 @@ wep2type = {
    ["weapon_zm_shotgun"] = WEAPON_HEAVY,
    ["weapon_zm_rifle"] = WEAPON_HEAVY,
 
---   ["weapon_zm_molotov"] = WEAPON_NADE
+   ["weapon_zm_molotov"] = WEAPON_NADE,
+   ["weapon_ttt_smokegrenade"] = WEAPON_NADE,
+
+   ["weapon_ttt_c4"] = WEAPON_EQUIP,
+   ["weapon_ttt_sipistol"] = WEAPON_EQUIP
+
 };
 
 -- Define what weapons are allowed given a set of carried weapons
@@ -48,6 +54,11 @@ function PlayerCanPickupWeapon(ply, wep)
    if ply:HasWeapon(wepclass) then
       return false
    elseif not CanCarryWeapon(wepclass, ply:GetWeapons()) then
+      return false
+   end
+
+   -- Disallow pickup of equipment weapons if we already have equipment
+   if wep.IsEquipment and ply:HasEquipment() then
       return false
    end
 
@@ -109,3 +120,69 @@ function DropActiveWeapon(ply)
 end
 
 concommand.Add("ttt_dropweapon", DropActiveWeapon)
+
+
+---- Traitor equipment
+function OrderEquipment(ply, cmd, args)
+   if not ValidEntity(ply) or #args != 1 then return end
+
+   if not ply:IsActiveTraitor() then return end
+
+   if ply:HasEquipment() then
+      TraitorMsg(ply, "YOU ARE ALREADY CARRYING SPECIAL EQUIPMENT.")
+      return
+   elseif ply.has_ordered then
+      TraitorMsg(ply, "YOU HAVE ALREADY RECEIVED SPECIAL EQUIPMENT THIS ROUND.")
+      return
+   end
+
+   -- it's an item if the arg is an id instead of an ent name
+   local id = args[1]
+   local is_item = tonumber(id)
+
+   if is_item then
+      id = tonumber(id)
+      if id and EQUIP_NONE < id and id < EQUIP_MAX then
+         ply:GiveEquipmentItem(id)
+      else
+         return
+      end
+   else
+      if wep2type[id] == WEAPON_EQUIP then
+         ply:Give(id)
+      else
+         return
+      end
+   end
+
+   TraitorMsg(ply, "YOU HAVE RECEIVED YOUR SPECIAL EQUIPMENT.")
+
+   ply.has_ordered = true
+
+end
+concommand.Add("ttt_order_equipment", OrderEquipment)
+
+-- Destroy any equipment we have foreverrrr
+function DestroyEquipment(ply, cmd, args)
+   if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
+
+   if not ply:HasEquipment() then return end
+
+   if ply:HasEquipmentItem() then
+      ply:SetEquipmentItem(EQUIP_NONE)
+   else
+      for _, wep in pairs(ply:GetWeapons()) do
+         if ValidEntity(wep) and wep.IsEquipment then
+            wep:Remove()
+         end
+      end
+   end
+   
+   TraitorMsg(ply, "YOUR SPECIAL EQUIPMENT HAS BEEN DESTROYED.")
+end
+concommand.Add("ttt_destroy_equipment", DestroyEquipment)
+
+
+
+
+

@@ -9,15 +9,15 @@ ENT.Model = Model("models/weapons/w_eq_flashbang_thrown.mdl")
 AccessorFunc(ENT, "dmgparent", "DamageParent")
 
 ENT.firechild = nil
-ENT.fireparams = {size=100, growth=1}
+ENT.fireparams = {size=125, growth=1}
 
 ENT.dietime = 0
 ENT.next_hurt = 0
-ENT.hurt_interval = 2
+ENT.hurt_interval = 1
 
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
-   self.Entity:SetNoDraw(true)
+   --self.Entity:SetNoDraw(true)
 
    self.Entity:PhysicsInit(SOLID_VPHYSICS)
    self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
@@ -50,14 +50,16 @@ function SpawnFire(pos, size, attack, fuel, owner, parent)
    return fire
 end
 
+
+
 -- greatly simplified version of SDK's game_shard/gamerules.cpp:RadiusDamage
 -- does no block checking, radius should be very small
-function RadiusDamage(dmginfo, pos, radius, ignore)
+function RadiusDamage(dmginfo, pos, radius, inflictor)
    local victims = ents.FindInSphere(pos, radius)
 
    local tr = nil
    for k, vic in pairs(victims) do
-      if ValidEntity(vic) then
+      if ValidEntity(vic) and inflictor:Visible(vic) then
          if vic:IsPlayer() and vic:Alive() and vic:Team() == TEAM_TERROR then
             vic:TakeDamageInfo(dmginfo)
 --         elseif not vic:IsOnFire() and vic:Health() > 0 and vic:Team() != TEAM_TERROR not (vic:GetClass() == "ttt_flame" or vic:GetClass() == "env_fire" or vic:GetClass() == "_firesmoke") then
@@ -91,11 +93,11 @@ function ENT:Think()
 
          local dmg = DamageInfo()
          dmg:SetDamageType(DMG_BURN)
-         dmg:SetDamage(5)
+         dmg:SetDamage(math.random(4,6))
          dmg:SetAttacker(self:GetDamageParent())
          dmg:SetInflictor(self.firechild)
          
-         RadiusDamage(dmg, self:GetPos(), 64, self)
+         RadiusDamage(dmg, self:GetPos(), 128, self)
 
          self.next_hurt = CurTime() + self.hurt_interval
       end

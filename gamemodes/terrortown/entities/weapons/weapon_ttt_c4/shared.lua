@@ -1,0 +1,138 @@
+
+-- traitor equipment: c4 bomb
+
+if ( SERVER ) then
+
+	AddCSLuaFile( "shared.lua" )
+	
+	SWEP.HoldType			= "slam"
+	
+end
+
+if ( CLIENT ) then
+
+	SWEP.PrintName			= "C4 Explosive"
+	SWEP.Instructions		= "Boom."
+	SWEP.Slot				= 6
+	SWEP.SlotPos			= 0
+	SWEP.IconLetter			= "u"
+	
+--	SWEP.ViewModelFOV = 54
+end
+
+SWEP.Base = "weapon_tttbase"
+SWEP.Spawnable          = true
+SWEP.AdminSpawnable     = true
+SWEP.ViewModel          = "models/weapons/v_c4.mdl"
+SWEP.WorldModel         = "models/weapons/w_c4.mdl" --w_c4_planted.mdl
+SWEP.Weight         = 50
+SWEP.AutoSwitchTo       = false
+SWEP.AutoSwitchFrom     = false
+SWEP.DrawCrosshair      = false
+SWEP.ViewModelFlip      = false
+SWEP.Primary.ClipSize       = -1
+SWEP.Primary.DefaultClip    = -1
+SWEP.Primary.Automatic      = true
+SWEP.Primary.Ammo       = "none"
+SWEP.Primary.Delay = 0.1
+
+SWEP.Secondary.ClipSize     = -1
+SWEP.Secondary.DefaultClip  = -1
+SWEP.Secondary.Automatic    = true
+SWEP.Secondary.Ammo     = "none"
+SWEP.Secondary.Delay = 0.1
+
+-- This is traitor equipment
+SWEP.IsEquipment = true
+
+local throwsound = Sound( "Weapon_SLAM.SatchelThrow" )
+
+function SWEP:Initialize()
+   if SERVER then
+      self:SetWeaponHoldType(self.HoldType)
+   end
+
+--   self.Weapon:SetNWInt("pushbomb", -1)
+end
+
+
+function SWEP:PrimaryAttack()
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self:BombDrop()
+end
+
+function SWEP:SecondaryAttack()
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
+   -- TODO: bomb attach
+end
+
+-- mostly replicating HL2DM slam throw here
+function SWEP:BombDrop()
+   if SERVER then
+      
+      local ply = self.Owner
+      if not ValidEntity(ply) then return end
+
+      local vsrc = ply:GetShootPos()
+      local vang = ply:GetAimVector()
+      local vvel = ply:GetVelocity()
+      
+      local vthrow = vvel + vang * 200
+
+      local bomb = ents.Create("ttt_c4")
+      if ValidEntity(bomb) then
+         bomb:SetPos(vsrc + vang * 10)
+         bomb:SetOwner(ply)
+         bomb:SetThrower(ply)
+         bomb:Spawn()
+
+         bomb:PointAtEntity(ply)
+
+         bomb:PhysWake()
+         local phys = bomb:GetPhysicsObject()
+         if ValidEntity(phys) then
+            phys:SetVelocity(vthrow)
+         end   
+         self:Remove()
+
+--         self.Weapon:SetNWInt("pushbomb", bomb:EntIndex())
+
+      end
+
+      ply:SetAnimation( PLAYER_ATTACK1 )
+   end
+
+   self.Weapon:EmitSound(throwsound)
+   self.Weapon:SendWeaponAnim(ACT_VM_SECONDARYATTACK)
+
+
+--   self:Remove()
+end
+
+--function SWEP:Think()
+--   if self.Weapon:GetNWInt("pushbomb") != -1 then
+--      Msg("pushing bomb\n")
+--      local ply = self.Owner
+--      local bomb = ents.GetByIndex(self.Weapon:GetNWInt("pushbomb"))
+--      bomb:PhysWake()
+--      local phys = bomb:GetPhysicsObject()
+--      if ValidEntity(phys) then
+--         local vang = ply:GetAimVector()
+--         local vvel = ply:GetVelocity()
+--         
+--         local vthrow = vvel + vang * 200
+--         phys:SetVelocity(vthrow)
+--      end   
+--      self:Remove()
+--   end
+--end
+
+function SWEP:Reload()
+   return false
+end
+
+function SWEP:OnRemove()
+   if CLIENT and ValidEntity(self.Owner) and self.Owner == LocalPlayer() and self.Owner:Alive() then
+      RunConsoleCommand("lastinv")
+   end
+end

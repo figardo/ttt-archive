@@ -1,5 +1,7 @@
 -- Some popup windows
 
+---- Round start
+
 local function GetTraitorText()
    local numtraitors = table.Count(cl_traitor_ids)
    local text = "You are a TRAITOR!"
@@ -97,3 +99,243 @@ function RoundStartPopup()
 end
 
 concommand.Add("ttt_cl_startpopup", RoundStartPopup)
+
+
+---- Traitor equipment menu
+
+-- stick to around 35 chars per description line
+local equipicons = {
+   -- body armor
+   { id=EQUIP_ARMOR,
+     type="Passive effect",
+     model="models/player/t_phoenix.mdl",
+     name="Body Armor",
+     desc="Reduces bullet damage by 20% when\nhit in torso."
+   },
+
+   -- c4
+   {  id="weapon_ttt_c4",
+      type="Weapon",
+      model="models/weapons/w_c4_planted.mdl",
+      name="C4",
+      desc="Powerful timed explosive. Use bomb\nafter planting to arm it."
+   },
+
+   -- Silenced pistol
+   {  id="weapon_ttt_sipistol",
+      type="Weapon",
+      model="models/weapons/w_pist_usp.mdl",
+      name="Silenced Pistol",
+      desc="Low-noise handgun, uses normal pistol\nammo."
+   }
+};
+
+function TraitorMenuPopup()
+   local ply = LocalPlayer()
+   if not ply or not ply.is_traitor then return end
+
+   local has_ordered = ply.cl_has_ordered
+
+   local dframe = vgui.Create("DFrame")
+   local w, h = 450, 300
+   dframe:SetSize(w, h)
+   dframe:Center()
+   dframe:SetTitle("Traitor Menu")
+   dframe:SetVisible(true)
+   dframe:ShowCloseButton(true)
+   dframe:SetMouseInputEnabled(true)
+   dframe:SetDeleteOnClose(true)
+
+   local m = 5
+
+   local dsheet = vgui.Create("DPropertySheet", dframe)
+   dsheet:SetPos(0,0)
+   dsheet:StretchToParent(m,m + 25,m,m)
+   local padding = dsheet:GetPadding()
+
+   local dequip = vgui.Create("DPanel", dsheet)
+   dequip:SetPaintBackground(false)
+   dequip:StretchToParent(padding,padding,padding,padding)
+   
+   -- Determine if we already have equipment
+   local owned_id = nil
+   if ply.cl_equipment_item and ply.cl_equipment_item != EQUIP_NONE then
+      if tonumber(ply.cl_equipment_item) then
+         -- Body armor etc
+         owned_id = ply.cl_equipment_item
+      end
+   else
+      -- Weapon
+      for _, wep in pairs(ply:GetWeapons()) do
+         if ValidEntity(wep) and wep.IsEquipment then
+            owned_id = wep:GetClass()
+         end
+      end
+   end
+
+   -- Stick to one value for no equipment
+   if owned_id == EQUIP_NONE then
+      owned_id = nil
+   end
+
+
+   local dlist = vgui.Create("DPanelSelect", dequip)
+   dlist:SetPos(0,0)
+   dlist:SetSize(90, 230)
+   dlist:EnableVerticalScrollbar(true)
+   dlist:EnableHorizontal(false)
+   dlist:SetPadding(5)
+   
+   local to_select = nil
+   for k, item in pairs(equipicons) do
+      local sicon = vgui.Create("SpawnIcon", dlist)
+      sicon:SetModel(item.model)
+      sicon.item = item
+
+      local tip = string.upper(item.name) .. ": " .. item.type .. ". " .. item.desc
+
+      sicon:SetTooltip(tip)
+      
+      if owned_id then
+         if item.id != owned_id then
+            sicon:SetAlpha(100)
+         else
+            to_select = sicon
+         end
+      elseif has_ordered then
+         sicon:SetAlpha(100)
+      end
+
+      dlist:AddPanel(sicon)
+   end
+
+   local dih = 200
+   local diw = w - 90 - m*5
+   local dinfobg = vgui.Create("DPanel", dequip)
+   dinfobg:SetPaintBackground(false)
+--   dinfobg:SetColor(Color(50, 50, 50, 255))
+   dinfobg:SetSize(diw, dih)
+   dinfobg:SetPos(90 + m, 0)
+
+   local dinfo = vgui.Create("DForm", dinfobg)
+   dinfo:SetName("Item specifications")
+   dinfo:SetPos(0,0)
+   dinfo:SetSize(diw, 100)
+--   dinfo:StretchToParent(0,0,0,m)
+
+   local di_name = vgui.Create("DLabel", dinfo)
+   di_name:SetText("Name:")
+
+   local di_type = vgui.Create("DLabel", dinfo)
+   di_type:SetText("Type:")
+
+   local di_desc = vgui.Create("DLabel", dinfo)
+   di_desc:SetText("Description:")
+
+   local dfields = {}
+   for _, k in pairs({"name", "type", "desc"}) do
+      dfields[k] = vgui.Create("DLabel", dinfo)
+      dfields[k]:SetFont("TabLarge")
+   end
+   
+   dinfo:AddItem(di_name, dfields.name)
+   dinfo:AddItem(di_type, dfields.type)
+   dinfo:AddItem(di_desc, dfields.desc)
+
+   dinfo:SizeToContents()
+
+   local iw, ih = dinfo:GetSize()
+
+   local dhelp = vgui.Create("DForm", dinfobg)
+   dhelp:SetName("WARNING")
+   dhelp:SetPos(0, ih + m)
+   dhelp:SetSize(diw, dih - ih - m*2)
+
+   local dhelptext = vgui.Create("DLabel", dhelp)
+   dhelptext:SetPos(0,0)
+   dhelptext:SetText("You can only spawn a piece of equipment once per round!\nYou can only carry a single piece of special equipment at any\ntime, whether you spawned it or found it.\nTo get rid of your carried equipment, press Destroy Carried.")
+   dhelptext:SizeToContents()
+
+   dhelp:AddItem(dhelptext)
+   dhelp:SizeToContents()
+
+   local bw, bh = 100, 25
+   local dconfirm = vgui.Create("DButton", dequip)
+   dconfirm:SetPos(90 + m, dih + m)
+   dconfirm:SetSize(bw, bh)
+   dconfirm:SetDisabled(true)
+   dconfirm:SetText("Give Equipment")
+--   dconfirm:SetTooltip("Gives you the equipment you selected. Can only be used ONCE!")
+
+   local bw, bh = 100, 25
+   local ddestroy = vgui.Create("DButton", dequip)
+   ddestroy:SetPos(212, dih + m)
+   ddestroy:SetSize(bw, bh)
+   ddestroy:SetDisabled(owned_id == nil)
+   ddestroy:SetText("Destroy Carried")
+--   ddestroy:SetTooltip("PERMANENTLY destroys any special equipment you are currently carrying.")
+   
+
+   local dcancel = vgui.Create("DButton", dequip)
+   dcancel:SetPos(w - m*4 - bw, dih + m)
+   dcancel:SetSize(bw, bh)
+   dcancel:SetDisabled(false)
+   dcancel:SetText("Cancel")
+   dcancel.DoClick = function() dframe:Close() end
+
+   dsheet:AddSheet("Special Equipment", dequip, "gui/silkicons/bomb", false, false, "Traitor equipment menu")
+
+
+   -- couple panelselect with info
+   dlist.OnActivePanelChanged = function(self, _, new)
+                                   for k,v in pairs(new.item) do
+                                      if dfields[k] then
+                                         dfields[k]:SetText(v)
+                                         dfields[k]:SizeToContents()
+                                      end
+                                   end
+
+                                   local cfd = (owned_id != nil or has_ordered)
+                                   dconfirm:SetDisabled(cfd)
+                                end
+
+   -- select first
+   dlist:SelectPanel(to_select or dlist:GetItems()[1])
+
+   -- prep confirm action
+   dconfirm.DoClick = function()
+                         local pnl = dlist.SelectedPanel
+                         if not pnl or not pnl.item then return end
+                         local choice = pnl.item
+                         RunConsoleCommand("ttt_order_equipment", choice.id)
+                         dframe:Close()
+                      end
+
+   ddestroy.DoClick = function()
+                         RunConsoleCommand("ttt_destroy_equipment")
+                         dframe:Close()
+                      end
+
+   dframe:MakePopup()
+end
+
+concommand.Add("ttt_cl_traitorpopup", TraitorMenuPopup)
+
+local function OpenTraitorMenu()
+   if not LocalPlayer().is_traitor then return end
+
+   -- could call directly but this is a bit more futureproof
+   RunConsoleCommand("ttt_cl_traitorpopup")
+
+   return true
+end
+hook.Add("OnContextMenuOpen", "TTTOpenTraitorMenu", OpenTraitorMenu)
+
+local function ReceiveEquipment(um)
+   local ply = LocalPlayer()
+   if not ValidEntity(ply) then return end
+
+   ply.cl_equipment_item = um:ReadShort()
+end
+usermessage.Hook("equipment", ReceiveEquipment)
+

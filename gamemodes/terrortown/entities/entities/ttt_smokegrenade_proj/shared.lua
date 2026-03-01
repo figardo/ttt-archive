@@ -20,22 +20,39 @@ local function randb(n)
    return math.Rand(-n, n)
 end
 
+--local smokeparticle = "particle/particle_smokegrenade"
+--local smokeparticle = "particle/snow"
+local smokeparticle = "particle/sphere"
+
+local smokeparticles = {
+   "particle/particle_smokegrenade",
+--   "particle/particle_sphere",
+   "particle/particle_noisesphere"
+};
+
+if CLIENT then
+   --precache
+   for k, name in pairs(smokeparticles) do
+      Material(name)
+   end
+end
+
 function ENT:CreateSmoke(center)
    local em = ParticleEmitter(center)
 
-   for i=1, 50 do
+   for i=1, 52 do
       local prpos = Vector(randb(self:GetRadius()), randb(self:GetRadius()), randb(self:GetRadius()))
       prpos.z = prpos.z + 32
-      local p = em:Add("particle/particle_smokegrenade", center + prpos)
+      local p = em:Add(table.Random(smokeparticles), center + prpos)
       if p then
-         local gray = math.random(200, 235)
+         local gray = math.random(105, 205)
          p:SetColor(gray, gray, gray)
-         p:SetStartAlpha(math.Rand(240, 255))
-         p:SetEndAlpha(100)
-         p:SetVelocity(VectorRand() * math.Rand(900, 3000))
+         p:SetStartAlpha(math.Rand(250, 255))
+         p:SetEndAlpha(190)
+         p:SetVelocity(VectorRand() * math.Rand(900, 2700))
          p:SetLifeTime(0)
-         p:SetDieTime(math.Rand(32, 48))
-         p:SetStartSize(math.random(100, 140))
+         p:SetDieTime(math.Rand(50, 60))
+         p:SetStartSize(math.random(120, 144))
          p:SetEndSize(math.random(80, 110))
          p:SetRoll(math.random(-180, 180))
          p:SetRollDelta(math.Rand(-0.25, 0.25))

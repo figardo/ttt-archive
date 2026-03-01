@@ -24,6 +24,7 @@ include("weaponry.lua")
 include("gamemsg.lua")
 include("ent_replace.lua")
 include("scoring.lua")
+include("player_ext.lua")
 include("player.lua")
 
 
@@ -130,7 +131,7 @@ end
 -- and immediately fix them.
 function FixSpectators()
    for k, ply in pairs(player.GetAll()) do
-      if ply:Team() == TEAM_SPEC and ply.spec_ragdoll != true and ply:GetMoveType() < MOVETYPE_NOCLIP then
+      if ply:IsSpec() and not ply:GetRagdollSpec() and ply:GetMoveType() < MOVETYPE_NOCLIP then
          ply:Spectate(OBS_MODE_ROAMING)
       end
    end
@@ -202,12 +203,16 @@ function PrepareRound()
    SetRoundState(ROUND_PREP)
 end
 
-function SetRoundEnd(endtime)
-   GAMEMODE.round_end = endtime
-
-   umsg.Start("round_end")
+function SendRoundEnd(endtime, ply)
+   umsg.Start("round_end", ply)
    umsg.Long(endtime)
    umsg.End()
+end
+
+function SetRoundEnd(endtime)
+   GAMEMODE.round_end = endtime
+   
+   SendRoundEnd(endtime, nil) -- send to all
 end
 
 function TellTraitorsAboutTraitors()
@@ -245,9 +250,9 @@ function SpawnWillingPlayers(dead_only)
       -- do not respawn... bad entities
       if not (not ValidEntity(ply) or
               -- players that haven't been through InitialSpawn
-              (ply:Team() != TEAM_SPEC and ply:Team() != TEAM_TERROR) or
+              (not ply:IsSpec() and not ply:IsTerror()) or
               -- forced spectators
-              (ply:Team() == TEAM_SPEC and ply.force_spectate) or
+              (ply:IsSpec() and ply:GetForceSpec()) or
               -- wrong alive status
               (dead_only and ply:Alive())) then
          
@@ -255,8 +260,7 @@ function SpawnWillingPlayers(dead_only)
             ply:UnSpectate()
          end
          
-         ply:StripWeapons()
-         ply:RemoveAllAmmo()
+         ply:StripAll()
          ply:SetTeam(TEAM_TERROR)
          ply:Spawn()
       end
@@ -378,8 +382,8 @@ function CheckForWin()
    local traitor_alive = false
    local innocent_alive = false
    for k,v in pairs(player.GetAll()) do
-      if v:Alive() and v:Team() == TEAM_TERROR then
-         if v.is_traitor then
+      if v:Alive() and v:IsTerror() then
+         if v:GetTraitor() then
             traitor_alive = true
          else
             innocent_alive = true
@@ -408,16 +412,16 @@ function SelectTraitors()
    local choices = {}
    local prev_traitors = {}
    for k,v in pairs(player.GetAll()) do
-      if v.is_traitor then
+      if v:GetTraitor() then
          table.insert(prev_traitors, v)
       end
 
-      v.is_traitor = false
+      v:SetTraitor(false)
 
       -- It's simply impossible to be a viable traitor without being alive
       -- when this happens. BeginRound respawns everyone who could get picked.
 --      if not (v:Team() == TEAM_SPECTATE and v.force_spectate) then
-      if v:Team() != TEAM_SPECTATE then
+      if not v:IsSpec() then
          table.insert(choices, v)
       end
    end
@@ -436,11 +440,11 @@ function SelectTraitors()
 
       -- make this guy traitor if he was not a traitor last time, or if he makes
       -- a roll
-      choices[pick].is_traitor = (not table.HasValue(prev_traitors, pick) or
-                                  math.random(1, 3) != 3)
+      choices[pick]:SetTraitor(not table.HasValue(prev_traitors, pick) or
+                               math.random(1, 3) != 3)
 
       -- if he was picked, remove from choices table and count
-      if choices[pick].is_traitor then
+      if choices[pick]:GetTraitor() then
          table.remove(choices, pick)
          ts = ts + 1
       end

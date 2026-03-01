@@ -8,7 +8,7 @@ ENT.Type = "anim"
 --ENT.Base = ""
 
 -- Override these values
-ENT.AmmoForWeapon = "weapon_zm_pistol"
+ENT.AmmoForWeapon = {"weapon_zm_pistol"}
 ENT.AmmoType = "Pistol"
 ENT.AmmoAmount = 1
 ENT.AmmoMax = 10
@@ -66,9 +66,23 @@ function ENT:PlayerCanPickup(ply)
    return tr.Fraction == 1.0
 end
 
-function ENT:StartTouch(ent)
+function ENT:CheckForWeapon(ply, weps)
+   if type(weps) == "table" then
+      for _, w in pairs(weps) do
+         if ply:HasWeapon(w) then
+            return true
+         end
+      end
+   else
+      return ply:HasWeapon(weps)
+   end
+
+   return false
+end
+
+function ENT:Touch(ent)
 	if SERVER then
-       if (ent:IsValid() and ent:IsPlayer() and ent:HasWeapon(self.AmmoForWeapon) and self:PlayerCanPickup(ent)) then
+       if (ent:IsValid() and ent:IsPlayer() and self:CheckForWeapon(ent, self.AmmoForWeapon) and self:PlayerCanPickup(ent)) then
 
           local ammo = ent:GetAmmoCount(self.AmmoType)
           -- need clipmax info and room for at least 1/4th

@@ -102,6 +102,7 @@ usermessage.Hook("game_msg", game_msg_hook)
 function ClearClientTraitorState()
    cl_traitor_ids = {}
    LocalPlayer().is_traitor = false
+   LocalPlayer().cl_has_ordered = false
 end
 
 -- Overrides

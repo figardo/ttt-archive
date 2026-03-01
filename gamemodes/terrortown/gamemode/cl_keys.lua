@@ -28,3 +28,5 @@ local function TTTWeaponSwitchCmds(ply, bind, pressed)
    end
 end
 hook.Add("PlayerBindPress", "TTTWeaponSwitchCmds", TTTWeaponSwitchCmds)
+
+

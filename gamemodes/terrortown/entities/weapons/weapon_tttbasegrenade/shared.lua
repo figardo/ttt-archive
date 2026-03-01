@@ -87,6 +87,10 @@ function SWEP:Think()
 
          self:SetPin(false)
          self.Weapon:SendWeaponAnim(ACT_VM_THROW)
+
+         if SERVER then
+            self.Owner:SetAnimation( PLAYER_ATTACK1 )
+         end
       else
          -- still cooking it, see if our time is up
          if SERVER and self:GetDetTime() < CurTime() then

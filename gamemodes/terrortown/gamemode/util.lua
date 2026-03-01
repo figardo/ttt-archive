@@ -21,3 +21,14 @@ function util.WeaponFromDamage(dmg)
    return wep
 end
 
+
+function util.GetAlivePlayers()
+   local alive = {}
+   for k, p in pairs(player.GetAll()) do
+      if ValidEntity(p) and p:Alive() and p:IsTerror() then
+         table.insert(alive, p)
+      end
+   end
+
+   return alive
+end

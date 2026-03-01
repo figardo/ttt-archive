@@ -21,33 +21,36 @@ SWEP.StoredAmmo = 0
 
 SWEP.AllowDrop = true
 
+SWEP.PrimaryAnim = ACT_VM_PRIMARYATTACK
+SWEP.ReloadAnim = ACT_VM_RELOAD
 
 function SWEP:DrawHUD()
---	if ( self.Weapon:GetNetworkedBool( "Ironsights" ) ) then return end
+   --	if ( self.Weapon:GetNetworkedBool( "Ironsights" ) ) then return end
 
-	local x = ScrW() / 2.0
-	local y = ScrH() / 2.0
-	local scale = math.max(0.2,  10 * self.Primary.Cone)
-	
-	local LastShootTime = self.Weapon:GetNetworkedFloat( "LastShootTime", 0 )
-	scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
-	
-	local alpha = self.Weapon:GetNWBool("Ironsights") and 100 or 255
-	
-    if self.Owner.is_traitor then
-       surface.SetDrawColor( 255, 50, 50, alpha )
-    else
-       surface.SetDrawColor( 0, 255, 0, alpha )
-    end
-	
-	local gap = 20 * scale
-	local length = gap + 20 * scale
-	surface.DrawLine( x - length, y, x - gap, y )
-	surface.DrawLine( x + length, y, x + gap, y )
-	surface.DrawLine( x, y - length, x, y - gap )
-	surface.DrawLine( x, y + length, x, y + gap )
+   local x = ScrW() / 2.0
+   local y = ScrH() / 2.0
+   local scale = math.max(0.2,  10 * self.Primary.Cone)
+   
+   local LastShootTime = self.Weapon:GetNetworkedFloat( "LastShootTime", 0 )
+   scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
+   
+   local alpha = self.Weapon:GetNWBool("Ironsights") and 100 or 255
+   
+   if self.Owner.is_traitor then
+      surface.SetDrawColor( 255, 50, 50, alpha )
+   else
+      surface.SetDrawColor( 0, 255, 0, alpha )
+   end
+   
+   local gap = 20 * scale
+   local length = gap + 20 * scale
+   surface.DrawLine( x - length, y, x - gap, y )
+   surface.DrawLine( x + length, y, x + gap, y )
+   surface.DrawLine( x, y - length, x, y - gap )
+   surface.DrawLine( x, y + length, x, y + gap )
 
 end
+
 
 -- Moved into here to fix a bug
 function SWEP:CSShootBullet( dmg, recoil, numbul, cone )
@@ -65,7 +68,7 @@ function SWEP:CSShootBullet( dmg, recoil, numbul, cone )
 	bullet.Damage	= dmg
 	
 	self.Owner:FireBullets( bullet )
-	self.Weapon:SendWeaponAnim( ACT_VM_PRIMARYATTACK ) 		// View model animation
+    self.Weapon:SendWeaponAnim(self.PrimaryAnim)
 	
 	-- Owner can die after firebullets, giving an error at muzzleflash
 	if not ValidEntity(self.Owner) or not self.Owner:Alive() then return end
@@ -84,6 +87,11 @@ function SWEP:CSShootBullet( dmg, recoil, numbul, cone )
 	
 	end
 
+ end
+
+function SWEP:Reload()
+	self.Weapon:DefaultReload(self.ReloadAnim)
+	self:SetIronsights( false )
 end
 
 -- Ammo1() and Think() are only here to fix a weird problem with updating the ammo values on the client

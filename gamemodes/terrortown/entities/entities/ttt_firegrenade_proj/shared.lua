@@ -13,7 +13,7 @@ AccessorFunc( ENT, "radius", "Radius", FORCE_NUMBER )
 AccessorFunc( ENT, "dmg", "Dmg", FORCE_NUMBER )
 
 function ENT:Initialize()
-   if not self:GetRadius() then self:SetRadius(128) end
+   if not self:GetRadius() then self:SetRadius(256) end
    if not self:GetDmg() then self:SetDmg(25) end
 
    return self.BaseClass.Initialize(self)
@@ -22,9 +22,9 @@ end
 function ENT:StartFires(tr)
    local pos = self:GetPos()
 
-   for i=1, 7 do
+   for i=1, 10 do
 --      local ang = Angle(math.Rand(60, 120), math.Rand(0, 360), 0)
-      local ang = Angle(math.Rand(0, 360), math.Rand(0, 360), math.Rand(0, 360))
+      local ang = Angle(-math.Rand(0, 180), math.Rand(0, 360), math.Rand(0, 360))
 
       local vstart = pos + tr.HitNormal * 64
 
@@ -40,8 +40,9 @@ function ENT:StartFires(tr)
 
       local phys = flame:GetPhysicsObject()
       if ValidEntity(phys) then
-         phys:SetMass(1)
-         phys:ApplyForceCenter(ang:Forward() * 200)
+         -- the balance between mass and force is subtle, be careful adjusting
+         phys:SetMass(2)
+         phys:ApplyForceCenter(ang:Forward() * 500)
          phys:AddAngleVelocity(ang)
       end
 

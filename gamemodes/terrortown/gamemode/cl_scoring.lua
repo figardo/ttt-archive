@@ -59,6 +59,8 @@ function CLSCORE:TextForEvent(e)
          else
             return string.format("%s killed %s", e.att.ni, e.vic.ni)
          end
+      elseif dmg.t == DMG_DROWN then
+         return string.format("%s drowned", e.vic.ni)
       elseif dmg.t == DMG_BLAST then
          return string.format("%s was exploded by %s", e.vic.ni, e.att.ni)
       elseif dmg.t == DMG_BURN then
@@ -93,7 +95,7 @@ end
 
 function CLSCORE:IconForEvent(e)
    if e.id == EVENT_KILL then
-      if e.att.uid == e.vic.uid then
+      if e.att.uid == e.vic.uid or e.att.uid == -1 then
          return smile_icon, "Suicide"
       end
 

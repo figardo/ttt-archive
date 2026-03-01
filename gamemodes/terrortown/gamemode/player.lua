@@ -1,8 +1,9 @@
 
 ---- Player spawning/dying
 
-CreateConVar("ttt_server_ragdolls", "1")
+CreateConVar("ttt_server_ragdolls", "1", FCVAR_CHEAT)
 
+CreateConVar("ttt_bots_are_spectators", "0", FCVAR_ARCHIVE)
 
 -- The team the player spawns on depends on the round state
 local function SelectTeam()
@@ -39,10 +40,10 @@ function GM:PlayerInitialSpawn( ply )
    ply:SetRunSpeed(220)
 
    -- Always spawn innocent initially, traitor will be selected later
-   ply.is_traitor = false
-   
-   ply.spec_ragdoll = false
-   ply.force_spectate = false
+   ply:ResetStatus()
+
+   -- We never have weapons here, but this inits our equipment state
+   ply:StripAll()
 
    local rstate = GetRoundState()
    -- We should update the traitor list, if we are not about to send it
@@ -53,16 +54,21 @@ function GM:PlayerInitialSpawn( ply )
    -- Game has started, tell this guy where the round is at
    if rstate != ROUND_WAIT then
       SendRoundState(rstate, ply)
+      SendRoundEnd(GAMEMODE.round_end, ply)
    end
 
+   -- Handle spec bots
+   if ply:IsBot() and GetConVar("ttt_bots_are_spectators"):GetBool() then
+      ply:SetTeam(TEAM_SPEC)
+      ply:SetForceSpec(true)
+   end
 end
 
 -- Override this to avoid the base gamemode messing with our spectators
 function GM:PlayerSpawn(ply)
 
    if ply:Team() == TEAM_SPEC then
-      ply:StripAmmo()
-      ply:StripWeapons()
+      ply:StripAll()
       ply:Spectate(OBS_MODE_ROAMING)
       return
    end
@@ -86,6 +92,12 @@ function GM:PlayerSetModel(ply)
    ply:SetModel(GAMEMODE.playermodel or "models/player/phoenix.mdl")
 end
 
+local function GiveBasicWeapons(ply)
+   ply:Give("weapon_zm_improvised")
+   ply:Give("weapon_zm_carry")
+   ply:Give("weapon_ttt_unarmed")
+end
+
 local function LateLoadout(id)
    local ply = player.GetByID(id)
    if not ValidEntity(ply) then 
@@ -95,10 +107,7 @@ local function LateLoadout(id)
 
    local num = table.Count(ply:GetWeapons())
    if num == 0 and ply:Team() != TEAM_SPEC then
---      Msg(ply:Nick() .. " does not have guns. Trying to load out again.\n")
-      ply:Give("weapon_zm_improvised")
-      ply:Give("weapon_zm_carry")
-      ply:Give("weapon_ttt_unarmed")
+      GiveBasicWeapons(ply)
 
       num = table.Count(ply:GetWeapons())
       if num > 0 then
@@ -111,9 +120,7 @@ end
 
 function GM:PlayerLoadout( ply )
    if ply:Team() != TEAM_SPEC then
-      ply:Give("weapon_zm_improvised")
-      ply:Give("weapon_zm_carry")
-      ply:Give("weapon_ttt_unarmed")
+      GiveBasicWeapons(ply)
 
       local num = table.Count(ply:GetWeapons())
       if num == 0 then
@@ -127,7 +134,7 @@ end
 
 -- Only active players can use kill cmd
 local function CanSuicide(ply)
-   return ply:Team() == TEAM_TERROR
+   return ply:IsTerror()
 end
 hook.Add("CanPlayerSuicide", "TTTCanSuicide", CanSuicide)
 
@@ -135,21 +142,35 @@ local function CanFlashlight(ply, on)
    if not ValidEntity(ply) then return false end
 
    -- always allow turning off
-   return (on == false) or (ply:Team() == TEAM_TERROR)
+   return (on == false) or ply:IsTerror()
 end
 hook.Add("PlayerSwitchFlashlight", "TTTFlashlight", CanFlashlight)
 
 local function PlayerSpray(ply)
-   if not ValidEntity(ply) or ply:Team() != TEAM_TERROR then
+   if not ValidEntity(ply) or not ply:IsTerror() then
       return true -- block
    end
 end
 hook.Add("PlayerSpray", "TTTPlayerSpray", PlayerSpray)
 
 local function CanUse(ply, ent)
-   return ply:Team() == TEAM_TERROR
+   return ply:IsTerror()
 end
 hook.Add("PlayerUse", "TTTPlayerUse", CanUse)
+
+local function KeyRelease(ply, key)
+   if key == IN_USE and ValidEntity(ply) then
+      -- see if we need to do some custom usekey overriding
+      local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 72, ply)
+      if tr.Hit and ValidEntity(tr.Entity) then
+         if tr.Entity.CanUseKey and tr.Entity.UseOverride then
+            tr.Entity:UseOverride(ply)
+            return true
+         end
+      end
+   end
+end
+hook.Add("KeyRelease", "TTTKeyRelease", KeyRelease)
 
 local function PlayerDisconnect(ply)
    -- Keep traitor entindices in sync on traitor clients
@@ -182,7 +203,7 @@ local function CreateDeathEffect(ent, marked)
 end
 
 -- Creates client or server ragdoll depending on settings
-function MakeRagdoll(ply)
+local function MakeRagdoll(ply)
    if not GetConVar("ttt_server_ragdolls"):GetBool() then
       ply:CreateRagdoll()
       return nil -- signifies we should spectate GetRagdollEntity
@@ -227,7 +248,7 @@ function MakeRagdoll(ply)
 end
 
 function GM:DoPlayerDeath(ply, attacker, dmginfo)
-   if ply:Team() == TEAM_SPEC then
+   if ply:IsSpec() then
       return
    end
 
@@ -255,9 +276,7 @@ function GM:PlayerDeath( victim, infl, attacker)
 
    victim:SetTeam(TEAM_SPEC)
 
-   victim.spec_ragdoll = true
-   victim.spec_ragdoll_start = CurTime()
---   victim:Spectate(OBS_MODE_NOCLIP)
+   victim:SetRagdollSpec(true)
    victim:Spectate(OBS_MODE_CHASE)
 
    local rag_ent = victim.server_ragdoll or victim:GetRagdollEntity()
@@ -267,7 +286,7 @@ function GM:PlayerDeath( victim, infl, attacker)
 
    -- Generic message
    if GetConVar("ttt_announce_deaths"):GetBool() then
-      if victim.is_traitor then
+      if victim:GetTraitor() then
          GameMsg("A TRAITOR HAS DIED!")
       else
          GameMsg("AN INNOCENT TERRORIST HAS DIED!")
@@ -276,23 +295,42 @@ function GM:PlayerDeath( victim, infl, attacker)
 end
 
 function GM:PlayerDeathThink(ply)
-   if ply.spec_ragdoll == true then
+   if ply:GetRagdollSpec() then
       if ply:KeyPressed(IN_ATTACK) or CurTime() > ply.spec_ragdoll_start + 5 then
-         ply.spec_ragdoll = false
+         ply:SetRagdollSpec(false)
          ply:Spectate(OBS_MODE_ROAMING)
       end
-   elseif ply:GetMoveType() < MOVETYPE_NOCLIP then
+   elseif ply:GetMoveType() < MOVETYPE_NOCLIP and ply:GetMoveType() > 0 or ply:GetMoveType() == MOVETYPE_LADDER then
       ply:Spectate(OBS_MODE_ROAMING)
+   elseif ply:KeyPressed(IN_ATTACK) then
+      -- snap to random guy
+      ply:Spectate(OBS_MODE_ROAMING)
+      ply:SpectateEntity(nil)
+
+      local alive = util.GetAlivePlayers()
+
+      local target = table.Random(alive)
+      if ValidEntity(target) then
+         ply:SetPos(target:EyePos())
+      end
+   elseif ply:KeyPressed(IN_ATTACK2) then
+      -- spectate random guy in chase
+      local alive = util.GetAlivePlayers()
+
+      local target = table.Random(alive)
+      if ValidEntity(target) then
+         ply:Spectate(OBS_MODE_CHASE)
+         ply:SpectateEntity(target)
+      end
+   elseif ply:KeyPressed(IN_JUMP) then
+      -- reset
+      ply:Spectate(OBS_MODE_ROAMING)
+      ply:SpectateEntity(nil)
    end
 end
 
 function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
-   if hitgroup == HITGROUP_HEAD then
-      -- communicate headshot in roundabout way
-      ply.was_headshot = true
-   else
-      ply.was_headshot = false
-   end
+   ply.was_headshot = (hitgroup == HITGROUP_HEAD)
 
    -- For unknown reasons, damage is doubled after we see it. Compensate for
    -- that here.
@@ -314,9 +352,12 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
       end
 
       dmginfo:ScaleDamage(s)
-   end
-   
-   if (hitgroup == HITGROUP_LEFTARM or
+   elseif hitgroup == HITGROUP_STOMACH or hitgroup == HITGROUP_CHEST then
+      if ply:HasEquipmentItem(EQUIP_ARMOR) then
+         -- Body armor nets you a 20% damage reduction
+         dmginfo:ScaleDamage(0.8)
+      end
+   elseif (hitgroup == HITGROUP_LEFTARM or
        hitgroup == HITGROUP_RIGHTARM or 
        hitgroup == HITGROUP_LEFTLEG or
        hitgroup == HITGROUP_LEFTLEG or
@@ -325,7 +366,7 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
       dmginfo:ScaleDamage(0.5)
    end
 
---   Msg("Hitgroup: " .. hitgroup .. ", d: " .. dmginfo:GetDamage() .. "\n")
+   --Msg("Hitgroup: " .. hitgroup .. ", d: " .. dmginfo:GetDamage() .. "\n")
 end
 
 -- The GetFallDamage hook does not get called until around 600 speed, which is a
@@ -388,9 +429,41 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
 
    end
 
---   Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")
+   --Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")
 end
 hook.Add("EntityTakeDamage", "TTTDamage", TakeDamage)
+
+-- Drowning
+function DrownTick()
+   for _, ply in pairs(player.GetAll()) do
+      if ply:IsTerror() then
+         if ply:WaterLevel() == 3 then
+            if ply.drowning then
+               if ply.drowning < CurTime() then
+                  local dmginfo = DamageInfo()
+                  dmginfo:SetDamage(10)
+                  dmginfo:SetDamageType(DMG_DROWN)
+                  dmginfo:SetAttacker(GetWorldEntity())
+                  dmginfo:SetInflictor(GetWorldEntity())
+                  dmginfo:SetDamageForce(Vector(0,0,1))
+
+                  ply:TakeDamageInfo(dmginfo)
+
+                  -- have started drowning properly
+                  ply.drowning = CurTime() + 1
+               end
+            else
+               -- will start drowning soon
+               ply.drowning = CurTime() + 10
+            end
+         else
+            ply.drowning = nil
+         end
+      end      
+   end
+end
+hook.Add("Tick", "TTTDrownTick", DrownTick)
+
 
 local function ShowHelp(ply)
    if ValidEntity(ply) then

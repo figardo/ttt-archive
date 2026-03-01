@@ -58,8 +58,9 @@ function force_terror(ply)
       ply.is_traitor = false
       ply:UnSpectate()
       ply:SetTeam(TEAM_TERROR)
-      ply:StripWeapons()
-      ply:StripAmmo()
+
+      ply:StripAll()
+
       ply:Spawn()
       ply:PrintMessage(HUD_PRINTTALK, "You are now on the terrorist team.")
 
@@ -93,7 +94,8 @@ end
 
 function force_spectate(ply)
    GAMEMODE:PlayerSpawnAsSpectator(ply)
-   ply.force_spectate = true
+   ply:SetTeam(TEAM_SPEC)
+   ply:SetForceSpec(true)
 end
 
 concommand.Add("ttt_force_terror", force_terror)
