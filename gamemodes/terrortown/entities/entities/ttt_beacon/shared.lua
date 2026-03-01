@@ -1,0 +1,74 @@
+if SERVER then
+   AddCSLuaFile("shared.lua")
+end
+
+
+ENT.Type = "anim"
+ENT.Model = Model("models/props_lab/reciever01b.mdl")
+
+ENT.CanUseKey = true
+
+function ENT:Initialize()
+   self.Entity:SetModel(self.Model)
+
+   if SERVER then
+      self.Entity:PhysicsInit(SOLID_VPHYSICS)
+   end
+
+   self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
+   self.Entity:SetSolid(SOLID_VPHYSICS)
+   self.Entity:SetCollisionGroup(COLLISION_GROUP_INTERACTIVE)
+
+   if SERVER then
+      self.Entity:SetMaxHealth(100)
+   end
+   self.Entity:SetHealth(100)
+
+
+   if SERVER then
+      self.Entity:NextThink(CurTime() + 1)
+   end
+end
+
+function ENT:UseOverride(activator)
+   if IsValid(activator) and self:GetOwner() == activator then
+      self:Remove()
+
+      activator:Give("weapon_ttt_beacon")
+   end
+end
+
+
+local zapsound = Sound("npc/assassin/ball_zap1.wav")
+function ENT:OnTakeDamage(dmginfo)
+   self:TakePhysicsDamage(dmginfo)
+
+   self:SetHealth(self:Health() - dmginfo:GetDamage())
+   if self:Health() < 0 then
+      self:Remove()
+
+      local effect = EffectData()
+      effect:SetOrigin(self:GetPos())
+      util.Effect("cball_explode", effect)
+      WorldSound(zapsound, self:GetPos())
+
+      if IsValid(self:GetOwner()) then
+         TraitorMsg(self:GetOwner(), "YOUR BEACON HAS BEEN DESTROYED!")
+      end
+   end
+end
+
+if SERVER then
+   local beep = Sound("weapons/c4/c4_beep1.wav")
+   function ENT:Think()
+      if SERVER then
+         WorldSound(beep, self:GetPos(), 100, 80)
+      end
+
+      self.Entity:NextThink(CurTime() + 5)
+      return true
+   end
+
+   function ENT:UpdateTransmitState() return TRANSMIT_ALWAYS end
+end
+

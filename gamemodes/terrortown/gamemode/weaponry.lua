@@ -37,6 +37,7 @@ wep2type = {
    ["weapon_ttt_radio"] = WEAPON_EQUIP,
    ["weapon_ttt_defuser"] = WEAPON_EQUIP,
    ["weapon_ttt_wtester"] = WEAPON_EQUIP,
+   ["weapon_ttt_beacon"] = WEAPON_EQUIP,
    ["weapon_ttt_teleport"] = WEAPON_EQUIP
 };
 
@@ -168,7 +169,16 @@ local detective_whitelist = {
    -- weapons
    "weapon_ttt_defuser",
    "weapon_ttt_wtester",
-   "weapon_ttt_teleport"
+   "weapon_ttt_teleport",
+   "weapon_ttt_beacon"
+};
+
+-- You used to be able to only buy 1 of each weapon. Now only the weapons in
+-- this list are limited.
+local limited_items = {
+   "weapon_ttt_knife",
+   "weapon_ttt_radio",
+   "weapon_ttt_flaregun"
 };
 
 ---- Traitor equipment
@@ -186,8 +196,8 @@ function OrderEquipment(ply, cmd, args)
    local id = args[1]
    local is_item = tonumber(id)
 
-   if ply:HasBought(id) then
-      TraitorMsg(ply, "YOU ALREADY BOUGHT THIS EQUIPMENT BEFORE THIS ROUND!")
+   if table.HasValue(limited_items, id) and ply:HasBought(id) then
+      TraitorMsg(ply, "THIS ITEM IS OUT OF STOCK: YOU ALREADY BOUGHT IT EARLIER THIS ROUND!")
       return
    end
 

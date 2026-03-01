@@ -14,7 +14,7 @@ local traitor_items = {
       model="models/player/t_phoenix.mdl",
       material="icon_armor",
       name="Body Armor",
-      desc="Reduces bullet damage by 20% when\nyou get hit in the torso.\n\nThe effect is automatic and always-on."
+      desc="Reduces bullet damage by 20% when\nyou get hit.\n\nThe effect is automatic and always-on."
    },
 
 
@@ -32,6 +32,7 @@ local traitor_items = {
       type="Weapon",
       model="models/weapons/w_357.mdl",
       material="icon_flare",
+      limited=true,
       name="Flare Gun",
       desc="Can be used to burn corpses so that\nthey are never found. Limited ammo.\n\nBurning a corpse makes a distinct\nsound."
    },
@@ -88,6 +89,7 @@ local traitor_items = {
       type="Weapon",
       model="models/weapons/w_knife_t.mdl",
       material="icon_knife",
+      limited=true,
       name="Knife",
       desc="Kills instantly and without a sound, but\nonly once.\n\nCan be thrown using alternate fire.\n"
    },
@@ -97,6 +99,7 @@ local traitor_items = {
       type="Weapon + Active use item",
       model="models/props/cs_office/radio.mdl",
       material="icon_radio",
+      limited=true,
       name="Radio",
       desc="Plays sounds to distract or deceive.\n\nPlace the radio somewhere, and then\nplay sounds on it using the Radio tab\nin this menu."
    }
@@ -138,6 +141,14 @@ local detective_items = {
       material="icon_wtester",
       name="Weapon Examiner",
       desc="Shows fingerprints on weapons.\n\nUse on a weapon to find out who has\ncarried it."
+   },
+
+   {  id="weapon_ttt_beacon",
+      type="Weapon",
+      model="models/props_lab/reciever01b.mdl",
+      material="icon_beacon",
+      name="Beacon",
+      desc="Broadcasts a location to everyone.\n\nUse to warn or group innocents."
    },
 
    -- Teleport
@@ -182,10 +193,10 @@ local function PreqLabels(form)
    tbl.bought = vgui.Create("DLabel", form)
    tbl.bought:SetToolTip("You can only buy one of each item per round.")
    tbl.bought.Check = function(s, sel)
-                         if LocalPlayer():HasBought(tostring(sel.id)) then
-                            return false, "You have already bought this item this round."
+                         if sel.limited and LocalPlayer():HasBought(tostring(sel.id)) then
+                            return false, "This item is no longer in stock."
                          else
-                            return true, "You have not bought this item yet this round."
+                            return true, "This item is in stock."
                          end
                       end
 
@@ -294,7 +305,7 @@ function TraitorMenuPopup()
           -- already carrying a weapon
           (ItemIsWeapon(item) and ply:HasEquipmentWeapon()) or
           -- already bought the item before
-          ply:HasBought(tostring(item.id))) then
+          (item.limited and ply:HasBought(tostring(item.id)))) then
 
          ic:SetAlpha(80)
       end

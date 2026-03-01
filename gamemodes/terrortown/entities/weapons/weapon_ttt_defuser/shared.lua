@@ -73,11 +73,6 @@ if CLIENT then
    end
 end
 
-
-function SWEP:OnDrop()
-   self:Remove()
-end
-
 function SWEP:Reload()
    return false
 end

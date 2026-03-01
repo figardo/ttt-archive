@@ -58,6 +58,8 @@ function GM:InitPostEntity()
    if IsValid(LocalPlayer()) and LocalPlayer().GetTraitor then
       ClearClientState()
    end
+
+   timer.Create("cache_ents", 1, 0, RADAR.CacheEnts)
 end
 
 KARMA = {}

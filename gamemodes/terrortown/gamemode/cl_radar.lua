@@ -8,6 +8,8 @@ RADAR.endtime = 0
 RADAR.bombs = {}
 RADAR.bombs_count = 0
 RADAR.repeating = true
+RADAR.beacons = {}
+RADAR.beacons_count = 0
 
 function RADAR:EndScan()
    self.enable = false
@@ -27,6 +29,21 @@ function RADAR:Timeout()
    end
 end
 
+-- cache stuff we'll be drawing
+function RADAR.CacheEnts()
+   RADAR.beacons = {}
+
+   for k,v in pairs(ents.FindByClass("ttt_beacon")) do
+      if IsValid(v) then
+         local ply = v:GetOwner()
+         table.insert(RADAR.beacons, {pos=v:GetPos(), nick=(ply:IsPlayer() and ply:Nick() or "(Unknown)")})
+      end
+   end
+
+   RADAR.beacons_count = #RADAR.beacons
+end
+
+
 function IsOffScreen(scrpos)
    return not scrpos.visible or scrpos.x < 0 or scrpos.y < 0 or scrpos.x > ScrW() or scrpos.y > ScrH()
 end
@@ -44,11 +61,19 @@ local function DrawTarget(tgt, size)
       local text = math.ceil(LocalPlayer():GetPos():Distance(tgt.pos))
       local w, h = surface.GetTextSize(text)
 
-      surface.SetTextPos(scrpos.x - w/2, scrpos.y - h/2)
-      surface.DrawText(text)
+      if tgt.nick then
+         surface.SetTextPos(scrpos.x - w/2, scrpos.y - sz - h/2)
+         surface.DrawText(text)
+      end
 
       if tgt.t then
          text = string.FormattedTime(tgt.t - CurTime(), "%02i:%02i")
+         w, h = surface.GetTextSize(text)
+         
+         surface.SetTextPos(scrpos.x - w / 2, scrpos.y + sz / 2)
+         surface.DrawText(text)
+      elseif tgt.nick then
+         text = tgt.nick
          w, h = surface.GetTextSize(text)
          
          surface.SetTextPos(scrpos.x - w / 2, scrpos.y + sz / 2)
@@ -58,7 +83,7 @@ local function DrawTarget(tgt, size)
 end
 
 local indicator = surface.GetTextureID("effects/select_ring")
-local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
+local c4warn = surface.GetTextureID("VGUI/ttt/det_beacon")
 
 function RADAR:Draw(client)
    if (not client) or (not client:IsActiveSpecial()) then return end
@@ -73,6 +98,17 @@ function RADAR:Draw(client)
       
       for k, bomb in pairs(self.bombs) do
          DrawTarget(bomb, 24)
+      end
+   end
+
+   -- Beacons
+   if self.beacons_count != 0 then
+      surface.SetTexture(c4warn)
+      surface.SetTextColor(55, 55, 255, 250)
+      surface.SetDrawColor(255, 255, 255, 255)
+      
+      for k, beacon in pairs(self.beacons) do
+         DrawTarget(beacon, 16)
       end
    end
 

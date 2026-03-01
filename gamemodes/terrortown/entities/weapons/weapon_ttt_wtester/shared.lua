@@ -2,7 +2,7 @@
 if SERVER then
    AddCSLuaFile( "shared.lua" )
    
-   SWEP.HoldType			= "slam"
+   SWEP.HoldType			= "normal"
 end
 
 if CLIENT then
@@ -17,7 +17,7 @@ SWEP.Base				= "weapon_tttbase"
 SWEP.Spawnable			= true
 SWEP.AdminSpawnable		= true
 SWEP.ViewModel			= "models/weapons/v_crowbar.mdl"
-SWEP.WorldModel			= "models/weapons/w_crowbar.mdl"
+SWEP.WorldModel			= "models/props_lab/huladoll.mdl"
 SWEP.Weight			= 5
 SWEP.AutoSwitchTo		= false
 SWEP.AutoSwitchFrom		= false
@@ -132,9 +132,12 @@ if CLIENT then
       for k, v in pairs(prints) do
          local av = vgui.Create("AvatarImage", dlist)
          av:SetSize(32, 32)
-         av:SetPlayer(v)
 
-         local name = IsValid(v) and v:Nick() or "<Disconnected>"
+         local name = "<Disconnected>"
+         if IsValid(v) and v:IsPlayer() then
+            av:SetPlayer(v)
+            name = v:Nick()
+         end
 
          dlist:AddLine(av, name)
       end
@@ -151,38 +154,18 @@ if CLIENT then
          table.insert(prints, um:ReadEntity())
       end
 
-      table.Shuffle(prints)
+      if #prints > 0 then
+         table.Shuffle(prints)
+      end
 
       ShowPrintsPopup(prints)
-
---      local owners = {}
---      for k, v in pairs(prints) do
---         table.insert(owners, IsValid(v) and v:Nick() or "(A disconnected player)")
---      end
---
---      local txt = ""
---      local spacing = 4
---      if #owners > 1 then
---         txt = "You find fingerprints of the following people (random order):\n"
---         for k, v in pairs(owners) do
---            txt = txt .. string.rep(" ", spacing) .. v .. "\n"
---         end
---      elseif #owners == 1 then
---         txt = "On the weapon you find the fingerprints of " .. owners[1] .. "."
---      else
---         txt = "There are no fingerprints on this weapon."
---      end
---
---      gui.EnableScreenClicker(true)
---      Derma_Message(txt, "Fingerprint search", "OK")
---      gui.EnableScreenClicker(false)
    end
    usermessage.Hook("showprints", RecvPrints)
 end
 
 
 function SWEP:OnDrop()
-   self:Remove()
+   hidden = false
 end
 
 function SWEP:Reload()
@@ -195,11 +178,11 @@ function SWEP:Deploy()
    return true
 end
 
-function SWEP:DrawWorldModel()
-end
-
-function SWEP:DrawWorldModelTranslucent()
-end
+--function SWEP:DrawWorldModel()
+--end
+--
+--function SWEP:DrawWorldModelTranslucent()
+--end
 
 -- not able to do DrawModel stuff in Deploy, so here's a hack
 function SWEP:Think()

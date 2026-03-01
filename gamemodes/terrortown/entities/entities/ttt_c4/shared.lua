@@ -21,6 +21,7 @@ AccessorFunc( ENT, "dmg", "Dmg", FORCE_NUMBER )
 
 AccessorFunc( ENT, "armcode", "Code" )
 AccessorFunc( ENT, "arm_time", "ArmTime", FORCE_NUMBER)
+AccessorFunc( ENT, "timer_length", "TimerLength", FORCE_NUMBER)
 
 --AccessorFuncNW( ENT, "explode_time", "ExplodeTime", 0 )
 --AccessorFuncNW( ENT, "Armed", "Armed", false)
@@ -54,6 +55,7 @@ function ENT:Initialize()
       self.Entity:SetUseType(SIMPLE_USE)
    end
 
+   self:SetTimerLength(0)
    self:SetExplodeTime(0)
    self:SetArmed(false)
    if not self:GetThrower() then self:SetThrower(nil) end
@@ -61,10 +63,10 @@ function ENT:Initialize()
    if not self:GetRadius() then self:SetRadius(1000) end
    if not self:GetDmg() then self:SetDmg(200) end
 
---   self.is_welded = false
 end
 
 function ENT:SetDetonateTimer(length)
+   self:SetTimerLength(length)
    self:SetExplodeTime( CurTime() + length )
 end
 
@@ -406,7 +408,8 @@ if SERVER then
 
             -- penalise for wrong code if an innocent
             if not ply:GetTraitor() then
-               bomb:SetExplodeTime(bomb:GetExplodeTime() - 3)
+               local penalty = math.min(1, bomb:GetTimerLength() / 10)
+               bomb:SetExplodeTime(bomb:GetExplodeTime() - penalty)
 
                bomb:SendWarn(true)
             end

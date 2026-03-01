@@ -14,21 +14,7 @@ CreateConVar("ttt_dyingshot", "0")
 
 -- The team the player spawns on depends on the round state
 local function SelectTeam()
-   local r = GetRoundState()
-   if r == ROUND_WAITING or r == ROUND_POST then
-      return TEAM_SPEC
-   elseif r == ROUND_ACTIVE then
-      -- There is a server-set grace period for joining late during a round
---      local grace = GAMEMODE.round_start + GetConVar("ttt_latejoin_seconds"):GetInt()
-      -- disable latejoin for now, it needs more work and is exploitable until
-      -- it works properly
-      local grace = 0
-      if CurTime() < grace then
-         return TEAM_TERROR
-      else
-         return TEAM_SPEC
-      end
-   elseif r == ROUND_PREP then
+   if GetRoundState() == ROUND_PREP then
       return TEAM_TERROR
    else
       return TEAM_SPEC
@@ -962,9 +948,7 @@ function GM:PlayerDeath( victim, infl, attacker)
 end
 
 -- kill hl2 beep
-function GM:PlayerDeathSound()
-   return true
-end
+function GM:PlayerDeathSound() return true end
 
 function GM:PlayerDeathThink(ply)
    if ply:GetRagdollSpec() then
@@ -983,6 +967,11 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
    dmginfo:SetDamage(dmginfo:GetBaseDamage() / 2)
 
    ply.was_headshot = false
+
+   if dmginfo:IsBulletDamage() and ply:HasEquipmentItem(EQUIP_ARMOR) then
+      -- Body armor nets you a 20% damage reduction
+      dmginfo:ScaleDamage(0.8)
+   end
 
    -- actual damage scaling
    if hitgroup == HITGROUP_HEAD then
@@ -1011,22 +1000,14 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
       end
 
       dmginfo:ScaleDamage(s)
-
-   elseif hitgroup == HITGROUP_STOMACH or hitgroup == HITGROUP_CHEST then
-      if ply:HasEquipmentItem(EQUIP_ARMOR) then
-         -- Body armor nets you a 20% damage reduction
-         dmginfo:ScaleDamage(0.8)
-      end
    elseif (hitgroup == HITGROUP_LEFTARM or
        hitgroup == HITGROUP_RIGHTARM or 
        hitgroup == HITGROUP_LEFTLEG or
        hitgroup == HITGROUP_LEFTLEG or
        hitgroup == HITGROUP_GEAR ) then
       
-      dmginfo:ScaleDamage(0.5)
+      dmginfo:ScaleDamage(0.55)
    end
-
-   --Msg("Hitgroup: " .. hitgroup .. ", d: " .. dmginfo:GetDamage() .. "\n")
 end
 
 -- The GetFallDamage hook does not get called until around 600 speed, which is a
@@ -1213,6 +1194,14 @@ end
 
 function GM:SendFootStep(ply, pos, foot)
    if self.FootStepRecv then
+      local fsnum = ply.fsnum
+      if ply.fsnum and fsnum > 0 then
+         ply.fsnum = fsnum - 1
+         return
+      end
+
+      ply.fsnum = 5
+
       umsg.Start("tttfs", self.FootStepRecv)
       umsg.Char(foot)
       umsg.Vector(pos)

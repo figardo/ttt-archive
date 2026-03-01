@@ -9,7 +9,7 @@ function EFFECT:Init(data)
 
    self.Rotation = self:GetAngles().y
 
-   self.StartFade = CurTime() + 1
+   --self.StartFade = CurTime() + 1
 
    self.Alpha = 1
 
@@ -21,9 +21,11 @@ end
 function EFFECT:Think()
    if self.Alpha < 0 then return end
 
-   if self.StartFade < CurTime() then
-      self.Alpha = self.Alpha - FrameTime() * 0.02
-   end
+   --if self.StartFade < CurTime() then
+   --   self.Alpha = self.Alpha - FrameTime() * 0.02
+   --end
+
+   self.Alpha = self.Alpha - FrameTime() * 0.05
 
    return true
 end
