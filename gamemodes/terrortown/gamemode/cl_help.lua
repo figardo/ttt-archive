@@ -11,7 +11,7 @@ function HELPSCRN:Show()
    local w, h = 620, 470
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Help and stuff")
+   dframe:SetTitle("Help and Settings")
    dframe:ShowCloseButton(true)
 
    local dbut = vgui.Create("DButton", dframe)
@@ -40,6 +40,16 @@ function HELPSCRN:Show()
    html:SetHTML(HELPTEXT)
 
    dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "How TTT works")
+
+   local dsettings = vgui.Create("DForm", dtabs)
+   dsettings:StretchToParent(padding,padding,padding,padding)
+   dsettings:SetName("Client-side settings")
+
+   dsettings:CheckBox("Show voicechat indicators in the top-left", "ttt_voicechat_topleft")
+
+   dsettings:NumSlider("Start of round popup duration", "ttt_startpopup_duration", 0, 60, 0)
+
+   dtabs:AddSheet("Settings", dsettings, "gui/silkicons/wrench", false, false, "Client-side settings")
 
 
    local dform_ttt = vgui.Create("DForm", dstart)

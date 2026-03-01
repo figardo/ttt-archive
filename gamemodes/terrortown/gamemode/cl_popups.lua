@@ -49,8 +49,7 @@ local startshowtime = CreateConVar("ttt_startpopup_duration", "17", FCVAR_ARCHIV
 function RoundStartPopup()
    -- based on Derma_Message
 
-   -- TODO: if traitor list is not in yet and we are
-   -- traitor, then retry every second for a few times until it is?
+   if startshowtime:GetInt() <= 0 then return end
 
    if not LocalPlayer() then return end
 

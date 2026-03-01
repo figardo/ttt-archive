@@ -69,8 +69,7 @@ local function ReceiveTraitorState(um)
 
    Msg(state and "You are a traitor.\n" or "You are NOT a traitor.\n")
 
-   local client = LocalPlayer()
-   client.is_traitor = state
+   LocalPlayer():SetTraitor(state)
 
    -- Clean out any old traitor ids if we have any, to avoid scoreboard showing them
    if not state then
@@ -85,6 +84,12 @@ local function ReceiveTraitorList(um)
       Msg("Traitor count: " .. num_traitors .. "\n")
    else
       Msg("Confirmed traitor count: " .. num_traitors .. "\n")
+   end
+
+   -- This should not be necessary, but I have had a report of traitor state
+   -- persisting across rounds.
+   for _, ply in pairs(player.GetAll()) do
+      ply.is_traitor = nil
    end
 
    local traitors = {}
@@ -147,7 +152,7 @@ function ClearClientState()
    for _, p in pairs(player.GetAll()) do
       if IsValid(p) then
          p.sb_tag = nil
-         p.is_traitor = false
+         p.is_traitor = nil
       end
    end
 

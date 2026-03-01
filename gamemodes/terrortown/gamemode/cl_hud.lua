@@ -131,7 +131,7 @@ local function DrawBg(x, y, width, height, is_traitor)
    draw.RoundedBox(8, x, y, tw, th, traitor_col)
 end
 
-local function SpecHUDPaint()
+local function SpecHUDPaint(client)
 
    -- Draw round state
    local margin = 10
@@ -159,11 +159,40 @@ local function SpecHUDPaint()
       draw.TextShadow(spec, 2, 255)
    end
 
-   local tgt = LocalPlayer() and LocalPlayer():GetObserverTarget()
+   local tgt = client:GetObserverTarget()
    if IsValid(tgt) and tgt:IsPlayer() then
       local spec = {text=tgt:Nick(), font="TimeLeft", pos={ScrW() / 2, margin}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=COLOR_WHITE}
       draw.Text(spec)
       draw.TextShadow(spec, 2, 255)
+   elseif IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == client then
+      local punch = client:GetNWFloat("specpunches", 0)
+
+      width, height = 200, 25
+      x = ScrW() / 2 - width/2
+      y = ScrH() - margin - height * 2
+
+      PaintBar(x, y, width, height, ammo_colors, punch)
+
+      local spec = {text="PUNCH-O-METER", font="HealthAmmo", pos={ScrW() / 2, y}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=bg_colors.background_main}
+      draw.Text(spec)
+
+      spec = {text="Move keys or jump: punch object. Crouch: leave object", font="TabLarge", pos={ScrW() / 2, y - height}, xalign=TEXT_ALIGN_CENTER}
+      draw.Text(spec)
+      draw.TextShadow(spec, 2, 155)
+
+      local bonus = client:GetNWInt("bonuspunches", 0)
+      if bonus != 0 then
+         spec = {font="TabLarge", pos={ScrW() / 2, ScrH() - height}, xalign=TEXT_ALIGN_CENTER}
+
+         if bonus < 0 then
+            spec.text = "Your bad score lowered your punch-o-meter limit by " .. bonus .. " :("
+         else
+            spec.text = "Your good score increased your punch-o-meter limit by " .. bonus .. "!"
+         end
+
+         draw.Text(spec)
+         draw.TextShadow(spec, 2, 155)
+      end
    end
 end
 
@@ -172,12 +201,12 @@ function GM:HUDPaint()
    local client = LocalPlayer()
    
    GAMEMODE:HUDDrawTargetID()
-
+   
    -- Draw message stack, even when speccing
    MSTACK:Draw(client)
 
    if not client:Alive() or client:Team() == TEAM_SPEC then 
-      SpecHUDPaint()
+      SpecHUDPaint(client)
       return 
    end
 

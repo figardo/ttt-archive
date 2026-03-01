@@ -173,6 +173,3 @@ function PrintReport(ply)
    end
 end
 concommand.Add("ttt_print_adminreport", PrintReport)
-
-
-

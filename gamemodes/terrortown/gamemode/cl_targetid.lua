@@ -75,6 +75,13 @@ function GM:HUDDrawTargetID()
          text = "Unidentified body"
          color = COLOR_YELLOW
       end
+   elseif client:IsSpec() and IsValid(ent:GetNWEntity("spec_owner", nil)) then
+      local owner = ent:GetNWEntity("spec_owner")
+      if owner != client and owner:IsPlayer() then
+         text = "Controlled by " .. owner:Nick()
+      else
+         return
+      end
    elseif not hint then
       -- Not something to ID and not something to hint about
       return

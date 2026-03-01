@@ -300,6 +300,11 @@ function GM:KeyPress(ply, key)
 
    -- Spectator keys
    if ply:IsSpec() and not ply:GetRagdollSpec() then
+
+      if ply.propspec then
+         return PropSpecKey(ply, key)
+      end
+
       if key == IN_ATTACK then
          -- snap to random guy
          ply:Spectate(OBS_MODE_ROAMING)
@@ -326,7 +331,7 @@ function GM:KeyPress(ply, key)
          local ang = ply:EyeAngles()
 
          local target = ply:GetObserverTarget()
-         if ValidEntity(target) then
+         if ValidEntity(target) and target:IsPlayer() then
             pos = target:EyePos()
             ang = target:EyeAngles()
          end
@@ -355,10 +360,6 @@ function GM:KeyPress(ply, key)
       end
    end
 
---   if key == IN_SPEED and ply:IsActiveTraitor() then
---      SendTraitorVoiceState(ply, true)
---      return true
---   end
 end
 
 
@@ -383,10 +384,6 @@ function GM:KeyRelease(ply, key)
       end
    end
 
---   if key == IN_SPEED and ply:IsActiveTraitor() then
---      SendTraitorVoiceState(ply, false)
---      return true
---   end
 end
 
 -- Normally all dead players are blocked from IN_USE on the server, meaning we
@@ -397,11 +394,10 @@ local function SpecUseKey(ply, cmd, arg)
       -- longer range than normal use
       local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 128, ply)
       if tr.Hit and ValidEntity(tr.Entity) then
-         -- currently spectators can only search bodies, but there may be
-         -- spectator-specific stuff later on
          if tr.Entity.player_ragdoll then
             ShowRagdollSearch(ply, tr.Entity)
-            return
+         else
+            PropSpecTarget(ply, tr.Entity)
          end
       end      
    end
@@ -1018,8 +1014,10 @@ end
 
 -- Drowning and such
 function GM:Tick()
+   local tm = nil -- three cheers for micro-optimizations
    for _, ply in pairs(player.GetAll()) do -- ow
-      if ply:IsTerror() and ply:Alive() then
+      tm = ply:Team()
+      if tm == TEAM_TERROR and ply:Alive() then
          -- Drowning
          if ply:WaterLevel() == 3 then
             if ply.drowning then
@@ -1051,7 +1049,9 @@ function GM:Tick()
          else
             ply:SetSpeed(false)
          end
-      end      
+      elseif tm == TEAM_SPEC and ply.propspec then
+         PropSpecRecharge(ply)
+      end
    end
 end
 

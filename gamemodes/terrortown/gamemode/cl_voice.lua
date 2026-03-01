@@ -292,6 +292,22 @@ local MutedState = nil
 
 -- voice popups, copied from base gamemode and modified
 
+g_VoicePanelList = nil
+
+local voicepos = CreateConVar("ttt_voicechat_topleft", "1", FCVAR_ARCHIVE)
+
+-- Because users may change the voice position setting at any time, we
+-- reposition this whenever someone new speaks, so that it remains up to date.
+local function PositionVoicePanelList()
+   if voicepos:GetBool() then
+      g_VoicePanelList:SetPos(25, 25)
+      g_VoicePanelList:SetBottomUp(false)
+   else
+      g_VoicePanelList:SetPos(ScrW() - 250, 100)
+      g_VoicePanelList:SetBottomUp(true)
+   end
+end
+
 local PlayerVoicePanels = {}
 
 function GM:PlayerStartVoice( ply )
@@ -327,6 +343,7 @@ function GM:PlayerStartVoice( ply )
       end
    end
    
+   PositionVoicePanelList()
    g_VoicePanelList:AddItem( pnl )
    
    PlayerVoicePanels[ ply ] = pnl
@@ -376,20 +393,12 @@ function GM:PlayerEndVoice( ply )
    end
 end
 
-local voicepos = CreateConVar("ttt_voicechat_topleft", "1", FCVAR_ARCHIVE)
-
 local function CreateVoiceVGUI()
     g_VoicePanelList = vgui.Create( "DPanelList" )
 
     g_VoicePanelList:ParentToHUD()
 
-    if voicepos:GetBool() then
-       g_VoicePanelList:SetPos(25, 25)
-       g_VoicePanelList:SetBottomUp(false)
-    else
-       g_VoicePanelList:SetPos(ScrW() - 250, 100)
-       g_VoicePanelList:SetBottomUp(true)
-    end
+    PositionVoicePanelList()
 
     g_VoicePanelList:SetSize( 200, ScrH() - 200 )
     g_VoicePanelList:SetDrawBackground( false )
