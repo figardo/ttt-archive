@@ -465,13 +465,16 @@ function GM:PlayerDisconnected(ply)
       ply:SetRole(ROLE_NONE)
    end
 
-   -- Keep traitor entindices in sync on traitor clients
-   SendTraitorList(GetTraitorFilter(false), nil)
+   if GetRoundState() != ROUND_PREP then
+      -- Keep traitor entindices in sync on traitor clients
+      SendTraitorList(GetTraitorFilter(false), nil)
 
-   -- Same for confirmed traitors on innocent clients
-   SendConfirmedTraitors(GetInnocentFilter(false))
+      -- Same for confirmed traitors on innocent clients
+      SendConfirmedTraitors(GetInnocentFilter(false))
 
-   SendDetectiveList()
+      SendDetectiveList()
+   end
+
 
    if KARMA.IsEnabled() then
       KARMA.Remember(ply)
