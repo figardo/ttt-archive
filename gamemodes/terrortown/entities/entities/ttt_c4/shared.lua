@@ -106,9 +106,8 @@ function ENT:SphereDamage(center, radius)
    local d = 0.0
    local diff = nil
    local dmg = 0
-   local dmginfo = nil
    for _, ent in pairs(ents.FindByClass("player")) do
-      if not ValidEntity(ent) or not ent:IsTeam() == TEAM_TERROR then return end
+      if not ValidEntity(ent) or not ent:Team() == TEAM_TERROR then return end
 
       -- dot of the difference with itself is distance squared
       diff = center - ent:GetPos()
@@ -116,9 +115,9 @@ function ENT:SphereDamage(center, radius)
 
       if d < r then
          -- somewhat parabolic fallof beyond 300 units
-         dmg = -0.01 * (math.sqrt(d) ^ 1.5) + 150
+         dmg = -0.01 * (math.sqrt(d) ^ 1.45) + 150
 
-         dmginfo = DamageInfo()
+         local dmginfo = DamageInfo()
          dmginfo:SetDamage(dmg)
          dmginfo:SetAttacker(dmgowner)
          dmginfo:SetInflictor(self.Entity)
@@ -170,7 +169,7 @@ function ENT:Explode(tr)
       util.BlastDamage(self, self:GetThrower(), pos, self:GetRadius(), self:GetDmg())
 
       -- damage through walls
-      self:SphereDamage(pos, 600)
+      self:SphereDamage(pos, 730)
 
       -- extra push
       local phexp = ents.Create("env_physexplosion")
@@ -208,10 +207,12 @@ function ENT:Think()
       local spos = self.Entity:GetPos()
       local tr = util.TraceLine({start=spos, endpos=spos + Vector(0,0,-32), mask=MASK_SHOT_HULL, filter=self:GetThrower()})
 
-      local success = pcall(self.Explode, self, tr)
+      local success, err = pcall(self.Explode, self, tr)
       if not success then
          -- prevent effect spam on Lua error
          self:Remove()
+         
+         print("ERROR CAUGHT: ttt_c4:", err)
       end
    elseif SERVER and self:GetArmed() and CurTime() > self.Beep then
       --self:EmitSound(beep, 100, 100)

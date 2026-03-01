@@ -72,7 +72,7 @@ function SpawnFire(pos, size, attack, fuel, owner, parent)
    fire:SetPos(pos)
    --no glow + delete when out + start on + last forever
    fire:SetKeyValue("spawnflags", tostring(128 + 32 + 4 + 2 + 1))
-   fire:SetKeyValue("firesize", size)
+   fire:SetKeyValue("firesize", (size * math.Rand(0.7, 1.1)))
    fire:SetKeyValue("fireattack", attack)
    fire:SetKeyValue("health", fuel)
    fire:SetKeyValue("damagescale", "-10") -- only neg. value prevents dmg

@@ -244,14 +244,14 @@ local function Headshots(events, scores, players, traitors)
    local award = {nick=nick}
    if m_num == 1 then
       award.title = "Putting On A Brainy Clinic"
-      award.text = "got the only headshot of the round."
+      award.text = "shot someone in the head! Watch and learn."
    elseif m_num > 1 and m_num < 4 then
       award.title = "Efficiency"
       award.text = "discovered the joy of headshots and made a couple."
-   elseif m_num > 4 and m_num < 7 then
+   elseif m_num > 4 and m_num < 6 then
       award.title = "Neurology"
       award.text = "removed a significant number of brains from heads for a closer examination."
-   elseif m_num >= 7 then
+   elseif m_num >= 6 then
       award.title = "Videogames Made Me Do It"
       award.text = "finds it impossible not to hit people in the head. Awkward in social situations."
    else

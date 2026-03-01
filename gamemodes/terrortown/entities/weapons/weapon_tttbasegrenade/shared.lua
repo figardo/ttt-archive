@@ -5,7 +5,8 @@ if ( SERVER ) then
 
 	AddCSLuaFile( "shared.lua" )
 	
-	SWEP.HoldType			= "grenade"
+	SWEP.HoldReady = "grenade"
+	SWEP.HoldNormal = "slam"
 	
 end
 
@@ -66,6 +67,10 @@ function SWEP:PullPin()
    if not ValidEntity(ply) then return end
 
    self.Weapon:SendWeaponAnim(ACT_VM_PULLPIN)
+
+   if SERVER then
+      self:SetWeaponHoldType(self.HoldReady)
+   end
 
    self:SetPin(true)
 
@@ -198,7 +203,11 @@ end
 
 
 function SWEP:Deploy()
-   
+
+   if SERVER then
+      self:SetWeaponHoldType(self.HoldNormal)
+   end
+
    self:SetThrowTime(0)
    self:SetPin(false)
    return true
@@ -220,7 +229,8 @@ end
 
 function SWEP:Initialize()
    if SERVER then
-      self:SetWeaponHoldType(self.HoldType)
+      self:SetWeaponHoldType(self.HoldNormal)
+      --self:SetWeaponHoldType(self.HoldType)
    end
 
    self:SetDetTime(0)

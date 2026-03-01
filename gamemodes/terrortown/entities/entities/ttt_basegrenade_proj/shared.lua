@@ -48,11 +48,12 @@ function ENT:Think()
 
 --      self:Explode(tr)
 
-      local success = pcall(self.Explode, self, tr)
+      local success, err = pcall(self.Explode, self, tr)
       if not success then
          -- prevent effect spam on Lua error
          self:Remove()
+         
+         print("ERROR CAUGHT: ttt_basegrenade_proj:", err)
       end
    end
-
 end
