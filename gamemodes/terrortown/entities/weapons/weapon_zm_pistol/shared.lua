@@ -1,23 +1,22 @@
 
-if ( SERVER ) then
+if SERVER then
 
-	AddCSLuaFile( "shared.lua" )
-	
-	SWEP.HoldType			= "pistol"
-	
+   AddCSLuaFile( "shared.lua" )
+   
+   SWEP.HoldType			= "pistol"
+   
 end
 
-if ( CLIENT ) then
-
-	SWEP.PrintName			= "Pistol"
-	SWEP.Author				= "TTT"
-	SWEP.Slot				= 1
-	SWEP.SlotPos			= 1
-	SWEP.IconLetter			= "u"
-	
-	killicon.AddFont( "weapon_fiveseven", "CSKillIcons", SWEP.IconLetter, Color( 255, 80, 0, 255 ) )
-	
+if CLIENT then
+   SWEP.PrintName			= "Pistol"
+   SWEP.Author				= "TTT"
+   SWEP.Slot				= 1
+   SWEP.SlotPos			= 1
+   SWEP.IconLetter			= "u"
 end
+
+SWEP.Spawnable = true
+SWEP.AdminSpawnable = true
 
 SWEP.Base = "weapon_tttbase"
 SWEP.Primary.Recoil	= 1.9

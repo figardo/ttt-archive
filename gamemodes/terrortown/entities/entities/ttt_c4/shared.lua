@@ -349,8 +349,10 @@ if SERVER then
                SendDisarmResult(ply, idx, r)
             end
 
-            -- penalise for wrong code
-            bomb:SetExplodeTime(bomb:GetExplodeTime() - 3)
+            -- penalise for wrong code if an innocent
+            if not ply:GetTraitor() then
+               bomb:SetExplodeTime(bomb:GetExplodeTime() - 3)
+            end
          end
          
          SendDisarmResult(ply, idx, {false, false, false})

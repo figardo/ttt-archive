@@ -27,7 +27,7 @@ AddCSLuaFile("vgui/sb_main.lua")
 AddCSLuaFile("vgui/sb_row.lua")
 AddCSLuaFile("vgui/sb_team.lua")
 
-AddCSLuaFile("fretta_enabler.lua")
+--AddCSLuaFile("fretta_enabler.lua")
 
 include("resources.lua")
 include("shared.lua")
@@ -64,6 +64,8 @@ CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 CreateConVar("ttt_ammo_removed_pct", "0.0")
 CreateConVar("ttt_weapon_removed_pct", "0.0")
+
+CreateConVar("ttt_use_weapon_spawn_scripts", "1")
 
 CreateConVar("ttt_round_limit", "6", FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "75", FCVAR_NOTIFY + FCVAR_REPLICATED)
@@ -223,11 +225,29 @@ local function CleanUp()
 end
 
 local function SpawnEntities()
-   -- Replace HL2DM/ZM ammo/weps with our own
-   ReplaceEntities()
+   -- Spawn weapons from script if there is one
+   local import = CanImportEntities(game.GetMap())
 
-   -- Populate CS:S/TF2 maps with extra guns
-   PlaceExtraWeapons()
+   if import and GetConVar("ttt_use_weapon_spawn_scripts"):GetBool() then
+      MsgN("Weapon/ammo placement script found, attempting import...")
+
+      MsgN("Removing existing weapons/ammo")
+      RemoveWeaponEntities()
+
+      MsgN("Importing entities...")
+      local result = ImportEntities(game.GetMap())
+      if result then
+         MsgN("Weapon/ammo placement import successful!")
+      else
+         ErrorNoHalt("Weapon/ammo placement import failed!")
+      end
+   else
+      -- Replace HL2DM/ZM ammo/weps with our own
+      ReplaceEntities()
+
+      -- Populate CS:S/TF2 maps with extra guns
+      PlaceExtraWeapons()
+   end
 
    -- Finally, get players in there
    SpawnWillingPlayers()
@@ -371,15 +391,19 @@ function BeginRound()
    -- Select traitors
    SelectTraitors()
    GameMsg("THE TRAITORS HAVE BEEN SELECTED.")
-   SendTraitorState()
-   SendTraitorList(GetTraitorFilter(false))
+   SendFullTraitorUpdate()
+
+   -- Edge case where a player joins just as the round starts and is picked as
+   -- traitor, but for whatever reason does not get the traitor state msg. So
+   -- re-send after a second just to make sure everyone is getting it.
+   timer.Simple(1, SendFullTraitorUpdate)
 
    SCORE:HandleTraitorSelection() -- log traitors
 
-   timer.Simple(1, TellTraitorsAboutTraitors)
+   timer.Simple(1.5, TellTraitorsAboutTraitors)
 
    -- Give the status messages ample time to arrive
-   timer.Simple(2, ShowRoundStartPopup)
+   timer.Simple(2.5, ShowRoundStartPopup)
 
    -- Start the win condition check timer
    StartWinChecks()
@@ -439,6 +463,7 @@ function EndRound(type)
 
 
    if IsFretta() then
+      -- Show unobtrusive vote window (only if fretta voting enabled)
       GAMEMODE:StartContinueVote()
    end
 

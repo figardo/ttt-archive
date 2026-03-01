@@ -1,18 +1,18 @@
 ---- Replace old and boring ents with new and shiny SENTs
 
+local table = table
+local math = math
+local pairs = pairs
+
 -- Cache this value instead of constantly calling getcvar
 local ammo_removed = 0.0
-function SetAmmoRemovalChance(prob)
-   ammo_removed = prob
-end
+function SetAmmoRemovalChance(prob) ammo_removed = prob end
 
 local weapons_removed = 0.0
-function SetWeaponRemovalChance(prob)
-   weapons_removed = prob
-end
+function SetWeaponRemovalChance(prob) weapons_removed = prob end
 
 local function ChanceRemove(ent, remove_prob)
-   if math.Rand(0.0, 1.0) < remove_prob then
+   if remove_prob > 0 and math.Rand(0.0, 1.0) < remove_prob then
       ent:Remove()
       return true
    end
@@ -213,19 +213,35 @@ local dummify = {
    "team_control_point_round"
 }
 
-for k, cls in ipairs(dummify) do
+for k, cls in pairs(dummify) do
    scripted_ents.Register({Type="point", IsWeaponDummy=true}, cls, false)
 end
 
-local function GetSpawnableSWEPS()
-   local tbl = {}
-   for k,v in pairs(weapons.GetList()) do
-      if v and not v.IsEquipment and v.AutoSpawnable then
-         table.insert(tbl, v)
+-- Cache this, every ttt_random_weapon uses it in its Init
+SpawnableSWEPs = nil
+function GetSpawnableSWEPs()
+   if not SpawnableSWEPs then
+      local tbl = {}
+      for k,v in pairs(weapons.GetList()) do
+         if v and not v.IsEquipment and v.AutoSpawnable then
+            table.insert(tbl, v)
+         end
       end
+
+      SpawnableSWEPs = tbl
    end
-   return tbl
+
+   return SpawnableSWEPs
 end
+
+SpawnableAmmoClasses = {
+   "item_ammo_pistol_ttt",
+   "item_ammo_smg1_ttt",
+   "item_ammo_revolver_ttt",
+   "item_ammo_357_ttt",
+   "item_box_buckshot_ttt"
+};
+function GetSpawnableAmmo() return SpawnableAmmoClasses end
 
 local function PlaceWeapon(swep, pos, ang)
    local cls = swep and swep.Classname
@@ -260,13 +276,13 @@ end
 -- entities of the classes given the table
 local function PlaceWeaponsAtEnts(spots_classes)
    local spots = {}
-   for _, s in ipairs(spots_classes) do
+   for _, s in pairs(spots_classes) do
       for _, e in pairs(ents.FindByClass(s)) do
          table.insert(spots, e)
       end
    end
 
-   local spawnables = GetSpawnableSWEPS()
+   local spawnables = GetSpawnableSWEPs()
 
    local max = #player.GetAll()
    max = max + math.max(3, 0.33 * max)
@@ -362,5 +378,92 @@ function PlaceExtraWeapons()
       PlaceExtraWeaponsForTF2()
       return
    end
+end
+
+---- Weapon/ammo placement script importing
+
+function RemoveWeaponEntities()
+   for _, cls in pairs(GetSpawnableAmmo()) do
+      for k, ent in pairs(ents.FindByClass(cls)) do
+         ent:Remove()
+      end
+   end
+
+   for _, sw in pairs(GetSpawnableSWEPs()) do
+      for k, ent in pairs(ents.FindByClass(sw.Classname)) do
+         ent:Remove()
+      end
+   end
+
+   RemoveRagdolls(false)
+   RemoveCrowbars()
+end
+
+local function CreateImportedEnt(cls, pos, ang)
+   if not cls or not pos or not ang then return false end
+
+   local ent = ents.Create(cls)
+   ent:SetPos(pos)
+   ent:SetAngles(ang)
+   ent:Spawn()
+
+   ent:PhysWake()
+
+   return true
+end
+
+function CanImportEntities(map)
+   if not tostring(map) then return end
+
+   local fname = "ttt/maps/" .. map .. ".txt"
+
+   return file.Exists(fname)
+end
+
+function ImportEntities(map)
+   if not tostring(map) then return end
+
+   local fname = "ttt/maps/" .. map .. ".txt"
+
+   if not file.Exists(fname) then
+      MsgN("Custom weapon/ammo placement script not found at: " .. fname)
+      MsgN("Using default map entities.")
+      return false
+   end
+
+   local buf = file.Read(fname)
+   local lines = string.Explode("\n", buf)
+   local num = 0
+   for k, line in ipairs(lines) do
+      if not string.match(line, "^#") and line != "" then
+         local data = string.Explode("\t", line)
+
+         local fail = true -- pessimism
+
+         if #data == 3 then 
+            local cls = data[1]
+            local ang = nil
+            local pos = nil
+            
+            local posraw = string.Explode(" ", data[2])
+            pos = Vector(tonumber(posraw[1]), tonumber(posraw[2]), tonumber(posraw[3]))
+
+            local angraw = string.Explode(" ", data[3])
+            ang = Angle(tonumber(angraw[1]), tonumber(angraw[2]), tonumber(angraw[3]))
+
+            fail = not CreateImportedEnt(cls, pos, ang)
+         end
+
+         if fail then
+            ErrorNoHalt("Invalid line " .. k .. " in " .. fname .. "\n")
+         else
+            num = num + 1
+         end
+      end
+   end
+   
+   MsgN("Spawned " .. num .. " weapon/ammo ents found in script.")
+
+   return true
 end
 

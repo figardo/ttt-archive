@@ -6,6 +6,8 @@ include("cl_awards.lua")
 
 local table = table
 local string = string
+local vgui = vgui
+local pairs = pairs
 
 CLSCORE = {}
 CLSCORE.Events = {}
@@ -82,7 +84,7 @@ function CLSCORE:TextForEvent(e)
       elseif e.state == ROUND_PREP then
          return "The preparation phase started"
       elseif e.state == ROUND_POST then
-         return "The post-round fun got going"
+         return nil --"The post-round fun got going"
       end
    elseif e.id == EVENT_FINISH then
       if e.win == WIN_TRAITOR then
@@ -137,17 +139,21 @@ function CLSCORE:IconForEvent(e)
    return nil
 end
 
+function CLSCORE:TimeForEvent(e)
+   local t = e.t - self.StartTime
+   if t >= 0 then
+      return string.FormattedTime(t, "%02i:%02i")
+   else
+      return "     "
+   end
+end
+
 function CLSCORE:FillDList(dlst)
-   local starttime = self.StartTime
    for k, e in pairs(self.Events) do
 
       local etxt = self:TextForEvent(e)
       local eicon, ttip = self:IconForEvent(e)
-      local etime = ""
-      local t = e.t - starttime
-      if t >= 0 then
-         etime = string.FormattedTime(t, "%02i:%02i")
-      end
+      local etime = self:TimeForEvent(e)
       
       if etxt then
          if eicon then
@@ -409,11 +415,18 @@ function CLSCORE:ShowPanel()
    self.Panel = dpanel
 
    local dbut = vgui.Create("DButton", dpanel)
-   local bw, bh = 50, 25
+   local bw, bh = 100, 25
    dbut:SetSize(bw, bh)
    dbut:SetPos(w - bw - margin, h - bh - margin/2)
    dbut:SetText("Close")
    dbut.DoClick = function() dpanel:Close() end
+
+   local dsave = vgui.Create("DButton", dpanel)
+   dsave:SetSize(bw,bh)
+   dsave:SetPos(margin, h - bh - margin/2)
+   dsave:SetText("Save Log .txt")
+   dsave:SetTooltip("Saves the Event Log to a text file")
+   dsave:SetConsoleCommand("ttt_save_events")
 
    local dtabsheet = vgui.Create("DPropertySheet", dpanel)
    dtabsheet:SetPos(margin, margin + 15)
@@ -462,6 +475,31 @@ function CLSCORE:ClearPanel()
       gui.SetMousePos( ScrW()/2, ScrH()/2 )
       timer.Simple(0, self.Panel.Remove, self.Panel)
    end
+end
+
+function CLSCORE:SaveLog()
+   if self.Events and #self.Events <= 0 then
+      chat.AddText(COLOR_WHITE, "No Event Log data to save.")
+      return
+   end
+
+   local logname = "ttt/logs/ttt_events_" .. os.time() .. ".txt"
+   local log = "Trouble in Terrorist Town - Round Events Log\n".. string.rep("-", 50) .."\n"
+
+   log = log .. string.format("%s | %-25s | %s\n", " TIME", "TYPE", "WHAT HAPPENED") .. string.rep("-", 50) .."\n"
+
+   for _, e in pairs(self.Events) do
+      local etxt = self:TextForEvent(e)
+      local etime = self:TimeForEvent(e)
+      local _, etype = self:IconForEvent(e)
+      if etxt then
+         log = log .. string.format("%s | %-25s | %s\n", etime, etype, etxt)
+      end
+   end
+
+   file.Write(logname, log)
+
+   chat.AddText(COLOR_WHITE, "The Event Log has been saved to ", COLOR_GREEN, "/garrysmod/data/" .. logname)
 end
 
 function CLSCORE:Reset()
@@ -559,3 +597,8 @@ local function ReceiveReportStream(um)
 end
 usermessage.Hook("report_stream", ReceiveReportStream)
 
+
+local function SaveLog(ply, cmd, args)
+   CLSCORE:SaveLog()
+end
+concommand.Add("ttt_save_events", SaveLog)

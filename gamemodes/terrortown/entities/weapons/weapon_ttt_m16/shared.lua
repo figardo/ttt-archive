@@ -13,13 +13,12 @@ if CLIENT then
    SWEP.Slot				= 2
    SWEP.SlotPos			= 1
    SWEP.IconLetter			= "w"
-   
-   killicon.AddFont( "weapon_m16", "CSKillIcons", SWEP.IconLetter, Color( 255, 80, 0, 255 ) )
-   
 end
 
 
 SWEP.Base				= "weapon_tttbase"
+SWEP.Spawnable = true
+SWEP.AdminSpawnable = true
 
 SWEP.Primary.Delay			= 0.2
 SWEP.Primary.Recoil			= 1.9

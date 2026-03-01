@@ -18,6 +18,8 @@ end
 
 
 SWEP.Base               = "weapon_tttbase"
+SWEP.Spawnable = true
+SWEP.AdminSpawnable = true
 
 SWEP.Primary.Delay          = 1.5
 SWEP.Primary.Recoil         = 7

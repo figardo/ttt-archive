@@ -1,14 +1,14 @@
 -- Custom weapon base deriving from the CS one
 
-if (SERVER) then
+if SERVER then
    AddCSLuaFile( "shared.lua" )
 end
 
 SWEP.Base = "weapon_cs_base"
 
 SWEP.Category			= "TTT"
-SWEP.Spawnable			= true
-SWEP.AdminSpawnable		= true
+SWEP.Spawnable			= false
+SWEP.AdminSpawnable		= false
 
 SWEP.AutoSpawnable      = false
 SWEP.IsGrenade = false
@@ -204,9 +204,11 @@ end
 
 function SWEP:Equip(newowner)
    if SERVER and ValidEntity(newowner) and self.StoredAmmo > 0 and self.Primary.Ammo != "none" then
-      local total = self.StoredAmmo + newowner:GetAmmoCount(self.Primary.Ammo)
-      local ammo = math.Clamp(total, 0, self.Primary.ClipMax)
-      newowner:GiveAmmo(ammo, self.Primary.Ammo)
+      local ammo = newowner:GetAmmoCount(self.Primary.Ammo)
+      local given = math.min(self.StoredAmmo, self.Primary.ClipMax - ammo)
+
+      newowner:GiveAmmo( given, self.Primary.Ammo)
+      self.StoredAmmo = 0
    end
 end
 

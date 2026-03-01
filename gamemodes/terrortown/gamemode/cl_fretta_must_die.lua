@@ -48,11 +48,19 @@ end
 
 
 local logo = surface.GetTextureID("VGUI/ttt/score_logo")
-local lw, lh = 215 / 2, 180 / 2
+local lw, lh = 215 / 2, 220 / 2
+local helptxt = {text="If you're new to the game, press F1 for instructions!", font="Trebuchet22", xalign=TEXT_ALIGN_CENTER, color=COLOR_WHITE}
+local bgcolor = Color(200, 0, 0, 40)
 function GM:PaintSplashScreen(w, h)
+   draw.RoundedBox(16, w/2 - 230, h/2 - 128, 460, 256, bgcolor)
+
    surface.SetTexture( logo )
    surface.SetDrawColor( 255, 255, 255, 255 )
    surface.DrawTexturedRect( w / 2 - lw, h / 2 - lh, 256, 256 )
+
+   helptxt.pos = {w / 2, h / 2 + 80}
+   draw.Text(helptxt)
+   draw.TextShadow(helptxt, 2, 255)
 end
 
 function GM:CalcView( ply, origin, angles, fov )

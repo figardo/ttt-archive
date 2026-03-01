@@ -1,28 +1,23 @@
 
 -- traitor equipment: c4 bomb
 
-if ( SERVER ) then
-
-	AddCSLuaFile( "shared.lua" )
-	
-	SWEP.HoldType			= "slam"
-	
+if SERVER then
+   AddCSLuaFile( "shared.lua" )
+   SWEP.HoldType			= "slam"
 end
 
-if ( CLIENT ) then
-
-	SWEP.PrintName			= "C4 Explosive"
-	SWEP.Instructions		= "Boom."
-	SWEP.Slot				= 6
-	SWEP.SlotPos			= 0
-	SWEP.IconLetter			= "u"
-	
---	SWEP.ViewModelFOV = 54
+if CLIENT then
+   SWEP.PrintName			= "C4 Explosive"
+   SWEP.Instructions		= "Boom."
+   SWEP.Slot				= 6
+   SWEP.SlotPos			= 0
+   SWEP.IconLetter			= "u"
 end
 
 SWEP.Base = "weapon_tttbase"
+
 SWEP.Spawnable          = true
-SWEP.AdminSpawnable     = true
+SWEP.AdminSpawnable     = false
 SWEP.ViewModel          = "models/weapons/v_c4.mdl"
 SWEP.WorldModel         = "models/weapons/w_c4.mdl" --w_c4_planted.mdl
 SWEP.Weight         = 50

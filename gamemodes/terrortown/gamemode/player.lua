@@ -6,6 +6,7 @@ local table = table
 local umsg = umsg
 local player = player
 local timer = timer
+local pairs = pairs
 
 CreateConVar("ttt_server_ragdolls", "1", FCVAR_CHEAT)
 
@@ -1050,8 +1051,12 @@ end
 
 -- Drowning and such
 function GM:Tick()
-   local tm = nil -- three cheers for micro-optimizations
-   for _, ply in pairs(player.GetAll()) do -- ow
+   -- three cheers for micro-optimizations
+   local tm = nil
+   local ply = nil
+   local plys = player.GetAll()
+   for i= 1, #plys do
+      ply = plys[i]
       tm = ply:Team()
       if tm == TEAM_TERROR and ply:Alive() then
          -- Drowning

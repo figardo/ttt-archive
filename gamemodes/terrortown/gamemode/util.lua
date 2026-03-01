@@ -2,6 +2,10 @@
 
 if not util then return end
 
+local math = math
+local string = string
+local table = table
+
 -- attempts to get the weapon used from a DamageInfo instance
 -- needed because the GetAmmoType value is useless
 function util.WeaponFromDamage(dmg)
@@ -65,6 +69,10 @@ function util.Capitalize(str)
    return string.upper(string.sub(str, 1, 1)) .. string.sub(str, 2)
 end
 
+-- Color unpacking
+function clr(color) return color.r, color.g, color.b, color.a; end
+
+
 if SERVER then
    function util.SendTable(umsgname, ply_or_filter, tbl, type)
       umsg.Start(umsgname, ply_or_filter)
@@ -92,8 +100,6 @@ local function DoBleed(ent)
    jitter.z = 20
 
    util.PaintDown(ent:GetPos() + jitter, "Blood", ent)
-
---   print("DoBleed", ent, jitter)
 end
 
 -- Something hurt us, start bleeding for a bit depending on the amount
@@ -115,21 +121,14 @@ function util.StartBleeding(ent, dmg, t)
       delay = delay / 2
    end 
 
---   print("StartBleed", ent, t, times, delay)
-
    timer.Create("bleed" .. ent:EntIndex(), delay, times, DoBleed, ent)
 end
-
-local CloseKeys = {
-   KEY_ENTER, KEY_SPACE, KEY_W, KEY_A, KEY_S, KEY_D
-};
 
 -- Useful default behaviour for semi-modal DFrames
 function util.BasicKeyHandler(pnl, kc)
    -- passthrough F5
    if kc == KEY_F5 then
       RunConsoleCommand("jpeg")
---   elseif table.HasValue(CloseKeys, kc) then
    else
       pnl:Close()
    end
@@ -189,7 +188,9 @@ local dmgenum = {
 -- the pain... the pain...
 function util.HasDamageBit(dmg, bit)
    local r = 0
-   for _, d in pairs(dmgenum) do
+   local d = 0
+   for i=1, #dmgenum do -- supposed to be the fastest way
+      d = dmgenum[i]
       r = dmg - d
       if r >= 0 then
          if d == bit then 

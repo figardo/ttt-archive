@@ -1,5 +1,5 @@
 
-if ( SERVER ) then
+if SERVER then
 
    AddCSLuaFile( "shared.lua" )
    
@@ -7,7 +7,7 @@ if ( SERVER ) then
    
 end
 
-if ( CLIENT ) then
+if CLIENT then
 
    SWEP.PrintName			= "Shotgun"			
    SWEP.Author				= "TTT"
@@ -15,12 +15,12 @@ if ( CLIENT ) then
    SWEP.SlotPos			= 1
    SWEP.IconLetter			= "k"
    
-   killicon.AddFont( "weapon_pumpshotgun", "CSKillIcons", SWEP.IconLetter, Color( 255, 80, 0, 255 ) )
-   
 end
 
 
 SWEP.Base				= "weapon_tttbase"
+SWEP.Spawnable = true
+SWEP.AdminSpawnable = true
 
 SWEP.Primary.Ammo = "Buckshot"
 SWEP.Primary.Damage = 9

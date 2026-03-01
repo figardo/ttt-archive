@@ -1,3 +1,4 @@
+
 include("shared.lua")
 
 COLOR_WHITE = Color(255,255,255,255)
@@ -8,15 +9,9 @@ COLOR_YELLOW = Color(200, 200, 0, 255)
 COLOR_LGRAY = Color(200, 200, 200, 255)
 COLOR_BLUE = Color(0,0,255, 255)
 
--- Color unpacking
-function clr(color) return color.r, color.g, color.b, color.a; end
-
 -- Globals that will be set by umsgs in cl_init, used in cl_hud etc
 cl_traitor_ids = {}
 cl_kill_ids = {}
-
--- Testing:
---include("cl_blood.lua")
 
 include("scoring_shd.lua")
 include("util.lua")
@@ -74,7 +69,8 @@ local function ReceiveTraitorState(um)
 
    LocalPlayer():SetTraitor(state)
 
-   -- Clean out any old traitor ids if we have any, to avoid scoreboard showing them
+   -- Clean out any old traitor ids if we have any, to avoid scoreboard showing
+   -- them
    if not state then
       cl_traitor_ids = {}
    end

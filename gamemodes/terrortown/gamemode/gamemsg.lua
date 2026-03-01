@@ -1,5 +1,10 @@
 ---- Communicating game state to players
 
+local umsg = umsg
+local string = string
+local table = table
+local pairs = pairs
+
 -- Basic status message to everyone
 function GameMsg(msg)
    --PrintMessage(HUD_PRINTTALK, msg)
@@ -179,7 +184,6 @@ local LastWordContext = {
 };
 
 local function LastWords(ply, cmd, args)
-   print(ply,cmd,args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then
       local id = args[1]
       if tonumber(id) == ply.last_words_id then

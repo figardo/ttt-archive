@@ -17,6 +17,11 @@ end
 
 
 SWEP.Base				= "weapon_tttbase"
+
+SWEP.Spawnable = true
+SWEP.AdminSpawnable = true
+
+
 SWEP.Primary.Damage = 12
 SWEP.Primary.Delay = 0.065
 --SWEP.Primary.Cone = 0.06

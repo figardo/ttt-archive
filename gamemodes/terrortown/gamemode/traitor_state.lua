@@ -66,6 +66,12 @@ function SendConfirmedTraitors(ply_or_rf)
    SendTraitorList(ply_or_rf, function(p) return p:GetNWBool("body_found") end)
 end
 
+-- Do a full sync of traitor states and lists
+function SendFullTraitorUpdate()
+   SendTraitorState()
+   SendTraitorList(GetTraitorFilter())
+end
+
 ---- Console commands
 
 function force_terror(ply)

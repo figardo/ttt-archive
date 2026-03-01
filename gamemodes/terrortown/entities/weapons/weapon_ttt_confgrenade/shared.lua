@@ -15,6 +15,10 @@ end
 
 SWEP.Base				= "weapon_tttbasegrenade"
 
+SWEP.Spawnable = true
+SWEP.AdminSpawnable = true
+
+
 SWEP.AutoSpawnable      = true
 
 SWEP.ViewModel			= "models/weapons/v_eq_fraggrenade.mdl"

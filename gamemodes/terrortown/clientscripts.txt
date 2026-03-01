@@ -195,7 +195,6 @@ terrortown\gamemode\cl_equip.lua
 terrortown\gamemode\cl_voice.lua
 terrortown\gamemode\cl_targetid.lua
 terrortown\gamemode\cl_disguise.lua
-terrortown\gamemode\fretta_enabler.lua
 terrortown\gamemode\cl_fretta_must_die.lua
 terrortown\gamemode\vgui\SimpleIcon.lua
 terrortown\gamemode\vgui\sb_main.lua

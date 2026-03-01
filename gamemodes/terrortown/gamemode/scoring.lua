@@ -2,6 +2,11 @@
 
 require("glon")
 
+local math = math
+local string = string
+local table = table
+local pairs = pairs
+
 SCORE = {}
 SCORE.Events = {}
 --SCORE.Scores = {}
@@ -154,7 +159,7 @@ function SCORE:Reset()
 end
 
 local function CompressForStream(events)
-
+   -- sort events on time
    table.sort(events, function(a,b)
                          if not b or not a then return false end
                          return a.t and b.t and a.t < b.t

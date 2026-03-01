@@ -2,7 +2,7 @@ versioninfo
 {
 	"editorversion" "400"
 	"editorbuild" "4715"
-	"mapversion" "7"
+	"mapversion" "10"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -20,7 +20,7 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "7"
+	"mapversion" "10"
 	"classname" "worldspawn"
 	"detailmaterial" "detail/detailsprites"
 	"detailvbsp" "detail.vbsp"
@@ -1101,7 +1101,7 @@ entity
 	"id" "40"
 	"classname" "info_player_deathmatch"
 	"angles" "0 180 0"
-	"origin" "288 0 -288"
+	"origin" "261 2 -288"
 	editor
 	{
 		"color" "0 255 0"
@@ -1276,13 +1276,83 @@ entity
 		"logicalpos" "[0 500]"
 	}
 }
+entity
+{
+	"id" "147"
+	"classname" "ttt_random_weapon"
+	"angles" "75 180 -180"
+	"origin" "163 -2 -268"
+	editor
+	{
+		"color" "0 0 200"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 500]"
+	}
+}
+entity
+{
+	"id" "149"
+	"classname" "ttt_random_ammo"
+	"angles" "90 0 0"
+	"origin" "125 21.333 -268"
+	editor
+	{
+		"color" "0 0 200"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 1000]"
+	}
+}
+entity
+{
+	"id" "151"
+	"classname" "item_ammo_smg1_ttt"
+	"angles" "0 0 0"
+	"origin" "166.816 204.438 -302.655"
+	editor
+	{
+		"color" "0 0 200"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 1500]"
+	}
+}
+entity
+{
+	"id" "173"
+	"classname" "info_player_deathmatch"
+	"angles" "0 180 0"
+	"origin" "259 70 -288"
+	editor
+	{
+		"color" "0 255 0"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 1500]"
+	}
+}
+entity
+{
+	"id" "175"
+	"classname" "info_player_deathmatch"
+	"angles" "0 180 0"
+	"origin" "261 -77 -288"
+	editor
+	{
+		"color" "0 255 0"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 1500]"
+	}
+}
 cameras
 {
 	"activecamera" "0"
 	camera
 	{
-		"position" "[26.9582 205.415 -191.077]"
-		"look" "[25.4098 216.932 -205.134]"
+		"position" "[266.79 -144.686 -138.903]"
+		"look" "[264.781 -130.459 -150.136]"
 	}
 }
 cordon
