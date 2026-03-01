@@ -5,7 +5,6 @@
 CreateConVar("ttt_spectator_mode", "0")
 CreateConVar("ttt_mute_team_check", "0")
 
-
 local help = {}
 
 help.main = file.Read("../help/ttt/full.txt")
@@ -76,6 +75,10 @@ function HELPSCRN:Show()
    dgui:NumSlider("Start of round popup duration", "ttt_startpopup_duration", 0, 60, 0)
 
    dgui:NumSlider("Crosshair opacity while using ironsights", "ttt_ironsights_crosshair_opacity", 0, 1, 1)
+
+   dgui:CheckBox("Disable crosshair completely", "ttt_disable_crosshair")
+
+   dgui:CheckBox("Minimalist Target ID under crosshair (no karma text, hints, etc)", "ttt_minimal_targetid")
 
    dgui:PerformLayout()
 

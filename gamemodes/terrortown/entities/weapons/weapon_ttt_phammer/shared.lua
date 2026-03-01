@@ -23,9 +23,9 @@ SWEP.Base = "weapon_tttbase"
 SWEP.Primary.Recoil	= 0.1
 SWEP.Primary.Delay = 20.0
 SWEP.Primary.Cone = 0.02
-SWEP.Primary.ClipSize = 5
-SWEP.Primary.DefaultClip = 5
-SWEP.Primary.ClipMax = 5
+SWEP.Primary.ClipSize = 6
+SWEP.Primary.DefaultClip = 6
+SWEP.Primary.ClipMax = 6
 SWEP.Primary.Ammo = "Gravity"
 SWEP.Primary.Automatic = false
 

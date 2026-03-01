@@ -780,8 +780,8 @@ local deathsounds = {
 };
 
 
-local function PlayDeathSound(victim, dtype)
-   if not ValidEntity(victim) or victim.was_headshot or util.HasDamageBit(dtype, DMG_SLASH) then return end
+local function PlayDeathSound(victim)
+   if not ValidEntity(victim) then return end
    
    WorldSound(table.Random(deathsounds), victim:GetShootPos(), 90, 100)
 end
@@ -882,7 +882,19 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    -- Tell the client to send their chat contents
    ply:SendLastWords(dmginfo)
 
-   PlayDeathSound(ply, dmginfo:GetDamageType())
+   local killwep = util.WeaponFromDamage(dmginfo)
+
+   -- headshots, knife damage, and weapons tagged as silent all prevent death
+   -- sound from occurring
+   if not (ply.was_headshot or
+           dmginfo:IsDamageType(DMG_SLASH) or
+           (IsValid(killwep) and killwep.IsSilent)) then
+      PlayDeathSound(ply)
+   end
+
+   print(ply.was_headshot,
+           dmginfo:IsDamageType(DMG_SLASH),
+              (IsValid(killwep) and killwep.IsSilent))
 
 
    if not ply:GetTraitor() then

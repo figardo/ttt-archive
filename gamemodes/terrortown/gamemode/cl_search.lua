@@ -1,30 +1,26 @@
 -- Body search popup
 
-local HasDamage = util.HasDamageBit
-
-
-
 -- "From his body you can tell XXX"
 local function DmgToText(d)
-   if HasDamage(d, DMG_CRUSH) then
+   if (d & DMG_CRUSH == DMG_CRUSH) then
       return "the impact of a heavy object killed him"
-   elseif HasDamage(d, DMG_BULLET) then
+   elseif (d & DMG_BULLET == DMG_BULLET) then
       return "he was shot to death"
-   elseif HasDamage(d, DMG_FALL) then
+   elseif (d & DMG_FALL == DMG_FALL) then
       return "he fell to his death"
-   elseif HasDamage(d, DMG_BLAST) then
+   elseif (d & DMG_BLAST == DMG_BLAST) then
       return "an explosion caused his end"
-   elseif HasDamage(d, DMG_CLUB) then
+   elseif (d & DMG_CLUB == DMG_CLUB) then
       return "he was clubbed to death like a baby seal"
-   elseif HasDamage(d, DMG_DROWN) then
+   elseif (d & DMG_DROWN == DMG_DROWN) then
       return "he drowned"
-   elseif HasDamage(d, DMG_SLASH) then
+   elseif (d & DMG_SLASH == DMG_SLASH) then
       return "he was stabbed"
-   elseif HasDamage(d, DMG_BURN) or HasDamage(d, DMG_DIRECT) then
+   elseif (d & DMG_BURN == DMG_BURN) or (d & DMG_DIRECT == DMG_DIRECT) then
       return "he burned to death"
-   elseif HasDamage(d, DMG_SONIC) then
+   elseif (d & DMG_SONIC == DMG_SONIC) then
       return "he was telefragged"
-   elseif HasDamage(d, DMG_VEHICLE) then
+   elseif (d & DMG_VEHICLE == DMG_VEHICLE) then
       return "he was run over"
    else
       return "he was hurt, but not what killed him"
@@ -40,15 +36,15 @@ end
 -- as a function or a table.
 
 local function DmgToMat(d)
-   if HasDamage(d, DMG_BULLET) then
+   if (d & DMG_BULLET == DMG_BULLET) then
       return "bullet"
-   elseif HasDamage(d, DMG_CRUSH) then
+   elseif (d & DMG_CRUSH == DMG_CRUSH) then
       return "rock"
-   elseif HasDamage(d, DMG_BLAST) then
+   elseif (d & DMG_BLAST == DMG_BLAST) then
       return "splode"
-   elseif HasDamage(d, DMG_FALL) then
+   elseif (d & DMG_FALL == DMG_FALL) then
       return "fall"
-   elseif HasDamage(d, DMG_BURN) or HasDamage(d, DMG_DIRECT) then
+   elseif (d & DMG_BURN == DMG_BURN) or (d & DMG_DIRECT == DMG_DIRECT) then
       return "fire"
    else
       return "skull"

@@ -1,21 +1,20 @@
 ---- Traitor equipment menu
 
+-- If an equipment item in the big list below specifies a material, it will be
+-- loaded from this directory. It is possible to have items that do not have a
+-- special icon, in which case they must have a model set so that a sandbox
+-- spawn menu style icon can be used.
+local mat_dir = "VGUI/ttt/"
+
 -- stick to around 35 chars per description line
 local equipicons = {
    -- body armor
-   { id=EQUIP_ARMOR,
-     type="Passive effect item",
-     model="models/player/t_phoenix.mdl",
-     name="Body Armor",
-     desc="Reduces bullet damage by 20% when\nhit in torso."
-   },
-
-   -- radar
-   { id=EQUIP_RADAR,
-     type="Active use item",
-     model="models/props_lab/eyescanner.mdl",
-     name="Radar",
-     desc="Allows user to scan for life signs.\nUse Radar tab in this menu to scan."
+   {  id=EQUIP_ARMOR,
+      type="Passive effect item",
+      model="models/player/t_phoenix.mdl",
+      material="icon_armor",
+      name="Body Armor",
+      desc="Reduces bullet damage by 20% when\nyou get hit in the torso.\n\nThe effect is automatic and always-on."
    },
 
 
@@ -23,67 +22,89 @@ local equipicons = {
    {  id="weapon_ttt_c4",
       type="Weapon",
       model="models/weapons/w_c4_planted.mdl",
+      material="icon_c4",
       name="C4",
-      desc="Powerful timed explosive. Use bomb\nafter planting to arm it."
+      desc="Powerful timed explosive. Press USE\non a placed bomb to arm it.\n\nOther traitors will see an armed C4\nindicator on their HUD."
    },
 
    -- flare
    {  id="weapon_ttt_flaregun",
       type="Weapon",
       model="models/weapons/w_357.mdl",
-      name="Flare gun",
-      desc="Can be used to burn corpses so that\nthey are never found. Limited ammo."
+      material="icon_flare",
+      name="Flare Gun",
+      desc="Can be used to burn corpses so that\nthey are never found. Limited ammo.\n\nBurning a corpse makes a distinct\nsound."
+   },
+
+
+   -- radar
+   {  id=EQUIP_RADAR,
+      type="Active use item",
+      model="models/props_lab/eyescanner.mdl",
+      material="icon_radar",
+      name="Radar",
+      desc="Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
    },
 
    -- phammer
    {  id="weapon_ttt_phammer",
       type="Weapon",
       model="models/Items/combine_rifle_ammo01.mdl",
+      material="icon_polter",
       name="Poltergeist",
-      desc="Plants thumpers on objects to shove\nthem around violently."
+      desc="Plants thumpers on objects to shove\nthem around violently.\n\nThe energy bursts damage people in\nclose proximity."
    },
-
-   -- knife
-   {  id="weapon_ttt_knife",
-      type="Weapon",
-      model="models/weapons/w_knife_t.mdl",
-      name="Knife",
-      desc="Kills instantly and without a sound, but\nonly once.\n"
-   },
-
 
    -- Silenced pistol
    {  id="weapon_ttt_sipistol",
       type="Weapon",
       model="models/weapons/w_pist_usp.mdl",
+      material="icon_silenced",
       name="Silenced Pistol",
-      desc="Low-noise handgun, uses normal pistol\nammo."
+      desc="Low-noise handgun, uses normal pistol\nammo.\n\nVictims will not scream when killed."
    },
 
    -- Identity hider
    {  id=EQUIP_DISGUISE,
       type="Active use item",
       model="models/props/cs_office/projector_remote.mdl",
+      material="icon_disguise",
       name="Disguiser",
-      desc="Hides your ID info while on. Toggle in\nDisguise tab or press Numpad Enter."
+      desc="Hides your ID info while on. Also avoids\nbeing seen last by a victim.\n\nToggle in the Disguise tab of this menu\nor press Numpad Enter."
    },
 
    -- Teleport
    {  id="weapon_ttt_teleport",
       type="Weapon",
       model="models/props_lab/miniteleport.mdl",
+      material="icon_tport",
       name="Teleporter",
-      desc="Teleport to a previously marked spot.\nLimited use."
+      desc="Teleport to a previously marked spot.\n\nTeleporting makes noise, and the\nnumber of uses is limited."
+   },
+
+
+   -- knife
+   {  id="weapon_ttt_knife",
+      type="Weapon",
+      model="models/weapons/w_knife_t.mdl",
+      material="icon_knife",
+      name="Knife",
+      desc="Kills instantly and without a sound, but\nonly once.\n\nCan be thrown using alternate fire.\n"
    },
 
    -- Distraction radio
    {  id="weapon_ttt_radio",
       type="Weapon + Active use item",
       model="models/props/cs_office/radio.mdl",
+      material="icon_radio",
       name="Radio",
-      desc="Plays sounds to distract or deceive.\nPlace like C4, then use from Radio tab."
+      desc="Plays sounds to distract or deceive.\n\nPlace the radio somewhere, and then\nplay sounds on it using the Radio tab\nin this menu."
    }
 };
+
+local function ItemIsWeapon(item)
+   return not tonumber(item.id)
+end
 
 local color_bad = Color(220, 60, 60, 255)
 local color_good = Color(0, 200, 0, 255)
@@ -103,10 +124,9 @@ local function PreqLabels(form)
    tbl.owned:SetToolTip("You can only buy things you do not already have.")
    tbl.owned.Check = function(s, sel)
                         local eq = LocalPlayer().cl_equipment_items or {}
-                        local item = tonumber(sel.id)
-                        if not item and LocalPlayer():HasEquipmentWeapon() then
+                        if ItemIsWeapon(sel) and LocalPlayer():HasEquipmentWeapon() then
                            return false, "You are already carrying a special weapon."
-                        elseif table.HasValue(eq, item) then
+                        elseif table.HasValue(eq, sel.id) then
                            return false, "You are already carrying this item."
                         else
                            return true, "You can carry this equipment."
@@ -156,7 +176,7 @@ function TraitorMenuPopup()
    local can_order = credits > 0
 
    local dframe = vgui.Create("DFrame")
-   local w, h = 500, 300
+   local w, h = 500, 350
    dframe:SetSize(w, h)
    dframe:Center()
    dframe:SetTitle("Traitor Menu")
@@ -190,54 +210,67 @@ function TraitorMenuPopup()
       owned_ids = nil
    end
 
-
+   --- Construct icon listing
    local dlist = vgui.Create("DPanelSelect", dequip)
    dlist:SetPos(0,0)
-   dlist:SetSize(154, 230)
+   dlist:SetSize(154, h - 70)
    dlist:EnableVerticalScrollbar(true)
    dlist:EnableHorizontal(true)
    dlist:SetPadding(4)
    
    local to_select = nil
    for k, item in pairs(equipicons) do
-      local sicon = vgui.Create("SpawnIcon", dlist)
-      sicon:SetModel(item.model)
-      sicon.item = item
+      local ic = nil
 
-      local tip = string.upper(item.name) .. ": " .. item.type .. ". " .. item.desc
-
-      sicon:SetTooltip(tip)
-      
-      if owned_ids then
-         -- if we own stuff but it isn't this, darken it
-         if table.HasValue(owned_ids, item.id) then
-            sicon:SetAlpha(150)
-
-            to_select = sicon
-         elseif not can_order then
-            sicon:SetAlpha(100)
-         end
+      if item.material then
+         ic = vgui.Create("SimpleIcon", dlist)
+         ic:SetIconSize(64)
+         ic:SetIcon(mat_dir .. item.material)
+      elseif item.model then
+         ic = vgui.Create("SpawnIcon", dlist)
+         ic:SetModel(item.model)
+      else
+         Warning("Equipment item does not have model or material specified: " .. tostring(item) .. "\n")
       end
 
-      dlist:AddPanel(sicon)
+      ic.item = item
+
+      local tip = item.name .. " (" .. item.type .. ")"
+      ic:SetTooltip(tip)
+
+      -- If we cannot order this item, darken it
+      if ((not can_order) or 
+          -- already owned
+          table.HasValue(owned_ids, item.id) or
+          -- already carrying a weapon
+          (ItemIsWeapon(item) and LocalPlayer():HasEquipmentWeapon()) or
+          -- already bought the item before
+          table.HasValue(LocalPlayer().cl_bought, tostring(item.id))) then
+
+         ic:SetAlpha(80)
+      end
+
+      dlist:AddPanel(ic)
    end
 
    local dlistw = 154
 
-   local dih = 200
+   local bw, bh = 100, 25
+
+   local dih = h - bh - 25
    local diw = w - dlistw - m*5
    local dinfobg = vgui.Create("DPanel", dequip)
    dinfobg:SetPaintBackground(false)
---   dinfobg:SetColor(Color(50, 50, 50, 255))
    dinfobg:SetSize(diw, dih)
    dinfobg:SetPos(dlistw + m, 0)
 
    local dinfo = vgui.Create("DForm", dinfobg)
    dinfo:SetName("Item specifications")
    dinfo:SetPos(0,0)
-   dinfo:SetSize(diw, 100)
-   dinfo:SetPadding(9)
-   dinfo:SetSpacing(3)
+   dinfo:SetSize(diw, 140)
+   dinfo:SetPadding(8)
+   dinfo:SetSpacing(5)
+   dinfo:SetAutoSize(false)
 
    local di_name = vgui.Create("DLabel", dinfo)
    di_name:SetText("Name:")
@@ -259,7 +292,7 @@ function TraitorMenuPopup()
    dinfo:AddItem(di_type, dfields.type)
    dinfo:AddItem(di_desc, dfields.desc)
 
-   dinfo:SizeToContents()
+   --dinfo:SizeToContents()
 
    local iw, ih = dinfo:GetSize()
 
@@ -267,16 +300,16 @@ function TraitorMenuPopup()
    dhelp:SetName("Ordering Status")
    dhelp:SetPos(0, ih + m)
    dhelp:SetSize(diw, dih - ih - m*2)
-   dhelp:SetSpacing(0)
-   dinfo:SetPadding(8)
+   dhelp:SetSpacing(4)
+   dhelp:SetPadding(8)
 
    local update_preqs = PreqLabels(dhelp)
 
    dhelp:SizeToContents()
 
-   local bw, bh = 100, 25
-   local dconfirm = vgui.Create("DButton", dequip)
-   dconfirm:SetPos(dlistw + m, dih + m)
+   local dconfirm = vgui.Create("DButton", dframe)
+   --dconfirm:SetPos(dlistw + m, dih + m)
+   dconfirm:SetPos(dlistw + m*2 + padding, h - bh - 14)
    dconfirm:SetSize(bw, bh)
    dconfirm:SetDisabled(true)
    dconfirm:SetText("Buy Equipment")
@@ -312,6 +345,14 @@ function TraitorMenuPopup()
                                          dfields[k]:SizeToContents()
                                       end
                                    end
+
+                                   -- Trying to force everything to update to
+                                   -- the right size is a giant pain, so just
+                                   -- force a good size.
+                                   dfields.desc:SetTall(70)
+
+                                   --dinfo:SizeToContents()
+                                   --dinfo:InvalidateLayout(true)
 
                                    can_order = update_preqs(new.item)
 

@@ -2,42 +2,51 @@
 -- Server and client both need this for scoring event logs
 
 function ScoreInit()
-   return {deaths=0, suicides=0, innos=0, traitors=0, was_traitor=false}
+   return {
+      deaths=0,
+      suicides=0,
+      innos=0,
+      traitors=0,
+      was_traitor=false,
+      bonus=0 -- non-kill points to add
+   };
 end
 
 function ScoreEvent(e, scores)
+   if e.id == EVENT_KILL then
+      local aid = e.att.uid
+      local vid = e.vic.uid
 
-   if e.id != EVENT_KILL then
-      return nil
-   end
+      -- make sure a score table exists for this person
+      -- he might have disconnected by now
+      if scores[vid] == nil then 
+         scores[vid] = ScoreInit()
 
-   local aid = e.att.uid
-   local vid = e.vic.uid
-
-   -- make sure a score table exists for this person
-   -- he might have disconnected by now
-   if scores[vid] == nil then 
-      scores[vid] = ScoreInit()
-
-      -- normally we have the ply:GetTraitor stuff to base this on, but that
-      -- won't do for disconnected players
-      scores[vid].was_traitor = e.vic.tr
-   end
-   if scores[aid] == nil then
-      scores[aid] = ScoreInit()
-      scores[aid].was_traitor = e.att.tr
-   end
-
-   scores[vid].deaths = scores[vid].deaths + 1
-
-   if aid == vid then
-      scores[vid].suicides = scores[vid].suicides + 1
-   elseif aid != -1 then
-      if e.vic.tr then
-         scores[aid].traitors = scores[aid].traitors + 1
-      elseif not e.vic.tr then
-         scores[aid].innos = scores[aid].innos + 1
+         -- normally we have the ply:GetTraitor stuff to base this on, but that
+         -- won't do for disconnected players
+         scores[vid].was_traitor = e.vic.tr
       end
+      if scores[aid] == nil then
+         scores[aid] = ScoreInit()
+         scores[aid].was_traitor = e.att.tr
+      end
+
+      scores[vid].deaths = scores[vid].deaths + 1
+
+      if aid == vid then
+         scores[vid].suicides = scores[vid].suicides + 1
+      elseif aid != -1 then
+         if e.vic.tr then
+            scores[aid].traitors = scores[aid].traitors + 1
+         elseif not e.vic.tr then
+            scores[aid].innos = scores[aid].innos + 1
+         end
+      end
+   elseif e.id == EVENT_BODYFOUND then
+      local uid = e.uid
+      if scores[uid] == nil then return end
+
+      scores[uid].bonus = scores[uid].bonus + 1
    end
 end
 
@@ -53,9 +62,7 @@ function ScoreEventLog(events, scores, traitors)
 
    local tmp = nil
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL then
-         ScoreEvent(e, scores)
-      end
+      ScoreEvent(e, scores)
    end
 
    return scores
@@ -76,7 +83,7 @@ function ScoreTeamBonus(scores)
    end
 
    local bonus = {}
-   bonus.traitors = (alive.traitors * 1) + (dead.innos * 1)
+   bonus.traitors = (alive.traitors * 1) + math.ceil(dead.innos * 0.5)
    bonus.innos = alive.innos * 1
    
    return bonus
@@ -86,6 +93,7 @@ end
 -- we can convert them using this fn
 function KillsToPoints(score, was_traitor)
    return ((score.suicides * -1)
+           + score.bonus
            + (score.traitors * (was_traitor and -16 or 4))
            + (score.innos * (was_traitor and 1 or -8))
            + (score.deaths == 0 and 1 or 0)) --effectively 2 due to team bonus

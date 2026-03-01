@@ -14,6 +14,56 @@ The changelogs are posted in a forum thread, and are pasted here unmodified, so
 if anything looks like it was supposed to be a link, it probably was one.
 
 --------
+v250110:
+
+- Added Teleporter traitor weapon:
+  * Primary fire to mark a location, secondary fire to teleport to the last marked location. Ammo for four teleports, but you can mark infinite times.
+  * You are frozen while the teleport occurs, which takes about three seconds, and you can be shot during that time.
+  * After teleporting, both places will get a marking on the ground showing there was a teleport there (it's the quantum particles).
+  * If, since you marked it, a prop has been placed on the marked location, you will die if you teleport back there.
+  * If a player is blocking the destination, he will be telefragged instead of you.
+  * If a traitor with a teleporter dies, anyone can pick it up. Looks like a camphone.
+
+- Fixed Lua error on shotgun in certain semi-random situations
+
+- Added scorch decal on the ground when burning a body.
+
+- After round ends, all players can see who is possessing a prop, rather than only spectators.
+
+- The myinfo_bytes setting on clients is set to 1024 if it is below 1000 (which it is by default). This should help prevent buffer overflows.
+---
+v220110:
+
+- Karma related:
+
+    * ttt_karma now enabled by default.
+    * Added Karma information to help and tutorial.
+    * Slightly increased both the teamkill penalty and the bonus for killing a traitor as innocent.
+
+
+- Fixed randomly occurring error spam when near an armed C4.
+
+- Reduced how much a gun flies around when its owner dies.
+
+- Round report window now stays up until the next round properly begins, rather than automatically closing as soon as the preparation phase starts.
+
+- Made all kill events in the round report event list of the form "X was killed by Y", instead of "Y killed X", to be consistent with how other events are listed.
+
+- Added award for killing someone with a knife as innocent, and made some minor tweaks to a few other awards/highlights.
+
+- Everyone is muted for a second before and after a round restart (map cleanup etc). There's a (small) chance this helps against net buffer overflow errors. You can't really talk at that point anyway because everyone lags a bit as the map reloads.
+
+- Improved spawn location randomisation.
+
+- Experimental: spawn waves, via ttt_spawn_wave_interval (default 0)
+
+    * When 0, spawns everyone at once as usual.
+    * When larger than 0, spawns in waves of as many players as there are spawnpoints. Delay in seconds between waves is equal to the convar value.
+    * If there are enough spawns for everyone on the server, everyone will spawn at once.
+    * The preparation phase must be long enough to fit all the waves, so increase ttt_preptime_seconds if weird things happen.
+    * Players who join during prep. will still spawn immediately (like after a new map loads).
+    * As long as the players spawning move around after they spawn, this method should result in less spawning in walls and such on large servers.
+---
 v130110c:
 
 - Fixed another Lua error, improved things here and there so this particular kind of error won't happen in the future.

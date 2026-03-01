@@ -43,7 +43,7 @@ end
 local function ExplosiveGrant(events, scores, players, traitors)
    local bombers = {}
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and util.HasDamageBit(e.dmg.t, DMG_BLAST) then
+      if e.id == EVENT_KILL and (e.dmg.t & DMG_BLAST == DMG_BLAST) then
          bombers[e.att.uid] = (bombers[e.att.uid] or 0) + 1
       end
    end
@@ -72,7 +72,7 @@ end
 
 local function ExplodedSelf(events, scores, players, traitors)
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and util.HasDamageBit(e.dmg.t, DMG_BLAST) and e.att.uid == e.vic.uid then
+      if e.id == EVENT_KILL and (e.dmg.t & DMG_BLAST == DMG_BLAST) and e.att.uid == e.vic.uid then
          return {title="Field Research", text="tested his own resistance to explosions. It was not high enough.", nick=e.vic.ni, priority=math.random(1, 4)}
       end
    end
@@ -214,7 +214,7 @@ end
 
 local function FallDeath(events, scores, players, traitors)
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and util.HasDamageBit(e.dmg.t, DMG_FALL) then
+      if e.id == EVENT_KILL and (e.dmg.t & DMG_FALL == DMG_FALL) then
          if e.att.ni != "" then
             return {title="No Mr. Bond, I Expect You To Fall", nick=e.att.ni, text="pushed someone off a great height.", priority=math.random(7, 15)}
          else
@@ -229,7 +229,7 @@ end
 local function Headshots(events, scores, players, traitors)
    local hs = {}
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and e.dmg.h and util.HasDamageBit(e.dmg.t, DMG_BULLET) then
+      if e.id == EVENT_KILL and e.dmg.h and (e.dmg.t & DMG_BULLET == DMG_BULLET) then
          hs[e.att.uid] = (hs[e.att.uid] or 0) + 1
       end
    end
@@ -466,7 +466,7 @@ local function KnifeUser(events, scores, players, traitors)
          award.text = "stabbed someone in the face over the internet."
       else
          award.title = "Where Did You Get That From?"
-         award.text = "was not a Traitor, but still killed someone with a knife."
+         award.text = "was not a traitor, but still killed someone with a knife."
          award.priority = 5
       end
    elseif kills > 1 and kills < 4 then
@@ -611,7 +611,7 @@ end
 local function Burner(events, scores, players, traitors)
    local brn = {}
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and util.HasDamageBit(e.dmg.t, DMG_BURN) then
+      if e.id == EVENT_KILL and (e.dmg.t & DMG_BURN == DMG_BURN) then
          brn[e.att.uid] = (brn[e.att.uid] or 0) + 1
       end
    end

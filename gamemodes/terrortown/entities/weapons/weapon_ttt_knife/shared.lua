@@ -39,6 +39,7 @@ SWEP.Secondary.Ammo		= "none"
 SWEP.Secondary.Delay = 2
 
 SWEP.IsEquipment = true
+SWEP.IsSilent = true
 
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
@@ -216,7 +217,6 @@ function SWEP:SecondaryAttack()
       self:Remove()
    end
 end
-
 
 function SWEP:OnRemove()
    if CLIENT and ValidEntity(self.Owner) and self.Owner == LocalPlayer() and self.Owner:Alive() then

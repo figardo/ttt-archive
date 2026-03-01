@@ -22,17 +22,25 @@ local function HealthToString(health)
    end
 end
 
+local karmacolors = {
+   max= Color(0,255,0,180),
+   high= Color(170,230,10,180),
+   med= Color(230,215,10,180),
+   low= Color(255,140,0,180),
+   min=Color(255,0,0,180),
+}
+
 local function KarmaToString(karma)
    if karma > 900 then
-      return "Reputable", healthcolors.healthy
+      return "Reputable", karmacolors.max
    elseif karma > 799 then
-      return "Shady", healthcolors.hurt
+      return "Shady", karmacolors.high
    elseif karma > 650 then
-      return "Criminal", healthcolors.wounded
+      return "Criminal", karmacolors.med
    elseif karma > 500 then
-      return "Backstabber", healthcolors.badwound
+      return "Backstabber", karmacolors.low
    else
-      return "Liability", healthcolors.death
+      return "Liability", karmacolors.min
    end   
 end
 
@@ -41,6 +49,10 @@ local ClassHint = {
    ttt_c4 = {name="C4", hint="USE to arm or disarm."}
 };
 
+
+surface.CreateFont("TargetID", 16, 1000, true, false, "TargetIDSmall2")
+
+local minimalist = CreateConVar("ttt_minimal_targetid", "0", FCVAR_ARCHIVE)
 
 local ring_tex = surface.GetTextureID("effects/select_ring")
 function GM:HUDDrawTargetID()
@@ -55,6 +67,7 @@ function GM:HUDDrawTargetID()
 
    local target_traitor = false
    local text = nil
+   local color = COLOR_WHITE
 
    local ent = trace.Entity
    -- if a vehicle, we identify the driver instead
@@ -65,9 +78,8 @@ function GM:HUDDrawTargetID()
    end
 
    local cls = ent:GetClass()
-   local hint = ClassHint[cls]
-
-   local color = COLOR_WHITE
+   local minimal = minimalist:GetBool()
+   local hint = (not minimal) and ClassHint[cls]
 
    if ent:IsPlayer() then
       if ent:GetNWBool("disguised", false) then
@@ -86,6 +98,11 @@ function GM:HUDDrawTargetID()
          client.last_id = ent
       end
 
+      -- in minimalist targetID, colour nick with health level
+      if minimal then
+         _, color = HealthToString(ent:Health())
+      end
+
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(client.traitor_ids, ent:EntIndex())
       end
@@ -99,13 +116,6 @@ function GM:HUDDrawTargetID()
          text = "Unidentified body"
          color = COLOR_YELLOW
       end
---   elseif client:IsSpec() and IsValid(ent:GetNWEntity("spec_owner", nil)) then
---      local owner = ent:GetNWEntity("spec_owner")
---      if owner != client and owner:IsPlayer() then
---         text = "Controlled by " .. owner:Nick()
---      else
---         return
---      end
    elseif not hint then
       -- Not something to ID and not something to hint about
       return
@@ -136,8 +146,12 @@ function GM:HUDDrawTargetID()
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
       draw.SimpleText( text, font, x, y, color )
 	
-      y = y + h + 5
+      y = y + h + 4
    end
+
+   -- Minimalist target ID only draws a health-coloured nickname, no hints, no
+   -- karma, no tag
+   if minimal then return end
    
    -- Draw subtitle: health or type
    local clr = healthcolors.rag
@@ -148,7 +162,7 @@ function GM:HUDDrawTargetID()
    else
       return
    end
-   font = "TargetIDSmall"
+   font = "TargetIDSmall2"
 	
    surface.SetFont( font )
    w, h = surface.GetTextSize( text )
@@ -156,6 +170,9 @@ function GM:HUDDrawTargetID()
    
    draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
    draw.SimpleText( text, font, x, y, clr )
+
+   font = "TargetIDSmall"
+   surface.SetFont( font )
 
    -- Draw second subtitle: karma
    if ent:IsPlayer() and KARMA.IsEnabled() then
@@ -201,7 +218,7 @@ function GM:HUDDrawTargetID()
 end
 
 function DrawPropSpecLabels(client)
-   if not client:IsSpec() then return end
+   if not client:IsSpec() or GetRoundState() != ROUND_POST then return end
 
    surface.SetFont("TabLarge")
    surface.SetTextColor(220,200,0,120)
@@ -211,7 +228,7 @@ function DrawPropSpecLabels(client)
    local text = nil
    local w = 0
    for _, ply in pairs(player.GetAll()) do
-      if ply:IsSpec() or GetRoundState() == ROUND_POST then
+      if ply:IsSpec() then
          tgt = ply:GetObserverTarget()
 
          if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then

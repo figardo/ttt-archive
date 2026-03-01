@@ -166,7 +166,7 @@ The ratio of the damage that is used to compute how much of the victim's karma
 is subtracted from the attacker's. You can make penalties larger by slightly(!)
 increasing this, to eg. 0.0015, or smaller by reducing it.
 
-ttt_karma_kill_penalty (def. 20):
+ttt_karma_kill_penalty (def. 15):
 All karma penalties are based on damage dealt. The kill penalty is just an extra
 amount of "damage" dealt when you kill someone. So if this was 100, and you
 headshot someone with a rifle, it would penalise you as if you dealt 200 damage.
@@ -179,10 +179,10 @@ If a player has not hurt or killed a teammate this round, he will be "healed" an
 extra 20 karma (for a total of 25, under default settings). So if you have bad
 karma it is rewarding to lie low.
 
-ttt_karma_traitordmg_ratio (def. 0.00025):
+ttt_karma_traitordmg_ratio (def. 0.0003):
 Like ttt_karma_ratio, but for the karma reward for damaging a traitor. By
-default damaging a traitor is rewarded 1/4th of the penalty you'd get if it were
-a full-karma innocent.
+default damaging a traitor is rewarded roughly 1/4th of the penalty you'd get if
+it were a full-karma innocent.
 
 ttt_karma_traitorkill_bonus (def. 40):
 Bonus karma for killing a traitor. Scaled by the traitordmg_ratio.

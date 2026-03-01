@@ -132,30 +132,32 @@ function SWEP:PrimaryAttack()
 
    self.Weapon:EmitSound(sound_single)
 
-   if ValidEntity(hitEnt) or tr_main.HitWorld then
+   if IsValid(hitEnt) or tr_main.HitWorld then
       self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
 
-      local edata = EffectData()
-      edata:SetStart(spos)
-      edata:SetOrigin(tr_main.HitPos)
-      edata:SetNormal(tr_main.Normal)
+      if not (CLIENT and (not IsFirstTimePredicted())) then
+         local edata = EffectData()
+         edata:SetStart(spos)
+         edata:SetOrigin(tr_main.HitPos)
+         edata:SetNormal(tr_main.Normal)
 
-      --edata:SetSurfaceProp(tr_main.MatType)
-      --edata:SetDamageType(DMG_CLUB)
-      edata:SetEntity(hitEnt)
+         --edata:SetSurfaceProp(tr_main.MatType)
+         --edata:SetDamageType(DMG_CLUB)
+         edata:SetEntity(hitEnt)
 
-      if hitEnt:IsPlayer() or hitEnt:GetClass() == "prop_ragdoll" then
-         util.Effect("BloodImpact", edata)
+         if hitEnt:IsPlayer() or hitEnt:GetClass() == "prop_ragdoll" then
+            util.Effect("BloodImpact", edata)
 
-         -- does not work on players rah
-         --util.Decal("Blood", tr_main.HitPos + tr_main.HitNormal, tr_main.HitPos - tr_main.HitNormal)
+            -- does not work on players rah
+            --util.Decal("Blood", tr_main.HitPos + tr_main.HitNormal, tr_main.HitPos - tr_main.HitNormal)
 
-         -- OH GOD NOT AGAIN but blood decals on players just won't work
-         -- otherwise, and at least with players we can be very certain it won't
-         -- randomly pass through etc
-         self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=0})
-      else
-         util.Effect("Impact", edata)
+            -- OH GOD NOT AGAIN but blood decals on players just won't work
+            -- otherwise, and at least with players we can be very certain it won't
+            -- randomly pass through etc
+            self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=0})
+         else
+            util.Effect("Impact", edata)
+         end
       end
    else
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )

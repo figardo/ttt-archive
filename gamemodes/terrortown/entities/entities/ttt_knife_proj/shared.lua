@@ -14,6 +14,8 @@ ENT.Projectile = true
 ENT.Stuck = false
 ENT.Weaponised = false
 
+ENT.IsSilent = true
+
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
    

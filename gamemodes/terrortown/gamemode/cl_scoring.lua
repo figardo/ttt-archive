@@ -31,15 +31,14 @@ local app_icon = Material("gui/silkicons/application")
 surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 
 local fmt = string.format
-local dmgbit = util.HasDamageBit
 function CLSCORE:TextForEvent(e)
    if e.id == EVENT_KILL then
       local dmg = e.dmg
 
       if e.att.uid == e.vic.uid then
-         if dmgbit(dmg.t, DMG_BLAST) then
+         if (dmg.t & DMG_BLAST == DMG_BLAST) then
             return fmt("%s got himself blown up", e.vic.ni)
-         elseif dmgbit(dmg.t, DMG_SONIC) then
+         elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
             return fmt("%s telefragged himself", e.vic.ni)
          else
             return fmt("%s couldn't take the strain and killed himself", e.vic.ni)
@@ -50,32 +49,32 @@ function CLSCORE:TextForEvent(e)
          e.att.ni = "Something"
       end
 
-      if dmgbit(dmg.t, DMG_FALL) then
+      if (dmg.t & DMG_FALL == DMG_FALL) then
          if e.att.uid != -1 then
             return fmt("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
          else
             return fmt("%s fell to his death", e.vic.ni)
          end
-      elseif dmgbit(dmg.t, DMG_BULLET) then
+      elseif (dmg.t & DMG_BULLET == DMG_BULLET) then
          local gun = EnumToWep(dmg.g)
          if gun then
             return fmt("%s was killed by %s using a %s", e.vic.ni, e.att.ni, gun)
          else
             return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
          end
-      elseif dmgbit(dmg.t, DMG_DROWN) then
+      elseif (dmg.t & DMG_DROWN == DMG_DROWN) then
          return fmt("%s drowned", e.vic.ni)
-      elseif dmgbit(dmg.t, DMG_BLAST) then
+      elseif (dmg.t & DMG_BLAST == DMG_BLAST) then
          return fmt("%s was exploded by %s", e.vic.ni, e.att.ni)
-      elseif dmgbit(dmg.t, DMG_BURN) then
+      elseif (dmg.t & DMG_BURN == DMG_BURN) then
          return fmt("%s was fried by %s", e.vic.ni, e.att.ni)
-      elseif dmgbit(dmg.t, DMG_DIRECT) then
+      elseif (dmg.t & DMG_DIRECT == DMG_DIRECT) then
          return fmt("%s was slowly burned by %s", e.vic.ni, e.att.ni)
-      elseif dmgbit(dmg.t, DMG_CLUB) then
+      elseif (dmg.t & DMG_CLUB == DMG_CLUB) then
          return fmt("%s was beaten up by %s", e.vic.ni, e.att.ni)
-      elseif dmgbit(dmg.t, DMG_SLASH) then
+      elseif (dmg.t & DMG_SLASH == DMG_SLASH) then
          return fmt("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
-      elseif dmgbit(dmg.t, DMG_SONIC) then
+      elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
          return fmt("%s was telefragged by %s", e.vic.ni, e.att.ni)
       else
          return fmt("%s was killed by %s", e.vic.ni, e.att.ni)

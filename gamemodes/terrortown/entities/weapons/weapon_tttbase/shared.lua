@@ -1,28 +1,50 @@
--- Custom weapon base deriving from the CS one
+-- Custom weapon base, used to derive from CS one, still very similar
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
 end
 
+if CLIENT then
+   SWEP.DrawCrosshair       = false
+   SWEP.ViewModelFOV        = 82
+   SWEP.ViewModelFlip       = true
+   SWEP.CSMuzzleFlashes = true
+end
+
 SWEP.Base = "weapon_cs_base"
 
-SWEP.Category			= "TTT"
-SWEP.Spawnable			= false
-SWEP.AdminSpawnable		= false
+SWEP.Category           = "TTT"
+SWEP.Spawnable          = false
+SWEP.AdminSpawnable     = false
 
 SWEP.AutoSpawnable      = false
 SWEP.IsGrenade = false
 
-SWEP.Weight				= 5
-SWEP.AutoSwitchTo		= false
-SWEP.AutoSwitchFrom		= false
+SWEP.Weight             = 5
+SWEP.AutoSwitchTo       = false
+SWEP.AutoSwitchFrom     = false
 
-SWEP.Secondary.ClipSize = 1
-SWEP.Secondary.DefaultClip = 1
+SWEP.Primary.Sound          = Sound( "Weapon_Pistol.Empty" )
+SWEP.Primary.Recoil         = 1.5
+SWEP.Primary.Damage         = 1
+SWEP.Primary.NumShots       = 1
+SWEP.Primary.Cone           = 0.02
+SWEP.Primary.Delay          = 0.15
+
+SWEP.Primary.ClipSize       = -1
+SWEP.Primary.DefaultClip    = -1
+SWEP.Primary.Automatic      = false
+SWEP.Primary.Ammo           = "none"
+
+SWEP.Secondary.ClipSize     = 1
+SWEP.Secondary.DefaultClip  = 1
+SWEP.Secondary.Automatic    = false
+SWEP.Secondary.Ammo         = "none"
 
 SWEP.StoredAmmo = 0
 
 SWEP.AllowDrop = true
+SWEP.IsSilent = false
 
 SWEP.PrimaryAnim = ACT_VM_PRIMARYATTACK
 SWEP.ReloadAnim = ACT_VM_RELOAD
@@ -30,7 +52,12 @@ SWEP.ReloadAnim = ACT_VM_RELOAD
 if CLIENT then
    local sights_opacity = CreateConVar("ttt_ironsights_crosshair_opacity", "0.6")
 
+   local disable_crosshair = CreateConVar("ttt_disable_crosshair", "0", FCVAR_ARCHIVE)
+
+
    function SWEP:DrawHUD()
+      if disable_crosshair:GetBool() then return end
+
       local x = ScrW() / 2.0
       local y = ScrH() / 2.0
       local scale = math.max(0.2,  10 * self.Primary.Cone)
@@ -59,30 +86,30 @@ end
 -- Shooting functions largely copied from weapon_cs_base
 function SWEP:PrimaryAttack(worldsnd)
 
-	self.Weapon:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
-	self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
-	if not self:CanPrimaryAttack() then return end
-	
-    if not worldsnd then
-       self.Weapon:EmitSound( self.Primary.Sound )
-    else
-       WorldSound(self.Primary.Sound, self:GetPos())
-    end
+   if not self:CanPrimaryAttack() then return end
+   
+   if not worldsnd then
+      self.Weapon:EmitSound( self.Primary.Sound )
+   else
+      WorldSound(self.Primary.Sound, self:GetPos())
+   end
 
-	self:CSShootBullet( self.Primary.Damage, self.Primary.Recoil, self.Primary.NumShots, self.Primary.Cone )
-	
-	self:TakePrimaryAmmo( 1 )
-	
-	if not ValidEntity(self.Owner) or self.Owner:IsNPC() or not self.Owner.ViewPunch then return end
-	
-	self.Owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
-	
-	if ( (SinglePlayer() and SERVER) or CLIENT ) then
-		self.Weapon:SetNetworkedFloat( "LastShootTime", CurTime() )
-	end
+   self:ShootBullet( self.Primary.Damage, self.Primary.Recoil, self.Primary.NumShots, self.Primary.Cone )
+   
+   self:TakePrimaryAmmo( 1 )
+   
+   if not ValidEntity(self.Owner) or self.Owner:IsNPC() or not self.Owner.ViewPunch then return end
+   
+   self.Owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
+   
+   if ( (SinglePlayer() and SERVER) or CLIENT ) then
+      self.Weapon:SetNetworkedFloat( "LastShootTime", CurTime() )
+   end
 
- end
+end
 
 function SWEP:DryFire(setnext)
    if CLIENT and LocalPlayer() == self.Owner then
@@ -110,36 +137,38 @@ function SWEP:CanSecondaryAttack()
    return true
 end
 
-function SWEP:CSShootBullet( dmg, recoil, numbul, cone )
+function SWEP:ShootBullet( dmg, recoil, numbul, cone )
    local sights = self.Weapon:GetNWBool("Ironsights", false)
 
-   numbul 	= numbul 	or 1
-   cone 	= cone 		or 0.01
+   numbul = numbul or 1
+   cone   = cone   or 0.01
    
    -- 10% accuracy bonus when sighting
    cone = sights and (cone * 0.9) or cone
 
    local bullet = {}
-   bullet.Num 		= numbul
-   bullet.Src 		= self.Owner:GetShootPos()
-   bullet.Dir 		= self.Owner:GetAimVector()
-   bullet.Spread 	= Vector( cone, cone, 0 )
-   bullet.Tracer	= 4
-   bullet.Force	    = 5
-   bullet.Damage	= dmg
+   bullet.Num    = numbul
+   bullet.Src    = self.Owner:GetShootPos()
+   bullet.Dir    = self.Owner:GetAimVector()
+   bullet.Spread = Vector( cone, cone, 0 )
+   bullet.Tracer = 4
+   bullet.Force  = 5
+   bullet.Damage = dmg
+   --bullet.Attacker = self.Owner
    
    self.Owner:FireBullets( bullet )
    self.Weapon:SendWeaponAnim(self.PrimaryAnim)
    
    -- Owner can die after firebullets, giving an error at muzzleflash
-   if not ValidEntity(self.Owner) or not self.Owner:Alive() then return end
+   if not IsValid(self.Owner) or not self.Owner:Alive() then return end
    
    self.Owner:MuzzleFlash()
    self.Owner:SetAnimation( PLAYER_ATTACK1 )
    
    if self.Owner:IsNPC() then return end
    
-   if ( (SinglePlayer() and SERVER) || ( (not SinglePlayer()) and CLIENT and IsFirstTimePredicted() ) ) then
+   if ((SinglePlayer() and SERVER) or
+       ((not SinglePlayer()) and CLIENT and IsFirstTimePredicted() )) then
       
       -- reduce recoil if ironsighting
       recoil = sights and (recoil * 0.75) or recoil
@@ -152,11 +181,14 @@ function SWEP:CSShootBullet( dmg, recoil, numbul, cone )
 
 end
 
+function SWEP:DrawWeaponSelection() end
+
 function SWEP:SetIronsights( b )
    if ValidEntity(self.Weapon) then
       self.Weapon:SetNetworkedBool( "Ironsights", b )
 
-      -- Obsessive optimization: cache ironsight state so server can get at it faster
+      -- Obsessive optimization: cache ironsight state so server can get at it
+      -- faster
       self.sighting = b
    end
 end
@@ -169,6 +201,15 @@ function SWEP:GetIronsights()
    end
 end
 
+function SWEP:SecondaryAttack()
+   if not self.IronSightsPos then return end
+   --if self:GetNextSecondaryFire() > CurTime() then return end
+   
+   self:SetIronsights(not self:GetIronsights())
+   
+   self:SetNextSecondaryFire(CurTime() + 0.3)
+end
+
 function SWEP:Deploy()
    self:SetIronsights(false)
    return true
@@ -179,7 +220,12 @@ function SWEP:Reload()
    self:SetIronsights( false )
 end
 
--- Ammo1() is only here to fix a weird problem with updating the ammo values on the client
+
+function SWEP:OnRestore()
+   self.NextSecondaryAttack = 0
+   self:SetIronsights( false )
+end
+
 function SWEP:Ammo1()
    return ValidEntity(self.Owner) and self.Owner:GetAmmoCount(self.Primary.Ammo) or false
 end
@@ -243,6 +289,9 @@ function SWEP:Initialize()
    self.Weapon:SetNetworkedBool( "Ironsights", false )
 end
 
+function SWEP:Think()
+end
+
 function SWEP:DyingShot()
    local fired = false
    if self.Weapon:GetNWBool("Ironsights", false) then
@@ -275,4 +324,54 @@ function SWEP:DyingShot()
    return fired
 end
 
+-- weapon_cs_base copypasting ahoy
+local IRONSIGHT_TIME = 0.25
+function SWEP:GetViewModelPosition( pos, ang )
+   if not self.IronSightsPos then return pos, ang end
 
+   local bIron = self.Weapon:GetNetworkedBool( "Ironsights" )
+   
+   if bIron != self.bLastIron then
+      self.bLastIron = bIron 
+      self.fIronTime = CurTime()
+      
+      if bIron then 
+         self.SwayScale = 0.3
+         self.BobScale = 0.1
+      else 
+         self.SwayScale = 1.0
+         self.BobScale = 1.0
+      end
+      
+   end
+   
+   local fIronTime = self.fIronTime or 0
+   if not bIron and fIronTime < CurTime() - IRONSIGHT_TIME then 
+      return pos, ang 
+   end
+   
+   local mul = 1.0
+   
+   if fIronTime > CurTime() - IRONSIGHT_TIME then
+      
+      mul = math.Clamp( (CurTime() - fIronTime) / IRONSIGHT_TIME, 0, 1 )
+      
+      if not bIron then mul = 1 - mul end
+      
+   end
+
+   local offset = self.IronSightsPos
+   
+   if self.IronSightsAng then
+      ang = ang * 1
+      ang:RotateAroundAxis( ang:Right(),    self.IronSightsAng.x * mul )
+      ang:RotateAroundAxis( ang:Up(),       self.IronSightsAng.y * mul )
+      ang:RotateAroundAxis( ang:Forward(),  self.IronSightsAng.z * mul )
+   end
+
+   pos = pos + offset.x * ang:Right() * mul
+   pos = pos + offset.y * ang:Forward() * mul
+   pos = pos + offset.z * ang:Up() * mul
+
+   return pos, ang
+end

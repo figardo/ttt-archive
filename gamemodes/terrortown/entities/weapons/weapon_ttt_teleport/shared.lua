@@ -114,8 +114,8 @@ local function DoTeleport(ply, teleport)
       ply:SetEyeAngles(teleport.ang)
       ply:Freeze(false)
 
-      WorldSound(zap, oldpos, 80, 100)
-      WorldSound(unzap, pos, 70, 100)
+      WorldSound(zap, oldpos, 78, 100)
+      WorldSound(unzap, pos, 68, 100)
 
       -- print decal on source now that we're gone, because else it will refuse
       -- to draw for some reason
