@@ -58,21 +58,6 @@ function ENT:SetDetonateExact(t)
    self:SetExplodeTime(t)
 end
 
---function DelayedConstraint(ent1, ent2)
---   constraint.Weld(ent1, ent2, 0, 0, 0, true)
---end
-
---function ENT:PhysicsCollide(data, phys)
---   if self.is_welded then return end
---
---   local hit = data.HitEntity
---   if data and ValidEntity(hit) or (hit and hit:IsWorld()) then
---      if hit:IsPlayer() then return end
---
---      timer.Simple(0, DelayedConstraint, self, hit)
---   end
---end
-
 --function ENT:Use(activator, caller)
 function ENT:UseOverride(activator)
    if ValidEntity(activator) and activator:IsPlayer() then
@@ -284,7 +269,7 @@ if SERVER then
       for i=1, CODELENGTH do
          umsg.Bool(results[i])
       end
-      umsg.End()      
+      umsg.End()
    end
 
    local function ReceiveC4Disarm(ply, cmd, args)
@@ -323,6 +308,9 @@ if SERVER then
             if table.Count(r) == CODELENGTH then
                SendDisarmResult(ply, idx, r)
             end
+
+            -- penalise for wrong code
+            bomb:SetExplodeTime(bomb:GetExplodeTime() - 2)
          end
          
          SendDisarmResult(ply, idx, {false, false, false})

@@ -40,7 +40,7 @@ end
 function ENT:CreateSmoke(center)
    local em = ParticleEmitter(center)
 
-   for i=1, 52 do
+   for i=1, 50 do
       local prpos = Vector(randb(self:GetRadius()), randb(self:GetRadius()), randb(self:GetRadius()))
       prpos.z = prpos.z + 32
       local p = em:Add(table.Random(smokeparticles), center + prpos)

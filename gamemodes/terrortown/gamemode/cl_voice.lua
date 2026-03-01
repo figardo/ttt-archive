@@ -7,7 +7,6 @@ RADIO.Show = false
 RADIO.StoredTarget = {nick="", t=0}
 
 -- [key] -> command
--- format: 0 = none needed, 1 = simple, 2 = first letter uppercased
 RADIO.Commands = {
    {cmd="yes", text="Yes.", format=false},
    {cmd="no", text="No.", format=false},
@@ -40,11 +39,8 @@ function RADIO:ShowRadioCommands(state)
          radioframe = vgui.Create("DForm")
          radioframe:SetName("Quickchat keys")
          radioframe:SetSize(w, h)
-         --         radioframe:SetDeleteOnClose(true)
-         --         radioframe:SetDraggable(false)
          radioframe:SetMouseInputEnabled(false)
          radioframe:SetKeyboardInputEnabled(false)
-         --         radioframe:ShowCloseButton(false)
 
          radioframe:CenterVertical()
 
@@ -122,7 +118,7 @@ function RADIO:GetTarget()
       end
 
       local stored = self.StoredTarget
-      if stored.nick != "" and stored.t > (CurTime() - 2) then
+      if stored.nick != "" and stored.t > (CurTime() - 3) then
          return stored.nick
       end
    end
@@ -211,10 +207,12 @@ function GM:PlayerStartVoice( ply )
     local client = LocalPlayer()
     if not ValidEntity(client) then return end
 
-    if ply == client and client:KeyDown(IN_SPEED) and client:IsActiveTraitor() then
-       pnl.Color = Color(210, 0, 0, 255)
-    elseif ply.traitorvoice then
-       pnl.Color = Color(200, 0, 0, 255)
+    if client:IsActiveTraitor() then
+       if ply == client and client:KeyDown(IN_SPEED) and client:IsActiveTraitor() then
+          pnl.Color = Color(210, 0, 0, 255)
+       elseif ply.traitorvoice then
+          pnl.Color = Color(200, 0, 0, 255)
+       end
     end
     
     g_VoicePanelList:AddItem( pnl )
@@ -225,6 +223,10 @@ end
 local function ReceiveVoiceState(um)
    local idx = um:ReadShort()
    local state = um:ReadBool()
+
+   -- prevent glitching due to chat starting/ending across round boundary
+   if GAMEMODE.round_state != ROUND_ACTIVE then return end
+   if not ValidEntity(LocalPlayer()) or not LocalPlayer():IsActiveTraitor() then return end
 
    local ply = player.GetByID(idx)
    if ValidEntity(ply) then

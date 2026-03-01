@@ -164,7 +164,6 @@ end
 
 local code_success = nil
 local code_fail = nil
-local disarm_timer = nil
 
 function ShowC4Disarm(bomb)
    local dframe = vgui.Create("DFrame")
@@ -224,7 +223,16 @@ function ShowC4Disarm(bomb)
 
    dtimer.Bomb = bomb
 
-   disarm_timer = dtimer
+   dtimer.Think = function(s)
+                     if not ValidEntity(bomb) then return end
+                     local t = bomb:GetExplodeTime()
+                     if t then
+                        local r = t - CurTime()
+                        if r > 0 then
+                           s:SetText(string.FormattedTime(r, "%02i:%02i:%02i"))
+                        end
+                     end
+                  end
 
 
    local dcorrect = {}
@@ -343,7 +351,6 @@ function ShowC4Disarm(bomb)
    dcancel.DoClick = function() 
                         code_success = nil
                         code_fail = nil
-                        disarm_timer = nil
                         dframe:Close() 
                      end
 --   dcancel:CenterHorizontal()
@@ -430,15 +437,15 @@ local function C4DisarmResultHook(um)
 end
 usermessage.Hook("c4_disarm_result", C4DisarmResultHook)
 
-local function C4DisarmTimerPaint()
-   if disarm_timer and ValidEntity(disarm_timer.Bomb) then
-      local t = disarm_timer.Bomb:GetExplodeTime()
-      if t then
-         local r = t - CurTime()
-         if r > 0 then
-            disarm_timer:SetText(string.FormattedTime(r, "%02i:%02i"))
-         end
-      end
-   end
-end
-hook.Add("HUDPaint", "TTTC4DisarmTimer", C4DisarmTimerPaint)
+--local function C4DisarmTimerPaint()
+--   if disarm_timer and ValidEntity(disarm_timer.Bomb) then
+--      local t = disarm_timer.Bomb:GetExplodeTime()
+--      if t then
+--         local r = t - CurTime()
+--         if r > 0 then
+--            disarm_timer:SetText(string.FormattedTime(r, "%02i:%02i"))
+--         end
+--      end
+--   end
+--end
+--hook.Add("HUDPaint", "TTTC4DisarmTimer", C4DisarmTimerPaint)

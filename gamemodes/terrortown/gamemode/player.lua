@@ -70,16 +70,16 @@ function GM:PlayerSpawn(ply)
    -- Clear out stuff like whether we ordered guns or what bomb code we used
    ply:ResetRoundFlags()
 
-   if ply:Team() == TEAM_SPEC then
-      ply:StripAll()
-      ply:Spectate(OBS_MODE_ROAMING)
-      return
-   end
-
    -- latejoiner, send him some info
    if GetRoundState() == ROUND_ACTIVE then
       SendRoundState(GetRoundState(), ply)
       SendRoundEnd(GAMEMODE.round_end, ply)
+   end
+
+   if ply:IsSpec() then
+      ply:StripAll()
+      ply:Spectate(OBS_MODE_ROAMING)
+      return
    end
 
    ply:UnSpectate()
@@ -166,16 +166,16 @@ end
 hook.Add("PlayerUse", "TTTPlayerUse", CanUse)
 
 local function KeyRelease(ply, key)
-   if key == IN_USE and ValidEntity(ply) then
+   if key == IN_USE and ValidEntity(ply) and ply:IsTerror() then
       -- see if we need to do some custom usekey overriding
       local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 84, ply)
       if tr.Hit and ValidEntity(tr.Entity) then
-         if ply:IsTerror() and tr.Entity.CanUseKey and tr.Entity.UseOverride then
+         if tr.Entity.CanUseKey and tr.Entity.UseOverride then
             tr.Entity:UseOverride(ply)
             return true
          elseif tr.Entity.player_ragdoll then
-            -- non-terror can also search
             ShowRagdollSearch(ply, tr.Entity)
+            return true
          end
       end
    end
@@ -289,6 +289,32 @@ local function MakeRagdoll(ply, dmginfo)
    end
 end
 
+local deathsounds = {
+   Sound("player/death1.wav"),
+   Sound("player/death2.wav"),
+   Sound("player/death3.wav"),
+   Sound("player/death4.wav"),
+   Sound("player/death5.wav"),
+   Sound("player/death6.wav"),
+   Sound("vo/npc/male01/pain07.wav"),
+   Sound("vo/npc/male01/pain08.wav"),
+   Sound("vo/npc/male01/pain09.wav"),
+   Sound("vo/npc/male01/pain04.wav"),
+   Sound("vo/npc/Barney/ba_pain06.wav"),
+   Sound("vo/npc/Barney/ba_pain07.wav"),
+   Sound("vo/npc/Barney/ba_pain09.wav"),
+   Sound("vo/npc/Barney/ba_ohshit03.wav"), --heh
+   Sound("vo/npc/Barney/ba_no01.wav"),
+   Sound("vo/npc/male01/no02.wav")
+};
+
+
+local function PlayDeathSound(victim)
+   if not ValidEntity(victim) or victim.was_headshot then return end
+   
+   WorldSound(table.Random(deathsounds), victim:GetShootPos(), 90, 100)
+end
+
 function GM:DoPlayerDeath(ply, attacker, dmginfo)
    if ply:IsSpec() then
       return
@@ -318,6 +344,8 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    -- Use a pseudo unique id to prevent people from abusing the concmd
    ply.last_words_id = math.floor(CurTime() + math.random(100))
    SendUserMessage("interrupt_chat", ply, ply.last_words_id)
+
+   PlayDeathSound(ply)
 end
 
 function GM:PlayerDeath( victim, infl, attacker)
@@ -343,6 +371,11 @@ function GM:PlayerDeath( victim, infl, attacker)
       end
    end
 
+end
+
+-- kill hl2 beep
+function GM:PlayerDeathSound()
+   return true
 end
 
 function GM:PlayerDeathThink(ply)
@@ -386,6 +419,12 @@ function SpectatorKeys(ply, key)
    elseif key == IN_JUMP then
       local pos = ply:GetPos()
       local ang = ply:EyeAngles()
+
+      local target = ply:GetObserverTarget()
+      if ValidEntity(target) then
+         pos = target:EyePos()
+         ang = target:EyeAngles()
+      end
 
       -- reset
       ply:Spectate(OBS_MODE_ROAMING)

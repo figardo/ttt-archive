@@ -77,6 +77,11 @@ local function round_state_hook(um)
       ClearClientTraitorState()
    end
 
+   -- whatever round state we get, clear out the voice flags
+   for k,v in pairs(player.GetAll()) do
+      v.traitorvoice = false
+   end
+
    Msg("Round state: " .. FormatRoundState() .. "\n")
 end
 usermessage.Hook("round_state", round_state_hook)

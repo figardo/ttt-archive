@@ -23,7 +23,7 @@ end
 SWEP.Base				= "weapon_tttbase"
 
 SWEP.Primary.Ammo = "Buckshot"
-SWEP.Primary.Damage = 11
+SWEP.Primary.Damage = 9
 SWEP.Primary.Cone = 0.08
 SWEP.Primary.Delay = 0.8
 SWEP.Primary.ClipSize = 8
@@ -70,6 +70,8 @@ function SWEP:StartReload()
       return false
    end
 
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   
    local ply = self.Owner
 	
    if not ply or ply:GetAmmoCount(self.Primary.Ammo) <= 0 then 
@@ -92,6 +94,9 @@ function SWEP:StartReload()
 
 function SWEP:PerformReload()
    local ply = self.Owner
+   
+   -- prevent normal shooting in between reloads
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
    if not ply or ply:GetAmmoCount(self.Primary.Ammo) <= 0 then return end
 
@@ -116,6 +121,12 @@ end
 function SWEP:Think()
    local wep = self.Weapon
    if wep:GetNWBool("reloading", false) then
+   
+      if self.Owner:KeyDown(IN_ATTACK) then
+         self:FinishReload()
+         return
+      end
+   
       if  self.Weapon:GetVar( "reloadtimer", 0 ) <= CurTime() then
 
          if self.Owner:GetAmmoCount(self.Primary.Ammo) <= 0 then

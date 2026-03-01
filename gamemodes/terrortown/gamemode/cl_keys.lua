@@ -12,7 +12,6 @@ hook.Add("OnSpawnMenuOpen", "TTTSendWeaponDrop", SendWeaponDrop)
 local function TTTWeaponSwitchCmds(ply, bind, pressed)
    if not ValidEntity(ply) then return end
 
-
    if bind == "invnext" and pressed then
       WSWITCH:SelectNext()
       return true
@@ -47,7 +46,7 @@ local function Pressed(ply, key)
    if not ValidEntity(ply) or ply != LocalPlayer() then return end
 
    if key == IN_SPEED and ply:IsActiveTraitor() then
-      RunConsoleCommand("+voicerecord")
+      timer.Simple(0.05, RunConsoleCommand, "+voicerecord")
    end
 end
 hook.Add("KeyPress", "TTTClientKeyPress", Pressed)

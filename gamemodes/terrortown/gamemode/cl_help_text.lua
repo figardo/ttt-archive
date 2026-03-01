@@ -78,7 +78,7 @@ HELPTEXT = [[<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
       <tr><th>Keyboard menu name</th><th>Default key</th><th>Function in TTT</th></tr>
       <tr><td>Spawn Menu</td><td>Q</td><td>Drop weapon (including ammo)</td></tr>
       <tr><td>Context Menu</td><td>C</td><td>Equipment menu (works only when traitor)</td></tr>
-      <tr><td>Sprint</td><td>Shift</td><td>While held: voicechat is sent only to traitors (works only when traitor)</td></tr>
+      <tr><td>Sprint</td><td>Shift</td><td>Voicechat sent only to traitors (works only when traitor)</td></tr>
       <tr><td>Suit Zoom</td><td>(none)</td><td>Shows quickchat/radio commands (see below)</td></tr>
       <tr><td>Show Help</td><td>F1</td><td>Shows special TTT help</td></tr>
     </table>

@@ -8,7 +8,7 @@ ENT.Type = "anim"
 ENT.Base = "base_ammo_ttt"
 ENT.AmmoForWeapon = "weapon_zm_revolver"
 ENT.AmmoType = "AlyxGun"
-ENT.AmmoAmount = 6
+ENT.AmmoAmount = 8
 ENT.AmmoMax = 36
 ENT.Model = Model("models/items/357ammo.mdl")
 

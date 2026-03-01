@@ -22,17 +22,16 @@ end
 SWEP.Base				= "weapon_tttbase"
 
 SWEP.Primary.Ammo       = "AlyxGun" -- hijack an ammo type we don't use otherwise
-SWEP.Primary.Recoil			= 5
-SWEP.Primary.Damage = 29
-SWEP.Primary.Delay = 0.8
+SWEP.Primary.Recoil			= 6
+SWEP.Primary.Damage = 30
+SWEP.Primary.Delay = 0.6
 SWEP.Primary.Cone = 0.02
-SWEP.Primary.ClipSize = 6
+SWEP.Primary.ClipSize = 8
 SWEP.Primary.ClipMax = 36
-SWEP.Primary.DefaultClip = 6
+SWEP.Primary.DefaultClip = 8
 SWEP.Primary.Automatic = true
 
 SWEP.Primary.Sound			= Sound( "Weapon_Deagle.Single" )
-SWEP.Primary.Recoil			= 2.5
 SWEP.ViewModel			= "models/weapons/v_pist_deagle.mdl"
 SWEP.WorldModel			= "models/weapons/w_pist_deagle.mdl"
 

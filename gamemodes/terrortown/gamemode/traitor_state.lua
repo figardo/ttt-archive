@@ -92,10 +92,17 @@ function am_i_traitor(ply)
    end
 end
 
-function force_spectate(ply)
-   GAMEMODE:PlayerSpawnAsSpectator(ply)
-   ply:SetTeam(TEAM_SPEC)
-   ply:SetForceSpec(true)
+function force_spectate(ply, cmd, arg)
+   if ValidEntity(ply) then
+      if #arg == 1 and arg[1] == "0" then
+         ply:SetForceSpec(false)
+      else
+         GAMEMODE:PlayerSpawnAsSpectator(ply)
+         ply:SetTeam(TEAM_SPEC)
+         ply:SetTraitor(false)
+         ply:SetForceSpec(true)
+      end
+   end
 end
 
 concommand.Add("ttt_force_terror", force_terror)
