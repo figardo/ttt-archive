@@ -23,6 +23,7 @@ wep2type = {
    ["weapon_zm_shotgun"] = WEAPON_HEAVY,
    ["weapon_zm_rifle"] = WEAPON_HEAVY,
    ["weapon_zm_sledge"] = WEAPON_HEAVY,
+   ["weapon_ttt_m16"] = WEAPON_HEAVY,
 
    ["weapon_zm_molotov"] = WEAPON_NADE,
    ["weapon_ttt_smokegrenade"] = WEAPON_NADE,
@@ -163,6 +164,11 @@ function OrderEquipment(ply, cmd, args)
    else
       if wep2type[id] == WEAPON_EQUIP then
          ply:Give(id)
+
+         -- extra ammo for silenced pistol
+         if id == "weapon_ttt_sipistol" then
+            ply:GiveAmmo( 16, "Pistol" )
+         end
       else
          return
       end

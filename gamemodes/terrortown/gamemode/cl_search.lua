@@ -2,14 +2,7 @@
 
 local util = util
 
-local function BasicKeyHandler(pnl, kc)
-   -- passthrough F5
-   if kc == KEY_F5 then
-      RunConsoleCommand("jpeg")
-   elseif kc == KEY_SPACE or kc == KEY_ENTER then
-      pnl:Close()
-   end
-end
+
 
 -- "From his body you can tell XXX"
 local function DmgToText(d)
@@ -73,6 +66,7 @@ local WepToMat = {
    [AMMO_C4]="c4",
    [AMMO_KNIFE]="knife",
    [AMMO_M249]="m249",
+   [AMMO_M16]="m16",
    [AMMO_FLARE]="flare"
 }
 
@@ -252,7 +246,7 @@ function ShowSearchScreen(search_raw)
    dframe:SetKeyboardInputEnabled(true)
    dframe:SetDeleteOnClose(true)
 
-   dframe.OnKeyCodePressed = BasicKeyHandler
+   dframe.OnKeyCodePressed = util.BasicKeyHandler
 
    local dcont = vgui.Create("DPanel", dframe)
    dcont:SetSize(rw, rh)
@@ -301,7 +295,7 @@ function ShowSearchScreen(search_raw)
    dident:SetText("Confirm Death")
    local id = search_raw.eidx + search_raw.dtime
    dident.DoClick = function() RunConsoleCommand("ttt_confirm_death", search_raw.eidx, id) end
-   dident:SetDisabled(client:IsSpec())
+   dident:SetDisabled(client:IsSpec() or not client:KeyDownLast(IN_WALK))
 
    local dconfirm = vgui.Create("DButton", dcont)
    dconfirm:SetPos(rw - m - bw, rh - bh - (m/2))

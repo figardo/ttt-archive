@@ -100,7 +100,7 @@ function ReplaceWeaponSingle(ent, cls)
          elseif cls == "weapon_shotgun" then
             return ReplaceSingle(ent, "weapon_zm_shotgun")
          elseif cls == "weapon_ar2" then
-            return ReplaceSingle(ent, "weapon_zm_revolver")
+            return ReplaceSingle(ent, "weapon_ttt_m16")
          elseif cls == "weapon_357" then
             return ReplaceSingle(ent, "weapon_zm_rifle")
          elseif cls == "weapon_crossbow" then

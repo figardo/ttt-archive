@@ -188,7 +188,7 @@ local function UseKeyRelease(ply, key)
                return true
             end
          elseif tr.Entity.player_ragdoll then
-            ShowRagdollSearch(ply, tr.Entity)
+            ShowRagdollSearch(ply, tr.Entity, (ply:KeyDown(IN_WALK) or ply:KeyDownLast(IN_WALK)))
             return true
          end
       end
@@ -288,7 +288,7 @@ function IdentifyBody(ply, rag)
 end
 
 -- Send a usermessage to client containing search results
-function ShowRagdollSearch(ply, rag)
+function ShowRagdollSearch(ply, rag, covert)
    if not ValidEntity(ply) or not ValidEntity(rag) then return end
 
    local nick = rag:GetNWString("nick")
@@ -304,10 +304,9 @@ function ShowRagdollSearch(ply, rag)
 
    if nick == nil or eq == nil or traitor == nil then return end
 
--- death confirm is now manual for all
---   if DetectiveMode() and not ply:GetTraitor() then
---      IdentifyBody(ply, rag)
---   end
+   if DetectiveMode() and not covert then
+      IdentifyBody(ply, rag)
+   end
 
    -- identifier so we know whether a ttt_confirm_death was legit
    ply.search_id = rag:EntIndex() + dtime

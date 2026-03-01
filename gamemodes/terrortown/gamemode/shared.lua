@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "261009"
+GM.Version = "281009b"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -38,6 +38,7 @@ AMMO_C4 = 52
 AMMO_FLARE = 53
 AMMO_KNIFE = 54
 AMMO_M249 = 55
+AMMO_M16 = 56
 
 -- Keep gun ids within 1 byte range please, future me.
 
@@ -80,62 +81,49 @@ function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
    end
 end
 
+local e2w = {
+   [AMMO_PISTOL] = "pistol",
+   [AMMO_MAC10] = "MAC10",
+   [AMMO_SHOTGUN] = "shotgun",
+   [AMMO_RIFLE] = "rifle",
+   [AMMO_DEAGLE] = "deagle",
+   [AMMO_CROWBAR] = "crowbar",
+   [AMMO_SIPISTOL] = "silenced pistol",
+   [AMMO_C4] = "bomb",
+   [AMMO_KNIFE] = "knife",
+   [AMMO_M249] = "H.U.G.E",
+   [AMMO_M16] = "M16"
+};
+
 -- something the client can display
 function EnumToWep(ammo)
-   if ammo == AMMO_PISTOL then
-      return "pistol"
-   elseif ammo == AMMO_MAC10 then
-      return "MAC10"
-   elseif ammo == AMMO_SHOTGUN then
-      return "shotgun"
-   elseif ammo == AMMO_RIFLE then
-      return "rifle"
-   elseif ammo == AMMO_DEAGLE then
-      return "deagle"
-   elseif ammo == AMMO_CROWBAR then
-      return "crowbar"
-   elseif ammo == AMMO_SIPISTOL then
-      return "silenced pistol"
-   elseif ammo == AMMO_C4 then
-      return "bomb"
-   elseif ammo == AMMO_KNIFE then
-      return "knife"
-   elseif ammo == AMMO_FLARE then
-      return "flare gun"
-   elseif ammo == AMMO_M249 then
-      return "H.U.G.E"
-   else
-      return nil
-   end
+   return e2w[ammo]
 end
+
+local w2e = {
+   ["weapon_zm_pistol"]= AMMO_PISTOL,
+   ["weapon_zm_shotgun"]= AMMO_SHOTGUN,
+   ["weapon_zm_rifle"] = AMMO_RIFLE,
+   ["weapon_zm_revolver"]= AMMO_DEAGLE,
+   ["weapon_zm_mac10"]= AMMO_MAC10,
+   ["weapon_zm_improvised"]= AMMO_CROWBAR,
+   ["weapon_ttt_sipistol"]= AMMO_SIPISTOL,
+   ["weapon_ttt_c4"]= AMMO_C4,
+   ["weapon_ttt_knife"]= AMMO_KNIFE,
+   ["ttt_knife_proj"]= AMMO_KNIFE,
+   ["weapon_ttt_flaregun"]= AMMO_FLARE,
+   ["weapon_zm_sledge"]= AMMO_M249,
+   ["weapon_ttt_m16"]= AMMO_M16
+};
 
 -- something cheap to send over the network
 function WepToEnum(wep)
    if not ValidEntity(wep) then return -1 end
 
    local cls = wep:GetClass()
-   if cls == "weapon_zm_pistol" then
-      return AMMO_PISTOL
-   elseif cls == "weapon_zm_shotgun" then
-      return AMMO_SHOTGUN
-   elseif cls == "weapon_zm_rifle" then 
-      return AMMO_RIFLE
-   elseif cls == "weapon_zm_revolver" then
-      return AMMO_DEAGLE
-   elseif cls == "weapon_zm_mac10" then
-      return AMMO_MAC10
-   elseif cls == "weapon_zm_improvised" then
-      return AMMO_CROWBAR
-   elseif cls == "weapon_ttt_sipistol" then
-      return AMMO_SIPISTOL
-   elseif cls == "weapon_ttt_c4" then
-      return AMMO_C4
-   elseif cls == "weapon_ttt_knife" or cls == "ttt_knife_proj" then
-      return AMMO_KNIFE
-   elseif cls == "weapon_ttt_flaregun" then
-      return AMMO_FLARE
-   elseif cls == "weapon_zm_sledge" then
-      return AMMO_M249
+   local e = w2e[cls]
+   if e then
+      return e
    else
       return -1
    end

@@ -215,6 +215,7 @@ weapons\weapon_ttt_knife\shared.lua
 weapons\weapon_ttt_sipistol\shared.lua
 weapons\weapon_ttt_smokegrenade\shared.lua
 weapons\weapon_ttt_unarmed\shared.lua
+weapons\weapon_ttt_m16\shared.lua
 weapons\weapon_zm_carry\shared.lua
 weapons\weapon_zm_improvised\shared.lua
 weapons\weapon_zm_mac10\shared.lua

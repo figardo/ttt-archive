@@ -60,4 +60,5 @@ resource.AddFile("materials/VGUI/ttt/icon_fire.vmt")
 resource.AddFile("materials/VGUI/ttt/icon_fire.vtf")
 resource.AddFile("materials/VGUI/ttt/icon_m249.vmt")
 resource.AddFile("materials/VGUI/ttt/icon_m249.vtf")
-
+resource.AddFile("materials/VGUI/ttt/icon_m16.vmt")
+resource.AddFile("materials/VGUI/ttt/icon_m16.vtf")

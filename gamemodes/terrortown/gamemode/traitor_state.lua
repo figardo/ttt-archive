@@ -127,6 +127,36 @@ function PrintTraitors(ply)
 end
 concommand.Add("ttt_print_traitors", PrintTraitors)
 
+function PrintGroups()
+   print("User", "-", "Group")
+   for _, p in pairs(player.GetAll()) do
+      print(p:Nick(), "-", p:GetNWString("UserGroup"))
+   end
+end
+concommand.Add("ttt_print_usergroups", PrintGroups)
+
+function PrintReport(ply)
+   if not ValidEntity(ply) or ply:IsSuperAdmin() then
+      local scores = {}
+      for k, p in pairs(player.GetAll()) do
+         scores[p:UniqueID()] = {}
+      end
+
+      local scored_log = ScoreEventLog(SCORE.Events, scores) 
+      for id, s in pairs(scored_log) do
+         local p = player.GetByUniqueID(id)
+         if ValidEntity(p) then
+            print(p:Nick() .. (p:GetTraitor() and " [TRAITOR]" or " [inno.]") .. " killed " .. s.innos .. " innocents and " .. s.traitors .. " traitors.")
+         end
+      end
+   else
+      if ValidEntity(ply) then
+         ply:PrintMessage(HUD_PRINTCONSOLE, "You do not appear to be RCON or a superadmin!")
+      end
+   end
+end
+concommand.Add("ttt_print_adminreport", PrintReport)
+
 -- Debug
 function windebug()
    local win = CheckForWin()

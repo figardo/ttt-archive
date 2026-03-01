@@ -21,7 +21,7 @@ end
 SWEP.Base				= "weapon_tttbase"
 SWEP.Primary.Damage = 9
 SWEP.Primary.Delay = 0.055
-SWEP.Primary.Cone = 0.06
+SWEP.Primary.Cone = 0.067
 SWEP.Primary.ClipSize = 150
 SWEP.Primary.ClipMax = 150
 SWEP.Primary.DefaultClip	= 150

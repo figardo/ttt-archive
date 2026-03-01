@@ -4,7 +4,7 @@ COLOR_WHITE = Color(255,255,255,255)
 COLOR_BLACK = Color(0,0,0,255)
 COLOR_GREEN = Color(0,255,0,255)
 COLOR_RED = Color(255, 0, 0, 255)
-
+COLOR_LGRAY = Color(200, 200, 200, 255)
 
 -- Color unpacking
 function clr(color) return color.r, color.g, color.b, color.a; end
@@ -169,7 +169,7 @@ local healthcolors = {
    wounded= Color(230,215,10,255),
    badwound= Color(255,140,0,255),
    death=Color(255,0,0,255),
-   rag=Color(150,150,150,255)
+   rag=Color(200,200,200,255)
 }
 
 local function HealthToString(health)
@@ -186,6 +186,11 @@ local function HealthToString(health)
    end
 end
 
+local ClassHint = {
+   prop_ragdoll = {name="Corpse", hint="USE to search. WALK + USE to search covertly."},
+   ttt_c4 = {name="C4", hint="USE to arm or disarm."}
+};
+
 ---- TargetID
 local ring_tex = surface.GetTextureID("effects/select_ring")
 function GM:HUDDrawTargetID()
@@ -197,22 +202,26 @@ function GM:HUDDrawTargetID()
    if (not trace.Hit) or (not trace.HitNonWorld) then return end
 
    local target_traitor = false
-   local text = "?"
+   local text = nil
    local ent = trace.Entity
+   local cls = ent:GetClass()
+   local hint = ClassHint[cls]
    if ent:IsPlayer() then
       text = ent:Nick()
 
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())
       end
-   elseif ent:GetClass() == "prop_ragdoll" and ent:GetNWString("nick", false) then
+   elseif cls == "prop_ragdoll" then
       -- only show this if the ragdoll has a nick, else it could be a mattress
+      if ent:GetNWString("nick", false) == false then return end
+
       if ent:GetNWBool("found", false) or not DetectiveMode() then
          text = ent:GetNWString("nick", "A Terrorist")
       else
          text = "Unidentified body"
       end
-   else
+   elseif not hint then
       return
    end
 
@@ -226,24 +235,29 @@ function GM:HUDDrawTargetID()
       surface.DrawTexturedRect(x-32, y-32, 64, 64)
    end
 
+   y = y + 30
 
    local font = "TargetID"
    surface.SetFont( font )
-   local w, h = surface.GetTextSize( text )
 
-   x = x - w / 2
-   y = y + 30
+   -- Draw main title, ie. nickname
+   if text then
+      local w, h = surface.GetTextSize( text )
+
+      x = x - w / 2
    
-   draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
-   draw.SimpleText( text, font, x, y, COLOR_WHITE )
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, COLOR_WHITE )
 	
-   y = y + h + 5
+      y = y + h + 5
+   end
    
+   -- Draw subtitle: health or type
    local clr = healthcolors.rag
    if trace.Entity:IsPlayer() then
       text, clr = HealthToString(trace.Entity:Health())
-   elseif trace.Entity:GetClass() == "prop_ragdoll" then
-      text = "Corpse"
+   elseif hint then
+      text = hint.name
    else
       return
    end
@@ -256,8 +270,19 @@ function GM:HUDDrawTargetID()
    draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
    draw.SimpleText( text, font, x, y, clr )
 
+   -- Draw key hint
+   if hint then
+      text = hint.hint
+      local w, h = surface.GetTextSize(text)
+      x = x_orig - w / 2
+      y = y + h + 5
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, COLOR_LGRAY )      
+   end
+
+   -- Draw player hint
    if target_traitor then
-      local text = "Fellow traitor"
+      text = "Fellow traitor"
       local w, h = surface.GetTextSize( text )
       x = x_orig - w / 2
       y = y + h + 5

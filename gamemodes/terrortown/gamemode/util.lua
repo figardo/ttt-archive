@@ -103,6 +103,19 @@ function util.StartBleeding(ent, dmg, t)
    timer.Create("bleed" .. ent:EntIndex(), delay, times, DoBleed, ent)
 end
 
+local CloseKeys = {
+   KEY_ENTER, KEY_SPACE, KEY_W, KEY_A, KEY_S, KEY_D
+};
+
+-- Useful default behaviour for semi-modal DFrames
+function util.BasicKeyHandler(pnl, kc)
+   -- passthrough F5
+   if kc == KEY_F5 then
+      RunConsoleCommand("jpeg")
+   elseif table.HasValue(CloseKeys, kc) then
+      pnl:Close()
+   end
+end
 
 function util.UnbridledHateForULX()
    -- urk

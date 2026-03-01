@@ -45,7 +45,7 @@ function ENT:Initialize()
    if not self:GetThrower() then self:SetThrower(nil) end
 
    if not self:GetRadius() then self:SetRadius(1000) end
-   if not self:GetDmg() then self:SetDmg(150) end
+   if not self:GetDmg() then self:SetDmg(200) end
 
 --   self.is_welded = false
 end
@@ -116,7 +116,7 @@ function ENT:SphereDamage(center, radius)
    local d = 0.0
    local diff = nil
    local dmg = 0
-   for _, ent in pairs(ents.FindByClass("player")) do
+   for _, ent in pairs(player.GetAll()) do
       if not ValidEntity(ent) or not ent:Team() == TEAM_TERROR then return end
 
       -- dot of the difference with itself is distance squared
@@ -125,8 +125,8 @@ function ENT:SphereDamage(center, radius)
 
       if d < r then
          -- deadly up to a certain range, then a quick falloff within 100 units
-         d = math.max(0, math.sqrt(d) - 475)
-         dmg = -0.01 * (d^2) + 110
+         d = math.max(0, math.sqrt(d) - 490)
+         dmg = -0.01 * (d^2) + 125
 
          local dmginfo = DamageInfo()
          dmginfo:SetDamage(dmg)

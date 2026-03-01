@@ -519,6 +519,28 @@ local function M249User(events, scores, players, traitors)
    return award
 end
 
+local function M16User(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_M16)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick, priority=most.kills}
+   local kills = most.kills
+   if kills > 1 and kills < 4 then
+      award.title = "Putt Putt Putt"
+      award.text = "picked off ".. kills .. " people with the M16."
+   elseif kills >= 4 then
+      award.title = "Mid-range Madness"
+      award.text = "knows how to take down targets with the M16, scoring ".. kills .." kills."
+   else
+      return nil
+   end
+
+   return award
+end
+
 local function TeamKiller(events, scores, players, traitors)
    local num_traitors = table.Count(traitors)
    local num_inno = table.Count(players) - num_traitors
@@ -670,4 +692,4 @@ local function TestAward(events, scores, players)
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User, M16User }
