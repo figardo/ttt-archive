@@ -374,6 +374,9 @@ function GM:KeyPress(ply, key)
             ply:SetMoveType(MOVETYPE_NOCLIP)
          end
       elseif key == IN_RELOAD then
+         local tgt = ply:GetObserverTarget()
+         if not IsValid(tgt) or not tgt:IsPlayer() then return end
+
          if not ply.spec_mode or ply.spec_mode == OBS_MODE_CHASE then
             ply.spec_mode = OBS_MODE_IN_EYE
          elseif ply.spec_mode == OBS_MODE_IN_EYE then

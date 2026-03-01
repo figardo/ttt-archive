@@ -6,6 +6,7 @@ RADAR.enable = false
 RADAR.duration = 30
 RADAR.endtime = 0
 RADAR.bombs = {}
+RADAR.bombs_count = 0
 RADAR.repeating = true
 
 function RADAR:EndScan()
@@ -65,7 +66,7 @@ function RADAR:Draw(client)
    surface.SetFont("HudSelectionText")
 
    -- C4 warnings
-   if #self.bombs != 0 then
+   if self.bombs_count != 0 then
       surface.SetTexture(c4warn)
       surface.SetTextColor(200, 55, 55, 220)
       surface.SetDrawColor(255, 255, 255, 200)
@@ -115,14 +116,12 @@ local function ReceiveC4Warn(um)
       local pos = um:ReadVector()
       local etime = um:ReadFloat()
 
-      table.insert(RADAR.bombs, {idx=idx, pos=pos, t=etime})
+      RADAR.bombs[idx] = {pos=pos, t=etime}
    else
-      for k, bomb in pairs(RADAR.bombs) do
-         if idx == bomb.idx then
-            table.remove(RADAR.bombs, k)
-         end
-      end
+      RADAR.bombs[idx] = nil
    end
+
+   RADAR.bombs_count = table.Count(RADAR.bombs)
 end
 usermessage.Hook("c4_warn", ReceiveC4Warn)
 

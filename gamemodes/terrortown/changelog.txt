@@ -14,6 +14,38 @@ The changelogs are posted in a forum thread, and are pasted here unmodified, so
 if anything looks like it was supposed to be a link, it probably was one.
 
 --------
+v281209b:
+
+- Fixed Lua file missing from autodownload and scriptenforcer manifest.
+---
+v281209:
+
+- Added tutorial/quick-help, a short 5 step intro to TTT that can be viewed in the Help and Settings menu under F1.
+
+- Made the tutorial the first tab you see in that menu, and moved the Fretta gamemode vote button to its own tab.
+
+- Changed how help content is transferred to clients. Now resides in /garrysmod/help/ttt/. Sadly because Garry doesn't let me autodownload .html files for some reason, you can't view them in your browser (without renaming the .txt files to .html).
+
+- Improvements to chat indicator colouring for traitors, should now turn green more reliably if another traitor is using global chat.
+
+- Added basic AFK detection: if the round has started and you do not move your crosshair or your mouse cursor for two minutes, you are moved to spectator mode. It warns you at half that time period, and once you do get moved it shows a dialogue box that lets you immediately disable spectator mode. Of course you will remain spectator until next round starts. Servers can customize the time using ttt_idle_limit (in seconds, default 120).
+
+- Added "Mute all innocents" checkbox to settings.
+
+- Added note in Disguiser control panel about the Numpad Enter key for it.
+
+- Made poltergeist physics punches slightly stronger.
+
+- Fixed game attempting to automatically start a radar scan after buying equipment items that are not radars.
+
+- Removed "Controlled by ..." targetID text, which was unnecessary since the addition of permanent labels on possessed props.
+
+- Added hooks for server plugins: TTTPrepareRound (called when prep phase starts), TTTBeginRound (when round begins and traitors are selected), and TTTEndRound (when one of the teams wins). Use as you would any GMod hook.
+
+- Weapon placer STOOL:
+  * Fixed typo in export command preventing export from happening, problem only manifested when no existing script was present for the map.
+  * Fixed rifle ammo entity being wrong.
+---
 v241209:
 
 - Reworked HL2DM weapon/ammo replacement. Code has been simplified and (probably) sped up.

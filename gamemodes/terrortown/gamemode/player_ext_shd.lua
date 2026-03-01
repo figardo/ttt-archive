@@ -28,3 +28,16 @@ end
 function plymeta:IsDeadTerror()
    return (self:IsSpec() and not self:Alive())
 end
+
+if CLIENT then
+   -- Server has this, but isn't shared for some reason
+   function plymeta:HasWeapon(cls)
+      for _, wep in pairs(self:GetWeapons()) do
+         if IsValid(wep) and wep:GetClass() == cls then
+            return true
+         end
+      end
+
+      return false
+   end
+end

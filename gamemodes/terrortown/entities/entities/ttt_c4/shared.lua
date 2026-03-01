@@ -352,6 +352,8 @@ if SERVER then
             -- penalise for wrong code if an innocent
             if not ply:GetTraitor() then
                bomb:SetExplodeTime(bomb:GetExplodeTime() - 3)
+
+               bomb:SendWarn(true)
             end
          end
          

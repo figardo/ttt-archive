@@ -20,6 +20,7 @@ include("player_ext_shd.lua")
 include("vgui/SimpleIcon.lua")
 include("vgui/ProgressBar.lua")
 
+include("cl_radio.lua")
 include("cl_disguise.lua")
 include("cl_targetid.lua")
 include("cl_search.lua")

@@ -33,7 +33,8 @@ wep2type = {
    ["weapon_ttt_sipistol"] = WEAPON_EQUIP,
    ["weapon_ttt_flaregun"] = WEAPON_EQUIP,
    ["weapon_ttt_phammer"] = WEAPON_EQUIP,
-   ["weapon_ttt_knife"] = WEAPON_EQUIP
+   ["weapon_ttt_knife"] = WEAPON_EQUIP,
+   ["weapon_ttt_radio"] = WEAPON_EQUIP
 };
 
 function TypeForWeapon(class)

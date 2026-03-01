@@ -66,6 +66,14 @@ local equipicons = {
       model="models/props/cs_office/projector_remote.mdl",
       name="Disguiser",
       desc="Hides your ID info while on. Toggle in\nDisguise tab or press Numpad Enter."
+   },
+
+   -- Distraction radio
+   {  id="weapon_ttt_radio",
+      type="Weapon + Active use item",
+      model="models/props/cs_office/radio.mdl",
+      name="Radio",
+      desc="Plays sounds to distract or deceive.\nPlace like C4, then use from Radio tab."
    }
 };
 
@@ -268,6 +276,7 @@ function TraitorMenuPopup()
 
    dsheet:AddSheet("Order Equipment", dequip, "gui/silkicons/bomb", false, false, "Traitor equipment menu")
 
+   -- Item control
    if owned_ids then
       if table.HasValue(owned_ids, EQUIP_RADAR) then
          local dradar = CreateRadarMenu(dsheet, dframe)
@@ -280,6 +289,12 @@ function TraitorMenuPopup()
       end
    end
    
+   -- Weapon/item control
+   if IsValid(ply.radio) or ply:HasWeapon("weapon_ttt_radio") then
+      local dradio = CreateRadioMenu(dsheet)
+      dsheet:AddSheet("Radio", dradio, "gui/silkicons/sound", false,false, "Radio control")
+   end
+
 
    -- couple panelselect with info
    dlist.OnActivePanelChanged = function(self, _, new)

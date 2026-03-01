@@ -32,15 +32,20 @@ surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 
 function CLSCORE:TextForEvent(e)
    if e.id == EVENT_KILL then
+      local dmg = e.dmg
+
       if e.att.uid == e.vic.uid then
-         return string.format("%s couldn't take the strain and killed himself", e.vic.ni)
+         if util.HasDamageBit(dmg.t, DMG_BLAST) then
+            return string.format("%s got himself blown up", e.vic.ni)
+         else
+            return string.format("%s couldn't take the strain and killed himself", e.vic.ni)
+         end
       end
 
       if e.att.ni == "" then
          e.att.ni = "Something"
       end
 
-      local dmg = e.dmg
       if util.HasDamageBit(dmg.t, DMG_FALL) then
          if e.att.uid != -1 then
             return string.format("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)

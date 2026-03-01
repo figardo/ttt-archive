@@ -53,7 +53,6 @@ local function CopyDmg(dmg)
 end
 
 function SCORE:HandleKill( victim, attacker, dmginfo )
-
    local e = {
       id=EVENT_KILL, 
       att={ni="", uid=-1, tr=false}, 
@@ -72,6 +71,15 @@ function SCORE:HandleKill( victim, attacker, dmginfo )
    end
 
    e.vic.tr = victim:GetTraitor()
+
+   -- If a traitor gets himself killed by another traitor's C4, it's his own
+   -- damn fault for ignoring the indicator.
+   if dmginfo:IsExplosionDamage() and attacker:GetTraitor() and victim:GetTraitor() then
+      local infl = dmginfo:GetInflictor()
+      if IsValid(infl) and infl:GetClass() == "ttt_c4" then
+         e.att = table.Copy(e.vic)
+      end
+   end
 
    self:AddEvent(e)
 end
