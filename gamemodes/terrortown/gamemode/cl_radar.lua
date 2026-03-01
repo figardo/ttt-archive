@@ -5,42 +5,66 @@ RADAR.targets = {}
 RADAR.enable = false
 RADAR.duration = 45
 RADAR.endtime = 0
+RADAR.bombs = {}
 
 function RADAR:Clear()
    self.enable = false
    self.endtime = CurTime()
+   self.bombs = {}
+end
+
+local function IsOffScreen(scrpos)
+   return not scrpos.visible or scrpos.x < 0 or scrpos.y < 0 or scrpos.x > ScrW() or scrpos.y > ScrH()
+end
+
+local function DrawTarget(tgt, size)
+   local scrpos = tgt.pos:ToScreen() -- sweet
+   local sz = IsOffScreen(scrpos) and size/2 or size
+
+   scrpos.x = math.Clamp(scrpos.x, sz, ScrW() - sz)
+   scrpos.y = math.Clamp(scrpos.y, sz, ScrH() - sz)
+
+   surface.DrawTexturedRect(scrpos.x - sz, scrpos.y - sz, sz * 2, sz * 2)
+
+   if sz == size then
+      local text = math.ceil(LocalPlayer():GetPos():Distance(tgt.pos))
+      local w, h = surface.GetTextSize(text)
+
+      surface.SetTextPos(scrpos.x - w/2, scrpos.y - h/2)
+      surface.DrawText(text)
+   end
 end
 
 local indicator = surface.GetTextureID("effects/select_ring")
+local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 -- Some radar testing
+local client = nil
 local function Radar()
+   client = LocalPlayer()
+   if not client or not client.is_traitor then return end
+
+   surface.SetFont("HudSelectionText")
+
+   -- C4 warnings
+   if #RADAR.bombs != 0 then
+      surface.SetTexture(c4warn)
+      surface.SetTextColor(200, 55, 55, 200)
+      surface.SetDrawColor(255, 255, 255, 200)
+      
+      for k, bomb in pairs(RADAR.bombs) do
+         DrawTarget(bomb, 24)
+      end
+   end
+   -- Player radar
    if not RADAR.enable then return end
 
    surface.SetTexture(indicator)
-   surface.SetFont("HudSelectionText")
-
-   local scrpos = Vector(0,0)
-   local sz = 32
-
-   local scrw = ScrW()
-   local scrh = ScrH()
 
    local alpha = 200 * ((RADAR.endtime - CurTime()) / RADAR.duration)
 
    for k, tgt in pairs(RADAR.targets) do
-      scrpos = tgt.pos:ToScreen() -- sweet
 
-      -- scrpos.visible does not appear to be strictly about the screen
-      if not scrpos.visible or scrpos.x < 0 or scrpos.y < 0 or scrpos.x > scrw or scrpos.y > scrh then
-         sz = 16
-      else
-         sz = 32
-      end
-
-      scrpos.x = math.Clamp(scrpos.x, sz, ScrW() - sz)
-      scrpos.y = math.Clamp(scrpos.y, sz, ScrH() - sz)
-
-      if false or table.HasValue(cl_traitor_ids, tgt.idx) then
+      if table.HasValue(cl_traitor_ids, tgt.idx) then
          surface.SetDrawColor(0, 255, 0, alpha)
          surface.SetTextColor(0, 255, 0, alpha)
       else
@@ -48,19 +72,28 @@ local function Radar()
          surface.SetTextColor(255, 0, 0, alpha)
       end
 
-      surface.DrawTexturedRect(scrpos.x - sz, scrpos.y - sz, sz * 2, sz * 2)
-
-      if sz == 32 then
-         local text = math.ceil(LocalPlayer():GetPos():Distance(tgt.pos))
-         local w, h = surface.GetTextSize(text)
-
-         surface.SetTextPos(scrpos.x - w/2, scrpos.y - h/2)
-         surface.DrawText(text)
-      end
+      DrawTarget(tgt, 32)
    end
 end
 hook.Add("HUDPaint", "TTTRadar", Radar)
 
+local function ReceiveC4Warn(um)
+   local idx = um:ReadShort()
+   local armed = um:ReadBool()
+
+   if armed then
+      local pos = um:ReadVector()
+
+      table.insert(RADAR.bombs, {idx=idx, pos=pos})
+   else
+      for k, bomb in pairs(RADAR.bombs) do
+         if idx == bomb.idx then
+            table.remove(RADAR.bombs, k)
+         end
+      end
+   end
+end
+usermessage.Hook("c4_warn", ReceiveC4Warn)
 
 local function ReceiveRadarScan(um)
    local num_targets = um:ReadChar()

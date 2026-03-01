@@ -34,13 +34,13 @@ SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
 SWEP.Primary.Automatic      = true
 SWEP.Primary.Ammo       = "none"
-SWEP.Primary.Delay = 0.1
+SWEP.Primary.Delay = 5.0
 
 SWEP.Secondary.ClipSize     = -1
 SWEP.Secondary.DefaultClip  = -1
 SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
-SWEP.Secondary.Delay = 0.1
+SWEP.Secondary.Delay = 5.0
 
 -- This is traitor equipment
 SWEP.IsEquipment = true
@@ -73,6 +73,8 @@ function SWEP:BombDrop()
       local ply = self.Owner
       if not ValidEntity(ply) then return end
 
+      if self.Planted then return end
+
       local vsrc = ply:GetShootPos()
       local vang = ply:GetAimVector()
       local vvel = ply:GetVelocity()
@@ -95,6 +97,7 @@ function SWEP:BombDrop()
          end   
          self:Remove()
 
+         self.Planted = true
 --         self.Weapon:SetNWInt("pushbomb", bomb:EntIndex())
 
       end

@@ -20,13 +20,13 @@ if ( CLIENT ) then
 end
 
 SWEP.Base = "weapon_tttbase"
-SWEP.Primary.Recoil	= 1.9
-SWEP.Primary.Damage = 20
-SWEP.Primary.Delay = 0.4
-SWEP.Primary.Cone = 0.02
-SWEP.Primary.ClipSize = 20
+SWEP.Primary.Recoil	= 1.7
+SWEP.Primary.Damage = 22
+SWEP.Primary.Delay = 0.33
+SWEP.Primary.Cone = 0.015
+SWEP.Primary.ClipSize = 16
 SWEP.Primary.Automatic = true
-SWEP.Primary.DefaultClip = 20
+SWEP.Primary.DefaultClip = 16
 SWEP.Primary.ClipMax = 80
 SWEP.Primary.Ammo = "Pistol"
 

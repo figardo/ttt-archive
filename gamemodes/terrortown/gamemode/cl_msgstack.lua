@@ -18,10 +18,8 @@ local msg_width = 400
 
 local text_width = msg_width - (margin * 3) -- three margins for a little more room
 
--- Use a tiny test string to find the real line height
-surface.SetFont(msgfont)
-local _, h = surface.GetTextSize("T")
-local text_height = h
+local text_height = draw.GetFontHeight(msgfont)
+
 
 local top_y = margin
 local top_x = ScrW() - margin - msg_width

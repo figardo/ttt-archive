@@ -173,6 +173,9 @@ local function PreprocSearch(raw)
 
             search[t].text = txt .. "."
          end
+      elseif t == "eidx" then
+         -- Never display idx to players
+         search[t] = nil
       else
          -- Not matching a type, so don't display
          search[t] = nil
@@ -216,7 +219,7 @@ function ShowSearchScreen(search_raw)
    if not ValidEntity(client) then return end
 
    local m = 8
-   local bw, bh = 75, 25
+   local bw, bh = 100, 25
    local w, h = 410, 260
 
    local rw, rh = (w - m*2), (h - 25 - m*2)
@@ -288,12 +291,20 @@ function ShowSearchScreen(search_raw)
    
    ddesc:AddItem(dactive, dtext)
    
+   
+   local dident = vgui.Create("DButton", dcont)
+   dident:SetPos(m, rh - bh - (m/2))
+   dident:SetSize(bw,bh)
+   dident:SetText("Confirm Death")
+   local id = search_raw.eidx + search_raw.dtime
+   dident.DoClick = function() RunConsoleCommand("ttt_confirm_death", search_raw.eidx, id) end
+   dident:SetDisabled(not client:IsActiveTraitor())
 
    local dconfirm = vgui.Create("DButton", dcont)
-   dconfirm:SetPos(m, rh - bh - (m/2))
+   dconfirm:SetPos(rw - m - bw, rh - bh - (m/2))
    dconfirm:SetSize(bw, bh)
    dconfirm:SetText("Close")
-   dconfirm:CenterHorizontal()
+--   dconfirm:CenterHorizontal()
    dconfirm.DoClick = function() dframe:Close() end
 
    -- Finalize search data, prune stuff that won't be shown etc
@@ -341,6 +352,7 @@ end
 
 local function ReceiveRagdollSearch(um)
    local search = {}
+   search.eidx = um:ReadShort()
    search.nick = um:ReadString()
    search.eq = um:ReadChar()
    search.traitor = um:ReadBool()

@@ -44,8 +44,8 @@ function ENT:Initialize()
    self:SetExplodeTime(0)
    if not self:GetThrower() then self:SetThrower(nil) end
 
-   if not self:GetRadius() then self:SetRadius(1200) end
-   if not self:GetDmg() then self:SetDmg(180) end
+   if not self:GetRadius() then self:SetRadius(1000) end
+   if not self:GetDmg() then self:SetDmg(150) end
 
 --   self.is_welded = false
 end
@@ -236,6 +236,21 @@ end
 -- Timer configuration handlign
 
 if SERVER then
+   -- Inform traitors about us
+   function ENT:SendWarn(armed)
+      umsg.Start("c4_warn", GetTraitorFilter(true))
+      umsg.Short(self.Entity:EntIndex())
+      umsg.Bool(armed)
+      if armed then
+         umsg.Vector(self.Entity:GetPos())
+      end
+      umsg.End()
+   end
+
+   function ENT:OnRemove()
+      self:SendWarn(false)
+   end
+
    function ENT:ShowC4Config(ply)
       -- show menu to player to configure or disarm us
       umsg.Start("c4_config", ply)
@@ -269,6 +284,8 @@ if SERVER then
             bomb:SetCode(code)
             bomb:SetArmed(true)
             bomb:WeldToGround(true)
+
+            bomb:SendWarn(true)
          end
       end
       
@@ -303,6 +320,8 @@ if SERVER then
                bomb:SetDetonateExact(0)
                bomb:SetArmed(false)
                bomb:WeldToGround(false)
+
+               bomb:SendWarn(false)
 
                -- only case with success umsg
                SendDisarmResult(ply, idx, {true, true, true})

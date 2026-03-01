@@ -13,6 +13,9 @@ function clr(color) return color.r, color.g, color.b, color.a; end
 cl_traitor_ids = {}
 cl_kill_ids = {}
 
+-- Testing:
+--include("cl_blood.lua")
+
 include("scoring_shd.lua")
 include("util.lua")
 include("player_ext_shd.lua")
@@ -160,15 +163,26 @@ end
 
 -- Overrides
 
+local healthcolors = {
+   healthy= Color(0,255,0,255),
+   hurt= Color(170,230,10,255),
+   wounded= Color(230,215,10,255),
+   badwound= Color(255,140,0,255),
+   death=Color(255,0,0,255),
+   rag=Color(150,150,150,255)
+}
+
 local function HealthToString(health)
    if health > 90 then
-      return "Healthy"
-   elseif health > 66 then
-      return "Hurt"
-   elseif health > 35 then
-      return "Wounded"
+      return "Healthy", healthcolors.healthy
+   elseif health > 70 then
+      return "Hurt", healthcolors.hurt
+   elseif health > 45 then
+      return "Wounded", healthcolors.wounded
+   elseif health > 20 then
+      return "Badly Wounded", healthcolors.badwound
    else
-      return "Near Death"
+      return "Near Death", healthcolors.death
    end
 end
 
@@ -226,8 +240,9 @@ function GM:HUDDrawTargetID()
 	
    y = y + h + 5
    
+   local clr = healthcolors.rag
    if trace.Entity:IsPlayer() then
-      text = HealthToString(trace.Entity:Health())
+      text, clr = HealthToString(trace.Entity:Health())
    elseif trace.Entity:GetClass() == "prop_ragdoll" then
       text = "Corpse"
    else
@@ -240,7 +255,7 @@ function GM:HUDDrawTargetID()
    x = x_orig - w / 2
    
    draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
-   draw.SimpleText( text, font, x, y, COLOR_WHITE )
+   draw.SimpleText( text, font, x, y, clr )
 
    if target_traitor then
       local text = "Fellow traitor"

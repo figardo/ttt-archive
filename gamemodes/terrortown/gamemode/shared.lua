@@ -127,7 +127,7 @@ function WepToEnum(wep)
       return AMMO_SIPISTOL
    elseif cls == "weapon_ttt_c4" then
       return AMMO_C4
-   elseif cls == "weapon_ttt_knife" or "ttt_knife_proj" then
+   elseif cls == "weapon_ttt_knife" or cls == "ttt_knife_proj" then
       return AMMO_KNIFE
    elseif cls == "weapon_ttt_flaregun" then
       return AMMO_FLARE

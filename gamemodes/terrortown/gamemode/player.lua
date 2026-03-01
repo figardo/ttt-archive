@@ -179,8 +179,14 @@ local function UseKeyRelease(ply, key)
       local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 84, ply)
       if tr.Hit and ValidEntity(tr.Entity) then
          if tr.Entity.CanUseKey and tr.Entity.UseOverride then
-            tr.Entity:UseOverride(ply)
-            return true
+            local phys = tr.Entity:GetPhysicsObject()
+            if ValidEntity(phys) and not phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
+               tr.Entity:UseOverride(ply)
+               return true
+            else
+               -- do nothing, can't +use held objects
+               return true
+            end
          elseif tr.Entity.player_ragdoll then
             ShowRagdollSearch(ply, tr.Entity)
             return true
@@ -298,9 +304,12 @@ function ShowRagdollSearch(ply, rag)
 
    if nick == nil or eq == nil or traitor == nil then return end
 
-   if DetectiveMode() then
+   if DetectiveMode() and not ply:GetTraitor() then
       IdentifyBody(ply, rag)
    end
+
+   -- identifier so we know whether a ttt_confirm_death was legit
+   ply.search_id = rag:EntIndex() + dtime
 
    if dtime != 0 then
       dtime = CurTime() - dtime
@@ -324,8 +333,8 @@ function ShowRagdollSearch(ply, rag)
    local nickbytes = string.len(nick)
    local wordsbytes = string.len(words)
    local killbytes = nkills * 2
-   if (nickbytes + wordsbytes + killbytes) > 105 then
-      words = string.sub(words, - (105 - nickbytes - killbytes))
+   if (nickbytes + wordsbytes + killbytes) > 103 then
+      words = string.sub(words, - (103 - nickbytes - killbytes))
    end
 
    -- TODO: as more data is getting added, should start seriously considering
@@ -333,6 +342,7 @@ function ShowRagdollSearch(ply, rag)
 
    -- Send a message with basic info
    umsg.Start("ragsearch", ply)
+   umsg.Short(rag:EntIndex()) -- 2 bytes
    umsg.String(nick)
    umsg.Char(eq)      -- 1 byte
    umsg.Bool(traitor) -- 1 byte
@@ -351,6 +361,32 @@ function ShowRagdollSearch(ply, rag)
    end
    umsg.End()
 end
+
+local function IdentifyCommand(ply, cmd, args)
+   if not ValidEntity(ply) then return end
+   if not #args == 2 then return end
+   
+   local eidx = tonumber(args[1])
+   local id = tonumber(args[2])
+   if not eidx or not id then return end
+
+   if not ply.search_id == eidx + id then
+      print(ply, "attempted faulty identify")
+      return
+   end
+
+   ply.search_id = nil
+
+   local rag = Entity(eidx)
+   if ValidEntity(rag) then
+      if not rag:GetNWBool("found", false) then
+         IdentifyBody(ply, rag)
+      else
+         ply:ChatPrint("The death of this player has already been confirmed!")
+      end
+   end
+end
+concommand.Add("ttt_confirm_death", IdentifyCommand)
 
 local function CreateDeathEffect(ent, marked)
    local pos = ent:GetPos() + Vector(0, 0, 20)
