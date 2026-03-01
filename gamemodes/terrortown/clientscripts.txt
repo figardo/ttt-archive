@@ -197,6 +197,7 @@ terrortown\gamemode\cl_targetid.lua
 terrortown\gamemode\cl_disguise.lua
 terrortown\gamemode\cl_fretta_must_die.lua
 terrortown\gamemode\vgui\SimpleIcon.lua
+terrortown\gamemode\vgui\ProgressBar.lua
 terrortown\gamemode\vgui\sb_main.lua
 terrortown\gamemode\vgui\sb_row.lua
 terrortown\gamemode\vgui\sb_team.lua
