@@ -42,7 +42,9 @@ local mumbles = {"mumble", "mm", "hmm", "hum", "mum", "mbm", "mble", "ham", "mam
 -- try to speak to all players they could divulge information about who killed
 -- them. So we mumblify them.
 local function Mumbler(ply, text, to_all)
-   if ply.is_traitor and not to_all then
+   if not ValidEntity(ply) then return end
+
+   if ply.is_traitor and not to_all and ply:Team() != TEAM_SPEC then
       -- traitor chat handling
       TraitorChatMsg("[TRAITORCHAT] ".. ply:Nick() .. ": " .. text)
       return "" -- don't show as normal chat
