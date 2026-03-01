@@ -78,7 +78,7 @@ function SWEP:PrimaryAttack(worldsnd)
 	
 	self.Owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
 	
-	if ( (SinglePlayer() && SERVER) || CLIENT ) then
+	if ( (SinglePlayer() and SERVER) or CLIENT ) then
 		self.Weapon:SetNetworkedFloat( "LastShootTime", CurTime() )
 	end
 
@@ -139,7 +139,7 @@ function SWEP:CSShootBullet( dmg, recoil, numbul, cone )
    
    if self.Owner:IsNPC() then return end
    
-   if ( (SinglePlayer() && SERVER) || ( !SinglePlayer() && CLIENT && IsFirstTimePredicted() ) ) then
+   if ( (SinglePlayer() and SERVER) || ( (not SinglePlayer()) and CLIENT and IsFirstTimePredicted() ) ) then
       
       -- reduce recoil if ironsighting
       recoil = sights and (recoil * 0.75) or recoil
@@ -156,8 +156,7 @@ function SWEP:SetIronsights( b )
    if ValidEntity(self.Weapon) then
       self.Weapon:SetNetworkedBool( "Ironsights", b )
 
-      -- Obsessive optimization: cache ironsight state so server can get at it
-      -- without doing string stuff like it would need to do when using the NW var
+      -- Obsessive optimization: cache ironsight state so server can get at it faster
       self.sighting = b
    end
 end
@@ -185,8 +184,8 @@ function SWEP:Ammo1()
    return ValidEntity(self.Owner) and self.Owner:GetAmmoCount(self.Primary.Ammo) or false
 end
 
--- The OnDrop() hook is useless as it happens AFTER the drop. OwnerChange does
--- not occur when a drop happens for some reason. Hence this thing.
+-- The OnDrop() hook is useless for this as it happens AFTER the drop. OwnerChange
+-- does not occur when a drop happens for some reason. Hence this thing.
 function SWEP:PreDrop()
    if SERVER and ValidEntity(self.Owner) and self.Primary.Ammo != "none" then
       local ammo = self:Ammo1()
@@ -203,6 +202,18 @@ function SWEP:PreDrop()
       if ammo > 0 then
          self.Owner:RemoveAmmo(ammo, self.Primary.Ammo)
       end
+   end
+end
+
+function SWEP:DampenDrop()
+   -- For some reason gmod drops guns on death at a speed of 400 units, which
+   -- catapults them away from the body. Here we want people to actually be able
+   -- to find a given corpse's weapon, so we override the velocity here and call
+   -- this when dropping guns on death.
+   local phys = self:GetPhysicsObject()
+   if IsValid(phys) then
+      phys:SetVelocityInstantaneous(Vector(0,0,-75) + phys:GetVelocity() * 0.001)
+      phys:AddAngleVelocity(phys:GetAngleVelocity() * -0.99)
    end
 end
 

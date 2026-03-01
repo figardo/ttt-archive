@@ -338,9 +338,10 @@ end
 concommand.Add("ttt_cl_traitorpopup", TraitorMenuPopup)
 
 function GM:OnContextMenuOpen()
-   if GAMEMODE.round_state == ROUND_ACTIVE and not LocalPlayer().is_traitor then 
+   local r = GetRoundState()
+   if r == ROUND_ACTIVE and not LocalPlayer().is_traitor then 
       return
-   elseif GAMEMODE.round_state == ROUND_POST then
+   elseif r == ROUND_POST or r == ROUND_PREP then
       CLSCORE:Reopen()
       return
    end

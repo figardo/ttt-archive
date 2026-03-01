@@ -7,8 +7,8 @@ local math = math
 local team = team
 
 -- server should replace these with its values
-CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
-CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
+CreateConVar("ttt_round_limit", "6", FCVAR_REPLICATED)
+CreateConVar("ttt_time_limit_minutes", "75", FCVAR_REPLICATED)
 
 local namecolor = {
    admin = Color(220, 180, 0, 255)

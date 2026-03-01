@@ -81,6 +81,17 @@ The max number of rounds until the map is switched (needs a mapcycle.txt).
 ttt_time_limit_minutes (def. 75):
 The max number of minutes until the map is switched (needs mapcycle.txt)
 
+ttt_spawn_wave_interval (def. 0):
+If 0, spawns all players at once, and will attempt to rig extra spawnpoints if
+there are not enough. Can result in players spawning in walls.
+If larger than 0, spawns players in waves, where each wave spawns as many
+players as there are spawnpoints. The time between each wave is the value of the
+convar in seconds, so setting it to 5 will mean waves are 5 seconds apart.
+Spawn waves are probably the best method for large servers.
+
+IMPORTANT: make sure your ttt_preptime_seconds is large enough to fit all waves
+in it. Odd behaviour can occur if that is not the case.
+
 **** Gameplay convars:
 
 ttt_detective_mode (def. 1):
@@ -155,7 +166,7 @@ The ratio of the damage that is used to compute how much of the victim's karma
 is subtracted from the attacker's. You can make penalties larger by slightly(!)
 increasing this, to eg. 0.0015, or smaller by reducing it.
 
-ttt_karma_kill_penalty (def. 15):
+ttt_karma_kill_penalty (def. 20):
 All karma penalties are based on damage dealt. The kill penalty is just an extra
 amount of "damage" dealt when you kill someone. So if this was 100, and you
 headshot someone with a rifle, it would penalise you as if you dealt 200 damage.
@@ -173,7 +184,7 @@ Like ttt_karma_ratio, but for the karma reward for damaging a traitor. By
 default damaging a traitor is rewarded 1/4th of the penalty you'd get if it were
 a full-karma innocent.
 
-ttt_karma_traitorkill_bonus (def. 20):
+ttt_karma_traitorkill_bonus (def. 40):
 Bonus karma for killing a traitor. Scaled by the traitordmg_ratio.
 
 ttt_karma_debugspam (def. 0):

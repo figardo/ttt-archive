@@ -120,8 +120,17 @@ function GM:PlayerSay(ply, text, to_all)
 end
 
 
+-- Mute players when we are about to run map cleanup, because it might cause
+-- net buffer overflows on clients.
+local mute_all = false
+function MuteForRestart(state)
+   mute_all = state
+end
+
 -- Of course voice has to be limited as well
 function GM:PlayerCanHearPlayersVoice( listener, speaker )
+   if mute_all then return false end
+
    if not ValidEntity(speaker) or not ValidEntity(listener) then
       return false
    end

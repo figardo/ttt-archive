@@ -57,10 +57,14 @@ function GetRoundState() return GAMEMODE.round_state end
 
 function RoundStateChange(o, n)
    if n == ROUND_PREP then
+      -- prep starts
       ClearClientState()
       CleanUpMap()
    elseif n == ROUND_ACTIVE then
+      -- round starts
       CycleMuteState(MUTE_NONE)
+
+      CLSCORE:ClearPanel()
    end
 
    -- whatever round state we get, clear out the voice flags
@@ -143,8 +147,6 @@ usermessage.Hook("game_msg", ReceiveGameMsg)
 
 -- Cleanup at start of new round
 function ClearClientState()
-   CLSCORE:ClearPanel()
-
    RADAR:Clear()
 
    local client = LocalPlayer()

@@ -101,7 +101,7 @@ local function FirstBlood(events, scores, players, traitors)
          end
 
          -- more interesting if there were many players and therefore many kills
-         award.priority = math.random(0, table.Count(players) / 2)
+         award.priority = math.random(0, table.Count(players) / 3)
 
          return award
       end
@@ -251,7 +251,7 @@ local function Headshots(events, scores, players, traitors)
    local nick = players[m_id]
    if not nick then return nil end
 
-   local award = {nick=nick, priority=m_num}
+   local award = {nick=nick, priority=m_num / 2}
    if m_num > 1 and m_num < 4 then
       award.title = "Efficiency"
       award.text = "discovered the joy of headshots and made ".. m_num .."."
@@ -459,9 +459,16 @@ local function KnifeUser(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
+
    if kills == 1 then
-      award.title = "Knife Knowing You"
-      award.text = "stabbed someone in the face over the internet."
+      if table.HasValue(traitors, most.uid) then
+         award.title = "Knife Knowing You"
+         award.text = "stabbed someone in the face over the internet."
+      else
+         award.title = "Where Did You Get That From?"
+         award.text = "was not a Traitor, but still killed someone with a knife."
+         award.priority = 5
+      end
    elseif kills > 1 and kills < 4 then
       award.title = "Such A Knife Man"
       award.text = "found ".. kills .. " knives lying around, and made use of them."

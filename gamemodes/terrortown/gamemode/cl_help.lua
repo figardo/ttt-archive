@@ -11,7 +11,7 @@ local help = {}
 help.main = file.Read("../help/ttt/full.txt")
 help.quick = {}
 
-for i=1,5 do
+for i=1,6 do
    help.quick[i] = file.Read("../help/ttt/quick" .. i .. ".txt")
 end
 
@@ -171,7 +171,7 @@ function CreateTutorial(parent)
    bar:SetPos(0, 330)
    bar:CenterHorizontal()
    bar:SetMin(1)
-   bar:SetMax(5)
+   bar:SetMax(#help.quick)
    bar:SetValue(1)
    bar:SetColor(Color(0,200,0))
 
@@ -196,7 +196,7 @@ function CreateTutorial(parent)
    bprev:SetPos(0, 330)
 
    bnext.DoClick = function()
-                      if tut.current < 5 then
+                      if tut.current < #help.quick then
                          tut.current = tut.current + 1
                          tut:SetHTML(help.quick[tut.current] or "Not found")
                          bar:SetValue(tut.current)
@@ -214,3 +214,4 @@ function CreateTutorial(parent)
    bnext.ApplySchemeSettings = function() end
    bprev.ApplySchemeSettings = function() end
 end
+

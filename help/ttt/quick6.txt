@@ -1,0 +1,17 @@
+<html>
+<head>
+<title>Quick help 6</title>
+<link rel="stylesheet" type="text/css" href="help/ttt/quick.css"/>
+<style type="text/css">p { margin: 7px }</style>
+</head>
+<body>
+<div class="main">
+<p>Your <span class="hi">Karma</span> starts at 1000 and goes down if you <span class="hi">damage players</span> who are on your own side. It goes down less if their Karma is lower.</p>
+<p>If your Karma is low when a round starts, you get a <span class="hi">penalty to your damage</span> that round.</p>
+<p>By playing <span class="hi">clean rounds</span> where you don't harm teammates, you regain Karma. Innocent also get some for <span class="in">hurting Traitors.</span></p>
+<p>The Karma value shown on the scoreboard updates only <span class="hi">after the round ends</span>. During a round, someone's true Karma might be lower.</p>
+
+<p>Check the full Help for more details.</p>
+</div>
+</body>
+</html>

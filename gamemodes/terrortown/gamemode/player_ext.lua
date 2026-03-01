@@ -257,3 +257,39 @@ function plymeta:ResetViewRoll()
    ang.r = 0
    self:SetEyeAngles(ang)
 end
+
+
+function plymeta:ShouldSpawn()
+   -- do not spawn players who have not been through initspawn
+   if (not self:IsSpec()) and (not self:IsTerror()) then return false end
+   -- do not spawn forced specs
+   if self:IsSpec() and self:GetForceSpec() then return false end
+
+   return true
+end
+
+-- Preps a player for a new round, spawning them if they should. If dead_only is
+-- true, only spawns if player is dead, else just makes sure he is healed.
+function plymeta:SpawnForRound(dead_only)
+   -- wrong alive status and not a willing spec who unforced after prep started
+   -- (and will therefore be "alive")
+   if dead_only and self:Alive() and not self:IsSpec() then
+      -- if the player does not need respawn, make sure he has full health
+      self:SetHealth(self:GetMaxHealth())
+      return false
+   end
+
+   if not self:ShouldSpawn() then return false end
+
+   -- respawn anyone else
+   if self:Team() == TEAM_SPEC then
+      self:UnSpectate()
+   end
+   
+   self:StripAll()
+   self:SetTeam(TEAM_TERROR)
+   self:Spawn()
+
+   -- tell caller that we spawned
+   return true
+end

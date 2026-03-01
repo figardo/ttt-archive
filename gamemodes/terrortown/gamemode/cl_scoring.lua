@@ -55,9 +55,9 @@ function CLSCORE:TextForEvent(e)
       elseif util.HasDamageBit(dmg.t, DMG_BULLET) then
          local gun = EnumToWep(dmg.g)
          if gun then
-            return string.format("%s killed %s using a %s", e.att.ni, e.vic.ni, gun)
+            return string.format("%s was killed by %s using a %s", e.vic.ni, e.att.ni, gun)
          else
-            return string.format("%s killed %s", e.att.ni, e.vic.ni)
+            return string.format("%s was killed by %s", e.vic.ni, e.att.ni)
          end
       elseif util.HasDamageBit(dmg.t, DMG_DROWN) then
          return string.format("%s drowned", e.vic.ni)
@@ -72,7 +72,7 @@ function CLSCORE:TextForEvent(e)
       elseif util.HasDamageBit(dmg.t, DMG_SLASH) then
          return string.format("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
       else
-         return string.format("%s killed %s", e.att.ni, e.vic.ni)
+         return string.format("%s was killed by %s", e.vic.ni, e.att.ni)
       end
    elseif e.id == EVENT_SPAWN then
       --return string.format("%s joined the fun", e.ni)
@@ -154,6 +154,7 @@ function CLSCORE:TimeForEvent(e)
 end
 
 function CLSCORE:FillDList(dlst)
+
    for k, e in pairs(self.Events) do
 
       local etxt = self:TextForEvent(e)
@@ -169,6 +170,8 @@ function CLSCORE:FillDList(dlst)
             eicon:SetKeepAspect(true)
             eicon:SetSize(16,16)
          end
+         
+
          dlst:AddLine(etime, eicon, "  " .. etxt)
       end
    end
@@ -509,7 +512,7 @@ end
 
 function CLSCORE:Reset()
    self.Events = {}
-   self.StoredEvents = nil
+   --self.StoredEvents = nil
    self.TraitorIDs = {}
    self.Scores = {}
    self.Players = {}

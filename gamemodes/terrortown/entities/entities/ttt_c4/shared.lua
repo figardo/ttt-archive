@@ -403,10 +403,11 @@ if CLIENT then
       if self:GetArmed() then
          --local angpos_ll = self:GetAttachment(self:LookupAttachment("controlpanel0_ll"))
          local angpos_ur = self:GetAttachment(self:LookupAttachment("controlpanel0_ur"))
-
-         cam.Start3D2D(angpos_ur.Pos, angpos_ur.Ang, 0.2)
-         draw.DrawText(strtime(max(0, self:GetExplodeTime() - CurTime()), "%02i:%02i"), "Default", -1, 1, COLOR_RED, TEXT_ALIGN_RIGHT)
-         cam.End3D2D()
+         if angpos_ur then
+            cam.Start3D2D(angpos_ur.Pos, angpos_ur.Ang, 0.2)
+            draw.DrawText(strtime(max(0, self:GetExplodeTime() - CurTime()), "%02i:%02i"), "Default", -1, 1, COLOR_RED, TEXT_ALIGN_RIGHT)
+            cam.End3D2D()
+         end
       end
    end
 end

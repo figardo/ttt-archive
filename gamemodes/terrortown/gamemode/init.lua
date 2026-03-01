@@ -54,6 +54,8 @@ CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
+CreateConVar("ttt_spawn_wave_interval", "0")
+
 CreateConVar("ttt_traitor_max", "6", FCVAR_NOTIFY)
 
 CreateConVar("ttt_credits_starting", "1")
@@ -292,6 +294,9 @@ function PrepareRound()
    -- Delay spawning until next frame to avoid ent overload
    timer.Simple(0.01, SpawnEntities)
 
+   -- Unmute players soon
+   timer.Create("restartmute", 1, 1, MuteForRestart, false)
+
    hook.Call("TTTPrepareRound")
 end
 
@@ -328,30 +333,62 @@ function TellTraitorsAboutTraitors()
    end
 end
 
+
 function SpawnWillingPlayers(dead_only)
-   for k, ply in pairs(player.GetAll()) do
-      -- this would be simpler if lua had a continue statement
-      -- do not respawn... bad entities
-      if not (not ValidEntity(ply) or
-              -- players that haven't been through InitialSpawn
-              (not ply:IsSpec() and not ply:IsTerror()) or
-              -- forced spectators
-              (ply:IsSpec() and ply:GetForceSpec()) or
-              -- wrong alive status and not a willing spec who unforced after
-              -- prep started (and will therefore be "alive")
-              (dead_only and ply:Alive() and not ply:IsSpec())) then
-         
-         if ply:Team() == TEAM_SPEC then
-            ply:UnSpectate()
+   local plys = player.GetAll()
+   local wave_delay = GetConVar("ttt_spawn_wave_interval"):GetFloat()
+
+   -- simple method, should make this a case of the other method once that has
+   -- been tested.
+   if wave_delay <= 0 or dead_only then
+      for k, ply in pairs(player.GetAll()) do
+         if IsValid(ply) then
+            ply:SpawnForRound(dead_only)
          end
-         
-         ply:StripAll()
-         ply:SetTeam(TEAM_TERROR)
-         ply:Spawn()
-      elseif ValidEntity(ply) and ply:IsTerror() and ply:Alive() then
-         -- if the player did not need respawn, make sure he has full health
-         ply:SetHealth(ply:GetMaxHealth())
       end
+   else
+      -- wave method
+      local num_spawns = #GetSpawnEnts()
+
+      local to_spawn = {}
+      for _, ply in RandomPairs(plys) do
+         if IsValid(ply) and ply:ShouldSpawn() then
+            table.insert(to_spawn, ply)
+            GAMEMODE:PlayerSpawnAsSpectator(ply)
+         end
+      end
+
+      local sfn = function()
+                     local c = 0
+                     while c < num_spawns and #to_spawn > 0 do
+                        for k, ply in pairs(to_spawn) do
+                           if IsValid(ply) then
+                              if ply:SpawnForRound() then
+                                 c = c + 1
+                                 table.remove(to_spawn, k)
+                              end
+                           end
+
+                           if c >= num_spawns then
+                              break
+                           end
+                        end
+                     end
+
+                     MsgN("Spawned " .. c .. " in spawn wave.")
+
+                     if #to_spawn == 0 then
+                        timer.Destroy("spawnwave")
+                        MsgN("Spawn waves ending, all players spawned.")
+                     end
+                  end
+
+      MsgN("Spawn waves starting.")
+      timer.Create("spawnwave", wave_delay, 0, sfn)
+
+      -- already run one wave, which may stop the timer if everyone is spawned
+      -- in one go
+      sfn()
    end
 end
 
@@ -430,9 +467,11 @@ function EndRound(type)
    -- first handle round end
    SetRoundState(ROUND_POST)
 
-   local ptime = GetConVar("ttt_posttime_seconds"):GetInt()
+   local ptime = math.max(5, GetConVar("ttt_posttime_seconds"):GetInt())
    GameMsg("LET'S LOOK AT THE ROUND REPORT FOR " .. ptime .. " SECONDS.")
    timer.Create("end2prep", ptime, 1, PrepareRound)
+
+   timer.Create("restartmute", ptime - 1, 1, MuteForRestart, true)
 
    -- Stop checking for wins
    StopWinChecks()

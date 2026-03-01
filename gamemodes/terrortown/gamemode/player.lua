@@ -9,9 +9,7 @@ local timer = timer
 local pairs = pairs
 
 CreateConVar("ttt_server_ragdolls", "1", FCVAR_CHEAT)
-
 CreateConVar("ttt_bots_are_spectators", "0", FCVAR_ARCHIVE)
-
 CreateConVar("ttt_dyingshot", "0")
 
 -- The team the player spawns on depends on the round state
@@ -218,6 +216,10 @@ function GM:PlayerSelectSpawn(ply)
       return
    end
 
+   -- Just always shuffle, it's not that costly and should help spawn
+   -- randomness.
+   table.Shuffle(self.SpawnPoints)
+
    -- Optimistic attempt: assume there are sufficient spawns for all and one is
    -- free
    for k, spwn in pairs(self.SpawnPoints) do
@@ -273,6 +275,9 @@ local function GiveBasicWeapons(ply)
    ply:Give("weapon_ttt_unarmed")
 end
 
+-- Sometimes, in cramped map locations, giving players weapons fails. A timer
+-- calling this function is used to get them the weapons anyway as soon as
+-- possible.
 local function LateLoadout(id)
    local ply = player.GetByID(id)
    if not ValidEntity(ply) then 
@@ -845,8 +850,9 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    end
 
    -- Drop all weapons
-   for k, v in pairs(ply:GetWeapons()) do
-      DropNotifiedWeapon(ply, v) -- with ammo in them
+   for k, wep in pairs(ply:GetWeapons()) do
+      DropNotifiedWeapon(ply, wep) -- with ammo in them
+      wep:DampenDrop()
    end
 
    -- Create ragdoll and hook up marking effects
