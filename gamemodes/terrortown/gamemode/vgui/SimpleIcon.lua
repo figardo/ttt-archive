@@ -17,7 +17,6 @@ function PANEL:Init()
    self.animPress = Derma_Anim( "Press", self, self.PressedAnim )
    
    self:SetIconSize(64)
-
 end
 
 function PANEL:OnMousePressed( mcode )
@@ -102,6 +101,7 @@ vgui.Register( "SimpleIcon", PANEL, "Panel" )
 
 local PANEL = {}
 
+AccessorFunc( PANEL, "AvatarSize",         "AvatarSize" )
 
 function PANEL:Init()
    self.Icon = vgui.Create( "DImage", self )
@@ -116,11 +116,14 @@ function PANEL:Init()
    
    self:SetIconSize(64)
 
+   self:SetAvatarSize(32)
+
 end
 
 function PANEL:PerformLayout()
-   self.imgAvatar:SetPos( 16, 16 )
-   self.imgAvatar:SetSize( 32, 32 )
+   local avsz = self:GetAvatarSize()
+   self.imgAvatar:SetSize( avsz, avsz )
+   self.imgAvatar:Center()
 
    self:SetSize( self.m_iIconSize, self.m_iIconSize )   
    self.Icon:StretchToParent( 0, 0, 0, 0 )

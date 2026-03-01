@@ -97,7 +97,10 @@ function SCORE:ApplyEventLogScores()
    local traitors = {}
    for k, ply in pairs(player.GetAll()) do
       scores[ply:UniqueID()] = {}
-      table.insert(traitors, ply:UniqueID())
+
+      if ply:GetTraitor() then
+         table.insert(traitors, ply:UniqueID())
+      end
    end
 
    -- individual scores, and count those left alive
@@ -108,7 +111,7 @@ function SCORE:ApplyEventLogScores()
    for id, s in pairs(scored_log) do
       ply = player.GetByUniqueID(id)
       if ply and ply:ShouldScore() then
-         ply:AddFrags(KillsToPoints(s, ply.is_traitor))
+         ply:AddFrags(KillsToPoints(s, ply:GetTraitor()))
       end
    end
 
@@ -118,7 +121,7 @@ function SCORE:ApplyEventLogScores()
    for id, s in pairs(scored_log) do
       ply = player.GetByUniqueID(id)
       if ply and ply:ShouldScore() then
-         ply:AddFrags(ply.is_traitor and bonus.traitors or bonus.innos)
+         ply:AddFrags(ply:GetTraitor() and bonus.traitors or bonus.innos)
       end
    end
 

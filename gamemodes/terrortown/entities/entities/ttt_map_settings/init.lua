@@ -26,4 +26,23 @@ function ENT:KeyValue(k, v)
    end
 end
 
+function ENT:AcceptInput(name, activator, caller, data)
+   if name == "SetPlayerModels" then
+      local mdlname = tostring(data)
+
+      if not mdlname then
+         ErrorNoHalt("ttt_map_settings: Invalid parameter to SetPlayerModels input!\n")
+         return false
+      elseif not util.IsValidModel(mdlname) then
+         ErrorNoHalt("ttt_map_settings: Invalid model given: " .. mdlname .. "\n")
+         return false
+      end
+
+      GAMEMODE.force_plymodel = Model(mdlname)
+
+      MsgN("ttt_map_settings: input set player model to be " .. mdlname)
+
+      return true
+   end
+end
 

@@ -81,6 +81,7 @@ local TypeToMat = {
    wep=WepToMat,
    head="head",
    dtime="time",
+   lastid="lastid",
    kills="list"
 };
 
@@ -173,7 +174,16 @@ local function PreprocSearch(raw)
 
             search[t].text = txt .. "."
          end
-      elseif t == "eidx" then
+      elseif t == "lastid" then
+         if d != -1 then
+            local ent = Entity(d)
+            if IsValid(ent) and ent:IsPlayer() then
+               search[t].text = "In the corpse's eyes you find the reflection of... " .. ent:Nick() .. "!"
+
+               search[t].ply = ent
+            end
+         end
+      elseif t == "eidx" or t == "has_words" then
          -- Never display idx to players
          search[t] = nil
       else
@@ -332,6 +342,10 @@ function ShowSearchScreen(search_raw)
          ic:SetPlayer(avply)
 
          start_icon = ic
+      elseif t == "lastid" then
+         ic = vgui.Create("SimpleIconAvatar", dlist)
+         ic:SetPlayer(info.ply)
+         ic:SetAvatarSize(24)
       else
          ic = vgui.Create("SimpleIcon", dlist)
       end
@@ -350,8 +364,10 @@ function ShowSearchScreen(search_raw)
    dframe:MakePopup()
 end
 
+local search = {}
 local function ReceiveRagdollSearch(um)
-   local search = {}
+   search = {}
+
    -- Basic info
    search.eidx = um:ReadShort()
    search.nick = um:ReadString()
@@ -376,7 +392,6 @@ local function ReceiveRagdollSearch(um)
    search.wep = um:ReadChar()
    search.head = um:ReadBool()
    search.dtime = um:ReadShort()
-   search.words = um:ReadString()
 
    -- Players killed
    local num_kills = um:ReadChar()
@@ -389,12 +404,27 @@ local function ReceiveRagdollSearch(um)
       search.kills = nil
    end
 
---   PrintTable(search)
+   search.lastid = um:ReadShort()
 
-   ShowSearchScreen(search)
+   search.has_words = um:ReadBool()
+
+   if not search.has_words then
+      ShowSearchScreen(search)
+   end
    
+   -- if there's a last words msg coming up, don't show search yet
 end
-usermessage.Hook("ragsearch", ReceiveRagdollSearch)
+usermessage.Hook("ragsrch", ReceiveRagdollSearch)
 
+local function ReceiveRagdollWords(um)
+   -- can't do anything with this if we haven't received the first msg. I don't
+   -- know if Source protects vs. receiving umsgs out of order, not dealing with
+   -- that case either way
+   if search and search.has_words then
+      search.words = um:ReadString()
 
+      ShowSearchScreen(search)
+   end
+end
+usermessage.Hook("ragsrch_lw", ReceiveRagdollWords)
 

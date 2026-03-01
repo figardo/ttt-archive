@@ -135,6 +135,7 @@ function ClearClientState()
    client.cl_equipment_items = {}
    client.cl_credits = 0
    client.cl_bought = {}
+   client.last_id = nil
 
    CycleMuteState(MUTE_NONE)
 
@@ -203,6 +204,8 @@ function GM:HUDDrawTargetID()
    local hint = ClassHint[cls]
    if ent:IsPlayer() then
       text = ent:Nick()
+
+      client.last_id = ent
 
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())
@@ -357,7 +360,12 @@ function ChatInterrupt(um)
    local id = um:ReadLong()
 
    if last_chat != "" then
-      RunConsoleCommand("deathsay", tostring(id), last_chat)
+      RunConsoleCommand("_deathsay", tostring(id), last_chat)
+   end
+
+   -- Piggyback last targetid
+   if LocalPlayer() and IsValid(LocalPlayer().last_id) then
+      RunConsoleCommand("_lastid", tostring(id), tostring(LocalPlayer().last_id:EntIndex()))
    end
 end
 usermessage.Hook("interrupt_chat", ChatInterrupt)

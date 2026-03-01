@@ -128,7 +128,7 @@ function GM:HUDAmmoPickedUp( itemname, amount )
     elseif itemname == "Gravity" then
        pickup.name = "POLTERGEIST AMMO"
     end
-       
+
 	surface.SetFont( pickup.font )
 	local w, h = surface.GetTextSize( pickup.name )
 	pickup.height		= h

@@ -64,7 +64,7 @@ CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
 CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 
-local ttt_detective = CreateConVar("ttt_detective_mode", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+local ttt_detective = CreateConVar("ttt_detective_mode", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 
 -- debuggery
@@ -100,6 +100,10 @@ function GameInit()
    GAMEMODE.AwardedCredits = false
 
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
+
+   if ttt_detective:GetBool() and not server_settings.Bool("sv_scriptenforcer", false) then
+      ErrorNoHalt("WARNING: ttt_detective_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
+   end
 
    -- can't stick networked vars onto GAMEMODE, so use a "global", where global
    -- means conveniently networked

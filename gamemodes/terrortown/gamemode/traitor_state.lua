@@ -150,31 +150,11 @@ concommand.Add("ttt_print_usergroups", PrintGroups)
 
 function PrintReport(ply)
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
-      local scores = {}
-      for k, p in pairs(player.GetAll()) do
-         scores[p:UniqueID()] = {}
-      end
-
-      local scored_log = ScoreEventLog(SCORE.Events, scores) 
-      table.sort(scored_log, TraitorSort)
-      
-      print("### Player summary:")
-
-      for id, s in pairs(scored_log) do
-         local p = player.GetByUniqueID(id)
-         if ValidEntity(p) then
-            print(p:Nick() .. (p:GetTraitor() and " [TRAITOR]" or " [inno.]") .. " killed " .. s.innos .. " innocents and " .. s.traitors .. " traitors.")
-         end
-      end
-
-      print("\n### Full kill report:")
-
       for k, e in pairs(SCORE.Events) do
          if e.id == EVENT_KILL then
             print(e.att.ni .. (e.att.tr and " [TRAITOR]" or " [inno.]") .. " killed " .. e.vic.ni .. (e.vic.tr and " [TRAITOR]" or " [inno.]"))
          end
       end
-
    else
       if ValidEntity(ply) then
          ply:PrintMessage(HUD_PRINTCONSOLE, "You do not appear to be RCON or a superadmin!")

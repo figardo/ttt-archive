@@ -453,22 +453,17 @@ function ShowRagdollSearch(ply, rag, covert)
       end
    end
 
-   local nkills = table.Count(kill_entids)
-
-   -- umsgs only have 128 bytes of room, standard stuff takes at least 10 bytes,
-   -- so if last words is really long we have to truncate
-   local nickbytes = string.len(nick)
-   local wordsbytes = string.len(words)
-   local killbytes = nkills * 2
-   if (nickbytes + wordsbytes + killbytes) > 100 then
-      words = string.sub(words, - (100 - nickbytes - killbytes))
+   local lastid = -1
+   if rag.lastid then
+      -- if the person this victim last id'd has since disconnected, send -1 to
+      -- indicate this
+      lastid = IsValid(rag.lastid) and rag.lastid:EntIndex() or -1
    end
 
-   -- TODO: as more data is getting added, should start seriously considering
-   -- sending the last words in a separate msg
+   local nkills = table.Count(kill_entids)
 
    -- Send a message with basic info
-   umsg.Start("ragsearch", ply)
+   umsg.Start("ragsrch", ply)
    umsg.Short(rag:EntIndex()) -- 2 bytes
    umsg.String(nick)
    umsg.Char(#eq)     -- 1 byte
@@ -481,15 +476,32 @@ function ShowRagdollSearch(ply, rag, covert)
    umsg.Char(wep)     -- 1 byte
    umsg.Bool(hshot)   -- 1 byte
    umsg.Short(dtime)  -- 2 bytes
-   umsg.String(words)
 
    umsg.Char(nkills)  -- 1 byte + (2 * nkills) bytes
    for k, idx in pairs(kill_entids) do
       -- might be possible to use chars here but this is safer
-      -- long last words + traitorness tend to not go together either
       umsg.Short(idx)
    end
+
+   umsg.Short(lastid)
+
+   -- Will there be a last words umsg coming up?
+   umsg.Bool(words != "") -- 1b
    umsg.End()
+
+
+   if words != "" then
+      -- umsgs only have 128 bytes of room, so if last words is really long we have
+      -- to truncate
+      if string.len(words) > 127 then
+         words = string.sub(words, -127)
+      end
+
+      umsg.Start("ragsrch_lw", ply)
+      umsg.String(words)
+      umsg.End()
+   end
+
 end
 
 local function IdentifyCommand(ply, cmd, args)
@@ -595,6 +607,21 @@ local function MakeRagdoll(ply, dmginfo)
       return rag -- we'll be speccing this
    end
 end
+
+local function LastID(ply, cmd, args)
+   if IsValid(ply) and not ply:Alive() and #args > 1 then
+      if tonumber(args[1]) == ply.last_words_id then
+         local idx = tonumber(args[2])
+         if idx then
+            local ent = Entity(idx)
+            if IsValid(ent) and ent:IsPlayer() and ply.server_ragdoll then
+               ply.server_ragdoll.lastid = ent
+            end
+         end
+      end
+   end
+end
+concommand.Add("_lastid", LastID)
 
 local deathsounds = {
    Sound("player/death1.wav"),

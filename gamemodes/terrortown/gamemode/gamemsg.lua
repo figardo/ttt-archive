@@ -155,6 +155,8 @@ local function MuteTeam(ply, cmd, args)
 end
 concommand.Add("ttt_mute_team", MuteTeam)
 
+local ttt_lastwords = CreateConVar("ttt_lastwords_chatprint", "0")
+
 local LastWordContext = {
    [KILL_NORMAL] = "",
    [KILL_SUICIDE] = " *kills self*",
@@ -163,6 +165,7 @@ local LastWordContext = {
 };
 
 local function LastWords(ply, cmd, args)
+   print(ply,cmd,args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then
       local id = args[1]
       if tonumber(id) == ply.last_words_id then
@@ -171,11 +174,13 @@ local function LastWords(ply, cmd, args)
          -- only append "--" if there's no ending interpunction
          local final = string.match(words, "[\.\!\?]$") != nil
 
-         -- add optional context relating to death type
-         local context = LastWordContext[ply.death_type] or ""
+         if ttt_lastwords:GetBool() or ply.death_type == KILL_FALL then
+            -- add optional context relating to death type
+            local context = LastWordContext[ply.death_type] or ""
 
-         local text = "(LAST WORDS) " .. ply:Nick() .. "\t" .. words .. (final and "" or "--") .. context
-         PrintMessage(HUD_PRINTTALK, text)
+            local text = "(LAST WORDS) " .. ply:Nick() .. "\t" .. words .. (final and "" or "--") .. context
+            PrintMessage(HUD_PRINTTALK, text)
+         end
 
          local rag = ply.server_ragdoll
          if ValidEntity(rag) and rag.player_ragdoll then
@@ -184,7 +189,7 @@ local function LastWords(ply, cmd, args)
       end
    end
 end
-concommand.Add("deathsay", LastWords)
+concommand.Add("_deathsay", LastWords)
 
 
 
