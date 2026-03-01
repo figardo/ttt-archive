@@ -35,6 +35,14 @@ local equipicons = {
       desc="Can be used to burn corpses so that\nthey are never found. Limited ammo."
    },
 
+   -- phammer
+   {  id="weapon_ttt_phammer",
+      type="Weapon",
+      model="models/Items/combine_rifle_ammo01.mdl",
+      name="Poltergeist",
+      desc="Plants thumpers on objects to shove\nthem around violently."
+   },
+
    -- knife
    {  id="weapon_ttt_knife",
       type="Weapon",

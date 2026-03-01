@@ -125,6 +125,8 @@ function GM:HUDAmmoPickedUp( itemname, amount )
        pickup.name = "DEAGLE AMMO"
     elseif itemname == "AR2AltFire" then
        pickup.name = "FLARE AMMO"
+    elseif itemname == "Gravity" then
+       pickup.name = "POLTERGEIST AMMO"
     end
        
 	surface.SetFont( pickup.font )

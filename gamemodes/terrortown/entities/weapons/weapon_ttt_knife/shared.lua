@@ -187,7 +187,7 @@ function SWEP:SecondaryAttack()
       
       local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())
 
-      src = src + (vfw * 7) + (vrt * 3)
+      src = src + (vfw * 1) + (vrt * 3)
 
       local thr = vfw * vel + ply:GetVelocity()
 

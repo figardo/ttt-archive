@@ -27,10 +27,12 @@ wep2type = {
 
    ["weapon_zm_molotov"] = WEAPON_NADE,
    ["weapon_ttt_smokegrenade"] = WEAPON_NADE,
+   ["weapon_ttt_confgrenade"] = WEAPON_NADE,
 
    ["weapon_ttt_c4"] = WEAPON_EQUIP,
    ["weapon_ttt_sipistol"] = WEAPON_EQUIP,
    ["weapon_ttt_flaregun"] = WEAPON_EQUIP,
+   ["weapon_ttt_phammer"] = WEAPON_EQUIP,
    ["weapon_ttt_knife"] = WEAPON_EQUIP
 };
 
@@ -237,39 +239,29 @@ end
 hook.Add("WeaponEquip", "TTTWeaponEquip", WeaponEquip)
 
 
-function TestPressure(ply)
+function TestHammer(ply)
    if server_settings.Bool("sv_cheats", false) and ValidEntity(ply) then
-      local tr = util.TraceLine(util.GetPlayerTrace(ply))
+      local tr = ply:GetEyeTraceNoCursor()
 
-      local radius = 400
-      local phys_force = 1024
-      local push_force = 256
-      local pos = tr.HitPos
+      -- TODO: dist check
+      -- TODO: when turning into weapon, take checks from ent's stickto as well
+      if tr.HitNonWorld and ValidEntity(tr.Entity) and tr.Entity:GetMoveType() == MOVETYPE_VPHYSICS and ValidEntity(tr.Entity:GetPhysicsObject()) and not tr.Entity.punched then
 
-      -- pull physics objects and push players
-      for k, target in pairs(ents.FindInSphere(pos, radius)) do
-         if ValidEntity(target) then
-            local dir = (target:GetPos() - pos):GetNormal()
-            local phys = target:GetPhysicsObject()
+         local hammer = ents.Create("ttt_physhammer")
+         if ValidEntity(hammer) then
+            local ang = ply:GetAimVector():Angle()
+            ang:RotateAroundAxis(ang:Right(), 90)
 
-            if target:IsPlayer() then
-               local push = dir * push_force
-               push.z = math.max(push.z, push_force)
-               target:SetVelocity(target:GetVelocity() + push)
-            elseif ValidEntity(phys) then
-               phys:ApplyForceCenter(dir * -1 * phys_force)
-            end
+            hammer:SetPos(tr.HitPos)
+            hammer:SetAngles(ang)
+
+            hammer:Spawn()
+
+            hammer:SetOwner(ply)
+
+            hammer:StickTo(tr.Entity)
          end
       end
-
-      local phexp = ents.Create("env_physexplosion")
-      phexp:SetPos(pos)
-      phexp:SetKeyValue("magnitude", 100) --max
-      phexp:SetKeyValue("radius", radius)
-      -- 1 = no dmg, 2 = push ply, 4 = push radial, 8 = los, 16 = viewpunch
-      phexp:SetKeyValue("spawnflags", 1 + 2)
-      phexp:Spawn()
-      phexp:Fire("Explode", "", 0.2)
    end
 end
-concommand.Add("ttt_debug_pressure", TestPressure)
+concommand.Add("ttt_debug_hammer", TestHammer)

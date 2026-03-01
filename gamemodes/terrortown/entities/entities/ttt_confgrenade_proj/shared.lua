@@ -22,6 +22,8 @@ local function PushPullRadius(pos)
             local push = dir * push_force
             push.z = math.max(push.z, push_force)
             target:SetVelocity(target:GetVelocity() + push)
+
+            target.was_pushed = {att=self:GetThrower(), t=CurTime()}
          elseif ValidEntity(phys) then
             phys:ApplyForceCenter(dir * -1 * phys_force)
          end

@@ -68,6 +68,8 @@ function ENT:UseOverride(activator)
 end
 
 function ENT:WeldToGround(state)
+   if self.IsOnWall then return end
+
    if state then
       -- getgroundentity does not work for non-players
       -- so sweep ent downward to find what we're lying on

@@ -1,24 +1,24 @@
 
 -- common code for all types of grenade
 
-if ( SERVER ) then
+if SERVER then
 
-	AddCSLuaFile( "shared.lua" )
-	
-	SWEP.HoldReady = "grenade"
-	SWEP.HoldNormal = "slam"
-	
+   AddCSLuaFile( "shared.lua" )
+   
+   SWEP.HoldReady = "grenade"
+   SWEP.HoldNormal = "slam"
+   
 end
 
-if ( CLIENT ) then
+if CLIENT then
 
-	SWEP.PrintName			= "Incendiary grenade"
-	SWEP.Instructions		= "Burn."
-	SWEP.Slot				= 3
-	SWEP.SlotPos			= 0
-	SWEP.IconLetter			= "u"
-	
---	SWEP.ViewModelFOV = 54
+   SWEP.PrintName			= "Incendiary grenade"
+   SWEP.Instructions		= "Burn."
+   SWEP.Slot				= 3
+   SWEP.SlotPos			= 0
+   SWEP.IconLetter			= "u"
+   
+   --	SWEP.ViewModelFOV = 54
 end
 
 SWEP.Base				= "weapon_tttbase"
@@ -150,7 +150,7 @@ function SWEP:Throw()
 
       local vfw = ang:Forward()
       local vrt = ang:Right()
---      local vup = ang:Up()
+      --      local vup = ang:Up()
       
       local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())
       src = src + (vfw * 8) + (vrt * 10)
@@ -178,7 +178,7 @@ function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
    gren:SetPos(src)
    gren:SetAngles(ang)
 
---   gren:SetVelocity(vel)
+   --   gren:SetVelocity(vel)
    gren:SetOwner(ply)
    gren:SetThrower(ply)
 
@@ -186,7 +186,7 @@ function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
    gren:SetFriction(0.2)
    gren:SetElasticity(0.45)
 
---   gren:SetDetonateTimer(self.detonate_timer)
+   --   gren:SetDetonateTimer(self.detonate_timer)
    gren:SetDetonateExact(self:GetDetTime())
 
    gren:Spawn()

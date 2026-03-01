@@ -40,7 +40,7 @@ SWEP.Secondary.ClipSize     = -1
 SWEP.Secondary.DefaultClip  = -1
 SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
-SWEP.Secondary.Delay = 5.0
+SWEP.Secondary.Delay = 1.0
 
 -- This is traitor equipment
 SWEP.IsEquipment = true
@@ -63,7 +63,7 @@ end
 
 function SWEP:SecondaryAttack()
    self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
-   -- TODO: bomb attach
+   self:BombStick()
 end
 
 -- mostly replicating HL2DM slam throw here
@@ -107,28 +107,60 @@ function SWEP:BombDrop()
 
    self.Weapon:EmitSound(throwsound)
    self.Weapon:SendWeaponAnim(ACT_VM_SECONDARYATTACK)
-
-
 --   self:Remove()
 end
 
---function SWEP:Think()
---   if self.Weapon:GetNWInt("pushbomb") != -1 then
---      Msg("pushing bomb\n")
---      local ply = self.Owner
---      local bomb = ents.GetByIndex(self.Weapon:GetNWInt("pushbomb"))
---      bomb:PhysWake()
---      local phys = bomb:GetPhysicsObject()
---      if ValidEntity(phys) then
---         local vang = ply:GetAimVector()
---         local vvel = ply:GetVelocity()
---         
---         local vthrow = vvel + vang * 200
---         phys:SetVelocity(vthrow)
---      end   
---      self:Remove()
---   end
---end
+-- again replicating slam, now its attach fn
+function SWEP:BombStick()
+   if SERVER then
+      local ply = self.Owner
+      if not ValidEntity(ply) then return end
+
+      if self.Planted then return end
+
+      local ignore = {ply, self.Entity}
+      local spos = ply:GetShootPos()
+      local epos = spos + ply:GetAimVector() * 80
+      local tr = util.TraceLine({start=spos, endpos=epos, filter=ignore, mask=MASK_SOLID})
+
+      if tr.HitWorld then
+         local bomb = ents.Create("ttt_c4")
+         if ValidEntity(bomb) then
+            bomb:PointAtEntity(ply)
+
+            local tr_ent = util.TraceEntity({start=spos, endpos=epos, filter=ignore, mask=MASK_SOLID}, bomb)
+
+            if tr_ent.HitWorld then
+
+               local ang = tr_ent.HitNormal:Angle()
+               ang:RotateAroundAxis(ang:Right(), -90)
+               ang:RotateAroundAxis(ang:Up(), 180)
+
+               bomb:SetPos(tr_ent.HitPos)
+               bomb:SetAngles(ang)
+               bomb:SetOwner(ply)
+               bomb:SetThrower(ply)
+               bomb:Spawn()
+               
+               local phys = bomb:GetPhysicsObject()
+               if ValidEntity(phys) then
+                  phys:EnableMotion(false)
+               end
+
+               bomb.IsOnWall = true
+
+               self:Remove()
+
+               self.Planted = true
+
+            end
+         end
+
+         ply:SetAnimation( PLAYER_ATTACK1 )         
+      end
+   end
+end
+
 
 function SWEP:Reload()
    return false
