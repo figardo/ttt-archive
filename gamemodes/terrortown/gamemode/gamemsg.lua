@@ -71,7 +71,17 @@ local function HandleChat(ply, text, to_all)
 
       local filtered = {}
       for k, v in pairs(string.Explode(" ", text)) do
-         filtered[k] = string.gsub(v, "%w+", mumbles[math.random(1, #mumbles)])
+         -- grab word characters and whitelisted interpunction
+         -- necessary or leetspeek will be used (by trolls especially)
+         local word, interp = string.match(v, "(%a*)([%.,;!%?]*)")
+         if word != "" then
+            table.insert(filtered, mumbles[math.random(1, #mumbles)] .. interp)
+         end
+      end
+
+      -- make sure we have something to say
+      if table.Count(filtered) < 1 then
+         table.insert(filtered, mumbles[math.random(1, #mumbles)])
       end
 
       table.insert( filtered, 1, "[MUMBLED]")

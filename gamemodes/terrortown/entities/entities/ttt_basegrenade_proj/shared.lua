@@ -1,0 +1,52 @@
+-- common grenade projectile code
+
+
+if SERVER then
+   AddCSLuaFile("shared.lua")
+end
+
+ENT.Type = "anim"
+ENT.Model = Model("models/weapons/w_eq_flashbang_thrown.mdl")
+
+
+AccessorFunc( ENT, "thrower", "Thrower")
+
+AccessorFuncNW( ENT, "explode_time", "ExplodeTime", 0 )
+
+
+function ENT:Initialize()
+   self.Entity:SetModel(self.Model)
+   
+   self.Entity:PhysicsInit(SOLID_VPHYSICS)
+   self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
+   self.Entity:SetSolid(SOLID_BBOX)
+   self.Entity:SetCollisionGroup(COLLISION_GROUP_PROJECTILE)
+
+end
+
+
+function ENT:SetDetonateTimer(length)
+   self:SetDetonateExact( CurTime() + length )
+end
+
+function ENT:SetDetonateExact(t)
+   self:SetExplodeTime(t)
+end
+
+-- override to describe what happens when the nade explodes
+function ENT:Explode(tr)
+   Msg("ERROR: BaseGrenadeProjectile explosion code not overridden!\n")
+end
+
+function ENT:Think()
+
+   local etime = self:GetExplodeTime()
+   if etime != 0 and etime < CurTime() then
+      -- find the ground if it's near and pass it to the explosion
+      local spos = self.Entity:GetPos()
+      local tr = util.TraceLine({start=spos, endpos=spos + Vector(0,0,-32), mask=MASK_SHOT_HULL, filter=self.thrower})
+
+      self:Explode(tr)
+   end
+
+end

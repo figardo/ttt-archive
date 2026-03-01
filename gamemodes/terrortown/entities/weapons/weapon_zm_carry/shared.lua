@@ -3,8 +3,8 @@
 ---- Loosely based on "Super Gravity Gun" SWEP by LuaPineapple
 
 if (SERVER) then
-    AddCSLuaFile("shared.lua")
-    SWEP.HoldType           = "pistol"
+   AddCSLuaFile("shared.lua")
+   SWEP.HoldType           = "pistol"
 end
 
 if (CLIENT) then
@@ -31,7 +31,7 @@ SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
 SWEP.Primary.Automatic      = true
 SWEP.Primary.Ammo       = "none"
-SWEP.Primary.Delay = 0.25
+SWEP.Primary.Delay = 0.1
 
 SWEP.Secondary.ClipSize     = -1
 SWEP.Secondary.DefaultClip  = -1
@@ -74,7 +74,7 @@ function SWEP:Think()
 
       self.CarryHack:SetPos(self.Owner:EyePos() + self.Owner:GetAimVector() * 70)
       self.CarryHack:SetAngles(self.Owner:GetAngles())
---      self.CarryHack:PointAtEntity(self.Owner)
+      --      self.CarryHack:PointAtEntity(self.Owner)
    end
 end
 
@@ -84,6 +84,28 @@ end
 
 function SWEP:SecondaryAttack()
    self:DoAttack(true)
+end
+
+function SWEP:MoveObject(phys, pdir, maxforce)
+   if not ValidEntity(phys) then return end
+   local speed = phys:GetVelocity():Length()
+   
+   -- remap speed from 0 -> 125 to force 1 -> 4000
+   local force = maxforce + (1 - maxforce) * (speed / 125)
+   
+   if is_ragdoll then
+      force = force * 4
+   end
+   
+   pdir = pdir * force
+   
+   local mass = phys:GetMass()
+   -- scale more for light objects
+   if mass < 50 then
+      pdir = pdir * (mass + 0.5) * (1 / 50)
+   end
+   
+   phys:ApplyForceCenter(pdir)
 end
 
 function SWEP:DoAttack(pickup)
@@ -115,7 +137,7 @@ function SWEP:DoAttack(pickup)
                return
             else
                local is_ragdoll = trace.Entity:GetClass() == "prop_ragdoll"
-            
+               
                -- pull heavy stuff
                local ent = trace.Entity
                local phys = ent:GetPhysicsObject()
@@ -126,34 +148,22 @@ function SWEP:DoAttack(pickup)
 
                if ValidEntity(phys) then
                   local pdir = (trace.StartPos - ent:GetPos()):GetNormalized()
-                  local speed = phys:GetVelocity():Length()
-                  
-                  -- remap speed from 0 -> 125 to force 1 -> 4000
-                  local maxforce = 5000
-                  local force = maxforce + (1 - maxforce) * (speed / 125)
-                  
-                  if is_ragdoll then
-                     force = force * 4
-                  end
-                  
-                  pdir = pdir * force
-                  
-                  local mass = phys:GetMass()
-                  -- scale more for light objects
-                  if mass < 50 then
-                     pdir = pdir * (mass + 0.5) * (1 / 50)
-                  end
-                  
-                  phys:ApplyForceCenter(pdir)
+                  self:MoveObject(phys, pdir, 5000)
                   return
                end
             end
          end
       else
          local trace = self.Owner:GetEyeTrace()
-         if trace.Entity and trace.Entity:IsValid() then
+         if ValidEntity(trace.Entity) then
             local phys = trace.Entity:GetPhysicsObject()
-            phys:ApplyForceCenter(self.Owner:GetAimVector() * 5000)
+            if ValidEntity(phys) then
+               if ValidEntity(phys) then
+                  local pdir = trace.Normal
+                  self:MoveObject(phys, pdir, 6000)
+                  return
+               end
+            end
             return
          end
       end
@@ -173,36 +183,36 @@ function SWEP:Pickup()
 
    if ValidEntity(self.EntHolding) then
 
---      local entphys = self.EntHolding:GetPhysicsObject()
---      if ValidEntity(entphys) then
+      --      local entphys = self.EntHolding:GetPhysicsObject()
+      --      if ValidEntity(entphys) then
 
---         self.CarryHack = ents.Create("ttt_carry_handler")
-         self.CarryHack = ents.Create("prop_physics")
-         if ValidEntity(self.CarryHack) then
-            self.CarryHack:SetPos(self.EntHolding:GetPos())
-            self.CarryHack:SetModel("models/weapons/w_bugbait.mdl")
-            self.CarryHack:SetHealth(999)
-            self.CarryHack:SetOwner(ply)
-            self.CarryHack:SetCollisionGroup(COLLISION_GROUP_NONE)
-            self.CarryHack:SetNoDraw(true)
---         self.CarryHack:SetParent(ply)
---            self.CarryHack.Carried = self.EntHolding
-            self.CarryHack:Spawn()
---            self.CarryHack:Activate()
---            self.CarryHack:StartMotionController()
+      --         self.CarryHack = ents.Create("ttt_carry_handler")
+      self.CarryHack = ents.Create("prop_physics")
+      if ValidEntity(self.CarryHack) then
+         self.CarryHack:SetPos(self.EntHolding:GetPos())
+         self.CarryHack:SetModel("models/weapons/w_bugbait.mdl")
+         self.CarryHack:SetHealth(999)
+         self.CarryHack:SetOwner(ply)
+         self.CarryHack:SetCollisionGroup(COLLISION_GROUP_NONE)
+         self.CarryHack:SetNoDraw(true)
+         --         self.CarryHack:SetParent(ply)
+         --            self.CarryHack.Carried = self.EntHolding
+         self.CarryHack:Spawn()
+         --            self.CarryHack:Activate()
+         --            self.CarryHack:StartMotionController()
 
-            self.EntHolding:SetOwner(ply)
+         self.EntHolding:SetOwner(ply)
 
-            local phys = self.CarryHack:GetPhysicsObject()
-            if ValidEntity(phys) then
-               phys:SetMass(9999)
-               phys:SetDamping(0, 1000)
-            end
-
-            local bone = math.Clamp(trace.PhysicsBone, 0, 1)
-            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
+         local phys = self.CarryHack:GetPhysicsObject()
+         if ValidEntity(phys) then
+            phys:SetMass(9999)
+            phys:SetDamping(0, 1000)
          end
---      end
+
+         local bone = math.Clamp(trace.PhysicsBone, 0, 1)
+         self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
+      end
+      --      end
    end
 
 end
@@ -247,13 +257,13 @@ end
 
 
 function SWEP:ShouldDropOnDie()
-    return false
+   return false
 end
 
 function SWEP:OnDrop()
-    self:Remove()
+   self:Remove()
 end
 
 function SWEP:GetClass()
-    return "weapon_zm_carry"
+   return "weapon_zm_carry"
 end

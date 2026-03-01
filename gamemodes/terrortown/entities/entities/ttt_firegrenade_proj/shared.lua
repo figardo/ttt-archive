@@ -5,41 +5,18 @@ if SERVER then
 end
 
 ENT.Type = "anim"
+ENT.Base = "ttt_basegrenade_proj"
 ENT.Model = Model("models/weapons/w_eq_flashbang_thrown.mdl")
 
-ENT.spawn_time = 0
-ENT.explode_time = 0
 
-AccessorFunc( ENT, "thrower", "Thrower")
 AccessorFunc( ENT, "radius", "Radius", FORCE_NUMBER )
 AccessorFunc( ENT, "dmg", "Dmg", FORCE_NUMBER )
 
 function ENT:Initialize()
-   self.Entity:SetModel(self.Model)
-   
-   self.Entity:PhysicsInit(SOLID_VPHYSICS)
-   self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
-   self.Entity:SetSolid(SOLID_BBOX)
-   self.Entity:SetCollisionGroup(COLLISION_GROUP_PROJECTILE)
-
---   self.Entity:SetMoveType(MOVETYPE_FLYGRAVITY)
---   if SERVER then 
---      self.Entity:SetMoveCollide(MOVECOLLIDE_FLY_BOUNCE)
-   --   end
-
    if not self:GetRadius() then self:SetRadius(128) end
    if not self:GetDmg() then self:SetDmg(25) end
 
-   self.spawn_time = CurTime()
-
-end
-
-function ENT:SetDetonateTimer(length)
-   self.explode_time = CurTime() + length
-end
-
-function ENT:SetDetonateExact(t)
-   self.explode_time = t
+   return self.BaseClass.Initialize(self)
 end
 
 function ENT:StartFires(tr)
@@ -106,23 +83,15 @@ function ENT:Explode(tr)
 
       self:StartFires(tr)
 
---      if tr.Fraction != 1.0 then
---         local trs = util.TraceLine({start=self.Entity:GetPos() + Vector(0,0,64), endpos=pos + Vector(0,0,-128), filter=self})
---         util.Decal("Scorch", trs.HitPos + trs.HitNormal, trs.HitPos - trs.HitNormal)
---      end
+      self:SetDetonateExact(0)
 
       self:Remove()
-   end
-end
-
-function ENT:Think()
-
-   if SERVER and self.explode_time < CurTime() then
-      -- find the ground if it's near
+   else
       local spos = self.Entity:GetPos()
-      local tr = util.TraceLine({start=spos, endpos=spos + Vector(0,0,-32), mask=MASK_SHOT_HULL, filter=self.thrower})
+      local trs = util.TraceLine({start=spos + Vector(0,0,64), endpos=spos + Vector(0,0,-128), filter=self})
+      util.Decal("Scorch", trs.HitPos + trs.HitNormal, trs.HitPos - trs.HitNormal)      
 
-      self:Explode(tr)
+      self:SetDetonateExact(0)
    end
-
 end
+

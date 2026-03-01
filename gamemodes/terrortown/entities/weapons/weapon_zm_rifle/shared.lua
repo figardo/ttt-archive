@@ -21,9 +21,9 @@ end
 
 SWEP.Base				= "weapon_tttbase"
 
-SWEP.Primary.Delay			= 1.2
-SWEP.Primary.Recoil			= 8
-SWEP.Primary.Automatic = false
+SWEP.Primary.Delay			= 1.1
+SWEP.Primary.Recoil			= 7
+SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "357"
 SWEP.Primary.Damage = 40 -- not an accurate reflection of in-game damage, sadly
 SWEP.Primary.Cone = 0.005

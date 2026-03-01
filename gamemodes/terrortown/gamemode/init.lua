@@ -224,8 +224,13 @@ end
 function SpawnWillingPlayers(dead_only)
    for k, ply in pairs(player.GetAll()) do
       -- this would be simpler if lua had a continue statement
-      -- do not respawn forced speccers, or if dead only and he's alive
-      if not ((ply:Team() == TEAM_SPEC and ply.force_spectate) or
+      -- do not respawn... bad entities
+      if not (not ValidEntity(ply) or
+              -- players that haven't been through InitialSpawn
+              (ply:Team() != TEAM_SPEC and ply:Team() != TEAM_TERROR) or
+              -- forced spectators
+              (ply:Team() == TEAM_SPEC and ply.force_spectate) or
+              -- wrong alive status
               (dead_only and ply:Alive())) then
          
          if ply:Team() == TEAM_SPEC then
@@ -390,7 +395,10 @@ function SelectTraitors()
 
       v.is_traitor = false
 
-      if not (v:Team() == TEAM_SPECTATE and v.force_spectate) then
+      -- It's simply impossible to be a viable traitor without being alive
+      -- when this happens. BeginRound respawns everyone who could get picked.
+--      if not (v:Team() == TEAM_SPECTATE and v.force_spectate) then
+      if v:Team() != TEAM_SPECTATE then
          table.insert(choices, v)
       end
    end

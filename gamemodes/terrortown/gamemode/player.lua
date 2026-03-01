@@ -222,7 +222,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    local rag = MakeRagdoll(ply)
    ply.server_ragdoll = rag -- nil if clientside
    
-   CreateDeathEffect(ply, true)
+   CreateDeathEffect(ply, false)
 
    -- Score only when there is a round active.
    if GetRoundState() == ROUND_ACTIVE then
@@ -289,7 +289,7 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
       if cls == "weapon_zm_mac10" or cls == "weapon_zm_shotgun" then
          -- these weapons have large spreads with high bullet counts and
          -- therefore random headshots, which should not do as much damage
-         s = 2
+         s = 3
       elseif cls == "weapon_zm_rifle" or cls == "weapon_zm_revolver" then
          -- these weapons have instakill headshots
          s = 4 
@@ -304,7 +304,7 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
        hitgroup == HITGROUP_LEFTLEG or
        hitgroup == HITGROUP_GEAR ) then
       
-      dmginfo:ScaleDamage(0.2)
+      dmginfo:ScaleDamage(0.5)
    end
 
 --   Msg("Hitgroup: " .. hitgroup .. ", d: " .. dmginfo:GetDamage() .. "\n")
