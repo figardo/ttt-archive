@@ -1,4 +1,9 @@
 -- a much requested darker scoreboard
+
+-- server should replace these with its values
+CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
+CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
+
 function HUDDrawScoreBoard()
 
    if (!GAMEMODE.ShowScoreboard) then return end
@@ -18,7 +23,7 @@ function HUDDrawScoreBoard()
    local ScoreboardInfo = GAMEMODE:GetTeamScoreInfo()
 
    local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - GetGlobalInt("rounds_played", 0))
-   local time_left = math.floor(math.max(0, (GetConVar("ttt_time_limit_minutes"):GetInt() * 60) - CurTime()))
+   local time_left = math.floor(math.max(0, ((GetConVar("ttt_time_limit_minutes"):GetInt() or 60) * 60) - CurTime()))
 
 
    local xOffset = ScrW() / 10
