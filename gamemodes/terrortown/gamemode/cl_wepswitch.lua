@@ -68,7 +68,7 @@ end
 function WSWITCH:DrawWeapon(x, y, c, wep)
    local tm = 2
 
-   if not wep then return end
+   if not ValidEntity(wep) then return end
 
    local name = wep:GetPrintName()
    local cl1, am1 = wep:Clip1(), wep:Ammo1()
@@ -235,7 +235,7 @@ function WSWITCH:ConfirmSelection()
 
    local ply = LocalPlayer()
    for k, w in pairs(self.WeaponCache) do
-      if k == self.Selected then
+      if k == self.Selected and ValidEntity(w) then
          RunConsoleCommand("wepswitch", w:GetClass())
          return
       end

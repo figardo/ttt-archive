@@ -34,11 +34,15 @@ CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
 local ttt_dbgdumpwin = CreateConVar("ttt_debug_show_win_checks", "0")
 
+
 ---- Round mechanics
 function GameInit()
 --   GAMEMODE.traitors = nil
    GAMEMODE.round_start = -1
    GAMEMODE.round_end = -1
+
+   math.randomseed(os.time())
+
 --   SetRoundState(ROUND_WAIT)
    WaitForPlayers()
 
@@ -94,7 +98,7 @@ end
 -- and immediately fix them.
 function FixSpectators()
    for k, ply in pairs(player.GetAll()) do
-      if ply:Team() == TEAM_SPEC and ply.spec_ragdoll == false and ply:GetMoveType() < MOVETYPE_NOCLIP then
+      if ply:Team() == TEAM_SPEC and ply.spec_ragdoll != true and ply:GetMoveType() < MOVETYPE_NOCLIP then
          ply:Spectate(OBS_MODE_ROAMING)
       end
    end
@@ -405,7 +409,8 @@ function GM:PlayerInitialSpawn( ply )
 
    -- Always spawn innocent initially, traitor will be selected later
    ply.is_traitor = false
-
+   
+   ply.spec_ragdoll = false
    ply.force_spectate = false
 
    -- We should update the traitor list, if we are not about to send it
@@ -589,19 +594,24 @@ local function DetectHeadshots(ply, hitgroup, dmginfo)
    else
       ply.was_headshot = false
    end
+
 end
 hook.Add("ScalePlayerDamage", "TTTDetectHS", DetectHeadshots)
 
 -- No damage during prep, etc
 local function TakeDamage(ent, infl, att, amount, dmginfo)
+   if not ValidEntity(ent) then return end
+
    if GetRoundState() == ROUND_PREP then
       if ent:IsPlayer() or (ent:Health() > 0 and ent:GetKeyValues()["ExplodeDamage"] > 0) then
          dmginfo:ScaleDamage(0)
          dmginfo:SetDamage(0)
       end
-   else
-      if dmginfo:IsFallDamage() and ent:IsPlayer() then
+   elseif ent:IsPlayer() then
+      if dmginfo:IsFallDamage() then
          dmginfo:ScaleDamage(10)
+      elseif dmginfo:GetDamageType() == DMG_CRUSH then
+         dmginfo:ScaleDamage(0.25)
       end
    end
 end

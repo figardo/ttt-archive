@@ -136,6 +136,15 @@ function SWEP:PrimaryAttack()
          end
 
          self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )         
+
+--         local dmg = DamageInfo()
+--         dmg:SetDamage(20)
+--         dmg:SetAttacker(self.Owner)
+--         dmg:SetInflictor(self.Weapon)
+--         dmg:SetDamageForce(Vector(1,1,1))
+--         dmg:SetDamagePosition(self.Owner:GetPos())
+--         dmg:SetDamageType(DMG_CLUB)
+--         self.Owner:DispatchTraceAttack(dmg, spos + (self.Owner:GetAimVector() * 3), sdest)
          self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=20})
       
       else

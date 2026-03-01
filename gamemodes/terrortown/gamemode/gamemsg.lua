@@ -23,7 +23,14 @@ function TraitorMsg(ply_or_rfilter, msg)
    PlayerMsg(ply_or_rfilter, msg, true)
 end
 
-
+-- Traitorchat
+function TraitorChatMsg(msg)
+   for k, v in pairs(player.GetAll()) do
+      if ValidEntity(v) and v.is_traitor then
+         v:PrintMessage(HUD_PRINTTALK, msg)
+      end
+   end
+end
 
 ---- Communication control
 CreateConVar("ttt_limit_spectator_chat", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
@@ -35,6 +42,12 @@ local mumbles = {"mumble", "mm", "hmm", "hum", "mum", "mbm", "mble", "ham", "mam
 -- try to speak to all players they could divulge information about who killed
 -- them. So we mumblify them.
 local function Mumbler(ply, text, to_all)
+   if ply.is_traitor and not to_all then
+      -- traitor chat handling
+      TraitorChatMsg("[TRAITORCHAT] ".. ply:Nick() .. ": " .. text)
+      return "" -- don't show as normal chat
+   end
+
    if to_all and GetRoundState() == ROUND_ACTIVE and ply:Team() == TEAM_SPEC then
       if not GetConVar("ttt_limit_spectator_chat"):GetBool() then
          return

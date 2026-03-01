@@ -46,146 +46,152 @@ SWEP.CarryHack = nil
 SWEP.Constr = nil
 
 function SWEP:reset()
+   if ValidEntity(self.CarryHack) then
+      self.CarryHack:Remove()
+   end
+
+   if ValidEntity(self.Constr) then
+      self.Constr:Remove()
+   end
+
    self.EntHolding = nil
    self.CarryHack = nil
    self.Constr = nil
 end
 
-function SWEP:Think()
-   if self.EntHolding == nil or self.CarryHack == nil then return end
-
-   if not self.EntHolding:IsValid() or not self.CarryHack:IsValid() then
+function SWEP:CheckValidity()
+   if not ValidEntity(self.EntHolding) or not ValidEntity(self.CarryHack) or not ValidEntity(self.Constr) then
       self:reset()
-      return
-   end
+      return false
+   else
+      return true
+   end   
+end
 
+function SWEP:Think()
    if SERVER then
+      if not self:CheckValidity() then return end
+
       self.CarryHack:SetPos(self.Owner:EyePos() + self.Owner:GetAimVector() * 70)
-      self.CarryHack:PointAtEntity(self.Owner)
+      self.CarryHack:SetAngles(self.Owner:GetAngles())
+--      self.CarryHack:PointAtEntity(self.Owner)
    end
 end
 
--- Throw what we're holding or push things
 function SWEP:PrimaryAttack()
+   self:DoAttack(false)
+end
+
+function SWEP:SecondaryAttack()
+   self:DoAttack(true)
+end
+
+function SWEP:DoAttack(pickup)
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
    self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
    
-   if SERVER then
-      if self.EntHolding != nil and self.EntHolding:IsValid() then
-         self:Launch()
-         self.Secondary.Automatic = true
-         return
-      end
-
-      local trace = self.Owner:GetEyeTrace()
-      if trace.Entity and trace.Entity:IsValid() then
-         local phys = trace.Entity:GetPhysicsObject()
-         phys:ApplyForceCenter(self.Owner:GetAimVector() * 3000)
-      end
-   end
-   
-   self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
-end
-
--- Drop what we're holding or see if we can pick stuff up
-function SWEP:SecondaryAttack()
-   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
-   
-   if self.EntHolding != nil then
+   if ValidEntity(self.EntHolding) then
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
       self:Drop()
       return
    end
 
    local trace = self.Owner:GetEyeTrace()
-   if trace.Entity and trace.Entity:IsValid() then
-      if not trace.Entity:GetPhysicsObject():IsValid() then
+   if ValidEntity(trace.Entity) then
+      if not ValidEntity(trace.Entity:GetPhysicsObject()) then
          self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
 		 return
       end
 
-      if (self.Owner:EyePos() - trace.Entity:GetPos()):Length() < 100 and trace.Entity:GetPhysicsObject():GetMass() < 45 then
-         self:Pickup()
-		 self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
-	     return
+      if pickup then
+         if (self.Owner:EyePos() - trace.Entity:GetPos()):Length() < 100 and trace.Entity:GetPhysicsObject():GetMass() < 45 then
+            self:Pickup()
+            self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
+            return
+         end
+      else
+         local trace = self.Owner:GetEyeTrace()
+         if trace.Entity and trace.Entity:IsValid() then
+            local phys = trace.Entity:GetPhysicsObject()
+            phys:ApplyForceCenter(self.Owner:GetAimVector() * 5000)
+         end
       end
    end
+
    self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
 end
 
 -- Perform a pickup
 function SWEP:Pickup()
-   if self.EntHolding != nil then return end
+   if CLIENT or ValidEntity(self.EntHolding) then return end
 
-   local trace = self.Owner:GetEyeTrace()
+
+   local ply = self.Owner
+   local trace = ply:GetEyeTrace()
    self.EntHolding = trace.Entity
-   self.CarryHack = ents.Create("prop_physics")
-   self.CarryHack:SetPos(trace.Entity:GetPos())
-   self.CarryHack:SetModel("models/props/cs_italy/orange.mdl")
-   self.CarryHack:SetHealth(999)
-   self.CarryHack:Spawn()
-   self.CarryHack:SetCollisionGroup(COLLISION_GROUP_NONE)
-   self.CarryHack:SetNoDraw(true)
-   if self.CarryHack:GetPhysicsObject() then
-      self.CarryHack:GetPhysicsObject():SetMass(9999)
+
+   if ValidEntity(self.EntHolding) then
+
+--      local entphys = self.EntHolding:GetPhysicsObject()
+--      if ValidEntity(entphys) then
+
+--         self.CarryHack = ents.Create("ttt_carry_handler")
+         self.CarryHack = ents.Create("prop_physics")
+         if ValidEntity(self.CarryHack) then
+            self.CarryHack:SetPos(self.EntHolding:GetPos())
+            self.CarryHack:SetModel("models/weapons/w_bugbait.mdl")
+            self.CarryHack:SetHealth(999)
+            self.CarryHack:SetOwner(ply)
+            self.CarryHack:SetCollisionGroup(COLLISION_GROUP_NONE)
+            self.CarryHack:SetNoDraw(true)
+--         self.CarryHack:SetParent(ply)
+--            self.CarryHack.Carried = self.EntHolding
+            self.CarryHack:Spawn()
+--            self.CarryHack:Activate()
+--            self.CarryHack:StartMotionController()
+
+            self.EntHolding:SetOwner(ply)
+
+            local phys = self.CarryHack:GetPhysicsObject()
+            if ValidEntity(phys) then
+               phys:SetMass(9999)
+               phys:SetDamping(0, 1000)
+            end
+
+            local bone = math.Clamp(trace.PhysicsBone, 0, 1)
+            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
+         end
+--      end
    end
 
-   local bone = math.Clamp(trace.PhysicsBone, 0, 1)
---   self.Constr = constraint.Ballsocket(self.CarryHack, trace.Entity, 0, bone, trace.HitNormal, 0, 0, 1)
-   self.Constr = constraint.Weld(self.CarryHack, trace.Entity, 0, bone, 0, true)
-   
-   self.EntHolding:SetOwner(self.Owner)
 end
 
 -- Drop it
 function SWEP:Drop()
-   if not ValidEntity(self.EntHolding) or not ValidEntity(self.Constr) or not ValidEntity(self.CarryHack) then
-      self:reset()
-      return
-   end
+   if not self:CheckValidity() then return end
 
    if SERVER then
       self.Constr:Remove()
       self.CarryHack:Remove()
       
-      self.EntHolding:SetCollisionGroup(COLLISION_GROUP_INTERACTIVE)
       local phys = self.EntHolding:GetPhysicsObject()
-      phys:EnableCollisions(true)
-      phys:EnableGravity(true)
-      phys:EnableDrag(true)
-      phys:EnableMotion(true)
-      phys:Wake()
-      phys:ApplyForceCenter(self.Owner:GetAimVector() * 500)
-      
-	  self.EntHolding:SetOwner(nil)
+      if ValidEntity(phys) then
+         phys:EnableCollisions(true)
+         phys:EnableGravity(true)
+         phys:EnableDrag(true)
+         phys:EnableMotion(true)
+         phys:Wake()
+         phys:ApplyForceCenter(self.Owner:GetAimVector() * 500)
+      end
+
+      self.EntHolding:SetOwner(nil)
    end
 
    self:reset()
 end
 
--- Throw it
-function SWEP:Launch()
-   if not ValidEntity(self.EntHolding) or not ValidEntity(self.Constr) or not ValidEntity(self.CarryHack) then
-      self:reset()
-      return
-   end
-
-   if SERVER then
-      self.Constr:Remove()
-      self.CarryHack:Remove()
-
-      self.EntHolding:SetCollisionGroup(COLLISION_GROUP_INTERACTIVE)
-      local phys = self.EntHolding:GetPhysicsObject()
-      phys:EnableCollisions(true)
-      phys:EnableGravity(true)
-      phys:EnableDrag(true)
-      phys:EnableMotion(true)
-      phys:Wake()
-      phys:ApplyForceCenter(self.Owner:GetAimVector() * 5000)
-   end
-
+function SWEP:OnRemove()
    self:reset()
-   
 end
 
 function SWEP:Deploy()

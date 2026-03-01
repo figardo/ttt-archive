@@ -25,7 +25,7 @@ local staytime = 12
 local max_items = 8
 
 local fadein = 0.1
-local fadeout = 0.7
+local fadeout = 0.6
 
 local movespeed = 2
 
