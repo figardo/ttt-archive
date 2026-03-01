@@ -137,6 +137,18 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
    return true
 end
 
+local function SendTraitorVoiceState(speaker, state)
+   -- send umsg to living traitors that this is traitor-only talk
+   local rf = GetTraitorFilter(true)
+   
+   -- tiny umsg in the hope of it arriving asap
+   umsg.Start("tvo", rf)
+   umsg.Short(speaker:EntIndex())
+   umsg.Bool(state)
+   umsg.End()
+end
+
+
 local function TraitorGlobalVoice(ply, cmd, args)
    if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
    if not #args == 1 then return end
@@ -144,6 +156,7 @@ local function TraitorGlobalVoice(ply, cmd, args)
    
    ply.traitor_gvoice = (state == 1)
 
+   SendTraitorVoiceState(ply, not ply.traitor_gvoice)
 --   print("Received tvog", state == 1)
 end
 concommand.Add("tvog", TraitorGlobalVoice)

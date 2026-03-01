@@ -306,6 +306,9 @@ function GM:PlayerStartVoice( ply )
       if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
          client.traitor_gvoice = true
          RunConsoleCommand("tvog", 1)
+      else
+         client.traitor_gvoice = false
+         RunConsoleCommand("tvog", 0)
       end
    end
 
@@ -313,10 +316,14 @@ function GM:PlayerStartVoice( ply )
    pnl:Setup( ply )
 
    if client:IsActiveTraitor() then
-      if ply == client and not client.traitor_gvoice and client:IsActiveTraitor() then
-         pnl.Color = Color(210, 0, 0, 255)
-      elseif ply.traitorvoice then
-         pnl.Color = Color(200, 0, 0, 255)
+      if ply == client then
+         if not client.traitor_gvoice then
+            pnl.Color = Color(210, 0, 0, 255)
+         end
+      elseif ply:IsActiveTraitor() then
+         if ply.traitorvoice then
+            pnl.Color = Color(200, 0, 0, 255)
+         end
       end
    end
    
@@ -336,16 +343,20 @@ local function ReceiveVoiceState(um)
    local ply = player.GetByID(idx)
    if ValidEntity(ply) then
       ply.traitorvoice = state
+
+      if IsValid(PlayerVoicePanels[ply]) then
+         PlayerVoicePanels[ply].Color = state and Color(200,0,0) or Color(0, 200, 0)
+      end
    end
 end
 usermessage.Hook("tvo", ReceiveVoiceState)
 
 local function VoiceClean()
-    for k, v in pairs( PlayerVoicePanels ) do
-        if ( !IsValid( v ) ) then
-            GAMEMODE:PlayerEndVoice( v )
-        end
-    end
+   for k, v in pairs( PlayerVoicePanels ) do
+      if ( !IsValid( v ) ) then
+         GAMEMODE:PlayerEndVoice( v )
+      end
+   end
 end
 timer.Create( "VoiceClean", 10, 0, VoiceClean )
 
@@ -365,18 +376,24 @@ function GM:PlayerEndVoice( ply )
    end
 end
 
+local voicepos = CreateConVar("ttt_voicechat_topleft", "1", FCVAR_ARCHIVE)
 
 local function CreateVoiceVGUI()
     g_VoicePanelList = vgui.Create( "DPanelList" )
 
     g_VoicePanelList:ParentToHUD()
-    
-    g_VoicePanelList:SetPos( 25, 25 )
+
+    if voicepos:GetBool() then
+       g_VoicePanelList:SetPos(25, 25)
+       g_VoicePanelList:SetBottomUp(false)
+    else
+       g_VoicePanelList:SetPos(ScrW() - 250, 100)
+       g_VoicePanelList:SetBottomUp(true)
+    end
+
     g_VoicePanelList:SetSize( 200, ScrH() - 200 )
-    
     g_VoicePanelList:SetDrawBackground( false )
     g_VoicePanelList:SetSpacing( 8 )
-    g_VoicePanelList:SetBottomUp( false )
 
     MutedState = vgui.Create("DLabel")
     MutedState:SetPos(ScrW() - 200, ScrH() - 50)

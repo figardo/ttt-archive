@@ -94,6 +94,9 @@ local function ReceiveTraitorList(um)
       local ply = player.GetByID(traitors[i])
       if ValidEntity(ply) then
          Msg("  Traitor: " .. ply:Nick() .. "\n")
+
+         ply.is_traitor = true
+         ply.traitorvoice = true -- assume traitorchat by default
       else
          Msg("  Traitor: <no player found for id, disconnected?>\n")
       end
@@ -144,6 +147,7 @@ function ClearClientState()
    for _, p in pairs(player.GetAll()) do
       if IsValid(p) then
          p.sb_tag = nil
+         p.is_traitor = false
       end
    end
 

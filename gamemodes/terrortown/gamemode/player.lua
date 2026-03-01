@@ -295,18 +295,6 @@ function GM:PlayerUse(ply, ent)
    return ply:IsTerror()
 end
 
-local function SendTraitorVoiceState(speaker, state)
-   -- send umsg to living traitors that this is traitor-only talk
-   local rf = GetTraitorFilter(true)
-   
-   -- tiny umsg in the hope of it arriving asap
-   umsg.Start("tvo", rf)
-   umsg.Short(speaker:EntIndex())
-   umsg.Bool(state)
-   umsg.End()
-end
-
-
 function GM:KeyPress(ply, key)
    if not ValidEntity(ply) then return end
 
@@ -367,10 +355,10 @@ function GM:KeyPress(ply, key)
       end
    end
 
-   if key == IN_SPEED and ply:IsActiveTraitor() then
-      SendTraitorVoiceState(ply, true)
-      return true
-   end
+--   if key == IN_SPEED and ply:IsActiveTraitor() then
+--      SendTraitorVoiceState(ply, true)
+--      return true
+--   end
 end
 
 
@@ -395,10 +383,10 @@ function GM:KeyRelease(ply, key)
       end
    end
 
-   if key == IN_SPEED and ply:IsActiveTraitor() then
-      SendTraitorVoiceState(ply, false)
-      return true
-   end
+--   if key == IN_SPEED and ply:IsActiveTraitor() then
+--      SendTraitorVoiceState(ply, false)
+--      return true
+--   end
 end
 
 -- Normally all dead players are blocked from IN_USE on the server, meaning we

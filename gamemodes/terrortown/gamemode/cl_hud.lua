@@ -161,7 +161,7 @@ local function SpecHUDPaint()
 
    local tgt = LocalPlayer() and LocalPlayer():GetObserverTarget()
    if IsValid(tgt) and tgt:IsPlayer() then
-      local spec = {text=tgt:Nick(), font="TimeLeft", pos={margin, margin}, xalign=TEXT_ALIGN_LEFT, yalign=0, color=COLOR_WHITE}
+      local spec = {text=tgt:Nick(), font="TimeLeft", pos={ScrW() / 2, margin}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=COLOR_WHITE}
       draw.Text(spec)
       draw.TextShadow(spec, 2, 255)
    end
@@ -223,7 +223,6 @@ function GM:HUDPaint()
          draw.TextShadow(spec, 2, 255)
       end
    end
-
 
    -- Draw traitor state
    local traitor_y = y - 30

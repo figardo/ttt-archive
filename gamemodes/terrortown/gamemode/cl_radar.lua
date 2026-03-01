@@ -201,4 +201,18 @@ function CreateRadarMenu(parent, frame)
    return dform
 end
 
+local indicator_mat = Material("VGUI/ttt/sprite_traitor")
+local indicator_col = Color(255, 255, 255, 75)
+
+local function DrawTraitorIndicator(ply)
+   local client = LocalPlayer()
+   if not IsValid(ply) or not client:GetTraitor() or not ply:IsActiveTraitor() then return end
+   local pos = ply:GetPos()
+   pos.z = pos.z + 74
+
+   render.SetMaterial(indicator_mat)
+   render.DrawQuadEasy(pos, client:GetForward() * -1, 8, 8, indicator_col, 180)
+end
+-- An undocumented hook! I'm so excited!
+hook.Add( "PrePlayerDraw", "TTTTraitorIndicator", DrawTraitorIndicator)
 

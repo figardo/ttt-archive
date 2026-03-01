@@ -71,3 +71,6 @@ resource.AddFile("materials/VGUI/ttt/icon_disguise.vtf")
 
 resource.AddFile("materials/VGUI/ttt/score_logo.vtf")
 resource.AddFile("materials/VGUI/ttt/score_logo.vmt")
+
+resource.AddFile("materials/VGUI/ttt/sprite_traitor.vtf")
+resource.AddFile("materials/VGUI/ttt/sprite_traitor.vmt")
