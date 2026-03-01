@@ -1,5 +1,5 @@
 
--- TODO: add stuff that client needs
+
 AddCSLuaFile("cl_init.lua")
 AddCSLuaFile("shared.lua")
 AddCSLuaFile("cl_hud.lua")
@@ -9,6 +9,7 @@ AddCSLuaFile("cl_keys.lua")
 AddCSLuaFile("cl_wepswitch.lua")
 AddCSLuaFile("cl_awards.lua")
 AddCSLuaFile("cl_scoring.lua")
+AddCSLuaFile("cl_popups.lua")
 
 include("shared.lua")
 include("traitor_state.lua")
@@ -21,7 +22,7 @@ include("scoring.lua")
 CreateConVar("ttt_roundtime_minutes", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-CreateConVar("ttt_latejoin_seconds", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+--CreateConVar("ttt_latejoin_seconds", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_traitor_pct", "0.3", FCVAR_ARCHIVE)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
@@ -245,7 +246,7 @@ function BeginRound()
 --      SetRoundState(ROUND_WAIT)
       WaitForPlayers()
       return
-   end   
+   end
 
    -- Init round values
    GAMEMODE.round_start = CurTime()
@@ -263,6 +264,9 @@ function BeginRound()
    SCORE:HandleTraitorSelection() -- log traitors
 
    timer.Simple(1, TellTraitorsAboutTraitors)
+
+   -- Give the status messages ample time to arrive
+   timer.Simple(2, ShowRoundStartPopup)
 
    -- Start the win condition check timer
    StartWinChecks()
@@ -337,9 +341,14 @@ function CheckForWin()
 end
 
 function SelectTraitors()
-   local plys = player.GetAll()
+   -- build a table of all players who can be traitor
    local choices = {}
-   for k,v in pairs(plys) do
+   local prev_traitors = {}
+   for k,v in pairs(player.GetAll()) do
+      if v.is_traitor then
+         table.insert(prev_traitors, v)
+      end
+
       v.is_traitor = false
 
       if not (v:Team() == TEAM_SPECTATE and v.force_spectate) then
@@ -347,12 +356,28 @@ function SelectTraitors()
       end
    end
 
+   -- count the number of available players
    local ply_count = table.Count(choices)
+   -- get number of traitors: pct of players rounded down
    local traitor_count = math.floor(ply_count * GetConVar("ttt_traitor_pct"):GetFloat())
+   -- make sure there is at least 1 traitor
    traitor_count = math.Clamp(traitor_count, 1, ply_count)
-   for i= 1, traitor_count do
-      Msg("Picking traitor " .. i .." of " .. traitor_count .."\n")
-      choices[math.random(ply_count)].is_traitor = true
+
+   local ts = 0
+   while ts < traitor_count do
+      -- select random index in choices table
+      local pick = math.random(1, ply_count - ts)
+
+      -- make this guy traitor if he was not a traitor last time, or if he makes
+      -- a roll
+      choices[pick].is_traitor = (not table.HasValue(prev_traitors, pick) or
+                                  math.random(1, 3) != 3)
+
+      -- if he was picked, remove from table and count
+      if choices[pick].is_traitor then
+         table.remove(choices, pick)
+         ts = ts + 1
+      end
    end
 end
 
@@ -435,9 +460,9 @@ local function PlayerSpawn(ply)
    end
 
    -- latejoiner, send him some info
-   if GetRoundState() == ROUND_ACTIVE then
+--   if GetRoundState() == ROUND_ACTIVE then
       -- TODO: send update with round info
-   end
+--   end
 
 --   ply:UnSpectate() -- happens in gmod's playerspawn
 --   ply:SetMoveType(MOVETYPE_WALK)
@@ -538,7 +563,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
 
    -- Drop all weapons
    for k, v in pairs(ply:GetWeapons()) do
-      ply:DropWeapon(v)
+      DropNotifiedWeapon(ply, v) -- with ammo in them
    end
 
    -- Create ragdoll and hook up marking effects
@@ -586,8 +611,7 @@ function GM:PlayerDeathThink(ply)
    end
 end
 
--- Try to log headshots
-local function DetectHeadshots(ply, hitgroup, dmginfo)
+function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
    if hitgroup == HITGROUP_HEAD then
       -- communicate headshot in roundabout way
       ply.was_headshot = true
@@ -595,8 +619,30 @@ local function DetectHeadshots(ply, hitgroup, dmginfo)
       ply.was_headshot = false
    end
 
+   -- For unknown reasons, damage is doubled after we see it. Compensate for
+   -- that here.
+   dmginfo:SetDamage(dmginfo:GetBaseDamage() / 2)
+
+   -- actual damage scaling
+   if hitgroup == HITGROUP_HEAD then
+      dmginfo:ScaleDamage(4)
+   end
+   
+   if (hitgroup == HITGROUP_LEFTARM or
+       hitgroup == HITGROUP_RIGHTARM or 
+       hitgroup == HITGROUP_LEFTLEG or
+       hitgroup == HITGROUP_LEFTLEG or
+       hitgroup == HITGROUP_GEAR ) then
+      
+      dmginfo:ScaleDamage(0.2)
+   end
+
+--   Msg("Hitgroup: " .. hitgroup .. ", d: " .. dmginfo:GetDamage() .. " bd: " .. dmginfo:GetBaseDamage() .. "\n")
 end
-hook.Add("ScalePlayerDamage", "TTTDetectHS", DetectHeadshots)
+
+function GM:GetFallDamage(ply, speed)
+   return 100
+end
 
 -- No damage during prep, etc
 local function TakeDamage(ent, infl, att, amount, dmginfo)
@@ -608,12 +654,12 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
          dmginfo:SetDamage(0)
       end
    elseif ent:IsPlayer() then
-      if dmginfo:IsFallDamage() then
-         dmginfo:ScaleDamage(10)
-      elseif dmginfo:GetDamageType() == DMG_CRUSH then
+      if dmginfo:GetDamageType() == DMG_CRUSH then
          dmginfo:ScaleDamage(0.25)
       end
    end
+
+--   Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")
 end
 hook.Add("EntityTakeDamage", "TTTDamage", TakeDamage)
 

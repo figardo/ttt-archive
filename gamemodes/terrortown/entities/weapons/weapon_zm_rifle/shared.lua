@@ -25,7 +25,7 @@ SWEP.Primary.Delay			= 1.1
 SWEP.Primary.Recoil			= 8
 SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "357"
-SWEP.Primary.Damage = 70
+SWEP.Primary.Damage = 50 -- not an accurate reflection of in-game damage, sadly
 SWEP.Primary.Cone = 0.005
 SWEP.Primary.ClipSize = 10
 SWEP.Primary.ClipMax = 20
@@ -65,6 +65,18 @@ function SWEP:SecondaryAttack()
 	
 	self.NextSecondaryAttack = CurTime() + 0.3
 	
+end
+
+function SWEP:PreDrop()
+	self:SetZoom(false)
+	self:SetIronsights(false)
+	return self.BaseClass.PreDrop(self)
+end
+
+function SWEP:Reload()
+	self.Weapon:DefaultReload( ACT_VM_RELOAD );
+	self:SetIronsights( false )
+	self:SetZoom(false)
 end
 
 

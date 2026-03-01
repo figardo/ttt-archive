@@ -141,8 +141,8 @@ end
 -- we can convert them using this fn
 function KillsToPoints(score, was_traitor)
    return ((score.suicides * -1)
-           + (score.traitors * (was_traitor and -5 or 3))
-           + (score.innos * (was_traitor and 1 or -5))
+           + (score.traitors * (was_traitor and -10 or 3))
+           + (score.innos * (was_traitor and 1 or -10))
            + (score.deaths == 0 and 1 or 0))
 end
 

@@ -79,6 +79,18 @@ concommand.Add("wepswitch", ForceWeaponSwitch)
 
 ---- Weapon dropping
 
+function DropNotifiedWeapon(ply, wep)
+   if ValidEntity(ply) and ValidEntity(wep) then
+      -- Hack to tell the weapon it's about to be dropped and should do what it
+      -- must right now
+      if wep.PreDrop then
+         wep:PreDrop()
+      end
+
+      ply:DropWeapon(wep)
+   end
+end
+
 function DropActiveWeapon(ply)
    if not ValidEntity(ply) then return end
 
@@ -91,7 +103,7 @@ function DropActiveWeapon(ply)
       return
    end
 
-   ply:DropWeapon(wep)
+   DropNotifiedWeapon(ply, wep)
 end
 
 concommand.Add("ttt_dropweapon", DropActiveWeapon)

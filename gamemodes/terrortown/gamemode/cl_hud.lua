@@ -157,7 +157,7 @@ end
 
 -- Paints player status HUD element in the bottom left
 local function HUDPaint()
-   client = LocalPlayer()
+   local client = LocalPlayer()
 
    -- Draw message stack, even when speccing
    MSTACK:Draw()

@@ -17,6 +17,8 @@ SWEP.AutoSwitchFrom		= false
 SWEP.Secondary.ClipSize = 1
 SWEP.Secondary.DefaultClip = 1
 
+SWEP.StoredAmmo = 0
+
 function SWEP:DrawHUD()
 --	if ( self.Weapon:GetNetworkedBool( "Ironsights" ) ) then return end
 
@@ -87,14 +89,23 @@ function SWEP:Ammo1()
 	return ValidEntity(self.Owner) and self.Owner:GetAmmoCount(self.Primary.Ammo) or false
 end
 
--- Initialize is probably a better place
-/*
-function SWEP:Think()
-	if CLIENT and self.Weapon:Clip1() == -1 then
-		self.Weapon:SetClip1(self.Primary.DefaultClip)
-	end
+-- The OnDrop() hook is useless as it happens AFTER the drop. OwnerChange does
+-- not occur when a drop happens for some reason. Hence this thing.
+function SWEP:PreDrop()
+   if SERVER and ValidEntity(self.Owner) then
+      local ammo = self:Ammo1()
+      self.StoredAmmo = ammo
+      self.Owner:RemoveAmmo(ammo, self.Primary.Ammo)
+   end
 end
-*/
+
+function SWEP:Equip(newowner)
+   if SERVER and ValidEntity(newowner) and self.StoredAmmo > 0 then
+      local total = self.StoredAmmo + newowner:GetAmmoCount(self.Primary.Ammo)
+      local ammo = math.Clamp(total, 0, self.Primary.ClipMax)
+      newowner:GiveAmmo(ammo, self.Primary.Ammo)
+   end
+end
 
 function SWEP:Initialize()
 	if CLIENT and self.Weapon:Clip1() == -1 then

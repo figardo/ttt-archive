@@ -1,8 +1,8 @@
 "Gamemode"
 {
         "name"  "Trouble in Terrorist Town"
-        "version "050909"
-        "up_date "05-09-2009"
+        "version "060909"
+        "up_date "06-09-2009"
         "author_name" "theGreenBunny"
         "author_email" "thegreenbunny@gmail.com"
         "author_url" "zombiemaster.org"

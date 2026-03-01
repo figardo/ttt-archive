@@ -21,6 +21,7 @@ include("cl_hudpickup.lua")
 include("cl_keys.lua")
 include("cl_wepswitch.lua")
 include("cl_scoring.lua")
+include("cl_popups.lua")
 
 -- Traitor state communication
 local function traitor_state_hook(um)
@@ -28,6 +29,7 @@ local function traitor_state_hook(um)
 
    Msg(state and "You are a traitor.\n" or "You are NOT a traitor.\n")
 
+   local client = LocalPlayer()
    client.is_traitor = state
 end
 usermessage.Hook("traitor_state", traitor_state_hook)

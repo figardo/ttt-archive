@@ -427,7 +427,6 @@ function CLSCORE:Init(events)
       end
    end
 
-
    scores = ScoreEventLog(events, scores)
 
    self.Players = nicks

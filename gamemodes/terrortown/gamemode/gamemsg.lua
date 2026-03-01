@@ -32,6 +32,15 @@ function TraitorChatMsg(msg)
    end
 end
 
+-- Round start info popup
+function ShowRoundStartPopup()
+   for k, v in pairs(player.GetAll()) do
+      if ValidEntity(v) and v:Team() == TEAM_TERROR and v:Alive() then
+         v:ConCommand("ttt_cl_startpopup")
+      end
+   end   
+end
+
 ---- Communication control
 CreateConVar("ttt_limit_spectator_chat", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_limit_spectator_voice", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
@@ -41,13 +50,18 @@ local mumbles = {"mumble", "mm", "hmm", "hum", "mum", "mbm", "mble", "ham", "mam
 -- While a round is active, spectators can only talk among themselves. When they
 -- try to speak to all players they could divulge information about who killed
 -- them. So we mumblify them.
-local function Mumbler(ply, text, to_all)
+local function HandleChat(ply, text, to_all)
    if not ValidEntity(ply) then return end
 
-   if ply.is_traitor and not to_all and ply:Team() != TEAM_SPEC then
-      -- traitor chat handling
-      TraitorChatMsg("[TRAITORCHAT] ".. ply:Nick() .. ": " .. text)
-      return "" -- don't show as normal chat
+   if not to_all and ply:Team() != TEAM_SPEC and GetRoundState() == ROUND_ACTIVE then
+      if ply.is_traitor then
+         -- traitor chat handling
+         TraitorChatMsg("[TRAITORCHAT] ".. ply:Nick() .. ": " .. text)
+         return "" -- don't show as normal chat
+      else
+         ply:PrintMessage(HUD_PRINTTALK, "When innocent, use global chat to communicate.")
+         return ""
+      end
    end
 
    if to_all and GetRoundState() == ROUND_ACTIVE and ply:Team() == TEAM_SPEC then
@@ -64,7 +78,8 @@ local function Mumbler(ply, text, to_all)
       return table.concat(filtered, " ")
    end
 end
-hook.Add("PlayerSay", "TTTPlayerSay", Mumbler)
+hook.Add("PlayerSay", "TTTPlayerSay", HandleChat)
+
 
 -- Of course voice has to be limited as well
 function GM:CanHearPlayersVoice( pla, plb )

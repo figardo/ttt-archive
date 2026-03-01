@@ -29,15 +29,15 @@ SWEP.DrawCrosshair		= false
 SWEP.ViewModelFlip		= false
 SWEP.Primary.ClipSize		= -1
 SWEP.Primary.DefaultClip	= -1
-SWEP.Primary.Automatic		= false
+SWEP.Primary.Automatic		= true
 SWEP.Primary.Ammo		= "none"
-SWEP.Primary.Delay = 0.5
+SWEP.Primary.Delay = 0.25
 
 SWEP.Secondary.ClipSize		= -1
 SWEP.Secondary.DefaultClip	= -1
 SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
-SWEP.Secondary.Delay = 0.5
+SWEP.Secondary.Delay = 0.25
 
 SWEP.AllowDelete = false
 
@@ -104,16 +104,42 @@ function SWEP:DoAttack(pickup)
       end
 
       if pickup then
-         if (self.Owner:EyePos() - trace.Entity:GetPos()):Length() < 100 and trace.Entity:GetPhysicsObject():GetMass() < 45 then
-            self:Pickup()
-            self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
-            return
+         if (self.Owner:EyePos() - trace.HitPos):Length() < 100 then
+
+            if trace.Entity:GetPhysicsObject():GetMass() < 45 then
+               self:Pickup()
+               self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
+               return
+            else
+               -- pull heavy stuff
+               local ent = trace.Entity
+               local phys = ent:GetPhysicsObject()
+               if ValidEntity(phys) then
+                  local pdir = (trace.StartPos - ent:GetPos()):GetNormalized()
+                  local speed = phys:GetVelocity():Length()
+                  
+                  -- remap speed from 0 -> 125 to force 1 -> 4000
+                  local maxforce = 5000
+                  local force = maxforce + (1 - maxforce) * (speed / 125)
+                  pdir = pdir * force
+                  
+                  local mass = phys:GetMass()
+                  -- scale more for light objects
+                  if mass < 50 then
+                     pdir = pdir * (mass + 0.5) * (1 / 50)
+                  end
+                  
+                  phys:ApplyForceCenter(pdir)
+                  return
+               end
+            end
          end
       else
          local trace = self.Owner:GetEyeTrace()
          if trace.Entity and trace.Entity:IsValid() then
             local phys = trace.Entity:GetPhysicsObject()
             phys:ApplyForceCenter(self.Owner:GetAimVector() * 5000)
+            return
          end
       end
    end
