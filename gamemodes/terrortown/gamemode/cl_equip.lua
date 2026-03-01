@@ -70,10 +70,11 @@ local function PreqLabels(form)
    tbl.owned = vgui.Create("DLabel", form)
    tbl.owned:SetToolTip("You can only buy things you do not already have.")
    tbl.owned.Check = function(s, sel)
+                        local eq = LocalPlayer().cl_equipment_items or {}
                         local item = tonumber(sel.id)
                         if not item and LocalPlayer():HasEquipmentWeapon() then
                            return false, "You are already carrying a special weapon."
-                        elseif table.HasValue(LocalPlayer().cl_equipment_items, item) then
+                        elseif table.HasValue(eq, item) then
                            return false, "You are already carrying this item."
                         else
                            return true, "You can carry this equipment."
@@ -98,11 +99,15 @@ local function PreqLabels(form)
           end
 end
 
+local eqframe = nil
 function TraitorMenuPopup()
    local ply = LocalPlayer()
    if not ply or not ply.is_traitor or not GAMEMODE.round_state == ROUND_ACTIVE then
       return 
    end
+
+   -- Close any existing traitor menu
+   if eqframe and ValidPanel(eqframe) then eqframe:Close() end
 
    local credits = ply.cl_credits or 0
    local can_order = credits > 0
@@ -239,8 +244,10 @@ function TraitorMenuPopup()
 
    dsheet:AddSheet("Order Equipment", dequip, "gui/silkicons/bomb", false, false, "Traitor equipment menu")
 
-   local dradar = CreateRadarMenu(dsheet, dframe)
-   dsheet:AddSheet("Radar", dradar, "gui/silkicons/magnifier", false,false, "Radar control")
+   if owned_ids and table.HasValue(owned_ids, EQUIP_RADAR) then
+      local dradar = CreateRadarMenu(dsheet, dframe)
+      dsheet:AddSheet("Radar", dradar, "gui/silkicons/magnifier", false,false, "Radar control")
+   end
    
 
    -- couple panelselect with info
@@ -279,6 +286,7 @@ function TraitorMenuPopup()
    dframe:MakePopup()
    dframe:SetKeyboardInputEnabled(false)
 
+   eqframe = dframe
 end
 
 concommand.Add("ttt_cl_traitorpopup", TraitorMenuPopup)

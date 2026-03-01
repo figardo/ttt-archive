@@ -140,7 +140,8 @@ function ClearClientState()
    CLSCORE:ClearPanel()
 
    LocalPlayer().is_traitor = false
-   LocalPlayer().cl_has_ordered = false
+   LocalPlayer().cl_equipment_items = {}
+   LocalPlayer().cl_credits = 0
 
    ToggleMuteLiving(false)
 
