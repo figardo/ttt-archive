@@ -175,10 +175,10 @@ local function PreprocSearch(raw)
             search[t].text = txt .. "."
          end
       elseif t == "lastid" then
-         if d != -1 then
-            local ent = Entity(d)
+         if d and d.idx != -1 then
+            local ent = Entity(d.idx)
             if IsValid(ent) and ent:IsPlayer() then
-               search[t].text = "In the corpse's eyes you find the reflection of... " .. ent:Nick() .. "!"
+               search[t].text = "In the corpse's eyes you find the reflection of the last person he saw... " .. ent:Nick() .. "! The reflection will fade in " .. string.FormattedTime(d.t, "%02i:%02i").."."
 
                search[t].ply = ent
             end
@@ -404,7 +404,10 @@ local function ReceiveRagdollSearch(um)
       search.kills = nil
    end
 
-   search.lastid = um:ReadShort()
+   search.lastid = {idx=um:ReadShort()}
+   if search.lastid.idx != -1 then
+      search.lastid.t = um:ReadShort()
+   end
 
    search.has_words = um:ReadBool()
 

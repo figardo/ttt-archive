@@ -74,13 +74,7 @@ function SWEP:PrimaryAttack(worldsnd)
 	if ( (SinglePlayer() && SERVER) || CLIENT ) then
 		self.Weapon:SetNetworkedFloat( "LastShootTime", CurTime() )
 	end
-	
-    if SERVER then
-       -- Someone explain to me why there is no way to access the times set by
-       -- SetNext*Fire
 
-       self.LastPrimary = CurTime()
-    end
  end
 
 function SWEP:DryFire(setnext)
@@ -220,8 +214,6 @@ function SWEP:Initialize()
       self:SetWeaponHoldType( self.HoldType )
    end
    
-   self.LastPrimary = 0
-
    self.Weapon:SetNetworkedBool( "Ironsights", false )
 end
 
@@ -230,7 +222,7 @@ function SWEP:DyingShot()
    if self.Weapon:GetNWBool("Ironsights", false) then
       self:SetIronsights(false)
 
-      if self.LastPrimary + self.Primary.Delay > CurTime() then
+      if self.Weapon:GetNextPrimaryFire() > CurTime() then
          return fired
       end
 

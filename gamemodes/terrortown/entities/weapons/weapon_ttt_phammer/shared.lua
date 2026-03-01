@@ -119,7 +119,6 @@ function SWEP:PrimaryAttack()
 
          self:TakePrimaryAmmo(1)
          
-         self.Weapon:SetNWFloat("next", CurTime() + self.Primary.Delay)
          self.Weapon:SetNextPrimaryFire(CurTime() + self.Primary.Delay)
       end
    end
@@ -213,7 +212,7 @@ if CLIENT then
       surface.DrawOutlinedRect(0, 0, 50, 15)
 
       local sz = 48
-      local next = self.Weapon:GetNWFloat("next", 0)
+      local next = self.Weapon:GetNextPrimaryFire()
       local ready = (next - CurTime()) <= 0
       local frac = 1.0
       if not ready then

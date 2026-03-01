@@ -6,6 +6,7 @@ COLOR_GREEN = Color(0,255,0,255)
 COLOR_RED = Color(255, 0, 0, 255)
 COLOR_YELLOW = Color(200, 200, 0, 255)
 COLOR_LGRAY = Color(200, 200, 200, 255)
+COLOR_BLUE = Color(0,0,255, 255)
 
 -- Color unpacking
 function clr(color) return color.r, color.g, color.b, color.a; end
@@ -137,6 +138,12 @@ function ClearClientState()
    client.cl_bought = {}
    client.last_id = nil
 
+   for _, p in pairs(player.GetAll()) do
+      if IsValid(p) then
+         p.sb_tag = nil
+      end
+   end
+
    CycleMuteState(MUTE_NONE)
 
    RADAR:Clear()
@@ -187,7 +194,12 @@ local ClassHint = {
    ttt_c4 = {name="C4", hint="USE to arm or disarm."}
 };
 
+
+
 ---- TargetID
+
+-- Italic targetID font
+
 local ring_tex = surface.GetTextureID("effects/select_ring")
 function GM:HUDDrawTargetID()
    local client = LocalPlayer()
@@ -202,6 +214,9 @@ function GM:HUDDrawTargetID()
    local ent = trace.Entity
    local cls = ent:GetClass()
    local hint = ClassHint[cls]
+
+   local color = COLOR_WHITE
+
    if ent:IsPlayer() then
       text = ent:Nick()
 
@@ -218,8 +233,10 @@ function GM:HUDDrawTargetID()
          text = ent:GetNWString("nick", "A Terrorist")
       else
          text = "Unidentified body"
+         color = COLOR_LGRAY
       end
    elseif not hint then
+      -- Not something to ID and not something to hint about
       return
    end
 
@@ -236,7 +253,6 @@ function GM:HUDDrawTargetID()
    end
 
    y = y + 30
-
    local font = "TargetID"
    surface.SetFont( font )
 
@@ -247,15 +263,15 @@ function GM:HUDDrawTargetID()
       x = x - w / 2
    
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
-      draw.SimpleText( text, font, x, y, COLOR_WHITE )
+      draw.SimpleText( text, font, x, y, color )
 	
       y = y + h + 5
    end
    
    -- Draw subtitle: health or type
    local clr = healthcolors.rag
-   if trace.Entity:IsPlayer() then
-      text, clr = HealthToString(trace.Entity:Health())
+   if ent:IsPlayer() then
+      text, clr = HealthToString(ent:Health())
    elseif hint then
       text = hint.name
    else
@@ -277,7 +293,7 @@ function GM:HUDDrawTargetID()
       x = x_orig - w / 2
       y = y + h + 5
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
-      draw.SimpleText( text, font, x, y, COLOR_LGRAY )      
+      draw.SimpleText( text, font, x, y, COLOR_LGRAY )
    end
 
    -- Draw player hint
@@ -288,7 +304,16 @@ function GM:HUDDrawTargetID()
       y = y + h + 5
 
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
-      draw.SimpleText( text, font, x, y, COLOR_RED )      
+      draw.SimpleText( text, font, x, y, COLOR_RED )
+   elseif ent.sb_tag and ent.sb_tag.txt != nil then
+      text = ent.sb_tag.txt
+      w, h = surface.GetTextSize(text)
+
+      x = x_orig - w / 2
+      y = y + h + 5
+
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, ent.sb_tag.color )      
    end
 end
 

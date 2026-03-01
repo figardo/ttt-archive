@@ -228,7 +228,9 @@ end
 
 
 function GM:PlayerSetModel(ply)
-   ply:SetModel(GAMEMODE.playermodel or "models/player/phoenix.mdl")
+   local mdl = GAMEMODE.playermodel or "models/player/phoenix.mdl"
+   util.PrecacheModel(mdl)
+   ply:SetModel(mdl)
 end
 
 local function GiveBasicWeapons(ply)
@@ -439,7 +441,7 @@ function ShowRagdollSearch(ply, rag, covert)
    ply.search_id = rag:EntIndex() + dtime
 
    if dtime != 0 then
-      dtime = CurTime() - dtime
+      dtime = math.Round(CurTime() - dtime)
    end
 
    local kill_entids = {}
@@ -454,10 +456,16 @@ function ShowRagdollSearch(ply, rag, covert)
    end
 
    local lastid = -1
+   local lastid_time = -1
    if rag.lastid then
       -- if the person this victim last id'd has since disconnected, send -1 to
       -- indicate this
-      lastid = IsValid(rag.lastid) and rag.lastid:EntIndex() or -1
+      lastid = IsValid(rag.lastid.ent) and rag.lastid.ent:EntIndex() or -1
+
+      lastid_time = math.Round(rag.lastid.t + (CountTraitors() * 60) - CurTime())
+      if lastid_time < 0 then
+         lastid = -1
+      end
    end
 
    local nkills = table.Count(kill_entids)
@@ -484,6 +492,9 @@ function ShowRagdollSearch(ply, rag, covert)
    end
 
    umsg.Short(lastid)
+   if lastid != -1 then
+      umsg.Short(lastid_time)
+   end
 
    -- Will there be a last words umsg coming up?
    umsg.Bool(words != "") -- 1b
@@ -491,8 +502,8 @@ function ShowRagdollSearch(ply, rag, covert)
 
 
    if words != "" then
-      -- umsgs only have 128 bytes of room, so if last words is really long we have
-      -- to truncate
+      -- umsgs only have 128 bytes of room, so if last words is really long we
+      -- have to truncate
       if string.len(words) > 127 then
          words = string.sub(words, -127)
       end
@@ -615,7 +626,7 @@ local function LastID(ply, cmd, args)
          if idx then
             local ent = Entity(idx)
             if IsValid(ent) and ent:IsPlayer() and ply.server_ragdoll then
-               ply.server_ragdoll.lastid = ent
+               ply.server_ragdoll.lastid = {ent=ent, t=CurTime()}
             end
          end
       end
@@ -818,7 +829,7 @@ function SpectatorKeys(ply, key)
       local target = util.GetNextAlivePlayer(ply:GetObserverTarget())
 
       if ValidEntity(target) then
-         ply:Spectate(OBS_MODE_CHASE)
+         ply:Spectate(ply.spec_mode or OBS_MODE_CHASE)
          ply:SpectateEntity(target)
       end
    elseif key == IN_DUCK then
@@ -843,6 +854,15 @@ function SpectatorKeys(ply, key)
       if not (ply:GetMoveType() == MOVETYPE_NOCLIP) then
          ply:SetMoveType(MOVETYPE_NOCLIP)
       end
+   elseif key == IN_RELOAD then
+      if not ply.spec_mode or ply.spec_mode == OBS_MODE_CHASE then
+         ply.spec_mode = OBS_MODE_IN_EYE
+      elseif ply.spec_mode == OBS_MODE_IN_EYE then
+         ply.spec_mode = OBS_MODE_CHASE
+      end
+      -- roam stays roam
+
+      ply:Spectate(ply.spec_mode)
    end
 end
 hook.Add("KeyPress", "TTTSpecKeys", SpectatorKeys)

@@ -1,4 +1,15 @@
 
+function GetTraitors()
+   local trs = {}
+   for k,v in ipairs(player.GetAll()) do
+      if v:GetTraitor() then table.insert(trs, v) end
+   end
+
+   return trs
+end
+
+function CountTraitors() return #GetTraitors() end
+
 ---- Traitor state communication
 
 -- Send every player their traitor state

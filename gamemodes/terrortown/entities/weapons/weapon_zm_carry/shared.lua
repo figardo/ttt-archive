@@ -125,7 +125,7 @@ function SWEP:MoveObject(phys, pdir, maxforce, is_ragdoll)
    local force = maxforce + (1 - maxforce) * (speed / 125)
    
    if is_ragdoll then
-      force = force * 5
+      force = force * 4
    end
    
    pdir = pdir * force
@@ -162,7 +162,7 @@ function SWEP:DoAttack(pickup)
       end
 
       if pickup then
-         if (ply:EyePos() - trace.HitPos):Length() < 100 then
+         if (ply:EyePos() - trace.HitPos):Length() < 110 then
 
             if phys:GetMass() < CARRY_WEIGHT_LIMIT and trace.Entity:GetClass() != "prop_ragdoll" and ply:GetGroundEntity() != trace.Entity then
                self:Pickup()
@@ -178,27 +178,36 @@ function SWEP:DoAttack(pickup)
                local ent = trace.Entity
                local phys = ent:GetPhysicsObject()
 
+               --local pdir = (trace.StartPos - ent:GetPos()):GetNormalized()
+               local pdir = trace.Normal * -1
+
                if is_ragdoll then
+
+                  if ValidEntity(phys) then
+                     self:MoveObject(phys, pdir, 3000, is_ragdoll)   
+                  end
+
                   phys = ent:GetPhysicsObjectNum(trace.PhysicsBone)
 
                   -- increase refire to make rags easier to drag
-                  self.Weapon:SetNextSecondaryFire(CurTime() + 0.05)
+                  self.Weapon:SetNextSecondaryFire(CurTime() + 0.04)
                end
 
                if ValidEntity(phys) then
-                  local pdir = (trace.StartPos - ent:GetPos()):GetNormalized()
                   self:MoveObject(phys, pdir, 6000, is_ragdoll)
                   return
                end
             end
          end
       else
-         if (ply:EyePos() - trace.HitPos):Length() < 100 then
+         if (ply:EyePos() - trace.HitPos):Length() < 125 then
             local phys = trace.Entity:GetPhysicsObject()
             if ValidEntity(phys) then
                if ValidEntity(phys) then
                   local pdir = trace.Normal
                   self:MoveObject(phys, pdir, 6000, (trace.Entity:GetClass() == "prop_ragdoll"))
+
+                  self.Weapon:SetNextPrimaryFire(CurTime() + 0.03)
                   return
                end
             end

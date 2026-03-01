@@ -33,6 +33,8 @@ function GM:ScoreboardShow()
       self:ScoreboardCreate()
    end
 
+   gui.EnableScreenClicker(true)
+
    sboard_panel:SetVisible(true)
    sboard_panel:UpdateScoreboard(true)
 end

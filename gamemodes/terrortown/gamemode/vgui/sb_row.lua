@@ -3,23 +3,43 @@
 
 SB_ROW_HEIGHT = 24 --16
 
+local tags = {
+   {txt="FRIEND", color=COLOR_GREEN},
+   {txt="SUSPECT", color=COLOR_YELLOW},
+   {txt="AVOID", color=Color(255, 150, 0, 255)},
+   {txt="KILL", color=COLOR_RED},
+   {txt=nil, color=nil}
+}
+
 local PANEL = {}
 
 function PANEL:Init()
    self.cols = {}
-   self.cols[1] = vgui.Create( "Label", self )
-   self.cols[1]:SetText( "Ping" )
+   self.cols[1] = vgui.Create("Label", self)
+   self.cols[1]:SetText("Ping")
    
-   self.cols[2] = vgui.Create( "Label", self )
-   self.cols[2]:SetText( "Deaths" )
+   self.cols[2] = vgui.Create("Label", self)
+   self.cols[2]:SetText("Deaths")
    
-   self.cols[3] = vgui.Create( "Label", self )
-   self.cols[3]:SetText( "Score" )
+   self.cols[3] = vgui.Create("Label", self)
+   self.cols[3]:SetText("Score")
+
+   for _, c in ipairs(self.cols) do
+      c:SetMouseInputEnabled(false)
+   end
+
+   self.tag = vgui.Create("Label", self)
+   self.tag:SetText("")
+   self.tag:SetMouseInputEnabled(false)
    
    self.avatar = vgui.Create( "AvatarImage", self )
    self.avatar:SetSize(SB_ROW_HEIGHT, SB_ROW_HEIGHT)
+   self.avatar:SetMouseInputEnabled(false)
 
    self.nick = vgui.Create("Label", self)
+   self.nick:SetMouseInputEnabled(false)
+
+   self:SetCursor( "hand" )
 end
 
 
@@ -29,7 +49,7 @@ local namecolor = {
 };
 
 function PANEL:Paint()
-   if not ValidEntity( self.Player ) then return end
+   if not ValidEntity(self.Player) then return end
    
 --   if ( self.Player:GetFriendStatus() == "friend" ) then
 --      color = Color( 236, 181, 113, 255 )	
@@ -72,6 +92,10 @@ function PANEL:UpdatePlayerData()
       self.nick:SetFGColor(namecolor.admin)
    end
 
+   local ptag = ply.sb_tag
+   self.tag:SetText(ptag and ptag.txt or "")
+   self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)
+   
    -- cols are likely to need re-centering
    self:LayoutColumns()
 end
@@ -88,6 +112,10 @@ function PANEL:ApplySchemeSettings()
    else
       self.nick:SetFGColor(namecolor.default)
    end
+
+   local ptag = self.Player and self.Player.sb_tag
+   self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)
+   self.tag:SetFont("treb_small")
 end
 
 function PANEL:LayoutColumns()
@@ -95,6 +123,9 @@ function PANEL:LayoutColumns()
       v:SizeToContents()
       v:SetPos(self:GetWide() - (50*k) - v:GetWide()/2, (SB_ROW_HEIGHT - v:GetTall()) / 2)
    end
+
+   self.tag:SizeToContents()
+   self.tag:SetPos(self:GetWide() - (50 * 5) - self.tag:GetWide()/2, (SB_ROW_HEIGHT - self.tag:GetTall()) / 2)
 end
 
 function PANEL:PerformLayout()
@@ -108,7 +139,36 @@ function PANEL:PerformLayout()
    self.nick:SetPos(SB_ROW_HEIGHT + 10, (SB_ROW_HEIGHT - self.nick:GetTall()) / 2)
 
    self:LayoutColumns()
+
 end
 
-vgui.Register( "TTTScorePlayerRow", PANEL, "Panel" )
+function PANEL:DoClick(x,y)
+   local ply = self.Player
+   if IsValid(ply) and ply != LocalPlayer() then
+      -- Cycle through tags
+      local idx, tag = next(tags, ply.sb_tag and ply.sb_tag.idx)
+
+      -- Annoyingly, just doing this in a oneliner using an or makes Lua eat one
+      -- of the two return values. Why even support multiple return values if
+      -- you half-ass them like that?
+      if not tag then
+         idx, tag = next(tags)
+      end
+
+      -- Store what index we need to cycle from next click
+      tag.idx = idx
+
+      -- Store on player so we can also show it on targetID
+      ply.sb_tag = tag
+
+      self.tag:SetText(tag and tag.txt or "")
+      self.tag:SetFGColor(tag and tag.color or COLOR_WHITE)
+
+      self:InvalidateLayout()
+
+      surface.PlaySound("ui/buttonclick.wav")
+   end
+end
+
+vgui.Register( "TTTScorePlayerRow", PANEL, "Button" )
 

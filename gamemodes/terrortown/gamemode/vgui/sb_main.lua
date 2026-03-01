@@ -145,7 +145,7 @@ function PANEL:PerformLayout()
 
    -- if we will have to clamp our height, enable the mouse so player can scroll
    local scrolling = h > ScrH() * 0.95
-   gui.EnableScreenClicker(scrolling)
+--   gui.EnableScreenClicker(scrolling)
    self.ply_frame:SetScroll(scrolling)
 
    h = math.Clamp(h, 110 + y_logo_off, ScrH() * 0.95)

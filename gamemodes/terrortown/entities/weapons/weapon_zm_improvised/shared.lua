@@ -102,9 +102,10 @@ function SWEP:OpenEnt(hitEnt)
          if CrowbarCanUnlock(openable) then
             self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, button!")
             hitEnt:Fire("Unlock", nil, 0)
+            hitEnt:Fire("Press", nil, 0)
+         else
+            return OPEN_NO
          end
-
-         hitEnt:Fire("Press", nil, 0)
       elseif openable == OPEN_NOTOGGLE then
          if CrowbarCanUnlock(openable) then
             self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, sliding door!")
