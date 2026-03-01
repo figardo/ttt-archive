@@ -53,19 +53,17 @@ function plymeta:ResetRoundFlags()
    self:ResetEquipment()
    self.has_ordered = false
 
-   -- c4
    self.bomb_code = nil
-
-   -- radar
    self.radar_charge = 0
 
    -- corpse
    self:SetNWBool("body_found", false)
 
-   -- kills
    self.kills = {}
 
+   -- communication
    self.mute_living = false
+   self.traitor_gvoice = false
 
    self.was_headshot = false
 end

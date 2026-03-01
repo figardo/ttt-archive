@@ -190,7 +190,7 @@ local function HUDPaint()
    local bar_width = width - (margin*2)
    
    -- Draw health
-   local health = client:Health()
+   local health = math.max(0, client:Health())
    local health_y = y + margin
    PaintBar(x+margin, health_y, bar_width, bar_height, health_colors, health/100)
    local text = string.format("%i", health)

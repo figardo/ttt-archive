@@ -304,9 +304,10 @@ function ShowRagdollSearch(ply, rag)
 
    if nick == nil or eq == nil or traitor == nil then return end
 
-   if DetectiveMode() and not ply:GetTraitor() then
-      IdentifyBody(ply, rag)
-   end
+-- death confirm is now manual for all
+--   if DetectiveMode() and not ply:GetTraitor() then
+--      IdentifyBody(ply, rag)
+--   end
 
    -- identifier so we know whether a ttt_confirm_death was legit
    ply.search_id = rag:EntIndex() + dtime

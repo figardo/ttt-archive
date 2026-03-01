@@ -56,3 +56,8 @@ resource.AddFile("materials/VGUI/ttt/icon_radar.vmt")
 resource.AddFile("materials/VGUI/ttt/icon_radar.vtf")
 resource.AddFile("materials/VGUI/ttt/icon_c4warn.vtf")
 resource.AddFile("materials/VGUI/ttt/icon_c4warn.vmt")
+resource.AddFile("materials/VGUI/ttt/icon_fire.vmt")
+resource.AddFile("materials/VGUI/ttt/icon_fire.vtf")
+resource.AddFile("materials/VGUI/ttt/icon_m249.vmt")
+resource.AddFile("materials/VGUI/ttt/icon_m249.vtf")
+

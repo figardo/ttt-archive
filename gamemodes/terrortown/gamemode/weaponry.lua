@@ -22,6 +22,7 @@ wep2type = {
    ["weapon_zm_mac10"] = WEAPON_HEAVY,
    ["weapon_zm_shotgun"] = WEAPON_HEAVY,
    ["weapon_zm_rifle"] = WEAPON_HEAVY,
+   ["weapon_zm_sledge"] = WEAPON_HEAVY,
 
    ["weapon_zm_molotov"] = WEAPON_NADE,
    ["weapon_ttt_smokegrenade"] = WEAPON_NADE,

@@ -1,0 +1,36 @@
+if SERVER then
+
+   AddCSLuaFile( "shared.lua" )
+
+   SWEP.HoldType			= "crossbow"
+
+end
+
+if CLIENT then
+
+   SWEP.PrintName			= "H.U.G.E-249"
+   SWEP.Author				= "TTT"
+   SWEP.Slot				= 2
+   SWEP.SlotPos			= 0
+   SWEP.IconLetter			= "l"
+
+   SWEP.ViewModelFlip		= false
+end
+
+
+SWEP.Base				= "weapon_tttbase"
+SWEP.Primary.Damage = 9
+SWEP.Primary.Delay = 0.055
+SWEP.Primary.Cone = 0.06
+SWEP.Primary.ClipSize = 150
+SWEP.Primary.ClipMax = 150
+SWEP.Primary.DefaultClip	= 150
+SWEP.Primary.Automatic		= true
+SWEP.Primary.Ammo			= "AirboatGun"
+
+SWEP.Primary.Recoil			= 4
+SWEP.Primary.Sound			= Sound("Weapon_m249.Single")
+SWEP.ViewModel			= "models/weapons/v_mach_m249para.mdl"
+SWEP.WorldModel			= "models/weapons/w_mach_m249para.mdl"
+
+SWEP.IronSightsPos 		= Vector( -4.4, -3, 2 )

@@ -205,9 +205,8 @@ function GM:HUDDrawTargetID()
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())
       end
-   elseif ent:GetClass() == "prop_ragdoll" and ent:GetNWString("nick", nil) then
+   elseif ent:GetClass() == "prop_ragdoll" and ent:GetNWString("nick", false) then
       -- only show this if the ragdoll has a nick, else it could be a mattress
-
       if ent:GetNWBool("found", false) or not DetectiveMode() then
          text = ent:GetNWString("nick", "A Terrorist")
       else

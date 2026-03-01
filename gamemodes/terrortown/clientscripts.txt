@@ -223,6 +223,7 @@ weapons\weapon_zm_pistol\shared.lua
 weapons\weapon_zm_revolver\shared.lua
 weapons\weapon_zm_rifle\shared.lua
 weapons\weapon_zm_shotgun\shared.lua
+weapons\weapon_zm_sledge\shared.lua
 weapons\weapon_base\cl_init.lua
 weapons\weapon_base\shared.lua
 entities\base_anim\cl_init.lua

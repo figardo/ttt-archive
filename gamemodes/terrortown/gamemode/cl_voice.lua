@@ -215,7 +215,7 @@ function GM:PlayerStartVoice( ply )
     if not ValidEntity(client) then return end
 
     if client:IsActiveTraitor() then
-       if ply == client and client:KeyDown(IN_SPEED) and client:IsActiveTraitor() then
+       if ply == client and not client.traitor_gvoice and client:IsActiveTraitor() then
           pnl.Color = Color(210, 0, 0, 255)
        elseif ply.traitorvoice then
           pnl.Color = Color(200, 0, 0, 255)

@@ -2,7 +2,7 @@
 
 
 -- should mirror client
-local chargetime = 45
+local chargetime = 30
 
 local function RadarScan(ply, cmd, args)
    if ply:HasEquipmentItem(EQUIP_RADAR) then

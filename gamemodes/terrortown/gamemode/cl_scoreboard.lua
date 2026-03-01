@@ -328,7 +328,7 @@ function TeamScoreInfo()
                _team = FAKETEAM_DEAD_FOUND
             else
                -- To terrorists, missing players show as alive
-               if client:IsSpec() or (not ractive and client:IsTerror()) then
+               if client:IsSpec() or client:IsActiveTraitor() or (not ractive and client:IsTerror()) then
                   _team = FAKETEAM_DEAD_NOTFOUND
                else
                   _team = TEAM_TERROR

@@ -55,6 +55,8 @@ local function DmgToMat(d)
       return "splode"
    elseif util.HasDamageBit(d, DMG_FALL) then
       return "fall"
+   elseif util.HasDamageBit(d, DMG_BURN) or util.HasDamageBit(d, DMG_DIRECT) then
+      return "fire"
    else
       return "skull"
    end
@@ -70,6 +72,7 @@ local WepToMat = {
    [AMMO_SIPISTOL]="silenced",
    [AMMO_C4]="c4",
    [AMMO_KNIFE]="knife",
+   [AMMO_M249]="m249",
    [AMMO_FLARE]="flare"
 }
 
@@ -298,7 +301,7 @@ function ShowSearchScreen(search_raw)
    dident:SetText("Confirm Death")
    local id = search_raw.eidx + search_raw.dtime
    dident.DoClick = function() RunConsoleCommand("ttt_confirm_death", search_raw.eidx, id) end
-   dident:SetDisabled(not client:IsActiveTraitor())
+   dident:SetDisabled(client:IsSpec())
 
    local dconfirm = vgui.Create("DButton", dcont)
    dconfirm:SetPos(rw - m - bw, rh - bh - (m/2))

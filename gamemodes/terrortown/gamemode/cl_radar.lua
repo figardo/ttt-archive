@@ -3,14 +3,23 @@
 RADAR = {}
 RADAR.targets = {}
 RADAR.enable = false
-RADAR.duration = 45
+RADAR.duration = 30
 RADAR.endtime = 0
 RADAR.bombs = {}
+RADAR.repeating = true
 
 function RADAR:Clear()
    self.enable = false
    self.endtime = CurTime()
    self.bombs = {}
+end
+
+function RADAR:Timeout()
+   self:Clear()
+
+   if self.repeating then
+      RunConsoleCommand("ttt_radar_scan")
+   end
 end
 
 local function IsOffScreen(scrpos)
@@ -37,7 +46,7 @@ end
 
 local indicator = surface.GetTextureID("effects/select_ring")
 local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
--- Some radar testing
+
 local client = nil
 local function Radar()
    client = LocalPlayer()
@@ -60,7 +69,7 @@ local function Radar()
 
    surface.SetTexture(indicator)
 
-   local alpha = 200 * ((RADAR.endtime - CurTime()) / RADAR.duration)
+   local alpha = 50 + 180 * ((RADAR.endtime - CurTime()) / RADAR.duration)
 
    for k, tgt in pairs(RADAR.targets) do
 
@@ -112,8 +121,8 @@ local function ReceiveRadarScan(um)
 
    RADAR.enable = true
    RADAR.endtime = CurTime() + RADAR.duration
-
-   timer.Create("radartimeout", RADAR.duration, 1, RADAR.Clear, RADAR)
+   
+   timer.Create("radartimeout", RADAR.duration + 1, 1, RADAR.Timeout, RADAR)
 end
 usermessage.Hook("radar", ReceiveRadarScan)
 
@@ -145,6 +154,17 @@ function CreateRadarMenu(parent, frame)
    dlabel:SetText("Scan results show for " .. RADAR.duration .. "s, after which the radar will have recharged and can be used again.")
    dlabel:SetWrap(true)
    dform:AddItem(dlabel)
+
+   local dcheck = vgui.Create("DCheckBoxLabel", dform)
+   dcheck:SetText("Auto-repeat scan")
+   dcheck:SetIndent(5)
+   dcheck:SetValue(RADAR.repeating)
+   dcheck.OnChange = function(s, val)
+                        print(val)
+                        RADAR.repeating = val
+                     end
+   dform:AddItem(dcheck)
+
 
    dform.Think = function(s)
                     if RADAR.enable or LocalPlayer().cl_equipment_item != EQUIP_RADAR then

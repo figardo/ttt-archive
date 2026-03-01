@@ -128,23 +128,33 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
       return false
    end
 
-   -- traitors pressing sprint use traitor-only voicechat
-   -- note that activetraitor requires an active round
-   if speaker:IsActiveTraitor() and speaker:KeyDown(IN_SPEED) then
-      return listener:IsActiveTraitor()
+   -- traitors "team"chat by default, if they have speed down they global chat
+   if speaker:IsActiveTraitor() then
+      return listener:IsActiveTraitor() or speaker.traitor_gvoice
    end
 
    return true
 end
 
-function MuteLiving(ply, cmd, args)
+local function TraitorGlobalVoice(ply, cmd, args)
+   if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
+   if not #args == 1 then return end
+   local state = tonumber(args[1])
+   
+   ply.traitor_gvoice = (state == 1)
+
+   print("Received tvog", state == 1)
+end
+concommand.Add("tvog", TraitorGlobalVoice)
+
+local function MuteLiving(ply, cmd, args)
    if not ValidEntity(ply) or not ply:IsSpec() then return end
 
    ply.mute_living = not ply.mute_living
 end
 concommand.Add("ttt_toggle_mute_living", MuteLiving)
 
-function LastWords(ply, cmd, args)
+local function LastWords(ply, cmd, args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then
       local id = args[1]
       if tonumber(id) == ply.last_words_id then

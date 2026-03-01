@@ -106,13 +106,13 @@ function ReplaceWeaponSingle(ent, cls)
          elseif cls == "weapon_crossbow" then
             return ReplaceSingle(ent, "weapon_zm_pistol")
          elseif cls == "weapon_rpg" then
-            return ReplaceSingle(ent, "weapon_zm_molotov")
+            return ReplaceSingle(ent, "weapon_zm_sledge")
          elseif cls == "weapon_slam" then
             return ReplaceSingle(ent, "item_ammo_pistol_ttt")
          elseif cls == "weapon_frag" then
             return ReplaceSingle(ent, "weapon_zm_revolver")
          elseif cls == "weapon_crowbar" then
-            return ReplaceSingle(ent, "weapon_ttt_smokegrenade")
+            return ReplaceSingle(ent, "weapon_zm_molotov")
          end
       end
    end

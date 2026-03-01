@@ -57,7 +57,7 @@ local function Pressed(ply, key)
    if not ValidEntity(ply) or ply != LocalPlayer() then return end
 
    if key == IN_SPEED and ply:IsActiveTraitor() then
-      timer.Simple(0.1, RunConsoleCommand, "+voicerecord")
+      timer.Simple(0.05, RunConsoleCommand, "+voicerecord")
    end
 end
 hook.Add("KeyPress", "TTTClientKeyPress", Pressed)
@@ -70,4 +70,29 @@ local function Released(ply, key)
    end
 end
 hook.Add("KeyRelease", "TTTClientKeyRelease", Released)
+
+local function StartVoice(ply)
+   local client = LocalPlayer()
+   if client == ply and client:IsActiveTraitor() then
+      if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
+         client.traitor_gvoice = true
+         RunConsoleCommand("tvog", 1)
+--         print("Sending tvog 1")
+      end
+   end
+end
+hook.Add("PlayerStartVoice", "TTTStartVoice", StartVoice)
+
+local function EndVoice(ply)
+   local client = LocalPlayer()
+   if client == ply and client:IsActiveTraitor() then
+      if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
+         client.traitor_gvoice = false
+         RunConsoleCommand("tvog", 0)
+--         print("Sending tvog 0")
+      end
+   end
+end
+hook.Add("PlayerEndVoice", "TTTEndVoice", EndVoice)
+
 

@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "221009"
+GM.Version = "261009"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -37,6 +37,7 @@ AMMO_SIPISTOL = 51
 AMMO_C4 = 52
 AMMO_FLARE = 53
 AMMO_KNIFE = 54
+AMMO_M249 = 55
 
 -- Keep gun ids within 1 byte range please, future me.
 
@@ -101,6 +102,8 @@ function EnumToWep(ammo)
       return "knife"
    elseif ammo == AMMO_FLARE then
       return "flare gun"
+   elseif ammo == AMMO_M249 then
+      return "H.U.G.E"
    else
       return nil
    end
@@ -131,6 +134,8 @@ function WepToEnum(wep)
       return AMMO_KNIFE
    elseif cls == "weapon_ttt_flaregun" then
       return AMMO_FLARE
+   elseif cls == "weapon_zm_sledge" then
+      return AMMO_M249
    else
       return -1
    end
