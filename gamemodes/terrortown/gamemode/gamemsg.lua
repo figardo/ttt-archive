@@ -56,8 +56,13 @@ local function GetPlayerFilter(pred)
    return filter
 end
 
+-- TODO: could roll this into a GetRoleFilter
 function GetTraitorFilter(alive_only)
    return GetPlayerFilter(function(p) return p:GetTraitor() and (not alive_only or p:Alive()) end)
+end
+
+function GetDetectiveFilter(alive_only)
+   return GetPlayerFilter(function(p) return p:IsDetective() and (not alive_only or p:Alive()) end)
 end
 
 function GetInnocentFilter(alive_only)

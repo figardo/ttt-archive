@@ -490,8 +490,8 @@ function IdentifyBody(ply, rag)
    if not ply:IsTerror() then return end
 
    local finder = ply:Nick()
-   local nick = rag:GetNWString("nick")
-   local traitor = rag.was_traitor
+   local nick = rag:GetNWString("nick", "")
+   local traitor = (rag.was_role == ROLE_TRAITOR)
 
    -- Announce body
    if bodyfound:GetBool() and not rag:GetNWBool("found", false) then
@@ -549,8 +549,8 @@ function ShowRagdollSearch(ply, rag, covert)
    if not ValidEntity(ply) or not ValidEntity(rag) then return end
 
    local nick = rag:GetNWString("nick")
-   local traitor = rag.was_traitor
-   local detective = rag.was_detective
+   local traitor = (rag.was_role == ROLE_TRAITOR)
+   local detective = (rag.was_role == ROLE_DETECTIVE)
    -- these might be nil
    local eq = rag.equipment or {}
    local code = rag.bomb_code or ""
@@ -569,12 +569,25 @@ function ShowRagdollSearch(ply, rag, covert)
       IdentifyBody(ply, rag)
    end
 
-   if (ply:IsActiveTraitor() or ply:IsActiveDetective()) and rag.credits and rag.credits > 0 then
+   if ply:IsActiveSpecial() and rag.credits and rag.credits > 0 then
       local text = "YOU FOUND " .. rag.credits .. ((rag.credits == 1) and " CREDIT" or " CREDITS") .. " ON THE BODY!"
       TraitorMsg(ply, text)
       ply:AddCredits(rag.credits)
 
       rag.credits = 0
+   end
+
+   if ply:IsActiveDetective() and traitor and not rag.awarded_dets then
+      rag.awarded_dets = true
+
+      local amt = GetConVarNumber("ttt_det_credits_traitorfind") or 1
+      for _, ply in pairs(player.GetAll()) do
+         if ply:IsActiveDetective() then
+            ply:AddCredits(amt)
+         end
+      end
+
+      TraitorMsg(GetDetectiveFilter(true), "DETECTIVES, YOU HAVE BEEN AWARDED " .. amt .. " EQUIPMENT CREDIT" .. (amt > 1 and "S" or "") .. " FOR YOUR PERFORMANCE.")
    end
 
    -- identifier so we know whether a ttt_confirm_death was legit
@@ -608,11 +621,9 @@ function ShowRagdollSearch(ply, rag, covert)
       end
    end
 
-   local nkills = table.Count(kill_entids)
-
    -- If found by detective, send to all, else just the finder
-   local receiver = ply
-   if ply:GetDetective() then receiver = nil end
+   local receiver = ply 
+   if ply:IsDetective() then receiver = nil end
 
    -- Send a message with basic info
    umsg.Start("ragsrch", receiver)
@@ -630,7 +641,7 @@ function ShowRagdollSearch(ply, rag, covert)
    umsg.Bool(hshot)   -- 1 byte
    umsg.Short(dtime)  -- 2 bytes
 
-   umsg.Char(nkills)  -- 1 byte + (2 * nkills) bytes
+   umsg.Char(#kill_entids)  -- 1 byte + (2 * #kills) bytes
    for k, idx in pairs(kill_entids) do
       -- might be possible to use chars here but this is safer
       umsg.Short(idx)
@@ -660,9 +671,6 @@ function ShowRagdollSearch(ply, rag, covert)
       umsg.String(words)
       umsg.End()
    end
-
-   -- Lazy hack to 
-
 end
 
 local function IdentifyCommand(ply, cmd, args)
@@ -733,8 +741,7 @@ local function MakeRagdoll(ply, dmginfo)
 
       -- if someone searches this body they can find info on the ply
       rag.equipment = ply:GetEquipmentItems()
-      rag.was_traitor = ply:GetTraitor()
-      rag.was_detective = ply:GetDetective()
+      rag.was_role = ply:GetRole()
       rag.bomb_code = ply.bomb_code
       rag.dmgtype = dmginfo:GetDamageType()
       rag.dmgwep = WepToEnum(util.WeaponFromDamage(dmginfo))
@@ -824,7 +831,6 @@ local function CheckCreditAward()
       inno_alive = math.max(inno_alive - 1, 0)
 
       local pct = inno_dead / (inno_alive + inno_dead)
-      --print(pct, inno_dead, inno_alive, #player.GetAll())
       if pct >= GetConVarNumber("ttt_credits_award_pct") then
          -- Traitors have killed sufficient people to get an award
          local amt = GetConVarNumber("ttt_credits_award_size")

@@ -59,6 +59,8 @@ CreateConVar("ttt_traitor_max", "32")
 CreateConVar("ttt_detective_pct", "0.13", FCVAR_NOTIFY)
 CreateConVar("ttt_detective_max", "32")
 CreateConVar("ttt_detective_min_players", "10")
+CreateConVar("ttt_detective_karma_min", "600")
+
 
 -- Traitor credits
 CreateConVar("ttt_credits_starting", "1")
@@ -71,7 +73,8 @@ CreateConVar("ttt_credits_detectivekill", "1")
 
 -- Detective credits
 CreateConVar("ttt_det_credits_starting", "1")
-CreateConVar("ttt_det_credits_traitorkill", "1")
+CreateConVar("ttt_det_credits_traitorkill", "0")
+CreateConVar("ttt_det_credits_traitorfind", "1")
 
 
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
@@ -661,12 +664,15 @@ function SelectRoles()
    -- traitor, so becoming detective does not mean you lost a chance to be
    -- traitor
    local ds = 0
+   local min_karma = GetConVarNumber("ttt_detective_min_karma") or 0
    while ds < det_count do
       local pick = math.random(1, #choices)
       local pply = choices[pick]
 
       -- we are less likely to be a detective unless we were innocent last round
-      if table.HasValue(prev_roles[ROLE_INNOCENT], pply) or math.random(1,3) == 2 then
+      if ((pply:GetBaseKarma() > min_karma and
+           table.HasValue(prev_roles[ROLE_INNOCENT], pply)) or
+          math.random(1,4) == 2) then
          pply:SetRole(ROLE_DETECTIVE)
 
          table.remove(choices, pick)

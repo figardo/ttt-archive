@@ -5,7 +5,7 @@
         "up_date "2009"
         "author_name" "Bad King Urgrain"
         "author_email" "thegreenbunny@gmail.com"
-        "author_url" "http://www.zombiemaster.org/smf/index.php?board=19.0"
+        "author_url" "http://ttt.badking.net/"
         
         "info"  "Disaster strikes in the Terrorist team! These plucky bomb-planting freedom fighters have traitors in their midst who are looking to kill them all! But who are the traitors... and who will come out of this alive?"
         "icon" ""

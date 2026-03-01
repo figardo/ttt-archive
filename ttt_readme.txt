@@ -122,6 +122,10 @@ Minimum number of players before detectives enter play. At lower playercounts it
 will be purely normal innocents vs traitors, at higher ones some innocents will
 be detective.
 
+ttt_detective_min_karma (def. 600):
+If a player's Karma falls below this point, his chances of being selected as
+detective are reduced.
+
 ttt_minimum_players (def. 2):
 Number of players that must be present before the round begins. This is checked
 before the preparation phase starts, and before the actual round begins.
