@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "081009"
+GM.Version = "111009"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -18,6 +18,7 @@ EVENT_SPAWN = 2
 EVENT_GAME = 3
 EVENT_FINISH = 4
 EVENT_SELECTED = 5
+EVENT_BODYFOUND = 6
 
 WIN_NONE = 1
 WIN_TRAITOR = 2
@@ -43,6 +44,11 @@ AMMO_KNIFE = 54
 EQUIP_NONE = 0
 EQUIP_ARMOR = 1
 EQUIP_MAX = 2 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
+
+-- Detective mode toggle, replicated as the server enforces it
+local ttt_detective = CreateConVar("ttt_detective_mode", "0", FCVAR_ARCHIVE + FCVAR_REPLICATED + FCVAR_NOTIFY)
+
+function DetectiveMode() return ttt_detective:GetBool() end
 
 -- Create teams
 TEAM_TERROR = 1
@@ -123,7 +129,7 @@ function WepToEnum(wep)
       return AMMO_SIPISTOL
    elseif cls == "weapon_ttt_c4" then
       return AMMO_C4
-   elseif cls == "weapon_ttt_knife" then
+   elseif cls == "weapon_ttt_knife" or "ttt_knife_proj" then
       return AMMO_KNIFE
    elseif cls == "weapon_ttt_flaregun" then
       return AMMO_FLARE

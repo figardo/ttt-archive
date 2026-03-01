@@ -47,6 +47,7 @@ CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
 CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 
+
 -- debuggery
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
 --local ttt_dbgdumpwin = CreateConVar("ttt_debug_show_win_checks", "0")

@@ -88,6 +88,10 @@ function SCORE:HandleTraitorSelection()
    self:AddEvent({id=EVENT_SELECTED, traitor_ids=traitors})
 end
 
+function SCORE:HandleBodyFound(finder, found)
+   self:AddEvent({id=EVENT_BODYFOUND, ni=finder:Nick(), uid=finder:UniqueID(), b=found:Nick()})
+end
+
 function SCORE:ApplyEventLogScores()
    local scores = {}
    for k, ply in pairs(player.GetAll()) do

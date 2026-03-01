@@ -20,11 +20,11 @@ SWEP.Base = "weapon_tttbase"
 SWEP.Primary.Recoil	= 4
 SWEP.Primary.Damage = 5
 SWEP.Primary.Delay = 1.0
-SWEP.Primary.Cone = 0.02
-SWEP.Primary.ClipSize = 3
+SWEP.Primary.Cone = 0.01
+SWEP.Primary.ClipSize = 6
 SWEP.Primary.Automatic = false
-SWEP.Primary.DefaultClip = 3
-SWEP.Primary.ClipMax = 3
+SWEP.Primary.DefaultClip = 6
+SWEP.Primary.ClipMax = 6
 
 -- if I run out of ammo types, this weapon is one I could move to a custom ammo
 -- handling strategy, because you never need to pick up ammo for it
@@ -35,8 +35,7 @@ SWEP.IsEquipment = true
 SWEP.ViewModel			= "models/weapons/v_357.mdl"
 SWEP.WorldModel			= "models/weapons/w_357.mdl"
 
-SWEP.Primary.Sound			= Sound( "Weapon_USP.SilencedShot" )
-SWEP.IronSightsPos 		= Vector( 4.53, -4, 3.2 )
+SWEP.Primary.Sound		= Sound( "Weapon_USP.SilencedShot" )
 
 SWEP.Tracer = "AR2Tracer"
 

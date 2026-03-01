@@ -157,14 +157,19 @@ function GM:HUDDrawTargetID()
 
    local target_traitor = false
    local text = "?"
-   if trace.Entity:IsPlayer() then
-      text = trace.Entity:Nick()
+   local ent = trace.Entity
+   if ent:IsPlayer() then
+      text = ent:Nick()
 
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
-         target_traitor = table.HasValue(cl_traitor_ids, trace.Entity:EntIndex())
+         target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())
       end
-   elseif trace.Entity:GetClass() == "prop_ragdoll" and trace.Entity:GetNWString("nick") != "" then
-      text = trace.Entity:GetNWString("nick")
+   elseif ent:GetClass() == "prop_ragdoll" then
+      if ent:GetNWBool("found") or not DetectiveMode() then
+         text = ent:GetNWString("nick", "A Terrorist")
+      else
+         text = "Unidentified body"
+      end
    else
       return
    end

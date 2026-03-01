@@ -8,7 +8,7 @@ function util.WeaponFromDamage(dmg)
    local inf = dmg:GetInflictor()
    local wep = nil
    if ValidEntity(inf) then
-      if inf:IsWeapon() then
+      if inf:IsWeapon() or inf.Projectile then
          wep = inf
       elseif inf:IsPlayer() then
          wep = inf:GetActiveWeapon()

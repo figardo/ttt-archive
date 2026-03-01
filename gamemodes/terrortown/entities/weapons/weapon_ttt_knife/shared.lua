@@ -36,12 +36,13 @@ SWEP.Secondary.ClipSize		= -1
 SWEP.Secondary.DefaultClip	= -1
 SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
-SWEP.Secondary.Delay = 5
+SWEP.Secondary.Delay = 2
 
 SWEP.IsEquipment = true
 
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
 
    self.Owner:LagCompensation(true)
 
@@ -139,5 +140,68 @@ function SWEP:PrimaryAttack()
 end
 
 function SWEP:SecondaryAttack()
-   -- throw?
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
+
+
+   self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
+
+   if SERVER then
+      self.Owner:SetAnimation( PLAYER_ATTACK1 )
+
+      local ply = self.Owner
+      if not ValidEntity(ply) then return end
+
+      local ang = ply:GetAngles()
+
+      if ang.p < 90 then
+         ang.p = -10 + ang.p * ((90 + 10) / 90)
+      else
+         ang.p = 360 - ang.p
+         ang.p = -10 + ang.p * -((90 + 10) / 90)
+      end
+
+      local vel = math.min(500, (90 - ang.p) * 6)
+
+      local vfw = ang:Forward()
+      local vrt = ang:Right()
+      
+      local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())
+
+      src = src + (vfw * 7) + (vrt * 3)
+
+      local thr = vfw * vel + ply:GetVelocity()
+
+      local knife_ang = Angle(-28,0,0) + ang
+      knife_ang:RotateAroundAxis(knife_ang:Right(), -90)
+
+      local knife = ents.Create("ttt_knife_proj")
+      if not ValidEntity(knife) then return end
+      knife:SetPos(src)
+      knife:SetAngles(knife_ang)
+
+      knife:Spawn()
+
+      knife:SetOwner(ply)
+
+      local phys = knife:GetPhysicsObject()
+      if ValidEntity(phys) then
+         phys:SetVelocity(thr)
+         phys:AddAngleVelocity(Angle(0, 1500, 0))
+         phys:Wake()
+      end
+
+      self:Remove()
+   end
 end
+
+
+function SWEP:OnRemove()
+   if CLIENT and ValidEntity(self.Owner) and self.Owner == LocalPlayer() and self.Owner:Alive() then
+      RunConsoleCommand("lastinv")
+   end
+end
+
+
+
+

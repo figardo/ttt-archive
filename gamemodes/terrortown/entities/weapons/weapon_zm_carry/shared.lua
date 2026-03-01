@@ -22,7 +22,7 @@ SWEP.Spawnable          = true
 SWEP.AdminSpawnable     = true
 SWEP.ViewModel          = "models/weapons/v_stunbaton.mdl"
 SWEP.WorldModel         = "models/weapons/w_stunbaton.mdl"
-SWEP.Weight         = 50
+SWEP.Weight         = 5
 SWEP.AutoSwitchTo       = false
 SWEP.AutoSwitchFrom     = false
 SWEP.DrawCrosshair      = false
@@ -109,7 +109,7 @@ function SWEP:MoveObject(phys, pdir, maxforce, is_ragdoll)
    local force = maxforce + (1 - maxforce) * (speed / 125)
    
    if is_ragdoll then
-      force = force * 4
+      force = force * 5
    end
    
    pdir = pdir * force
@@ -171,7 +171,7 @@ function SWEP:DoAttack(pickup)
 
                if ValidEntity(phys) then
                   local pdir = (trace.StartPos - ent:GetPos()):GetNormalized()
-                  self:MoveObject(phys, pdir, 5000, is_ragdoll)
+                  self:MoveObject(phys, pdir, 6000, is_ragdoll)
                   return
                end
             end
@@ -182,7 +182,7 @@ function SWEP:DoAttack(pickup)
             if ValidEntity(phys) then
                if ValidEntity(phys) then
                   local pdir = trace.Normal
-                  self:MoveObject(phys, pdir, 6000)
+                  self:MoveObject(phys, pdir, 6000, (trace.Entity:GetClass() == "prop_ragdoll"))
                   return
                end
             end

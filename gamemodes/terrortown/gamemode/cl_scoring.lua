@@ -15,6 +15,7 @@ CLSCORE.Panel = nil
 local skull_icon = Material("HUD/killicons/default")
 local join_icon = Material("gui/silkicons/add")
 local smile_icon = Material("gui/silkicons/emoticon_smile")
+local magnifier_icon = Material("gui/silkicons/magnifier")
 --local bomb_icon = Material("gui/silkicons/bomb")
 local wrong_icon = Material("gui/silkicons/check_off")
 local right_icon = Material("gui/silkicons/check_on")
@@ -63,6 +64,8 @@ function CLSCORE:TextForEvent(e)
       else
          return string.format("%s killed %s", e.att.ni, e.vic.ni)
       end
+   elseif e.id == EVENT_BODYFOUND then
+      return string.format("%s found the corpse of %s", e.ni, e.b)
    elseif e.id == EVENT_SPAWN then
       return string.format("%s joined the fun", e.ni)
    elseif e.id == EVENT_GAME then
@@ -95,7 +98,7 @@ function CLSCORE:IconForEvent(e)
       end
 
       if e.att.tr == e.vic.tr then
-         return wrong_icon, "Traitor teamkill"
+         return wrong_icon, "Teamkill"
       elseif e.att.tr then
          return right_icon, "Traitor killed innocent"
       else
@@ -115,6 +118,8 @@ function CLSCORE:IconForEvent(e)
       else
          return star_icon, "Innocents won"
       end
+   elseif e.id == EVENT_BODYFOUND then
+      return magnifier_icon, "Body discovered"
    end
 
    return nil

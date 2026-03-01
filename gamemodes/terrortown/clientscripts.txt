@@ -240,6 +240,7 @@ entities\ttt_carry_handler\shared.lua
 entities\ttt_firegrenade_proj\shared.lua
 entities\ttt_flame\shared.lua
 entities\ttt_smokegrenade_proj\shared.lua
+entities\ttt_knife_proj\shared.lua
 entities\sent_ball\cl_init.lua
 entities\sent_ball\shared.lua
 entities\base_ai\cl_init.lua

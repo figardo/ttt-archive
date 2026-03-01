@@ -115,7 +115,7 @@ function SWEP:BlowInFace()
    -- drop the grenade so it can immediately explode
 
    local ang = ply:GetAngles()
-   local src = ply:GetPos() + ply:GetViewOffset()
+   local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())
    src = src + (ang:Right() * 10)   
 
    self:CreateGrenade(src, Angle(0,0,0), Vector(0,0,1), Angle(0,0,1), ply)
@@ -138,6 +138,7 @@ function SWEP:Throw()
       local ang = ply:GetAngles()
 
       -- don't even know what this bit is for, but SDK has it
+      -- probably to make it throw upward a bit
       if ang.p < 90 then
          ang.p = -10 + ang.p * ((90 + 10) / 90)
       else
@@ -151,7 +152,7 @@ function SWEP:Throw()
       local vrt = ang:Right()
 --      local vup = ang:Up()
       
-      local src = ply:GetPos() + ply:GetViewOffset()
+      local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())
       src = src + (vfw * 8) + (vrt * 10)
 
       local thr = vfw * vel + ply:GetVelocity()

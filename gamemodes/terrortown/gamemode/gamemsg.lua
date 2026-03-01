@@ -74,6 +74,11 @@ local function HandleChat(ply, text, to_all)
    end
 
    if to_all and GetRoundState() == ROUND_ACTIVE and ply:Team() == TEAM_SPEC then
+      if DetectiveMode() then
+         ply:PrintMessage(HUD_PRINTTALK, "While a round is in progress, spectators cannot speak to living players. Use team chat to speak with fellow spectators.")
+         return ""
+      end
+
       if not GetConVar("ttt_limit_spectator_chat"):GetBool() then
          return
       end
@@ -106,7 +111,8 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
       return false
    end
 
-   local limit = GetConVar("ttt_limit_spectator_voice"):GetBool()
+   -- limited if specific convar is on, or we're in detective mode
+   local limit = GetConVar("ttt_limit_spectator_voice"):GetBool() or DetectiveMode()
    if speaker:Team() == TEAM_SPEC and listener:Team() != TEAM_SPEC and limit and GetRoundState() == ROUND_ACTIVE then
       return false
    elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and not GetConVar("ttt_spectators_hear_living"):GetBool() then

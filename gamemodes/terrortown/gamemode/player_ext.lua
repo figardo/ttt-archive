@@ -55,6 +55,9 @@ function plymeta:ResetRoundFlags()
 
    -- c4
    self.bomb_code = nil
+
+   -- corpse
+   self:SetNWBool("body_found", false)
 end
 
 -- Given an equipment id, returns if player owns this. Given nil, returns if

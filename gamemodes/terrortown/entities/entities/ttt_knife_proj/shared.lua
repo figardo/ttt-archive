@@ -1,0 +1,133 @@
+-- thrown knife
+
+if SERVER then
+   AddCSLuaFile("shared.lua")
+end
+
+
+ENT.Type = "anim"
+ENT.Model = Model("models/weapons/w_knife_t.mdl")
+
+-- When true, score code considers us a weapon
+ENT.Projectile = true
+
+ENT.Stuck = false
+
+function ENT:Initialize()
+   self.Entity:SetModel(self.Model)
+   
+   self.Entity:PhysicsInit(SOLID_VPHYSICS)
+
+--   self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
+--   self.Entity:SetSolid(SOLID_VPHYSICS)
+--   self.Entity:SetCollisionGroup(COLLISION_GROUP_INTERACTIVE)
+
+   if SERVER then
+--      self.Entity:SetMoveCollide(MOVECOLLIDE_FLY_CUSTOM)
+
+      self:SetGravity(0.4)
+      self:SetFriction(1.0)
+      self:SetElasticity(0.45)
+
+      self.Entity:NextThink(CurTime())
+   end
+
+   self.Stuck = false
+end
+
+function ENT:HitPlayer(other, tr)
+
+   if tr.Hit and tr.Entity == other then
+      local dmg = DamageInfo()
+      dmg:SetDamage(200)
+      dmg:SetAttacker(self:GetOwner())
+      dmg:SetInflictor(self.Entity)
+      dmg:SetDamageForce(self:EyeAngles():Forward())
+      dmg:SetDamagePosition(self:GetPos())
+      dmg:SetDamageType(DMG_SLASH)
+
+      -- this bone is why we need the trace
+      local bone = tr.PhysicsBone
+      local pos = tr.HitPos
+      local norm = tr.Normal
+      local ang = Angle(-28,0,0) + norm:Angle()
+      ang:RotateAroundAxis(ang:Right(), -90)
+      pos = pos - (ang:Forward() * 8)
+
+      local knife = self.Entity
+
+      other.effect_fn = function(rag)
+
+                           -- we might find a better location
+--                           local rtr = util.TraceLine({start=pos, endpos=pos + norm * 20, filter=knife, mask=MASK_SHOT_HULL})
+--
+--                           if ValidEntity(rtr.Entity) and rtr.Entity == rag then
+--                              print("effect override")
+--                              bone = rtr.PhysicsBone
+--                              pos = rtr.HitPos
+--                              pos = pos - (ang:Forward() * 10)
+--                           end
+
+                           knife:SetPos(pos)
+                           knife:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
+                           knife:SetAngles(ang)
+
+                           knife:SetMoveCollide(MOVECOLLIDE_DEFAULT)
+                           knife:SetMoveType(MOVETYPE_VPHYSICS)
+
+                           knife:SetSolid(SOLID_NONE)
+
+                           constraint.Weld(rag, knife, bone, 0, 0, true)
+                        end
+
+
+      other:DispatchTraceAttack(dmg, self:GetPos() + ang:Forward() * 3, other:GetPos())
+
+      self.Stuck = true
+      return
+   end
+end
+
+if SERVER then
+  function ENT:Think()
+     if self.Stuck then return end
+
+     local vel = self:GetVelocity()
+     if vel == vector_origin then return end
+
+     local tr = util.TraceLine({start=self:GetPos(), endpos=self:GetPos() + vel:GetNormal() * 25, filter={self.Entity, self:GetOwner()}, mask=MASK_SHOT_HULL})
+
+     if tr.Hit and tr.HitNonWorld and ValidEntity(tr.Entity) then
+        local other = tr.Entity
+        if other:IsPlayer() then
+           self:HitPlayer(other, tr)
+        end
+     end
+
+     self.Entity:NextThink(CurTime())
+     return true
+  end
+end
+
+-- When this entity touches anything that is not a player, it should turn into a
+-- weapon ent again. If it touches a player it sticks in it.
+if SERVER then
+   function ENT:PhysicsCollide(data, phys)
+      if self.Stuck then return false end
+
+      local other = data.HitEntity
+      if not ValidEntity(other) and not other:IsWorld() then return end
+
+      if other:IsPlayer() then
+         return true
+      end
+
+      local wep = ents.Create("weapon_ttt_knife")
+      wep:SetPos(self:GetPos())
+      wep:SetAngles(self:GetAngles())
+
+      self:Remove()
+
+      wep:Spawn()
+   end
+end

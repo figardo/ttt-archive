@@ -48,7 +48,8 @@ local sound_open = Sound("DoorHandles.Unlocked3")
 if SERVER then
    CreateConVar("ttt_crowbar_unlocks", "1", FCVAR_ARCHIVE)
 
-   CreateConVar("ttt_crowbar_player_pushforce", "375", FCVAR_ARCHIVE)
+   -- no longer storing this because else servers just stay with the old value
+   CreateConVar("ttt_crowbar_pushforce", "395", FCVAR_NOTIFY)
 end
 
 OPEN_NO = 0
@@ -81,7 +82,6 @@ function SWEP:OpenEnt(hitEnt)
    -- Get ready for some prototype-quality code, all ye who read this
    if SERVER and GetConVar("ttt_crowbar_unlocks"):GetBool() then
       local openable = OpenableEnt(hitEnt)
-      --Msg("O: " .. hitEnt:GetClass() .. ", " .. hitEnt:GetName() .. ", " .. openable .. "\n")
 
       if openable == OPEN_DOOR or openable == OPEN_ROT then
          self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, door!")
@@ -208,7 +208,12 @@ function SWEP:SecondaryAttack()
       local ply = tr.Entity
 
       if SERVER then
-         ply:SetVelocity(ply:GetVelocity() + (tr.Normal * GetConVar("ttt_crowbar_player_pushforce"):GetFloat()))
+         local pushvel = tr.Normal * GetConVar("ttt_crowbar_pushforce"):GetFloat()
+
+         -- limit the upward force to prevent launching
+         pushvel.z = math.Clamp(pushvel.z, 50, 100)
+
+         ply:SetVelocity(ply:GetVelocity() + pushvel)
          self.Owner:SetAnimation( PLAYER_ATTACK1 )
 
          ply.was_pushed = {att=self.Owner, t=CurTime()}

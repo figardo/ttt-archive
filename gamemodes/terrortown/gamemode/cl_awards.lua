@@ -600,10 +600,52 @@ local function Burner(events, scores, players, traitors)
    return award
 end
 
+local function Coroner(events, scores, players, traitors)
+   local finders = {}
+   for k, e in pairs(events) do
+      if e.id == EVENT_BODYFOUND then
+         finders[e.uid] = (finders[e.uid] or 0) + 1
+      end
+   end
+
+   if table.Count(finders) == 0 then return end
+
+   local m_num = 0
+   local m_id = nil
+   for id, bodies in pairs(finders) do
+      if bodies > m_num then
+         m_id = id
+         m_num = bodies
+      end
+   end
+
+   if not m_id then return nil end
+
+   local nick = players[m_id]
+   if not nick then return nil end
+
+   local award = {nick=nick, priority=m_num}
+   if m_num > 2 and m_num < 6 then
+      award.title = "Coroner"
+      award.text = "found ".. m_num .." bodies lying around."
+   elseif m_num >= 6 and m_num < 10 then
+      award.title = "Gotta Catch Em All"
+      award.text = "found ".. m_num .. " corpses for his collection."
+   elseif m_num >= 10 then
+      award.title = "Death Scent"
+      award.text = "keeps stumbling on random corpses, " .. m_num .. " times this round." 
+      award.priority = m_num + math.random(0, 4)
+   else
+      return nil
+   end
+
+   return award
+end
+
 
 local function TestAward(events, scores, players)
    return {title="A bag full of testing", nick="A guy with a pretty long name", text="a sentence that is also pretty long in order to describe things well.", priority=1}
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner }

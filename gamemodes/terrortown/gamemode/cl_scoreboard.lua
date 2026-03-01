@@ -20,7 +20,7 @@ function HUDDrawScoreBoard()
 
    local alpha = 255
 
-   local ScoreboardInfo = GAMEMODE:GetTeamScoreInfo()
+   local ScoreboardInfo = TeamScoreInfo()
 
    local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - GetGlobalInt("rounds_played", 0))
    local time_left = math.floor(math.max(0, ((GetConVar("ttt_time_limit_minutes"):GetInt() or 60) * 60) - CurTime()))
@@ -68,6 +68,7 @@ function HUDDrawScoreBoard()
       surface.SetFont( "ScoreboardHead" )
    end
    
+   -- Server name
    local txWidth, txHeight = surface.GetTextSize( hostname )
    local y = yOffset + 15
    surface.SetTextPos(xOffset + (boardWidth / 2) - (txWidth/2), y)
@@ -75,6 +76,7 @@ function HUDDrawScoreBoard()
    
    y = y + txHeight + 2
    
+   -- Gamemode name
    surface.SetTextColor( 255, 255, 255, 255 )
    surface.SetFont( "ScoreboardSub" )
    local txWidth, txHeight = surface.GetTextSize( gamemodeName )
@@ -84,6 +86,7 @@ function HUDDrawScoreBoard()
    y = y + txHeight + 4
    GAMEMODE.ScoreDesign.HeaderY = y - yOffset
    
+   -- Background?
    surface.SetDrawColor( 0, 0, 0, 230 )
    surface.DrawRect( xOffset, y-1, boardWidth, 1)
    
@@ -102,6 +105,7 @@ function HUDDrawScoreBoard()
 
    y = y + 2
    
+   -- Columns
    surface.SetTextPos( xOffset + 16, y)	surface.DrawText("#Name")
    surface.SetTextPos( xOffset + boardWidth - (colWidth*3) + 8,	y)	surface.DrawText("#Score")
    surface.SetTextPos( xOffset + boardWidth - (colWidth*2) + 8,	y)	surface.DrawText("#Deaths")
@@ -117,6 +121,7 @@ function HUDDrawScoreBoard()
       surface.SetFont( "ScoreboardText" )
       surface.SetTextColor( 0, 0, 0, 255 )
       
+      -- Team name
       txWidth, txHeight = surface.GetTextSize( teamText )
       surface.SetDrawColor( info.Color.r, info.Color.g, info.Color.b, 100 )
       surface.DrawRect( xOffset+1, yPosition, boardWidth-2, txHeight + 4)
@@ -132,23 +137,27 @@ function HUDDrawScoreBoard()
       
       for index,plinfo in pairs(info.Players) do
          
+         -- Player name
          surface.SetFont( "ScoreboardText" )
          surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, 100 )
          surface.SetTextPos( xOffset + 16, yPosition )
          txWidth, txHeight = surface.GetTextSize( plinfo.Name )
          
+         -- Mark self
          if (plinfo.PlayerObj == LocalPlayer()) then
             surface.SetDrawColor( info.Color.r, info.Color.g, info.Color.b, am_traitor and 10 or 30 )
             surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
             surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, 255 )
          end
 
+         -- Mark traitors
          if table.HasValue(cl_traitor_ids, plinfo.PlayerObj:EntIndex()) then
             surface.SetDrawColor( 255, 0, 0, 30 )
             surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
          end
          
          
+         -- Fill out columns
          local px, py = xOffset + 16, yPosition
          surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, alpha )
 
@@ -172,6 +181,7 @@ function HUDDrawScoreBoard()
    
    yPosition = yPosition + 16
 
+   -- Map state
    local px, py = xOffset + 32, yPosition
 
    surface.SetTextColor( 255, 255, 255, 255 )
@@ -201,3 +211,102 @@ function HUDDrawScoreBoard()
    return true
 end
 hook.Add("HUDDrawScoreBoard", "TTTScoreBoard", HUDDrawScoreBoard)
+
+FAKETEAM_DEAD_NOTFOUND = 300
+FAKETEAM_DEAD_FOUND = 301
+
+function CustomTeamName(t)
+   if t == FAKETEAM_DEAD_FOUND then
+      return "Confirmed Dead"
+   elseif t == FAKETEAM_DEAD_NOTFOUND then
+      return "Missing In Action"
+   else
+      return team.GetName(t)
+   end
+end
+
+local color_found = Color(130, 170, 10, 255)
+local color_notfound = Color(130, 190, 130, 255)
+
+function CustomTeamColor(t)
+   if t == FAKETEAM_DEAD_FOUND then
+      return color_found
+   elseif t == FAKETEAM_DEAD_NOTFOUND then
+      return color_notfound
+   else
+      return team.GetColor(t)
+   end
+end
+
+
+function TeamScoreInfo()
+   local TeamInfo = {}
+   local client = LocalPlayer()
+   if not ValidEntity(client) then return end
+
+   local ractive = GAMEMODE.round_state == ROUND_ACTIVE
+
+   for id,pl in pairs( player.GetAll() ) do
+      
+      local _team = pl:Team()
+      local _frags = pl:Frags()
+      local _deaths = pl:Deaths()
+      local _ping = pl:Ping()
+
+      -- Work out what team we should show this player as
+      if DetectiveMode() then
+         if _team == TEAM_SPEC and not pl:Alive() then
+            if pl:GetNWBool("body_found", false) then
+               _team = FAKETEAM_DEAD_FOUND
+            else
+               -- To terrorists, missing players show as alive
+               if client:IsTerror() and ractive then
+                  _team = TEAM_TERROR
+               else
+                  -- spectators see the true situation
+                  _team = FAKETEAM_DEAD_NOTFOUND
+               end
+            end
+         end
+      end
+
+      if (not TeamInfo[_team]) then
+         TeamInfo[_team] = {}
+         TeamInfo[_team].TeamName = CustomTeamName(_team)
+         TeamInfo[_team].Color = CustomTeamColor(_team)
+         TeamInfo[_team].Players = {}
+      end		
+      
+      local PlayerInfo = {}
+      PlayerInfo.Frags = _frags
+      PlayerInfo.Deaths = _deaths
+      PlayerInfo.Score = _frags - _deaths
+      PlayerInfo.Ping = _ping
+      PlayerInfo.Name = pl:Nick()
+      PlayerInfo.PlayerObj = pl
+
+      local insertPos = #TeamInfo[_team].Players + 1
+      for idx,info in pairs(TeamInfo[_team].Players) do
+         if (PlayerInfo.Frags > info.Frags) then
+            insertPos = idx
+            break
+         elseif (PlayerInfo.Frags == info.Frags) then
+            if (PlayerInfo.Deaths < info.Deaths) then
+               insertPos = idx
+               break
+            elseif (PlayerInfo.Deaths == info.Deaths) then
+               if (PlayerInfo.Name < info.Name) then
+                  insertPos = idx
+                  break
+               end
+            end
+         end
+      end
+      
+      table.insert(TeamInfo[_team].Players, insertPos, PlayerInfo)
+   end
+   
+   return TeamInfo
+end
+hook.Add("GetTeamScoreInfo", "TTTScoreInfo", TeamScoreInfo)
+

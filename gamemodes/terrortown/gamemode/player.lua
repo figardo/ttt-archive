@@ -209,6 +209,11 @@ hook.Add("PlayerDisconnected", "TTTPlayerDisconnect", PlayerDisconnect)
 
 ---- Death affairs
 
+-- If detective mode, announce when someone's body is found
+local bodyfound = CreateConVar("ttt_announce_body_found", "1")
+-- If detective mode, announce if body was traitor's too
+local bodytraitor = CreateConVar("ttt_announce_body_traitorstate", "0")
+
 -- Send a usermessage to client containing search results
 function ShowRagdollSearch(ply, rag)
    if not ValidEntity(ply) or not ValidEntity(rag) then return end
@@ -223,6 +228,33 @@ function ShowRagdollSearch(ply, rag)
    local words = rag.last_words or ""
 
    if nick == nil or eq == nil or traitor == nil then return end
+
+   -- Announce body
+   if DetectiveMode() and ply:IsTerror() and bodyfound:GetBool() and not rag:GetNWBool("found", false) then
+      local text = "THE BODY OF " .. nick .. " HAS BEEN FOUND."
+      if bodytraitor:GetBool() then
+         if traitor then
+            text = text .. " HE WAS A TRAITOR!"
+         else
+            text = text .. " HE WAS INNOCENT."
+         end
+      end
+
+      GameMsg(text)
+   end
+
+   -- Register find
+   if DetectiveMode() and ply:IsTerror() then
+      -- will return either false or a valid ply
+      local deadply = player.GetByUniqueID(rag.uqid)
+      if deadply then
+         deadply:SetNWBool("body_found", true)
+
+         SCORE:HandleBodyFound(ply, deadply)
+      end
+
+      rag:SetNWBool("found", true)
+   end
 
    -- umsgs only have 128 bytes of room, standard stuff takes at least 10 bytes,
    -- so if last words is really long we have to truncate
@@ -288,6 +320,8 @@ local function MakeRagdoll(ply, dmginfo)
       -- flag this ragdoll as being a player's
       rag.player_ragdoll = true
       rag:SetNWString("nick", ply:Nick())
+      rag.uqid = ply:UniqueID()
+      rag:SetNWBool("found", false)
 
       -- if someone searches this body they can find info on the ply
       rag.equipment = ply:GetEquipmentItem()
@@ -400,7 +434,7 @@ function GM:PlayerDeath( victim, infl, attacker)
    victim:Extinguish()
 
    -- Generic message
-   if GetConVar("ttt_announce_deaths"):GetBool() then
+   if GetConVar("ttt_announce_deaths"):GetBool() and not DetectiveMode() then
       if victim:GetTraitor() then
          GameMsg("A TRAITOR HAS DIED!")
       else
