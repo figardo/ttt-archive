@@ -232,7 +232,12 @@ local function LastWords(ply, cmd, args)
             -- add optional context relating to death type
             local context = LastWordContext[ply.death_type] or ""
 
-            local text = "(LAST WORDS) " .. ply:Nick() .. "\t" .. words .. (final and "" or "--") .. context
+            -- turns out I need to know if this guy was detective so his name
+            -- can be blue
+            local role = ply:IsDetective() and "(D)" or "(I)"
+
+            -- somewhat readable even without clientside parsing
+            local text = "(LAST WORDS)" .. role .. ply:Nick() .. "\t" .. words .. (final and "" or "--") .. context
             PrintMessage(HUD_PRINTTALK, text)
          end
 

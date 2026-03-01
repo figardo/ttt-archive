@@ -191,8 +191,6 @@ function GM:PlayerSelectSpawn(ply)
       
       self.SpawnPoints = GetSpawnEnts(true, false)
 
-      --MsgN("Re-acquired playerspawn entity list")
-
       -- One might think that we have to regenerate our spawnpoint
       -- cache. Otherwise, any rigged spawn entities would not get reused, and
       -- MORE new entities would be made instead. In reality, the map cleanup at
@@ -226,7 +224,7 @@ function GM:PlayerSelectSpawn(ply)
 
       -- See if we can jury rig a spawn near this one
       local rigged = PointsAroundSpawn(spwn)
-      for k, rig in pairs(rigged) do
+      for _, rig in pairs(rigged) do
          if self:IsSpawnpointSuitable(ply, rig, false, true) then
             local rig_spwn = ents.Create("info_player_terrorist")
             if ValidEntity(rig_spwn) then
@@ -282,8 +280,6 @@ local function LateLoadout(id)
       num = table.Count(ply:GetWeapons())
       if num > 0 then
          timer.Destroy("lateloadout" .. id)
---      else
---         Msg("Failed again, will retry\n")
       end
    end      
 end
@@ -491,8 +487,11 @@ function IdentifyBody(ply, rag)
    -- Announce body
    if bodyfound:GetBool() and not rag:GetNWBool("found", false) then
       local text = finder .. " FOUND THE BODY OF " .. nick .. "."
-      if traitor then
+      local role = rag.was_role
+      if role == ROLE_TRAITOR then
          text = text .. " HE WAS A TRAITOR!"
+      elseif role == ROLE_DETECTIVE then
+         text = text .. " HE WAS A DETECTIVE."
       else
          text = text .. " HE WAS INNOCENT."
       end
@@ -545,7 +544,7 @@ function ShowRagdollSearch(ply, rag, covert)
 
    local nick = rag:GetNWString("nick")
    local traitor = (rag.was_role == ROLE_TRAITOR)
-   local detective = (rag.was_role == ROLE_DETECTIVE)
+   local role = rag.was_role
    -- these might be nil
    local eq = rag.equipment or EQUIP_NONE
    local code = rag.bomb_code or ""
@@ -558,18 +557,20 @@ function ShowRagdollSearch(ply, rag, covert)
    local owner = player.GetByUniqueID(rag.uqid)
    owner = IsValid(owner) and owner:EntIndex() or -1
 
-   if nick == nil or eq == nil or traitor == nil then return end
+   -- basic sanity check
+   if nick == nil or eq == nil or role == nil then return end
 
    if DetectiveMode() and not covert then
       IdentifyBody(ply, rag)
    end
 
-   if ply:IsActiveSpecial() and rag.credits and rag.credits > 0 then
-      local text = "YOU FOUND " .. rag.credits .. ((rag.credits == 1) and " CREDIT" or " CREDITS") .. " ON THE BODY!"
+   local credits = rag:GetNWInt("credits", 0)
+   if ply:IsActiveSpecial() and credits > 0 then
+      local text = "YOU FOUND " .. credits .. ((credits == 1) and " CREDIT" or " CREDITS") .. " ON THE BODY!"
       TraitorMsg(ply, text)
-      ply:AddCredits(rag.credits)
+      ply:AddCredits(credits)
 
-      rag.credits = 0
+      rag:SetNWInt("credits", 0)
    end
 
    -- identifier so we know whether a ttt_confirm_death was legit
@@ -579,6 +580,7 @@ function ShowRagdollSearch(ply, rag, covert)
       dtime = math.Round(CurTime() - dtime)
    end
 
+   -- build list of people this traitor killed
    local kill_entids = {}
    if traitor then
       for k, vicid in pairs(rag.kills) do
@@ -607,7 +609,7 @@ function ShowRagdollSearch(ply, rag, covert)
    umsg.Short(owner)  -- 2 bytes
    umsg.String(nick)
    umsg.Char(eq)      -- 1 byte
-   umsg.Bool(traitor) -- 1 byte
+   umsg.Char(role)    -- 1 byte
    umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
    umsg.Long(dmg)     -- 4 bytes, enum goes high
    umsg.Char(wep)     -- 1 byte
@@ -719,7 +721,7 @@ local function MakeRagdoll(ply, dmginfo)
       rag.time = CurTime()
       rag.kills = table.Copy(ply.kills)
 
-      rag.credits = ply:GetCredits()
+      rag:SetNWInt("credits", ply:GetCredits())
 
       -- position the bones
       local num = rag:GetPhysicsObjectCount()-1
@@ -786,7 +788,7 @@ local function CheckCreditAward(victim, attacker)
 
    -- DETECTIVE AWARD
    if IsValid(attacker) and attacker:IsActiveDetective() and victim:IsTraitor() then
-      local amt = GetConVarNumber("ttt_det_credits_traitorfind") or 1
+      local amt = GetConVarNumber("ttt_det_credits_traitordead") or 1
       for _, ply in pairs(player.GetAll()) do
          if ply:IsActiveDetective() then
             ply:AddCredits(amt)
@@ -1200,44 +1202,44 @@ function GM:PlayerLeaveVehicle(ply, vehicle)
    end
 end
 
-function GM:SendFootStep(ply, pos, foot)
-   if self.FootStepRecv then
-      local fsnum = ply.fsnum
-      if ply.fsnum and fsnum > 0 then
-         ply.fsnum = fsnum - 1
-         return
-      end
-
-      ply.fsnum = 5
-
-      umsg.Start("tttfs", self.FootStepRecv)
-      umsg.Char(foot)
-      umsg.Vector(pos)
-      umsg.Angle(ply:GetAngles())
-      umsg.End()
-   end
-end
-
-function GM:CheckFootStep()
-   local recv = {}
-   for k,v in pairs(player.GetAll()) do
-      if v:Alive() and v:HasEquipmentItem(EQUIP_FOOTSTEPS) then
-         table.insert(recv, v)
-      end
-   end
-
-   if #recv > 0 then
-      if not GAMEMODE.FootStepRecv then
-         GAMEMODE.FootStepRecv = RecipientFilter()
-      else
-         GAMEMODE.FootStepRecv:RemoveAllPlayers()
-      end
-
-      for k,v in pairs(recv) do
-         GAMEMODE.FootStepRecv:AddPlayer(v)
-      end
-   else
-      GAMEMODE.FootStepRecv = nil
-   end
-end
+--function GM:SendFootStep(ply, pos, foot)
+--   if self.FootStepRecv then
+--      local fsnum = ply.fsnum
+--      if ply.fsnum and fsnum > 0 then
+--         ply.fsnum = fsnum - 1
+--         return
+--      end
+--
+--      ply.fsnum = 5
+--
+--      umsg.Start("tttfs", self.FootStepRecv)
+--      umsg.Char(foot)
+--      umsg.Vector(pos)
+--      umsg.Angle(ply:GetAngles())
+--      umsg.End()
+--   end
+--end
+--
+--function GM:CheckFootStep()
+--   local recv = {}
+--   for k,v in pairs(player.GetAll()) do
+--      if v:Alive() and v:HasEquipmentItem(EQUIP_FOOTSTEPS) then
+--         table.insert(recv, v)
+--      end
+--   end
+--
+--   if #recv > 0 then
+--      if not GAMEMODE.FootStepRecv then
+--         GAMEMODE.FootStepRecv = RecipientFilter()
+--      else
+--         GAMEMODE.FootStepRecv:RemoveAllPlayers()
+--      end
+--
+--      for k,v in pairs(recv) do
+--         GAMEMODE.FootStepRecv:AddPlayer(v)
+--      end
+--   else
+--      GAMEMODE.FootStepRecv = nil
+--   end
+--end
 

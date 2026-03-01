@@ -28,13 +28,17 @@ function GM:ChatText(idx, name, text, type)
       elseif string.sub(text, 1, 12) == "(LAST WORDS)" then
          local tab = {}
          
-         -- (LAST WORDS) nickname<TAB>text 
-         local nick, text_only = string.match(text, "%(LAST WORDS%) (.-)\t(.*)")
+         -- (LAST WORDS)(role)nickname<TAB>text 
+         local role, nick, text_only = string.match(text, "%(LAST WORDS%)%(([DI])%)(.-)\t(.*)")
          
-         table.insert( tab, Color( 150, 150, 150 ) )
-         table.insert( tab, "(LAST WORDS) " )
+         table.insert( tab, Color( 150, 150, 150 ))
+         table.insert( tab, "(LAST WORDS) ")
          
-         table.insert( tab, Color( 0, 200, 0) )
+         if role == "D" then
+            table.insert( tab, Color(50, 50, 255))
+         else
+            table.insert( tab, Color(0, 200, 0))
+         end
          table.insert( tab, nick)
 
          table.insert( tab, Color( 255, 255, 255 ) )

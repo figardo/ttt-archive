@@ -241,8 +241,13 @@ player.
 ttt_det_credits_starting (def. 1):
 Number of credits detective players start with.
 
-ttt_det_credits_traitorkill (def. 1):
+ttt_det_credits_traitorkill (def. 0):
 Number of credits detectives receive when they kill a traitor.
+
+ttt_det_credits_traitordead (def. 1):
+Number of credits detectives receive when a traitor dies, no matter what killed
+him.
+
 
 **** Misc. convars:
 
@@ -290,10 +295,13 @@ ttt_force_terror:
 Forces you to spawn as a Terrorist. Cheat.
 
 ttt_force_traitor:
-Forces your status to traitor. Cheat.
+Forces your role to traitor. Cheat.
+
+ttt_force_detective:
+Forces your role to detective. Cheat.
 
 ttt_cheat_credits:
-Gives you equipment credits. Cheat.
+Gives you many equipment credits. Cheat.
 
 *** Credits:
 Bad King Urgrain made this in 2009/2010

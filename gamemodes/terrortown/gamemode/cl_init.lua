@@ -196,18 +196,18 @@ function GM:Tick()
    RADIO:StoreTarget()
 end
 
-local function RecvFootStep(um)
-   local foot = um:ReadChar()
-   local pos = um:ReadVector()
-   local ang = um:ReadAngle()
-
-   local eff = EffectData()
-   eff:SetOrigin(pos)
-   eff:SetAngle(ang)
-   eff:SetMagnitude(foot)
-   util.Effect("footstep", eff)
-end
-usermessage.Hook("tttfs", RecvFootStep)
+--local function RecvFootStep(um)
+--   local foot = um:ReadChar()
+--   local pos = um:ReadVector()
+--   local ang = um:ReadAngle()
+--
+--   local eff = EffectData()
+--   eff:SetOrigin(pos)
+--   eff:SetAngle(ang)
+--   eff:SetMagnitude(foot)
+--   util.Effect("footstep", eff)
+--end
+--usermessage.Hook("tttfs", RecvFootStep)
 
 
 -- Simple client-based idle checking

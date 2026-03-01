@@ -83,8 +83,8 @@ local TypeToMat = {
    eq_armor="armor",
    eq_radar="radar",
    eq_disg="disguise",
-   eq_foot="foot",
-   traitor={[true]="traitor", [false]="inno"},
+   --eq_foot="foot",
+   role={[ROLE_TRAITOR]="traitor", [ROLE_DETECTIVE]="det", [ROLE_INNOCENT]="inno"},
    code="code",
    dmg=DmgToMat,
    wep=WeaponToIcon,
@@ -121,9 +121,11 @@ function PreprocSearch(raw)
          search[t].text = "This is the body of " .. d .. "."
          search[t].p = 1
          search[t].nick = d
-      elseif t == "traitor" then
-         if d then
+      elseif t == "role" then
+         if d == ROLE_TRAITOR then
             search[t].text = "This person was a traitor!"
+         elseif d == ROLE_DETECTIVE then
+            search[t].text = "This person was a detective."
          else
             search[t].text = "This person was an innocent terrorist."
          end
@@ -149,12 +151,12 @@ function PreprocSearch(raw)
 
             search[t].p = 19
          end
-      elseif t == "eq_foot" then
-         if d then
-            search[t].text = "He was carrying a footstep detector."
-
-            search[t].p = 20
-         end
+--      elseif t == "eq_foot" then
+--         if d then
+--            search[t].text = "He was carrying a footstep detector."
+--
+--            search[t].p = 20
+--         end
       elseif t == "code" then
          if d != "" then
             search[t].text="In a pocket you found a note with the bomb code '".. d .. "' on it."
@@ -394,6 +396,24 @@ function ShowSearchScreen(search_raw)
    dframe:MakePopup()
 end
 
+local function StoreSearchResult(search)
+   if search.owner then
+      -- if existing result was not ours, it was detective's, and should not
+      -- be overwritten
+      local ply = search.owner
+      if (not ply.search_result) or ply.search_result.show then
+         
+         ply.search_result = search
+
+         -- this is useful for targetid
+         local rag = Entity(search.eidx)
+         if IsValid(rag) then
+            rag.search_result = search
+         end
+      end
+   end
+end
+
 local search = {}
 local function ReceiveRagdollSearch(um)
    search = {}
@@ -415,10 +435,10 @@ local function ReceiveRagdollSearch(um)
    search.eq_armor = eq & EQUIP_ARMOR == EQUIP_ARMOR
    search.eq_radar = eq & EQUIP_RADAR == EQUIP_RADAR
    search.eq_disg = eq & EQUIP_DISGUISE == EQUIP_DISGUISE
-   search.eq_foot = eq & EQUIP_FOOTSTEPS == EQUIP_FOOTSTEPS
+--   search.eq_foot = eq & EQUIP_FOOTSTEPS == EQUIP_FOOTSTEPS
 
    -- Traitor things
-   search.traitor = um:ReadBool()
+   search.role = um:ReadChar()
    search.code = um:ReadString()
 
    -- Kill info
@@ -454,15 +474,7 @@ local function ReceiveRagdollSearch(um)
          ShowSearchScreen(search)
       end
 
-      if search.owner then
-         -- if existing result was not ours, it was detective's, and should not
-         -- be overwritten
-         local ply = search.owner
-         if (not ply.search_result) or ply.search_result.show then
-            
-            ply.search_result = search
-         end
-      end
+      StoreSearchResult(search)
 
       search = nil
    end
@@ -482,12 +494,7 @@ local function ReceiveRagdollWords(um)
          ShowSearchScreen(search)
       end
 
-      if search.owner then
-         local ply = search.owner
-         if (not ply.search_result) or ply.search_result.show then 
-            ply.search_result = search
-         end
-      end
+      StoreSearchResult(search)
 
       search = nil
    end

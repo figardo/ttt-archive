@@ -1,0 +1,234 @@
+
+if SERVER then
+   AddCSLuaFile( "shared.lua" )
+   SWEP.HoldType = "normal"
+end
+
+if CLIENT then
+   SWEP.PrintName			= "Binoculars"
+   SWEP.Slot				= 6
+   SWEP.SlotPos			= 0
+
+   SWEP.ViewModelFOV = 10
+end
+
+SWEP.Base = "weapon_tttbase"
+
+SWEP.Spawnable          = true
+SWEP.AdminSpawnable     = false
+SWEP.ViewModel          = "models/weapons/v_crowbar.mdl"
+SWEP.WorldModel         = "models/props/cs_office/paper_towels.mdl"
+SWEP.AutoSwitchTo       = false
+SWEP.AutoSwitchFrom     = false
+SWEP.DrawCrosshair      = false
+SWEP.ViewModelFlip      = false
+SWEP.Primary.ClipSize       = -1
+SWEP.Primary.DefaultClip    = -1
+SWEP.Primary.Automatic      = false
+SWEP.Primary.Ammo       = "none"
+SWEP.Primary.Delay = 1.0
+
+SWEP.Secondary.ClipSize     = -1
+SWEP.Secondary.DefaultClip  = -1
+SWEP.Secondary.Automatic    = true
+SWEP.Secondary.Ammo     = "none"
+SWEP.Secondary.Delay = 0.2
+
+
+SWEP.IsEquipment = true
+SWEP.AllowDrop = true
+
+SWEP.ZoomLevels = {
+   0,
+   30,
+   20,
+   10
+};
+
+SWEP.ProcessingDelay = 5
+
+function SWEP:SetupDataTables()
+   self:DTVar("Bool", 0, "processing")
+   self:DTVar("Float", 0, "start_time")
+   self:DTVar("Int", 1, "zoom")
+end
+
+
+function SWEP:PrimaryAttack()
+   self.Weapon:SetNextPrimaryFire( CurTime() + 0.1 )
+
+   if self:IsTargetingCorpse() and not self.dt.processing then
+      self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+
+      -- TODO: sound
+
+      if SERVER then
+         self.dt.processing = true
+         self.dt.start_time = CurTime()
+      end
+   end
+end
+
+local click = Sound("weapons/sniper/sniper_zoomin.wav")
+function SWEP:SecondaryAttack()
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
+
+   if CLIENT and IsFirstTimePredicted() then
+      LocalPlayer():EmitSound(click)
+   end
+
+   self:CycleZoom()
+
+   self.dt.processing = false
+   self.dt.start_time = 0
+end
+
+function SWEP:SetZoom(level)
+   if SERVER then
+      self.dt.zoom = level
+      self.Owner:SetFOV(self.ZoomLevels[level], 0.3)
+   end
+end
+
+function SWEP:CycleZoom()
+   self.dt.zoom = self.dt.zoom + 1
+   if not self.ZoomLevels[self.dt.zoom] then
+      self.dt.zoom = 1
+   end
+
+   self:SetZoom(self.dt.zoom)
+end
+
+function SWEP:PreDrop()
+    self:SetZoom(1)
+    self.dt.processing = false
+    return self.BaseClass.PreDrop(self)
+end
+
+function SWEP:Holster()
+    self:SetZoom(1)
+    self.dt.processing = false
+    return true
+end
+
+local hidden = false
+function SWEP:Deploy()
+   hidden = false
+   return true
+end
+
+
+function SWEP:Reload()
+   return false
+end
+
+function SWEP:IsTargetingCorpse()
+   local tr = self.Owner:GetEyeTraceNoCursor()
+   local ent = tr.Entity
+
+   return (IsValid(ent) and ent:GetClass() == "prop_ragdoll" and
+           ent:GetNWBool("nick", false) != false)
+end
+
+local confirm = Sound("npc/turret_floor/click1.wav")
+function SWEP:IdentifyCorpse()
+   if SERVER then
+      local tr = self.Owner:GetEyeTraceNoCursor()
+      ShowRagdollSearch(self.Owner, tr.Entity, false)
+   elseif IsFirstTimePredicted() then
+      LocalPlayer():EmitSound(confirm)
+   end
+end
+
+function SWEP:Think()
+   if self.dt.processing then
+      if self:IsTargetingCorpse() then
+         if CurTime() > (self.dt.start_time + self.ProcessingDelay) then
+            self:IdentifyCorpse()
+
+            self.dt.processing = false
+            self.dt.start_time = 0
+         end
+      else
+         self.dt.processing = false
+         self.dt.start_time = 0
+      end
+   end
+
+
+   if SERVER and not hidden and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
+      self.Owner:DrawViewModel(false)
+      self.Owner:DrawWorldModel(false)
+      hidden = true
+   end
+end
+
+
+function SWEP:OnRemove()
+   if CLIENT and ValidEntity(self.Owner) and self.Owner == LocalPlayer() and self.Owner:Alive() then
+      RunConsoleCommand("lastinv")
+   end
+end
+
+if CLIENT then
+   local hudtxt = {
+      {text="Primary fire to identify a body.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT},
+      {text="Secondary fire cycle zoom levels.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
+   };
+   function SWEP:DrawHUD()
+      local x = ScrW() - 80
+      hudtxt[1].pos = {x, ScrH() - 80}
+      draw.Text(hudtxt[1])
+      draw.TextShadow(hudtxt[1], 2)
+
+      hudtxt[2].pos = {x, ScrH() - 60}
+      draw.Text(hudtxt[2])
+      draw.TextShadow(hudtxt[2], 2)
+
+      local length = 40
+      local gap = 10
+
+      local corpse = self:IsTargetingCorpse()
+
+      if corpse then
+         surface.SetDrawColor(0, 255, 0, 255)
+         gap = 4
+         length = 40
+      else
+         surface.SetDrawColor(0, 255, 0, 200)
+      end
+
+      local x = ScrW() / 2.0
+      local y = ScrH() / 2.0
+
+      surface.DrawLine( x - length, y, x - gap, y )
+      surface.DrawLine( x + length, y, x + gap, y )
+      surface.DrawLine( x, y - length, x, y - gap )
+      surface.DrawLine( x, y + length, x, y + gap )
+
+
+      surface.SetFont("DefaultFixed")
+      surface.SetTextColor(0, 255, 0, 200)
+      surface.SetTextPos( x + length, y - length )
+      surface.DrawText("LEVEL " .. self.dt.zoom)
+
+      if corpse then
+         surface.SetTextPos( x + length, y - length + 15)
+         surface.DrawText("BODY DETECTED")   
+      end
+
+      if self.dt.processing then
+         y = y + (y / 2)
+
+         local w, h = 200, 20
+
+         surface.SetDrawColor(0, 255, 0, 255)
+         surface.DrawOutlinedRect(x - w/2, y - h, w, h)
+
+         surface.SetDrawColor(0, 255, 0, 180)      
+         local pct = math.Clamp((CurTime() - self.dt.start_time) / self.ProcessingDelay, 0, 1)
+         surface.DrawRect(x - w/2, y - h, w * pct, h)
+      end
+   end
+end
+

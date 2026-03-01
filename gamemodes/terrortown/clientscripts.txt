@@ -236,6 +236,7 @@ weapons\weapon_ttt_radio\shared.lua
 weapons\weapon_ttt_beacon\shared.lua
 weapons\weapon_ttt_wtester\shared.lua
 weapons\weapon_ttt_health_station\shared.lua
+weapons\weapon_ttt_binoculars\shared.lua
 weapons\weapon_zm_carry\shared.lua
 weapons\weapon_zm_improvised\shared.lua
 weapons\weapon_zm_mac10\shared.lua
@@ -287,6 +288,5 @@ effects\base\init.lua
 effects\base\init.lua
 effects\dof_node\init.lua
 effects\tooltracer\init.lua
-effects\footstep\init.lua
 effects\teleport_beamup\init.lua
 effects\teleport_beamdown\init.lua

@@ -135,6 +135,14 @@ local detective_items = {
       desc="Collect DNA samples from people\nand items. Match them to find who\nhas used the item."
    },
 
+   {  id="weapon_ttt_binoculars",
+      type="Weapon",
+      model="models/props/cs_office/paper_towels.mdl",
+      material="icon_binoc",
+      name="Binoculars",
+      desc="Zoom in on corpses and identify them\nfrom a long distance away.\n\nUnlimited uses, but identification\ntakes a few seconds."
+   },
+
    {  id="weapon_ttt_beacon",
       type="Weapon",
       model="models/props_lab/reciever01b.mdl",
@@ -151,22 +159,27 @@ local detective_items = {
       desc="Allows people to heal when placed.\n\nLimited charge. Anyone can use it, and\nit can be damaged. Can be checked for\nfingerprints of its users."
    },
 
-   {  id=EQUIP_FOOTSTEPS,
-      type="Passive effect item",
-      model="models/props_lab/eyescanner.mdl",
-      material="icon_foot",
-      name="Footstep Scanner",
-      desc="Shows footsteps of all players."
-   },
+   -- Disabled until a better implementation is found. The effect system is
+   -- unable to support a sufficient number of footsteps. Things were changed
+   -- such that only one in X steps created a footstep, but this made it
+   -- useless.
+--   {  id=EQUIP_FOOTSTEPS,
+--      type="Passive effect item",
+--      model="models/props_lab/eyescanner.mdl",
+--      material="icon_foot",
+--      name="Footstep Scanner",
+--      desc="Shows footsteps of all players."
+--   },
 
    -- Teleport
-   {  id="weapon_ttt_teleport",
-      type="Weapon",
-      model="models/props_lab/miniteleport.mdl",
-      material="icon_tport",
-      name="Teleporter",
-      desc="Teleport to a previously marked spot.\n\nTeleporting makes noise, and the\nnumber of uses is limited."
-   }
+   -- Disabled now that binoculars exist, a weapon with similar aims and unique to Ds
+--   {  id="weapon_ttt_teleport",
+--      type="Weapon",
+--      model="models/props_lab/miniteleport.mdl",
+--      material="icon_tport",
+--      name="Teleporter",
+--      desc="Teleport to a previously marked spot.\n\nTeleporting makes noise, and the\nnumber of uses is limited."
+--   }
 };
 
 

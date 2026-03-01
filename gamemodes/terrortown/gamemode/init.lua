@@ -74,7 +74,7 @@ CreateConVar("ttt_credits_detectivekill", "1")
 -- Detective credits
 CreateConVar("ttt_det_credits_starting", "1")
 CreateConVar("ttt_det_credits_traitorkill", "0")
-CreateConVar("ttt_det_credits_traitorfind", "1")
+CreateConVar("ttt_det_credits_traitordead", "1")
 
 
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
@@ -144,7 +144,7 @@ function GM:Initialize()
       ErrorNoHalt("WARNING: ttt_sherlock_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
    end
 
-   timer.Create("footstepcheck", 0.5, 0, GAMEMODE.CheckFootStep)
+--   timer.Create("footstepcheck", 0.5, 0, GAMEMODE.CheckFootStep)
 end
 
 function SendRoundState(state, ply)
@@ -282,11 +282,11 @@ function PrepareRound()
       return
    end
 
-   if IsFretta() and GetGlobalBool("InContinueVote", false) then
+   if GetGlobalBool("InContinueVote", false) then
       GAMEMODE:FinishContinueVote() -- may start a gamemode vote
    end
 
-   if IsFretta() and GAMEMODE:InGamemodeVote() then
+   if GAMEMODE:InGamemodeVote() then
       GameMsg("GAMEMODE VOTE IN PROGRESS, DELAYING NEW ROUND BY 30 SECONDS...")
       timer.Create("delayedprep", 30, 1, PrepareRound)
       return
@@ -549,11 +549,9 @@ function EndRound(type)
       GameMsg(rounds_left .. " " .. rtext .. " OR " .. math.ceil(time_left / 60) .. " MINUTES REMAINING BEFORE MAP CHANGES TO " .. nextmap)
    end
 
-   if IsFretta() then
-      -- Show unobtrusive vote window (only if fretta voting enabled)
-      GAMEMODE:StartContinueVote()
-   end
-
+   -- Show unobtrusive vote window (only if fretta voting enabled)
+   GAMEMODE:StartContinueVote()
+   
    KARMA.RoundEnd()
 
    -- now handle potentially error prone scoring stuff

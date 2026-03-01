@@ -71,6 +71,7 @@ surface.CreateFont("TargetID", 16, 1000, true, false, "TargetIDSmall2")
 
 local minimalist = CreateConVar("ttt_minimal_targetid", "0", FCVAR_ARCHIVE)
 
+local magnifier = surface.GetTextureID("gui/silkicons/magnifier")
 local ring_tex = surface.GetTextureID("effects/select_ring")
 function GM:HUDDrawTargetID()
    local client = LocalPlayer()
@@ -172,6 +173,15 @@ function GM:HUDDrawTargetID()
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
       draw.SimpleText( text, font, x, y, color )
 	
+      -- for ragdolls searched by detectives, add icon
+      if ent.search_result and client:IsDetective() then
+         -- if I am detective and I know a search result for this corpse, then I
+         -- have searched it or another detective has
+         surface.SetTexture(magnifier)
+         surface.SetDrawColor(200, 200, 255, 255)
+         surface.DrawTexturedRect(x + w + 5, y + 4, 16, 16)
+      end
+
       y = y + h + 4
    end
 
@@ -236,6 +246,9 @@ function GM:HUDDrawTargetID()
    elseif ent.sb_tag and ent.sb_tag.txt != nil then
       text = ent.sb_tag.txt
       clr = ent.sb_tag.color
+   elseif client:IsSpecial() and ent:GetNWInt("credits", 0) > 0 then
+      text = "Search to receive unspent credits."
+      clr = COLOR_YELLOW
    else
       text = nil
    end

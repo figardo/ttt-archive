@@ -146,7 +146,7 @@ function PANEL:UpdatePlayerData()
    self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)
 
    self.sresult:SetVisible(ply.search_result and true or false)
-   if ply.search_result and not ply.search_result.show then
+   if ply.search_result and (LocalPlayer():IsDetective() or (not ply.search_result.show)) then
       self.sresult:SetImageColor(Color(200, 200, 255))
    end
 

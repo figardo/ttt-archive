@@ -116,10 +116,8 @@ function HELPSCRN:Show()
                        end
 
 
-   local voting = not IsFretta() or LocalPlayer():GetNWBool("WantsVote", false) or GetConVarNumber( "fretta_voting" ) == 0
+   local voting = LocalPlayer():GetNWBool("WantsVote", false) or GetConVarNumber( "fretta_voting" ) == 0
    dmodevote:SetDisabled(voting)
-
-   if not IsFretta() then dmodevote:SetEnabled(false) end
 
    dform_fretta:AddItem(dmodevote)
    

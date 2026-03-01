@@ -47,6 +47,8 @@ function SWEP:Reload()
    
    --if self.Weapon:GetNetworkedBool( "reloading", false ) then return end
    if self.dt.reloading then return end
+
+   if not IsFirstTimePredicted() then return end
    
    if self.Weapon:Clip1() < self.Primary.ClipSize and self.Owner:GetAmmoCount( self.Primary.Ammo ) > 0 then
       
@@ -62,6 +64,8 @@ function SWEP:StartReload()
    if self.dt.reloading then
       return false
    end
+
+   if not IsFirstTimePredicted() then return false end
 
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
    

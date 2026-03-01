@@ -15,6 +15,95 @@ if anything looks like it was supposed to be a link, it probably was one.
 
 --------
 
+v200210:
+
+- Overhauled Weapon Examiner detective equipment, turning it into a DNA sampler:
+  * Collect DNA samples from players, and from loose weapons/items.
+  * Test if a player sample and item sample match to find out if that player used the item.
+  * Items such as knives in corpses and defused C4 all have DNA of the traitor who used them on it. Radios do not.
+  * Traitors can avoid being discovered by hiding the evidence and preventing detectives with samplers from getting close to them (which they need to be in order to collect a sample from a player).
+  * The DNA sampler can only hold 5 human samples at once for balance reasons. The limit on samples from items is 25, for technical reasons. These limits are separate from each other, you can have 5 players and 25 item samples in there.
+
+- Detectives now receive credit reward upon traitor death, and therefore do not have to find the corpse.
+
+- Optimised icon filesize significantly (roughly 150KB in total) by removing excess data from VTFs (unused auto-generated thumbnails and mipmaps).
+
+---
+
+v170210b:
+
+- Fixed beacon only showing on HUD for Detectives and Traitors, not innocents.
+
+- Fixed equipment menu icon for beacon item not being autodownloaded.
+
+---
+
+v170210:
+
+- Added Health Station, an equipment item for Detectives:
+  * Placed like radio/beacon/etc. Cannot be picked up again, but can be carried.
+  * The placed station can be USEd by players to heal. The station has a limited charge of 200 health points and does not recharge.
+  * Anyone can heal, including traitors. All those who use it to heal leave their fingerprints/DNA on it though, and the Weapon Examiner can see that information.
+  * Station can be destroyed.
+
+- Fixed Lua error when player dies due to world damage.
+
+---
+
+v160210:
+
+- Fixed beacon icon not being autodownloaded.
+
+- Fixed C4 icon not working due to leftover beacon test code.
+
+- Doubled teleporter ammo (now 8.) and slightly reduced teleport effect volume.
+
+- Fixed ttt_credits_award_repeat not working as intended, rewarding a credit for every kill after X% innocents dead was reached, instead of only when another X percent had died. So now if the percentage is set to 25% and repeated awards is enabled, traitors will get rewarded at 25%, 50% and 75% dead.
+
+- Traitor credit balance: traitors now rewarded 1 credit after killing 35% of the innocents (was 50%), and another credit at 70% killed.
+
+---
+
+v140210:
+
+- Most detective and traitor equipment weapons can now be bought multiple times, only knife, radio and flaregun are limited to one per round.
+
+- Added Beacon detective item that signals a location to all players.
+
+- Made Weapon Examiner droppable.
+
+- Made Body Armor reduce all bullet damage by 20%, instead of just torso shots.
+
+- Made Footstep Scanner only draw one in five footsteps of a player, to prevent effect entity overload.
+
+- C4 disarm penalty is now based on the bomb's initial arm time setting. For a 60 second timer it's 60/10 = 6 second penalty for each failed disarm.
+
+---
+
+v110210:
+
+- Fixed information leak about traitor status in player role list sent to client (ordering could be used to derive traitors, order is now random). Role list also no longer prints in console.
+
+- Added Footstep Scanner. Equipment item for detectives. After buying, everyone will start to leave footsteps that fade over time. Only players who have the item can see the footsteps.
+
+- Added Weapon Examiner. Equipment weapon for detectives. "Fire" at a weapon to see who has carried it.
+
+- Experimental fix for rope entities breaking.
+
+- Fixed C4 failing to deal through-wall damage to some players in certain specific situations.
+
+- Made C4 more noticeable when a Detective who carries the Defuser is nearby (even when holding a different gun). It will beep louder (can be heard by all players) and give off a red flashing light.
+
+- Added scoreboard icon indicating whether a body search result is present, coloured differently if it was a result found by a detective.
+
+- Added admin-only console command ttt_highlight_admins 0/1 that toggles whether players see admins with a gold name.
+
+- Added ttt_log_damage_for_console 0/1. Enable this to make ttt_print_damagelog print the damage log for the current round (RCON and SuperAdmins only). This can be a ton of data, which is why it's off by default.
+
+- Added ttt_crazy_sparks clientside convar 0/1. Players can enable this to make bullets that hit a metal surface spark more extravagantly (so they can pretend they're playing FEAR). Probably hurts FPS if your PC is made out of wood. Defaults off.
+
+---
+
 v070210b:
 
 - Fixed issue where player roles would desync if a player disconnected during the preparation phase.

@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "200210"
+GM.Version = "220210"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -94,19 +94,16 @@ EQUIP_NONE = 0
 EQUIP_ARMOR = 1
 EQUIP_RADAR = 2
 EQUIP_DISGUISE = 4
-EQUIP_FOOTSTEPS = 8
-EQUIP_MAX = 16 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
+--EQUIP_FOOTSTEPS = 8
+EQUIP_MAX = 8 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
 
 
---include("fretta_enabler.lua")
-function IsFretta() return true end
-
-if IsFretta() then
-   if SERVER then
-      include("fretta_must_die.lua")
-   elseif CLIENT then
-      include("cl_fretta_must_die.lua")
-   end
+-- Install the Fretta bits and bobs we use, while overriding/removing the rest
+-- (ie. most of it)
+if SERVER then
+   include("fretta_must_die.lua")
+elseif CLIENT then
+   include("cl_fretta_must_die.lua")
 end
 
 -- All servers run this at this point
@@ -139,9 +136,9 @@ end
 
 -- Kill footsteps on player and client
 function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
-   if SERVER then
-      GAMEMODE:SendFootStep(ply, pos, foot)
-   end
+--   if SERVER then
+--      GAMEMODE:SendFootStep(ply, pos, foot)
+--   end
 
    if ValidEntity(ply) and (ply:Crouching() or ply:GetMaxSpeed() < 150) then
       -- do not play anything, just prevent normal sounds from playing
