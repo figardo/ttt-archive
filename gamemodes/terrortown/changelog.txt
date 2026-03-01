@@ -14,7 +14,10 @@ The changelogs are posted in a forum thread, and are pasted here unmodified, so
 if anything looks like it was supposed to be a link, it probably was one.
 
 --------
+v280210:
 
+- Fixed dead Detectives searching bodies showing the results on the scoreboard of all living players, which of course should only work for living Detectives.
+---
 v270210:
 
 - Made cursor hide itself when player closes the tips window, if he had unhidden the cursor to do so.

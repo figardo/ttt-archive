@@ -604,7 +604,7 @@ function ShowRagdollSearch(ply, rag, covert, long_range)
 
    -- If found by detective, send to all, else just the finder
    local receiver = ply 
-   if ply:IsDetective() then receiver = nil end
+   if ply:IsActiveDetective() then receiver = nil end
 
    -- Send a message with basic info
    umsg.Start("ragsrch", receiver)
