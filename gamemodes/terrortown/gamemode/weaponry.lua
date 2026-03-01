@@ -114,6 +114,8 @@ function DropNotifiedWeapon(ply, wep)
       end
 
       ply:DropWeapon(wep)
+
+      wep:PhysWake()
    end
 end
 
@@ -233,3 +235,41 @@ function WeaponEquip(wep)
    end
 end
 hook.Add("WeaponEquip", "TTTWeaponEquip", WeaponEquip)
+
+
+function TestPressure(ply)
+   if server_settings.Bool("sv_cheats", false) and ValidEntity(ply) then
+      local tr = util.TraceLine(util.GetPlayerTrace(ply))
+
+      local radius = 400
+      local phys_force = 1024
+      local push_force = 256
+      local pos = tr.HitPos
+
+      -- pull physics objects and push players
+      for k, target in pairs(ents.FindInSphere(pos, radius)) do
+         if ValidEntity(target) then
+            local dir = (target:GetPos() - pos):GetNormal()
+            local phys = target:GetPhysicsObject()
+
+            if target:IsPlayer() then
+               local push = dir * push_force
+               push.z = math.max(push.z, push_force)
+               target:SetVelocity(target:GetVelocity() + push)
+            elseif ValidEntity(phys) then
+               phys:ApplyForceCenter(dir * -1 * phys_force)
+            end
+         end
+      end
+
+      local phexp = ents.Create("env_physexplosion")
+      phexp:SetPos(pos)
+      phexp:SetKeyValue("magnitude", 100) --max
+      phexp:SetKeyValue("radius", radius)
+      -- 1 = no dmg, 2 = push ply, 4 = push radial, 8 = los, 16 = viewpunch
+      phexp:SetKeyValue("spawnflags", 1 + 2)
+      phexp:Spawn()
+      phexp:Fire("Explode", "", 0.2)
+   end
+end
+concommand.Add("ttt_debug_pressure", TestPressure)

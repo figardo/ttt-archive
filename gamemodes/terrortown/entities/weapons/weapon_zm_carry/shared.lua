@@ -306,7 +306,6 @@ function SWEP:Drop()
          --phys:SetMass(self.OldMass)
       end
 
-
       -- this is already done in reset()
       --self.EntHolding:SetOwner(nil)
    end

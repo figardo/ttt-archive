@@ -63,7 +63,7 @@ function ReplaceAmmoSingle(ent, cls)
    elseif cls == "item_healthcharger" then
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_pistol_ttt")
    elseif cls == "item_ammo_crate" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_molotov")
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_ttt_confgrenade")
    end
 end
 
@@ -140,7 +140,7 @@ function RemoveCrowbars()
       -- temporary measure: spawn new weapons in place of these
       local p = math.Rand(0, 1)
       if p < 0.25 then
-         ReplaceSingle(ent, "weapon_ttt_smokegrenade")
+         ReplaceSingle(ent, "weapon_ttt_confgrenade")
       else
          ent:Remove()
       end

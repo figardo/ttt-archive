@@ -215,6 +215,7 @@ weapons\weapon_ttt_flaregun\shared.lua
 weapons\weapon_ttt_knife\shared.lua
 weapons\weapon_ttt_sipistol\shared.lua
 weapons\weapon_ttt_smokegrenade\shared.lua
+weapons\weapon_ttt_confgrenade\shared.lua
 weapons\weapon_ttt_unarmed\shared.lua
 weapons\weapon_ttt_m16\shared.lua
 weapons\weapon_zm_carry\shared.lua
@@ -246,6 +247,7 @@ entities\ttt_carry_handler\shared.lua
 entities\ttt_firegrenade_proj\shared.lua
 entities\ttt_flame\shared.lua
 entities\ttt_smokegrenade_proj\shared.lua
+entities\ttt_confgrenade_proj\shared.lua
 entities\ttt_knife_proj\shared.lua
 entities\sent_ball\cl_init.lua
 entities\sent_ball\shared.lua

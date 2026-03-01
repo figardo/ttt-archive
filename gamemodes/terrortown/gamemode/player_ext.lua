@@ -80,7 +80,7 @@ function plymeta:ResetStatus()
    self:ResetRoundFlags()
 end
 
--- Sets round-based misc flags to default position
+-- Sets round-based misc flags to default position. Called at PlayerSpawn.
 function plymeta:ResetRoundFlags()
    -- equipment
    self:ResetEquipment()
@@ -95,7 +95,7 @@ function plymeta:ResetRoundFlags()
    self.kills = {}
 
    -- communication
-   self.mute_living = false
+   self.mute_team = -1
    self.traitor_gvoice = false
 
    self.was_headshot = false

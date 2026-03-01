@@ -1,0 +1,28 @@
+
+if SERVER then
+   AddCSLuaFile( "shared.lua" )
+   
+   SWEP.HoldType = "grenade"
+end
+
+if CLIENT then
+   SWEP.PrintName = "Discombobulator"
+   SWEP.Instructions = "Disorients and pushes."
+   SWEP.Slot = 3
+   SWEP.SlotPos	= 0
+   SWEP.IconLetter = "u"
+end
+
+SWEP.Base				= "weapon_tttbasegrenade"
+
+SWEP.ViewModel			= "models/weapons/v_eq_fraggrenade.mdl"
+SWEP.WorldModel			= "models/weapons/w_eq_fraggrenade.mdl"
+SWEP.Weight			= 5
+
+-- really the only difference between grenade weapons: the model and the thrown
+-- ent.
+
+function SWEP:GetGrenadeName()
+   return "ttt_confgrenade_proj"
+end
+

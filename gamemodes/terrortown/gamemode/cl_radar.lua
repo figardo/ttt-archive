@@ -72,25 +72,37 @@ local function Radar()
          DrawTarget(bomb, 24)
       end
    end
+
    -- Player radar
    if not RADAR.enable then return end
 
    surface.SetTexture(indicator)
 
-   local alpha = 50 + 180 * ((RADAR.endtime - CurTime()) / RADAR.duration)
+   local remaining = math.max(0, RADAR.endtime - CurTime())
+   local alpha = 50 + 180 * (remaining / RADAR.duration)
 
    for k, tgt in pairs(RADAR.targets) do
 
       if table.HasValue(cl_traitor_ids, tgt.idx) then
-         surface.SetDrawColor(0, 255, 0, alpha)
-         surface.SetTextColor(0, 255, 0, alpha)
-      else
          surface.SetDrawColor(255, 0, 0, alpha)
          surface.SetTextColor(255, 0, 0, alpha)
+      else
+         surface.SetDrawColor(0, 255, 0, alpha)
+         surface.SetTextColor(0, 255, 0, alpha)
       end
 
       DrawTarget(tgt, 32)
    end
+
+   -- Time until next scan
+   surface.SetFont("TabLarge")
+   surface.SetTextColor(255, 0, 0, 230)
+
+   local text = string.FormattedTime(remaining, "Radar ready for next scan in: %02i:%02i")
+   local w, h = surface.GetTextSize(text)
+
+   surface.SetTextPos(36, ScrH() - 140 - h)
+   surface.DrawText(text)
 end
 hook.Add("HUDPaint", "TTTRadar", Radar)
 

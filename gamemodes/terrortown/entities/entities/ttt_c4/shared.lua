@@ -275,6 +275,8 @@ if SERVER then
             PlayerMsg(ply, string.upper("You are too far from the bomb to arm it."), false)
          elseif time < 60 or time > 600 or string.len(code) != CODELENGTH then
             PlayerMsg(ply, string.upper("Failed to arm bom due to invalid time or code."), false)
+         elseif ValidEntity(bomb:GetPhysicsObject()) and bomb:GetPhysicsObject():HasGameFlag(FVPHYSICS_PLAYER_HELD) then
+            PlayerMsg(ply, string.upper("You cannot arm the bomb while carrying it."))
          else
             PlayerMsg(ply, string.upper("You have successfully armed the bomb."), false)
 
@@ -342,7 +344,7 @@ if SERVER then
             end
 
             -- penalise for wrong code
-            bomb:SetExplodeTime(bomb:GetExplodeTime() - 2)
+            bomb:SetExplodeTime(bomb:GetExplodeTime() - 3)
          end
          
          SendDisarmResult(ply, idx, {false, false, false})

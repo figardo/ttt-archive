@@ -231,9 +231,11 @@ function GM:HUDDrawTargetID()
    local x = x_orig
    local y = ScrH() / 2.0
 
+   local w, h = 0,0 -- text width/height, reused several times
+
    if target_traitor then
       surface.SetTexture(ring_tex)
-      surface.SetDrawColor(0, 255, 0, 200)
+      surface.SetDrawColor(255, 0, 0, 200)
       surface.DrawTexturedRect(x-32, y-32, 64, 64)
    end
 
@@ -244,7 +246,7 @@ function GM:HUDDrawTargetID()
 
    -- Draw main title, ie. nickname
    if text then
-      local w, h = surface.GetTextSize( text )
+      w, h = surface.GetTextSize( text )
 
       x = x - w / 2
    
@@ -266,7 +268,7 @@ function GM:HUDDrawTargetID()
    font = "TargetIDSmall"
 	
    surface.SetFont( font )
-   local w, h = surface.GetTextSize( text )
+   w, h = surface.GetTextSize( text )
    x = x_orig - w / 2
    
    draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
@@ -275,7 +277,7 @@ function GM:HUDDrawTargetID()
    -- Draw key hint
    if hint then
       text = hint.hint
-      local w, h = surface.GetTextSize(text)
+      w, h = surface.GetTextSize(text)
       x = x_orig - w / 2
       y = y + h + 5
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
@@ -284,13 +286,13 @@ function GM:HUDDrawTargetID()
 
    -- Draw player hint
    if target_traitor then
-      text = "Fellow traitor"
-      local w, h = surface.GetTextSize( text )
+      text = "FELLOW TRAITOR"
+      w, h = surface.GetTextSize( text )
       x = x_orig - w / 2
       y = y + h + 5
 
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
-      draw.SimpleText( text, font, x, y, COLOR_GREEN )      
+      draw.SimpleText( text, font, x, y, COLOR_RED )      
    end
 end
 
@@ -366,18 +368,3 @@ function ChatInterrupt(um)
    end
 end
 usermessage.Hook("interrupt_chat", ChatInterrupt)
-
---function TestConCom(size)
---   local data = ""
---
---   for i=100,(99 + size) do
---      data = data .. tostring(i) .. "\t" .. tostring(i + 100) .. "\n"
---   end
---
---   data = string.sub(data, 1, -2)
---
---
---   print("Sending string of size:", string.len(data))
---
---   RunConsoleCommand("__t", data)
---end
