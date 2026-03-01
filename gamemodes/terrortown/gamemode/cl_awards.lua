@@ -57,7 +57,7 @@ local function ExplosiveGrant(events, scores, players, traitors)
             award.nick = players[uid]
             if not award.nick then return nil end -- if player disconnected or something
 
-            award.text = "was recognized for his research on the human body's response to explosive force. " .. num .. " test subjects helped out."
+            award.text = "was recognized for his research on explosions. " .. num .. " test subjects helped out."
 
             -- rare award, high interest
             award.priority = 10 + num

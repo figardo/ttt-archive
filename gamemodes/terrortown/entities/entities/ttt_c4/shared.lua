@@ -365,7 +365,7 @@ if SERVER then
       if ValidEntity(bomb) and not bomb:GetArmed() then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to take it."), false)
-         elseif ply:HasEquipment() then
+         elseif ply:HasEquipmentWeapon() then
             PlayerMsg(ply, string.upper("You are already carrying special equipment."), false)
          else
             bomb:Remove()

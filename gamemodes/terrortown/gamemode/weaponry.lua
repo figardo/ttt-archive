@@ -160,23 +160,24 @@ function OrderEquipment(ply, cmd, args)
    local id = args[1]
    local is_item = tonumber(id)
 
+   local received = false
+
    if is_item then
       id = tonumber(id)
       if id and EQUIP_NONE < id and id < EQUIP_MAX then
          if not ply:HasEquipmentItem(id) then
             ply:GiveEquipmentItem(id)
+            received = true
          else
             TraitorMsg(ply, "YOU ALREADY OWN THIS EQUIPMENT ITEM!")
-            return
          end
-      else
-         return
       end
    else
       if wep2type[id] == WEAPON_EQUIP then
-         -- if we already have an equipment weapon, this one will just drop
+
          if not ply:HasEquipmentWeapon() then
             local w = ply:Give(id)
+
             if not ValidEntity(w) then
                -- Give failed for some reason, most likely Source being whiny
                -- about the player's location, so try and spawn it manually.
@@ -186,6 +187,8 @@ function OrderEquipment(ply, cmd, args)
                   w:Spawn()
                end
             end
+
+            received = true
          else
             TraitorMsg(ply, "YOU ARE ALREADY CARRYING A SPECIAL WEAPON!")
             return
@@ -195,14 +198,13 @@ function OrderEquipment(ply, cmd, args)
          if id == "weapon_ttt_sipistol" then
             ply:GiveAmmo( 16, "Pistol" )
          end
-      else
-         return
       end
    end
 
-   ply:SubtractCredits(1)
-
-   TraitorMsg(ply, "YOU HAVE RECEIVED YOUR SPECIAL EQUIPMENT.")
+   if received then
+      ply:SubtractCredits(1)
+      TraitorMsg(ply, "YOU HAVE RECEIVED YOUR SPECIAL EQUIPMENT.")
+   end
 end
 concommand.Add("ttt_order_equipment", OrderEquipment)
 
@@ -222,7 +224,7 @@ function DestroyEquipment(ply, cmd, args)
       end
    end
    
-   TraitorMsg(ply, "YOUR SPECIAL EQUIPMENT HAS BEEN DESTROYED.")
+   TraitorMsg(ply, "ALL YOUR SPECIAL EQUIPMENT HAS BEEN DESTROYED.")
 end
 concommand.Add("ttt_destroy_equipment", DestroyEquipment)
 

@@ -77,7 +77,7 @@ local timer = timer
 
 ---- Round mechanics
 function GameInit()
-   Msg("TTT init...\n")
+   MsgN("Trouble In Terrorist Town gamemode initializing...")
    ShowVersion()
 
 --   GAMEMODE.traitors = nil

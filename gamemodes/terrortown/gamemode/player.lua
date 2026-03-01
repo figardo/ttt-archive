@@ -42,8 +42,8 @@ function GM:PlayerInitialSpawn( ply )
    -- Change some gmod defaults
    ply:SetCanZoom(false)
    ply:SetJumpPower(160)
-   ply:SetWalkSpeed(220)
-   ply:SetRunSpeed(220)
+   ply:SetSpeed(false)
+   ply:SetCrouchedWalkSpeed(0.3)
 
    -- Always spawn innocent initially, traitor will be selected later
    ply:ResetStatus()
@@ -522,7 +522,7 @@ local function CheckCreditAward()
       inno_alive = math.max(inno_alive - 1, 0)
 
       local pct = inno_dead / (inno_alive + inno_dead)
-      print(pct, inno_dead, inno_alive, #player.GetAll())
+      --print(pct, inno_dead, inno_alive, #player.GetAll())
       if pct >= GetConVarNumber("ttt_credits_award_pct") then
          -- Traitors have killed sufficient people to get an award
          local amt = GetConVarNumber("ttt_credits_award_size")
@@ -547,6 +547,12 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    if ply:IsSpec() then
       return
    end
+
+   -- Experimental: Fire a last shot if ironsighting and not headshot
+--   local wep = ply:GetActiveWeapon()
+--   if ValidEntity(wep) and wep.DyingShot and not ply.was_headshot and dmginfo:IsBulletDamage() then
+--      wep:DyingShot()
+--   end
 
    -- Drop all weapons
    for k, v in pairs(ply:GetWeapons()) do
@@ -848,9 +854,10 @@ end
 hook.Add("EntityTakeDamage", "TTTDamage", TakeDamage)
 
 -- Drowning and such
-function DrownTick()
+function PlayerTick()
    for _, ply in pairs(player.GetAll()) do
-      if ply:IsTerror() then
+      if ply:IsTerror() and ply:Alive() then
+         -- Drowning
          if ply:WaterLevel() == 3 then
             if ply.drowning then
                if ply.drowning < CurTime() then
@@ -873,10 +880,18 @@ function DrownTick()
          else
             ply.drowning = nil
          end
+
+         -- Slow down ironsighters
+         local wep = ply:GetActiveWeapon()
+         if ValidEntity(wep) and wep:GetIronsights() then
+            ply:SetSpeed(true)
+         else
+            ply:SetSpeed(false)
+         end
       end      
    end
 end
-hook.Add("Tick", "TTTDrownTick", DrownTick)
+hook.Add("Tick", "TTTPlayerTick", PlayerTick)
 
 
 local function ShowHelp(ply)

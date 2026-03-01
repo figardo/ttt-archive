@@ -166,3 +166,15 @@ function plymeta:RecordKill(victim)
    end
 end
 
+
+function plymeta:SetSpeed(slowed)
+   if slowed then
+      self:SetWalkSpeed(120)
+      self:SetRunSpeed(120)
+      self:SetMaxSpeed(120)
+   else
+      self:SetWalkSpeed(220)
+      self:SetRunSpeed(220)
+      self:SetMaxSpeed(220)
+   end
+end
