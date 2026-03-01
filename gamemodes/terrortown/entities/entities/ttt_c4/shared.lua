@@ -7,6 +7,7 @@ if SERVER then
 end
 
 CODELENGTH = 3
+MINIMUM_TIME = 45
 
 ENT.Type = "anim"
 ENT.Model = Model("models/weapons/w_c4_planted.mdl")
@@ -265,6 +266,13 @@ if SERVER then
       self:SendWarn(false)
    end
 
+   function ENT:Disarm()
+      self:SetExplodeTime(0)
+      self:SetArmed(false)
+      self:WeldToGround(false)
+      self:SendWarn(false)
+   end
+
    function ENT:ShowC4Config(ply)
       -- show menu to player to configure or disarm us
       umsg.Start("c4_config", ply)
@@ -286,7 +294,7 @@ if SERVER then
       if ValidEntity(bomb) and not bomb:GetArmed()then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to arm it."), false)
-         elseif time < 60 or time > 600 or string.len(code) != CODELENGTH then
+         elseif time < MINIMUM_TIME or time > 600 or string.len(code) != CODELENGTH then
             PlayerMsg(ply, string.upper("Failed to arm bom due to invalid time or code."), false)
          elseif ValidEntity(bomb:GetPhysicsObject()) and bomb:GetPhysicsObject():HasGameFlag(FVPHYSICS_PLAYER_HELD) then
             PlayerMsg(ply, string.upper("You cannot arm the bomb while carrying it."))
@@ -334,11 +342,7 @@ if SERVER then
                PlayerMsg(ply, string.upper("You are too far from the bomb to disarm it."), false)
             else
                PlayerMsg(ply, string.upper("You have successfully disarmed the bomb."), false)
-               bomb:SetExplodeTime(0)
-               bomb:SetArmed(false)
-               bomb:WeldToGround(false)
-
-               bomb:SendWarn(false)
+               bomb:Disarm()
 
                -- only case with success umsg
                SendDisarmResult(ply, idx, {true, true, true})

@@ -6,7 +6,7 @@
 <body>
 <div class="main c">
 <p style="padding-top: 25px">If you die, you will not respawn until next round.</p>
-<p>Innocents <b class="in">will not know</b> you are dead until they <span class="in">find your corpse</b>.</p>
+<p>Innocents <b class="in">will not know</b> you are dead until they <b class="in">find your corpse</b>.</p>
 <p><img src="help/ttt/img/lifestates.gif" /></p>
 <p>Corpses may have <b class="in">information</b> that leads to the killer.<br/><br/><img src="help/ttt/img/search.jpg" /></p>
 </div>

@@ -135,8 +135,7 @@ function force_terror(ply)
       ply:Spawn()
       ply:PrintMessage(HUD_PRINTTALK, "You are now on the terrorist team.")
 
-      SendTraitorState()
-      SendTraitorList()
+      SendFullStateUpdate()
    end
 end
 concommand.Add("ttt_force_terror", force_terror)
@@ -146,8 +145,7 @@ function force_traitor(ply)
       ply:SetTraitor(true)
       ply:SetDetective(false)
 
-      SendTraitorState()
-      SendTraitorList()
+      SendFullStateUpdate()
    end
 end
 concommand.Add("ttt_force_traitor", force_traitor)
@@ -157,7 +155,7 @@ function force_detective(ply)
       ply:SetTraitor(false)
       ply:SetDetective(true)
 
-      SendFullDetectiveUpdate()
+      SendFullStateUpdate()
    end
 end
 concommand.Add("ttt_force_detective", force_detective)

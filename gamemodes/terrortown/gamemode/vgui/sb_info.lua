@@ -69,11 +69,10 @@ function PANEL:UpdatePlayerData()
       return
    end
 
-   if self.Search == self.Player.search_result then return end
-
    self.Help:SetVisible(false)
-  
 
+   if self.Search == self.Player.search_result then return end
+  
    local search_raw = self.Player.search_result
 
    -- standard search result preproc

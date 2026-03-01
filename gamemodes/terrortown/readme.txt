@@ -111,16 +111,16 @@ traitors at your server's max playercount, for example to make sure there are
 max 3 traitors on a 16 player server. By default there is basically no max.
 
 ttt_detective_pct (def. 0.13):
-Percentage of total players that will be a loyalist (detective
+Percentage of total players that will be a detective (detective
 innocent). Handled similar to traitor_pct (rounded down etc).
 
 ttt_detective_max (def. 32):
-Maximum number of loyalists. Can be used to cap or disable loyalists.
+Maximum number of detectives. Can be used to cap or disable detectives.
 
 ttt_detective_min_players (def. 10):
-Minimum number of players before loyalists enter play. At lower playercounts it
+Minimum number of players before detectives enter play. At lower playercounts it
 will be purely normal innocents vs traitors, at higher ones some innocents will
-be loyalist.
+be detective.
 
 ttt_minimum_players (def. 2):
 Number of players that must be present before the round begins. This is checked
@@ -229,16 +229,16 @@ the percentage to 0.25, and enable this, traitors will be awarded credits at 25%
 killed, 50% killed, and 75% killed.
 
 ttt_credits_detectivekill (def. 1):
-Number of credits a traitor receives when he kills a loyalist (detective)
+Number of credits a traitor receives when he kills a detective (detective)
 player.
 
-**** Loyalist equipment credits convars:
+**** Detective equipment credits convars:
 
 ttt_det_credits_starting (def. 1):
-Number of credits loyalist players start with.
+Number of credits detective players start with.
 
 ttt_det_credits_traitorkill (def. 1):
-Number of credits loyalists receive when they kill a traitor.
+Number of credits detectives receive when they kill a traitor.
 
 **** Misc. convars:
 

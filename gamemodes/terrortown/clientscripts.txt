@@ -222,6 +222,8 @@ weapons\weapon_tmp\shared.lua
 weapons\weapon_tttbase\shared.lua
 weapons\weapon_tttbasegrenade\shared.lua
 weapons\weapon_ttt_c4\shared.lua
+weapons\weapon_ttt_defuser\shared.lua
+weapons\weapon_ttt_teleport\shared.lua
 weapons\weapon_ttt_flaregun\shared.lua
 weapons\weapon_ttt_knife\shared.lua
 weapons\weapon_ttt_sipistol\shared.lua

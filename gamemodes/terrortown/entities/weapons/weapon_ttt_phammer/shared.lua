@@ -43,7 +43,7 @@ local math = math
 -- Returns if an entity is a valid physhammer punching target. Does not take
 -- distance into account.
 local function ValidTarget(ent)
-   return ValidEntity(ent) and ent:GetMoveType() == MOVETYPE_VPHYSICS and ent:GetPhysicsObject() and not ent:GetNWBool("punched", false)
+   return ValidEntity(ent) and ent:GetMoveType() == MOVETYPE_VPHYSICS and ent:GetPhysicsObject() and (not ent:IsWeapon()) and (not ent:GetNWBool("punched", false))
    -- NOTE: cannot check for motion disabled on client
 end
 
@@ -241,9 +241,3 @@ if CLIENT then
    end
 
 end
-
--- TODO: DrawWorldModel stuff to show beam there as well?
---function SWEP:DrawWorldModel()
---
---   self.Weapon:DrawModel()
---end

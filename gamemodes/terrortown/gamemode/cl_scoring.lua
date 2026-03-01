@@ -242,7 +242,7 @@ function CLSCORE:BuildScorePanel(dpanel)
    for id, s in pairs(scores) do
       if id != -1 then
          local was_traitor = s.was_traitor
-         local role = was_traitor and "Traitor" or (s.was_detective and "Loyalist" or "")
+         local role = was_traitor and "Traitor" or (s.was_detective and "Detective" or "")
 
          local surv = ""
          if s.deaths > 0 then

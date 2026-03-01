@@ -90,6 +90,8 @@
     <p>The traitors are randomly selected at the start of the round from the group of active players. The number of traitors is a server-defined percentage of the total playercount (there is always at least one traitor). When the round starts, the traitors are notified and the game begins.</p>
 
     <p>In order to beat the superior number of innocent players, traitors must use the fact that their identity is not known (yet). How they do so is up to them.</p>
+
+    <p>Once the number of players is large enough, Terrorist HQ will name a few innocent players as detectives, and supply them with special equipment similar to the traitor's special equipment. Additionally, whenever a detective searches a body, the results will be available to all players. Other innocent players should protect the detectives to maximize their advantages. Traitors will look to take out the detectives, because killing one gives a traitor more credits to buy equipment.</p>
     </div>
 
     <a onclick="return toggleHide('winning')">2. Winning <span class="hint">Click to show/hide</span></a>
@@ -161,7 +163,7 @@
     <table class="keys">
       <tr><th>Keyboard menu name</th><th>Default key</th><th>Function in TTT</th></tr>
       <tr><td>Spawn Menu</td><td>Q</td><td>Drop weapon (including ammo)</td></tr>
-      <tr><td>Context Menu</td><td>C</td><td>Equipment menu (works only when traitor)</td></tr>
+      <tr><td>Context Menu</td><td>C</td><td>Equipment menu (when traitor or detective)</td></tr>
       <tr><td>Sprint</td><td>Shift</td><td>Voicechat sent only to traitors (works only when traitor)</td></tr>
       <tr><td>Suit Zoom</td><td>(none)</td><td>Shows quickchat/radio commands (see below)</td></tr>
       <tr><td>Walk</td><td>Alt</td><td>Mute voice of living players (works only when spectator)</td></tr>

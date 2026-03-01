@@ -5,13 +5,13 @@
 </head>
 <body>
 <div class="main" style="background: rgb(10,10,10) url('help/ttt/img/backstab.jpg') no-repeat bottom center;">
-<p>As Innocent, <b class="in">do not kill too easily</b>! Killing other Innocents costs you a lot of points. Make sure you're shooting a Traitor.</p>
+<p>As Innocent, <b class="in">do not kill too easily</b>! Killing other Innocents costs you a lot of points and Karma. Make sure you're shooting a Traitor.</p>
 
 <p>As Traitor, <b class="tr">hide the body</b>! Innocents get valuable info from corpses.</p>
 
 <p>As Traitor, <b class="tr">communicate and cooperate</b>! Cause distractions, lead targets into traps, cover up kills made by other traitors.</p>
 
-<p>As Innocent, <b class="in">stick together</b>! Lone wolves are<br/> easy kills for Traitors.</p>
+<p>As Detective, <b class="de">search bodies</b>! All Innocents can<br/>see and use the results you find.</p>
 </div>
 </body>
 </html>

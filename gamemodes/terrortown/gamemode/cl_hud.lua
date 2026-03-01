@@ -104,7 +104,7 @@ end
 local function DrawBg(x, y, width, height, client)
    -- Traitor area sizes
    local th = 30
-   local tw = 150
+   local tw = 170
 
    -- Adjust for these
    y = y - th
@@ -262,18 +262,18 @@ function GM:HUDPaint()
    local traitor_y = y - 30
    local text = "No Round"
    if GAMEMODE.round_state == ROUND_ACTIVE then
-      text = client.is_traitor and "TRAITOR" or (client.is_detective and "LOYALIST" or "INNOCENT")
+      text = client.is_traitor and "TRAITOR" or (client.is_detective and "DETECTIVE" or "INNOCENT")
    else
       text = FormatRoundState()
    end
-   local spec = {text=text, font="TraitorState", pos={x+margin+65, traitor_y}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=COLOR_WHITE}
+   local spec = {text=text, font="TraitorState", pos={x+margin+73, traitor_y}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=COLOR_WHITE}
    draw.Text(spec)
    draw.TextShadow(spec, 2, 255)
    
    -- Draw round time
    if GAMEMODE.round_state == ROUND_ACTIVE then
       local text = string.FormattedTime(math.max(0, GetGlobalFloat("ttt_round_end", 0) - CurTime()), "%02i:%02i")
-      local spec = {text=text, font="TimeLeft", pos={x+margin+165, traitor_y+3}, xalign=0, yalign=0, color=COLOR_WHITE}
+      local spec = {text=text, font="TimeLeft", pos={x+margin+170, traitor_y+3}, xalign=0, yalign=0, color=COLOR_WHITE}
       draw.Text(spec)
       draw.TextShadow(spec, 2, 255)
    end

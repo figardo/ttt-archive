@@ -36,9 +36,9 @@ local function KarmaToString(karma)
    elseif karma > 799 then
       return "Shady", karmacolors.high
    elseif karma > 650 then
-      return "Criminal", karmacolors.med
+      return "Trigger-happy", karmacolors.med
    elseif karma > 500 then
-      return "Backstabber", karmacolors.low
+      return "Dangerous", karmacolors.low
    else
       return "Liability", karmacolors.min
    end   
@@ -229,7 +229,7 @@ function GM:HUDDrawTargetID()
 end
 
 function DrawPropSpecLabels(client)
-   if (not client:IsSpec()) or (GetRoundState() != ROUND_POST) then return end
+   if (not client:IsSpec()) and (GetRoundState() != ROUND_POST) then return end
 
    surface.SetFont("TabLarge")
    surface.SetTextColor(220,200,0,120)

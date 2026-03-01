@@ -115,6 +115,15 @@ local detective_items = {
       desc="Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
    },
 
+   -- Defusal kit
+   {  id="weapon_ttt_defuser",
+      type="Weapon",
+      model="models/weapons/w_defuser.mdl",
+      material="icon_defuser",
+      name="Defuser",
+      desc="Instantly defuse a C4 explosive.\n\nUnlimited uses."
+   },
+
    -- Teleport
    {  id="weapon_ttt_teleport",
       type="Weapon",

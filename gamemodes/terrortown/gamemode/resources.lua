@@ -36,6 +36,7 @@ resource.AddFile("materials/VGUI/ttt/icon_disguise.vmt")
 resource.AddFile("materials/VGUI/ttt/icon_tport.vmt")
 resource.AddFile("materials/VGUI/ttt/icon_polter.vmt")
 resource.AddFile("materials/VGUI/ttt/icon_radio.vmt")
+resource.AddFile("materials/VGUI/ttt/icon_defuser.vmt")
 
 resource.AddFile("materials/VGUI/ttt/score_logo.vmt")
 resource.AddFile("materials/VGUI/ttt/sprite_traitor.vmt")
