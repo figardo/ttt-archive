@@ -25,9 +25,9 @@ SWEP.AutoSwitchTo       = false
 SWEP.AutoSwitchFrom     = false
 SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
-SWEP.Primary.ClipSize       = 4
-SWEP.Primary.DefaultClip    = 4
-SWEP.Primary.ClipMax = 4
+SWEP.Primary.ClipSize       = 8
+SWEP.Primary.DefaultClip    = 8
+SWEP.Primary.ClipMax = 8
 SWEP.Primary.Automatic      = false
 SWEP.Primary.Ammo       = "GaussEnergy"
 SWEP.Primary.Delay = 1.0
@@ -118,8 +118,8 @@ local function DoTeleport(ply, teleport)
       ply:SetEyeAngles(teleport.ang)
       ply:Freeze(false)
 
-      WorldSound(zap, oldpos, 78, 100)
-      WorldSound(unzap, pos, 68, 100)
+      WorldSound(zap, oldpos, 75, 100)
+      WorldSound(unzap, pos, 65, 100)
 
       -- print decal on source now that we're gone, because else it will refuse
       -- to draw for some reason

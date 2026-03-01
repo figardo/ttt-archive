@@ -220,14 +220,14 @@ ttt_credits_starting (def. 1):
 Number of credits traitors start with. Traitors can spend credits on special
 equipment.
 
-ttt_credits_award_pct (def. 0.5):
+ttt_credits_award_pct (def. 0.35):
 When this percentage of the innocent players are dead, traitors are awarded more
 credits.
 
 ttt_credits_award_size (def. 1):
 The number of credits awarded.
 
-ttt_credits_award_repeat (def. 0):
+ttt_credits_award_repeat (def. 1):
 Whether the credit award is handed out multiple times. if for example you set
 the percentage to 0.25, and enable this, traitors will be awarded credits at 25%
 killed, 50% killed, and 75% killed.

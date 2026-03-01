@@ -812,8 +812,14 @@ local function CheckCreditAward()
       -- Alive(), so add one to dead count and sub one from living
       inno_dead = inno_dead + 1
       inno_alive = math.max(inno_alive - 1, 0)
+      inno_total = inno_dead + inno_alive
 
-      local pct = inno_dead / (inno_alive + inno_dead)
+      -- Only repeat-award if we have reached the pct again since last time
+      if GAMEMODE.AwardedCredits then
+         inno_dead = inno_dead - GAMEMODE.AwardedCreditsDead
+      end
+
+      local pct = inno_dead / inno_total
       if pct >= GetConVarNumber("ttt_credits_award_pct") then
          -- Traitors have killed sufficient people to get an award
          local amt = GetConVarNumber("ttt_credits_award_size")
@@ -830,6 +836,7 @@ local function CheckCreditAward()
          end
 
          GAMEMODE.AwardedCredits = true
+         GAMEMODE.AwardedCreditsDead = inno_dead + GAMEMODE.AwardedCreditsDead
       end
    end
 end

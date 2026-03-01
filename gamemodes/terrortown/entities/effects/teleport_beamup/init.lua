@@ -23,7 +23,7 @@ function EFFECT:Init(data)
    self.MidTime = CurTime() + data:GetMagnitude()
    self.EndTime = self.MidTime + 1.05
 
-   WorldSound(loopsound, self:GetPos(), 75, 100)
+   WorldSound(loopsound, self:GetPos(), 72, 100)
 end
 
 

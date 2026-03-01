@@ -64,9 +64,9 @@ CreateConVar("ttt_detective_karma_min", "600")
 
 -- Traitor credits
 CreateConVar("ttt_credits_starting", "1")
-CreateConVar("ttt_credits_award_pct", "0.5")
+CreateConVar("ttt_credits_award_pct", "0.35")
 CreateConVar("ttt_credits_award_size", "1")
-CreateConVar("ttt_credits_award_repeat", "0")
+CreateConVar("ttt_credits_award_repeat", "1")
 
 CreateConVar("ttt_credits_detectivekill", "1")
 
@@ -121,6 +121,7 @@ function GM:Initialize()
 
    GAMEMODE.MapWin = WIN_NONE
    GAMEMODE.AwardedCredits = false
+   GAMEMODE.AwardedCreditsDead = 0
 
    GAMEMODE.DamageLog = {}
 
@@ -298,6 +299,7 @@ function PrepareRound()
 
    GAMEMODE.MapWin = WIN_NONE
    GAMEMODE.AwardedCredits = false
+   GAMEMODE.AwardedCreditsDead = 0
 
    SCORE:Reset()
 

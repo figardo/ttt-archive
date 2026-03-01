@@ -42,6 +42,7 @@ resource.AddFile("materials/VGUI/ttt/icon_wtester.vmt")
 
 resource.AddFile("materials/VGUI/ttt/score_logo.vmt")
 resource.AddFile("materials/VGUI/ttt/sprite_traitor.vmt")
+resource.AddFile("materials/VGUI/ttt/det_beacon.vmt")
 
 resource.AddFile("materials/effects/ttt/footstep.vmt")
 

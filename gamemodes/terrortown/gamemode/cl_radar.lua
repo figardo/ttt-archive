@@ -83,7 +83,8 @@ local function DrawTarget(tgt, size)
 end
 
 local indicator = surface.GetTextureID("effects/select_ring")
-local c4warn = surface.GetTextureID("VGUI/ttt/det_beacon")
+local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
+local det_beacon = surface.GetTextureID("VGUI/ttt/det_beacon")
 
 function RADAR:Draw(client)
    if (not client) or (not client:IsActiveSpecial()) then return end
@@ -103,7 +104,7 @@ function RADAR:Draw(client)
 
    -- Beacons
    if self.beacons_count != 0 then
-      surface.SetTexture(c4warn)
+      surface.SetTexture(det_beacon)
       surface.SetTextColor(55, 55, 255, 250)
       surface.SetDrawColor(255, 255, 255, 255)
       
