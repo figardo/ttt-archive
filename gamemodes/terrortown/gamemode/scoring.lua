@@ -50,7 +50,8 @@ local function CopyDmg(dmg)
 
    -- t = type, a = amount, g = gun, h = headshot
    local d = {}
-   d.t = (dmg:IsFallDamage() and DMG_FALL) or (dmg:IsBulletDamage() and DMG_BULLET) or (dmg:IsExplosionDamage() and DMG_BLAST)
+--   d.t = (dmg:IsFallDamage() and DMG_FALL) or (dmg:IsBulletDamage() and DMG_BULLET) or (dmg:IsExplosionDamage() and DMG_BLAST)
+   d.t = dmg:GetDamageType()
    d.a = dmg:GetDamage()
    d.h = false
 

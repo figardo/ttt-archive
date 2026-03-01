@@ -1,0 +1,191 @@
+
+if ( SERVER ) then
+
+	AddCSLuaFile( "shared.lua" )
+	
+	SWEP.HoldType			= "grenade"
+	
+end
+
+if ( CLIENT ) then
+
+	SWEP.PrintName			= "Incendiary grenade"
+	SWEP.Instructions		= "Burn."
+	SWEP.Slot				= 3
+	SWEP.SlotPos			= 0
+	SWEP.IconLetter			= "u"
+	
+	SWEP.ViewModelFOV = 54
+end
+
+SWEP.Base				= "weapon_tttbase"
+
+SWEP.ViewModel			= "models/weapons/v_eq_flashbang.mdl"
+SWEP.WorldModel			= "models/weapons/w_eq_flashbang.mdl"
+SWEP.Weight			= 5
+
+SWEP.ViewModelFlip = true
+SWEP.AutoSwitchFrom		= true
+
+SWEP.DrawCrosshair		= false
+
+SWEP.Primary.ClipSize		= -1
+SWEP.Primary.DefaultClip	= -1
+SWEP.Primary.Automatic		= false
+SWEP.Primary.Delay = 1.0
+SWEP.Primary.Ammo		= "none"
+SWEP.Secondary.ClipSize		= -1
+SWEP.Secondary.DefaultClip	= -1
+SWEP.Secondary.Automatic	= true
+SWEP.Secondary.Ammo		= "none"
+
+SWEP.pin_pulled = false
+SWEP.throw_time = 0
+
+SWEP.detonate_timer = 2.5
+
+AccessorFuncNW( SWEP, "pin_pulled", "Pin", false, FORCE_BOOL )
+AccessorFuncNW( SWEP, "throw_time", "ThrowTime", 0 )
+
+function SWEP:PrimaryAttack()
+   self:PullPin()
+end
+
+function SWEP:SecondaryAttack()
+
+end
+
+function SWEP:PullPin()
+   if self:GetPin() then return end
+
+   local ply = self.Owner
+   if not ValidEntity(ply) then return end
+
+   self.Weapon:SendWeaponAnim(ACT_VM_PULLPIN)
+
+   self:SetPin(true)
+
+   self.Weapon:SetNextPrimaryFire(CurTime() + self.Primary.Delay)
+end
+
+function SWEP:Think()
+   local ply = self.Owner
+   if not ValidEntity(ply) then return end
+
+   -- pin pulled and attack loose = throw
+   if self:GetPin() and not ply:KeyDown(IN_ATTACK) then
+      self:StartThrow()
+
+      self:SetPin(false)
+      self.Weapon:SendWeaponAnim(ACT_VM_THROW)
+   elseif self:GetThrowTime() > 0 and self:GetThrowTime() < CurTime() then
+      self:Throw()
+   end
+end
+
+function SWEP:StartThrow()
+   self:SetThrowTime(CurTime() + 0.1)
+end
+
+function SWEP:Throw()
+   if CLIENT then
+      self:SetThrowTime(0)
+   elseif SERVER then
+      local ply = self.Owner
+      if not ValidEntity(ply) then return end
+
+      local ang = ply:GetAngles()
+
+      -- don't even know what this bit is for, but SDK has it
+      if ang.p < 90 then
+         ang.p = -10 + ang.p * ((90 + 10) / 90)
+      else
+         ang.p = 360 - ang.p
+         ang.p = -10 + ang.p * -((90 + 10) / 90)
+      end
+
+      local vel = math.min(850, (90 - ang.p) * 6)
+
+      local vfw = ang:Forward()
+      local vrt = ang:Right()
+--      local vup = ang:Up()
+      
+      local src = ply:GetPos() + ply:GetViewOffset()
+      src = src + (vfw * 16) + (vrt * 10)
+
+      local thr = vfw * vel + ply:GetVelocity()
+
+      self:CreateGrenade(src, Angle(0,0,0), thr, Angle(600, math.random(-1200, 1200), 0), ply)
+
+      self:SetThrowTime(0)
+      self:Remove()
+   end
+end
+
+function SWEP:GetGrenadeName()
+   return "ttt_firegrenade_proj"
+end
+
+function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
+   local gren = ents.Create(self:GetGrenadeName())
+   if not ValidEntity(gren) then return end
+
+   gren:SetPos(src)
+   gren:SetAngles(ang)
+
+--   gren:SetVelocity(vel)
+   gren:SetOwner(self)
+   gren:SetThrower(ply)
+
+   gren:SetGravity(0.4)
+   gren:SetFriction(0.2)
+   gren:SetElasticity(0.45)
+
+   gren:SetDetonateTimer(self.detonate_timer)
+
+   gren:Spawn()
+
+   local phys = gren:GetPhysicsObject()
+   if ValidEntity(phys) then
+      phys:SetVelocity(vel)
+      phys:AddAngleVelocity(angimp)
+   end
+   
+   return gren
+end
+
+function SWEP:Deploy()
+   
+   self:SetThrowTime(0)
+   self:SetPin(false)
+   return true
+end
+
+function SWEP:Holster()
+   if self:GetPin() then
+      return false -- no switching after pulling pin
+   end
+
+   self:SetThrowTime(0)
+   self:SetPin(false)
+   return true
+end
+
+function SWEP:Reload()
+   return false
+end
+
+function SWEP:Initialize()
+   if SERVER then
+      self:SetWeaponHoldType(self.HoldType)
+   end
+
+   self:SetThrowTime(0)
+   self:SetPin(false)
+end
+
+function SWEP:OnRemove()
+   if CLIENT then
+      RunConsoleCommand("lastinv")
+   end
+end

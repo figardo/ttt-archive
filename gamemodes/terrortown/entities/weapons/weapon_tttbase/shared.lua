@@ -92,7 +92,7 @@ end
 -- The OnDrop() hook is useless as it happens AFTER the drop. OwnerChange does
 -- not occur when a drop happens for some reason. Hence this thing.
 function SWEP:PreDrop()
-   if SERVER and ValidEntity(self.Owner) then
+   if SERVER and ValidEntity(self.Owner) and self.Primary.Ammo != "none" then
       local ammo = self:Ammo1()
       self.StoredAmmo = ammo
       self.Owner:RemoveAmmo(ammo, self.Primary.Ammo)
@@ -100,7 +100,7 @@ function SWEP:PreDrop()
 end
 
 function SWEP:Equip(newowner)
-   if SERVER and ValidEntity(newowner) and self.StoredAmmo > 0 then
+   if SERVER and ValidEntity(newowner) and self.StoredAmmo > 0 and self.Primary.Ammo != "none" then
       local total = self.StoredAmmo + newowner:GetAmmoCount(self.Primary.Ammo)
       local ammo = math.Clamp(total, 0, self.Primary.ClipMax)
       newowner:GiveAmmo(ammo, self.Primary.Ammo)

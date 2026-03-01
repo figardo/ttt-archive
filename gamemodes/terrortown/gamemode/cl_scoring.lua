@@ -57,6 +57,10 @@ function CLSCORE:TextForEvent(e)
          end
       elseif dmg.t == DMG_BLAST then
          return string.format("%s was exploded by %s", e.vic.ni, e.att.ni)
+      elseif dmg.t == DMG_BURN then
+         return string.format("%s was fried by %s", e.vic.ni, e.att.ni)
+      else
+         return string.format("%s killed %s", e.att.ni, e.vic.ni)
       end
    elseif e.id == EVENT_SPAWN then
       return string.format("%s joined the fun", e.ni)
@@ -92,7 +96,7 @@ function CLSCORE:IconForEvent(e)
       if e.att.tr == e.vic.tr then
          return wrong_icon, "Traitor teamkill"
       elseif e.att.tr then
-         return good_icon, "Traitor killed innocent"
+         return right_icon, "Traitor killed innocent"
       else
          return shield_icon, "Innocent killed traitor"
       end

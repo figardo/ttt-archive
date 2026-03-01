@@ -473,9 +473,53 @@ local function TeamKiller(events, scores, players, traitors)
    return award
 end
 
+local function Burner(events, scores, players, traitors)
+   local brn = {}
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and e.dmg.t == DMG_BURN then
+         brn[e.att.uid] = (brn[e.att.uid] or 0) + 1
+      end
+   end
+   
+   if table.Count(brn) == 0 then return nil end
+
+   -- find the one with the most burnings
+   local m_num = 0
+   local m_id = nil
+   for id, kills in pairs(brn) do
+      if kills > m_num then
+         m_id = id
+         m_num = kills
+      end
+   end
+
+   if not m_id then return nil end
+
+   local nick = players[m_id]
+   local award = {nick=nick}
+   if m_num == 1 then
+      award.title = "Up in Smoke"
+      award.text = "burned a man alive."
+   elseif m_num > 1 and m_num < 4 then
+      award.title = "Like Grandma Used To Make Them"
+      award.text = "fried several people to a nice crisp."
+   elseif m_num > 4 and m_num < 7 then
+      award.title = "Pyroid"
+      award.text = "was heard cackling loudly after burning one of his many victims."
+   elseif m_num >= 7 then
+      award.title = "Pyrrhic Victory"
+      award.text = "burned them all, but is now all out of incendiary grenades! How will he cope!"
+   else
+      return nil
+   end
+
+   return award
+end
+
+
 local function TestAward(events, scores, players)
    return {title="A bag full of testing", nick="A guy with a pretty long name", text="a sentence that is also pretty long in order to describe things well."}
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, CarbineUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, CarbineUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner }

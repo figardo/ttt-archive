@@ -1,6 +1,0 @@
-syntax: glob
-
-# Emacs cruft/autosaves
-*~
-.\#*
-dist*

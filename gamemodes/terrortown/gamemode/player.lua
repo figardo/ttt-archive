@@ -346,7 +346,7 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
    if not ValidEntity(ent) then return end
 
    if GetRoundState() == ROUND_PREP then
-      if ent:IsPlayer() or (ent:Health() > 0 and ent:GetKeyValues()["ExplodeDamage"] > 0) then
+      if ent:IsPlayer() or (ent:Health() > 0 and ent:GetKeyValues()["ExplodeDamage"] and ent:GetKeyValues()["ExplodeDamage"] > 0) then
          dmginfo:ScaleDamage(0)
          dmginfo:SetDamage(0)
       end
@@ -354,6 +354,7 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
       if dmginfo:GetDamageType() == DMG_CRUSH then
          dmginfo:ScaleDamage(0.25)
       end
+
    end
 
 --   Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")

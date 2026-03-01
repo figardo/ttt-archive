@@ -20,16 +20,16 @@ end
 
 
 SWEP.Base				= "weapon_tttbase"
-SWEP.Primary.Damage = 8
+SWEP.Primary.Damage = 12
 SWEP.Primary.Delay = 0.06
-SWEP.Primary.Cone = 0.1
+SWEP.Primary.Cone = 0.85
 SWEP.Primary.ClipSize = 30
 SWEP.Primary.ClipMax = 60
 SWEP.Primary.DefaultClip	= 30
 SWEP.Primary.Automatic		= true
 SWEP.Primary.Ammo			= "smg1"
 
-SWEP.Primary.Recoil			= 0.9
+SWEP.Primary.Recoil			= 0.95
 SWEP.Primary.Sound			= Sound( "Weapon_mac10.Single" )
 SWEP.ViewModel			= "models/weapons/v_smg_mac10.mdl"
 SWEP.WorldModel			= "models/weapons/w_smg_mac10.mdl"

@@ -93,6 +93,7 @@ function SWEP:DoAttack(pickup)
    if ValidEntity(self.EntHolding) then
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
       self:Drop()
+      self.Weapon:SetNextSecondaryFire(CurTime() + 0.3)
       return
    end
 
@@ -108,6 +109,9 @@ function SWEP:DoAttack(pickup)
             if trace.Entity:GetPhysicsObject():GetMass() < 45 and trace.Entity:GetClass() != "prop_ragdoll" then
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
+               
+               -- make the refire slower to avoid immediately dropping
+               self.Weapon:SetNextSecondaryFire(CurTime() + 0.3)
                return
             else
                local is_ragdoll = trace.Entity:GetClass() == "prop_ragdoll"
