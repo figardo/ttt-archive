@@ -1,6 +1,5 @@
 Trouble in Terrorist Town
 GMod 10 gamemode
-Version of 03-09-2009
 
 *** Description:
 Disaster strikes in the Terrorist team! These plucky bomb-planting fighters 
@@ -97,4 +96,4 @@ Shows you in big letters whether or not you are a traitor. You could just
 look at the HUD. Not very useful anymore.
 
 *** Credits:
-theGreenBunny made this.
+theGreenBunny made this in 2009

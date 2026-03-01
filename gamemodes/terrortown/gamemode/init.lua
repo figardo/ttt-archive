@@ -30,14 +30,19 @@ CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_ammo_removed_pct", "0.0", FCVAR_ARCHIVE)
 CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
 
-local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0", FCVAR_ARCHIVE)
+-- debuggery
+local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
+local ttt_dbgdumpwin = CreateConVar("ttt_debug_show_win_checks", "0")
 
 ---- Round mechanics
 function GameInit()
 --   GAMEMODE.traitors = nil
    GAMEMODE.round_start = -1
    GAMEMODE.round_end = -1
-   SetRoundState(ROUND_WAIT)
+--   SetRoundState(ROUND_WAIT)
+   WaitForPlayers()
+
+   timer.Create("specfixer", 3, 0, FixSpectators)
 
    GameMsg("GAME HAS LOADED, WAITING FOR PLAYERS...")
 end
@@ -63,11 +68,31 @@ function EnoughPlayers()
    return #player.GetAll() >= ttt_minply:GetInt()
 end
 
--- When a player initially spawns after mapload, everything is a bit strange
+-- Used to be in Think/Tick, now in a timer
+function WaitingForPlayersChecker()
+   if GetRoundState() == ROUND_WAIT then
+      if EnoughPlayers() then
+         timer.Create("wait2prep", 1, 1, PrepareRound)
+
+         timer.Stop("waitingforply")
+      end
+   end
+end
+
+-- Start waiting for players
+function WaitForPlayers()
+   SetRoundState(ROUND_WAIT)
+
+   if not timer.Start("waitingforply") then
+      timer.Create("waitingforply", 2, 0, WaitingForPlayersChecker)
+   end
+end
+
+-- When a player initially spawns after mapload, everything is a bit strange;
 -- just making him spectator for some reason does not work right. Therefore,
 -- we regularly check for these broken spectators while we wait for players
 -- and immediately fix them.
-local function FixSpectators()
+function FixSpectators()
    for k, ply in pairs(player.GetAll()) do
       if ply:Team() == TEAM_SPEC and ply:GetMoveType() != MOVETYPE_NOCLIP then
          ply:Spectate(OBS_MODE_ROAMING)
@@ -75,35 +100,41 @@ local function FixSpectators()
    end
 end
 
-next_check = 0
-function Think()
-   local rstate = GetRoundState()
-   if rstate == ROUND_WAIT then
-      if CurTime() > next_check then
-         if EnoughPlayers() then
-            timer.Create("wait2prep", 1, 1, PrepareRound)
-            next_check = CurTime() + 5 -- avoid multiple prepround calls
-         else
-            FixSpectators()
-            next_check = CurTime() + 1
+-- Used to be in think, now a timer
+function WinChecker()
+   if GetRoundState() == ROUND_ACTIVE then
+      if CurTime() > GAMEMODE.round_end then
+         EndRound(WIN_TIMELIMIT)
+      else
+         local win = CheckForWin()
+         if win != WIN_NONE then
+            Msg("Checked for win at " .. CurTime() .. " and there is a winner ("..win..")\n")
+            EndRound(win)
+            return
+         end
+
+         if ttt_dbgdumpwin:GetBool() then
+            Msg("Checked for win at " .. CurTime() .. ", no winner ("..win..")\n")
          end
       end
-      return
-   elseif rstate != ROUND_ACTIVE then
-      return
-   end
-
-   if CurTime() > GAMEMODE.round_end then
-      EndRound(WIN_TIMELIMIT)
-   elseif CurTime() > next_check then
-      local win = CheckForWin()
-      if win != WIN_NONE then
-         EndRound(win)
-      end
-      next_check = CurTime() + 1
    end
 end
-hook.Add("Think", "TTTThink", Think)
+
+function StartWinChecks()
+   if not timer.Start("winchecker") then
+      timer.Create("winchecker", 1, 0, WinChecker)
+   end
+end
+
+function StopWinChecks()
+   timer.Stop("winchecker")
+end
+
+function Tick()
+   -- all moved into timers
+end
+-- Hook into Tick instead
+--hook.Add("Tick", "TTTTick", Tick)
 
 local function CleanUp()
    game.CleanUpMap()
@@ -114,7 +145,8 @@ function PrepareRound()
    -- Check playercount
    if not EnoughPlayers() then
       GameMsg("NOT ENOUGH PLAYERS TO START A NEW ROUND...")
-      SetRoundState(ROUND_WAIT)
+--      SetRoundState(ROUND_WAIT)
+      WaitForPlayers()
       return
    end
 
@@ -198,6 +230,7 @@ local function StopRoundTimers()
    timer.Stop("wait2prep")
    timer.Stop("prep2begin")
    timer.Stop("end2begin")
+   timer.Stop("winchecker")
 end
 
 function BeginRound()
@@ -205,7 +238,8 @@ function BeginRound()
    if not EnoughPlayers() then
       GameMsg("NOT ENOUGH PLAYERS TO START A NEW ROUND...")
       StopRoundTimers()
-      SetRoundState(ROUND_WAIT)
+--      SetRoundState(ROUND_WAIT)
+      WaitForPlayers()
       return
    end   
 
@@ -226,12 +260,17 @@ function BeginRound()
 
    timer.Simple(1, TellTraitorsAboutTraitors)
 
+   -- Start the win condition check timer
+   StartWinChecks()
+
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)
    GameMsg("THE ROUND HAS BEGUN!")
 end
 
 function EndRound(type)
+   Msg("Round is ending.\n")
+
    if type == WIN_TIMELIMIT then
       GameMsg("TIME HAS RUN OUT. THE TRAITORS LOSE.")
    elseif type == WIN_TRAITOR then
@@ -242,6 +281,10 @@ function EndRound(type)
       GameMsg("SOMETHING HAPPENED! THE ROUND IS OVER!")
    end
 
+   -- Stop checking for wins
+   StopWinChecks()
+
+   -- register an end of round event
    SCORE:RoundComplete(type)
 
    -- update player scores
@@ -264,7 +307,7 @@ function CheckForWin()
    local traitor_alive = false
    local innocent_alive = false
    for k,v in pairs(player.GetAll()) do
-      if v:Alive() then
+      if v:Alive() and v:Team() == TEAM_TERROR then
          if v.is_traitor then
             traitor_alive = true
          else
@@ -333,7 +376,10 @@ local function SelectTeam()
       return TEAM_SPEC
    elseif r == ROUND_ACTIVE then
       -- There is a server-set grace period for joining late during a round
-      local grace = GAMEMODE.round_start + GetConVar("ttt_latejoin_seconds"):GetInt()
+--      local grace = GAMEMODE.round_start + GetConVar("ttt_latejoin_seconds"):GetInt()
+      -- disable latejoin for now, it needs more work and is exploitable until
+      -- it works properly
+      local grace = 0
       if CurTime() < grace then
          return TEAM_TERROR
       else
@@ -367,6 +413,11 @@ function GM:PlayerInitialSpawn( ply )
       SendTraitorList()
    end
 
+   -- Make sure someone is around to fix us if we're a broken spec
+   if not timer.IsTimer("specfixer") then
+      timer.Create("specfixer", 3, 0, FixSpectators)
+   end
+
 end
 
 local function PlayerSpawn(ply)
@@ -395,12 +446,25 @@ function GM:PlayerSetModel(ply)
    ply:SetModel(ttt_playermodel)
 end
 
-local function wepcheck(ply)
+local function LateLoadout(id)
+   local ply = player.GetByID(id)
+   if not ValidEntity(ply) then 
+      timer.Destroy("lateloadout" .. id)
+      return 
+   end
+
    local num = table.Count(ply:GetWeapons())
    if num == 0 and ply:Team() != TEAM_SPEC then
-      Msg(ply:Nick() .. " does not have guns. Trying to load out again.\n")
+--      Msg(ply:Nick() .. " does not have guns. Trying to load out again.\n")
       ply:Give("weapon_zm_improvised")
       ply:Give("weapon_zm_carry")
+
+      num = table.Count(ply:GetWeapons())
+      if num > 0 then
+         timer.Destroy("lateloadout" .. id)
+--      else
+--         Msg("Failed again, will retry\n")
+      end
    end      
 end
 
@@ -409,8 +473,10 @@ function GM:PlayerLoadout( ply )
       ply:Give("weapon_zm_improvised")
       ply:Give("weapon_zm_carry")
       local num = table.Count(ply:GetWeapons())
-      Msg("Gave " .. num .. " weapons to " .. ply:Nick() .. "\n")
-      timer.Create("weps" .. ply:UniqueID(), 0, 1, wepcheck, ply)
+      if num == 0 then
+         Msg("Could not spawn weapons for " .. ply:Nick() .. ", will retry.\n")
+         timer.Create("lateloadout" .. ply:EntIndex(), 1, 0, LateLoadout, ply:EntIndex())
+      end
    end
 end
 -- Don't bother to hook or we'll get a stunstick and shit, just override

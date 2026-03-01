@@ -10,7 +10,6 @@ WEAPON_CARRY = 5
 wep2type = {
    ["weapon_zm_carry"] = WEAPON_CARRY,
 
-   ["weapon_crowbar"] = WEAPON_MELEE,
    ["weapon_zm_improvised"] = WEAPON_MELEE,
 
    ["weapon_zm_pistol"] = WEAPON_PISTOL,
@@ -39,12 +38,20 @@ end
 
 -- Prevent players from picking up multiple weapons of the same type etc
 function PlayerCanPickupWeapon(ply, wep)
+   if not ValidEntity(wep) and not ValidEntity(ply) then return end
+
    local wepclass = wep:GetClass()
    -- Disallow picking up for ammo
    if ply:HasWeapon(wepclass) then
       return false
    elseif not CanCarryWeapon(wepclass, ply:GetWeapons()) then
       return false
+   end
+
+   local tr = util.TraceEntity({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID}, wep)
+--   local tr = util.TraceLine({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID})
+   if tr.Fraction == 1.0 or tr.Entity == ply then
+      wep:SetPos(ply:GetShootPos())
    end
 
    return true
@@ -59,8 +66,11 @@ function ForceWeaponSwitch(ply, cmd, args)
    -- Works because no weapon uses those.
    local wepname = args[1]
    local wep = ply:GetWeapon(wepname)
-   if wep then
-      wep:SetClip2(1)
+   if ValidEntity(wep) then
+      -- Weapons apparently not guaranteed to have this
+      if wep.SetClip2 then
+         wep:SetClip2(1)
+      end
       ply:SelectWeapon(wepname)
    end
 end
@@ -70,9 +80,14 @@ concommand.Add("wepswitch", ForceWeaponSwitch)
 ---- Weapon dropping
 
 function DropActiveWeapon(ply)
+   if not ValidEntity(ply) then return end
+
    local wep = ply:GetActiveWeapon()
+
+   if not ValidEntity(wep) then return end
+
    local weptype = wep2type[wep:GetClass()]
-   if weptype == WEAPON_CARRY then
+   if weptype == WEAPON_CARRY or weptype == WEAPON_MELEE then
       return
    end
 

@@ -23,6 +23,7 @@ function ENT:RealInit()
 
 	self.Entity:PhysicsInit( SOLID_VPHYSICS )
 	self.Entity:SetMoveType( MOVETYPE_VPHYSICS )
+	--self.Entity:SetMoveType(MOVETYPE_FLYGRAVITY)
 	self.Entity:SetSolid( SOLID_BBOX )
 
 	self.Entity:SetCollisionGroup( COLLISION_GROUP_WEAPON)
@@ -38,10 +39,13 @@ function ENT:RealInit()
     end
 
 
-	local phys = self.Entity:GetPhysicsObject()
-	if (phys:IsValid()) then
-		phys:Wake()
-	end
+	-- this made the ammo get physics'd too early, meaning it would fall
+	-- through physics surfaces it was lying on on the client, leading to
+	-- inconsistencies
+--	local phys = self.Entity:GetPhysicsObject()
+--	if (phys:IsValid()) then
+--		phys:Wake()
+--	end
 end
 
 -- Pseudo-clone of SDK's UTIL_ItemCanBeTouchedByPlayer

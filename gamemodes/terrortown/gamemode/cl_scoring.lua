@@ -272,8 +272,6 @@ function CLSCORE:BuildHilitePanel(dpanel)
    end
    local roundtime = endtime - self.StartTime
 
-   print(roundtime)
-
    local numply = table.Count(self.Players)
    local numtr = table.Count(self.TraitorIDs)
 
@@ -333,9 +331,9 @@ function CLSCORE:BuildHilitePanel(dpanel)
       if award then
          self:AddAward(awards * 42, wa, award, awardp)
          awards = awards + 1
-         print("Awarded", pick)
+--         print("Awarded", pick)
       else
-         print("Failed to award", pick)
+--         print("Failed to award", pick)
       end
 
       table.remove(afns, pick)

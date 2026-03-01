@@ -58,6 +58,8 @@ function force_terror(ply)
       ply.is_traitor = false
       ply:UnSpectate()
       ply:SetTeam(TEAM_TERROR)
+      ply:StripWeapons()
+      ply:StripAmmo()
       ply:Spawn()
       ply:PrintMessage(HUD_PRINTTALK, "You are now on the terrorist team.")
 
@@ -116,10 +118,13 @@ function windebug()
       print("windebug: the ttt_debug_preventwin cvar is turned on, preventing a win")
    end
 
+   local traitor_alive = false
+   local innocent_alive = false
    for k,v in pairs(player.GetAll()) do
       if v:Alive() then
          if v.is_traitor then
             print("windebug: a traitor is alive:", v:Nick())
+            traitor_alive = true
          else
             print("windebug: an innocent is alive:", v:Nick())
             innocent_alive = true

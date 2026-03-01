@@ -155,3 +155,14 @@ function GM:HUDDrawTargetID()
       draw.SimpleText( text, font, x, y, COLOR_GREEN )      
    end
 end
+
+local hintedmumble = false
+function MumbleHint( ply, text, teamchat, alive )
+   if not hintedmumble and not teamchat and (not alive or ply:Team() == TEAM_SPEC) then
+      if string.sub(text, 1, 8) == "[MUMBLED" then
+         LocalPlayer():ChatPrint("HINT: When spectating, use team chat to chat to fellow spectators without mumbling.")
+         hintedmumble = true
+      end
+   end
+end
+hook.Add( "OnPlayerChat", "TTTMumbleHint", MumbleHint);

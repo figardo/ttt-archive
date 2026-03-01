@@ -131,6 +131,7 @@ function ReplaceEntities()
    ReplaceWeapons()
    FixRagdolls()
    RemoveCrowbars()
+
 end
 
 --spawndebugcount = 0
@@ -153,6 +154,9 @@ function ReplaceSingle(ent, newname)
    rent:SetPos(ent:GetPos())
    rent:SetAngles(ent:GetAngles())
    rent:Spawn()
+
+   rent:Activate()
+   rent:PhysWake()
 
    ent:Remove()
 end

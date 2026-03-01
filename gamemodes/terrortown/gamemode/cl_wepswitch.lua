@@ -68,6 +68,8 @@ end
 function WSWITCH:DrawWeapon(x, y, c, wep)
    local tm = 2
 
+   if not wep then return end
+
    local name = wep:GetPrintName()
    local cl1, am1 = wep:Clip1(), wep:Ammo1()
    local ammo = false
