@@ -24,6 +24,9 @@ function ENT:Initialize()
    end
    self.Entity:SetHealth(100)
 
+   if SERVER then
+      self.Entity:SetUseType(SIMPLE_USE)
+   end
 
    if SERVER then
       self.Entity:NextThink(CurTime() + 1)
@@ -32,10 +35,22 @@ end
 
 function ENT:UseOverride(activator)
    if IsValid(activator) and self:GetOwner() == activator then
+      local wep = activator:GetWeapon("weapon_ttt_beacon")
+
+      if IsValid(wep) then
+         local pickup = wep:PickupBeacon()
+         if not pickup then
+            return
+         end
+         -- else pickup successful, continue with print transfer and removal
+
+      else
+         wep = activator:Give("weapon_ttt_beacon")
+      end
+
       local prints = self.fingerprints or {}
       self:Remove()
 
-      local wep = activator:Give("weapon_ttt_beacon")
       if IsValid(wep) then
          wep.fingerprints = wep.fingerprints or {}
          table.Add(wep.fingerprints, prints)
@@ -58,7 +73,7 @@ function ENT:OnTakeDamage(dmginfo)
       WorldSound(zapsound, self:GetPos())
 
       if IsValid(self:GetOwner()) then
-         TraitorMsg(self:GetOwner(), "YOUR BEACON HAS BEEN DESTROYED!")
+         TraitorMsg(self:GetOwner(), "ONE OF YOUR BEACONS HAS BEEN DESTROYED!")
       end
    end
 end

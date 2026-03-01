@@ -22,6 +22,10 @@ function ENT:Initialize()
    end
    self.Entity:SetHealth(40)
 
+   if SERVER then
+      self.Entity:SetUseType(SIMPLE_USE)
+   end
+
    -- Register with owner
    if CLIENT then
       if LocalPlayer() == self:GetOwner() then

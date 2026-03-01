@@ -22,6 +22,7 @@ include("cl_targetid.lua")
 include("cl_search.lua")
 include("cl_radar.lua")
 include("cl_scoreboard.lua")
+include("cl_tips.lua")
 include("cl_help.lua")
 include("cl_hud.lua")
 include("cl_msgstack.lua")
@@ -172,6 +173,10 @@ function ClearClientState()
 
    CycleMuteState(MUTE_NONE)
    RunConsoleCommand("ttt_mute_team_check", "0")
+
+   if GAMEMODE.ForcedMouse then
+      gui.EnableScreenClicker(false)
+   end
 end
 
 function CleanUpMap()
@@ -188,6 +193,22 @@ function CleanUpMap()
    RunConsoleCommand("r_cleardecals")
    RunConsoleCommand("r_cleardecals")
 end
+
+-- server tells us to call this when our LocalPlayer has spawned
+function PlayerSpawn(um)
+   local as_spec = um:ReadBool()
+   if as_spec then
+      TipsShow()
+   else
+      TipsHide()
+   end
+end
+usermessage.Hook("plyspawned", PlayerSpawn)
+
+function PlayerDeath()
+   TipsShow()
+end
+usermessage.Hook("plydied", PlayerDeath)
 
 function GM:ShouldDrawLocalPlayer(ply) return false end
 

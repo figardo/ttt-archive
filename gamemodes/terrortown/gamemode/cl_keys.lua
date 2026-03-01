@@ -16,10 +16,18 @@ function GM:PlayerBindPress(ply, bind, pressed)
    if not ValidEntity(ply) then return end
 
    if bind == "invnext" and pressed then
-      WSWITCH:SelectNext()
+      if ply:IsSpec() then
+         TipsNext()
+      else
+         WSWITCH:SelectNext()
+      end
       return true
    elseif bind == "invprev" and pressed then
-      WSWITCH:SelectPrev()
+      if ply:IsSpec() then
+         TipsPrev()
+      else
+         WSWITCH:SelectPrev()
+      end
       return true
    elseif bind == "+attack" then
       if WSWITCH.Show then
@@ -50,6 +58,16 @@ function GM:PlayerBindPress(ply, bind, pressed)
       local m = CycleMuteState()
       RunConsoleCommand("ttt_mute_team", m)
       return true
+   elseif bind == "+duck" and pressed and ply:IsSpec() then
+      if not IsValid(ply:GetObserverTarget()) then
+         if GAMEMODE.ForcedMouse then
+            gui.EnableScreenClicker(false)
+            GAMEMODE.ForcedMouse = false
+         else
+            gui.EnableScreenClicker(true)
+            GAMEMODE.ForcedMouse = true
+         end
+      end
    elseif bind == "messagemode" and pressed and ply:IsSpec() then
       if GAMEMODE.round_state == ROUND_ACTIVE and DetectiveMode() then
          ply:ChatPrint("HINT: As spectator, use team chat to talk during an active round!")

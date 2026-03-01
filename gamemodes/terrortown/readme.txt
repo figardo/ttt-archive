@@ -34,6 +34,10 @@ The gamemode _requires_ CS:S content to be installed. The Garry's Mod wiki
 has some information on this (and other srcds setup procedures) here:
   http://wiki.garrysmod.com/?title=Dedicated_Server_Setup#Extra_content
   
+A common problem is strange issues with floating grenades, floating weapons, and
+instant reloading. These are all caused by the server not having CS:S content
+installed.
+
 Note that in order to run the game in "Detective mode" (ie. extra detective-
 like gameplay elements such as hiding who died until the body has been found)
 you should enable GMod's ScriptEnforcer functionality. Without it, cheating
@@ -264,14 +268,13 @@ he is moved to spectator.
 
 *** Concommands:
 
+**** Admin commands:
+
 ttt_roundrestart:
 Triggers the round to restart, will go immediately to a new round in the form 
 of a new preparation phase.
 
 Requires GMod admin/superadmin status, or sv_cheats enabled.
-
-ttt_version:
-Prints current version number.
 
 ttt_print_traitors:
 Prints who are the traitors. Requires admin status, or RCON.
@@ -282,14 +285,35 @@ Prints who killed who. Requires admin status/RCON.
 ttt_print_usergroups:
 Prints everyone's usergroup, for debugging gmod admin status.
 
+ttt_print_damagelog:
+First enable the convar ttt_log_damage_for_console (set to 1) to enable damage
+logging. Then use this command to print out the log of the current round. Note
+that this is a lot of data.
+
+ttt_highlight_admins:
+Run "ttt_highlight admins 0" to make admins not appear gold/yellow on the
+scoreboard.
+
+**** General commands:
+
+ttt_version:
+Prints current version number.
+
 ttt_dropweapon:
 Will drop your current weapon. By default the key that would open the GMod
 spawn menu (default: Q) instead performs this action. You can manually bind it 
 to other keys using this concommand.
 
+ttt_toggle_disguise:
+Toggles your Disguiser equipment if you have bought it as Traitor. Default key
+is Numpad Enter, this command can be used to rebind it.
+
 ttt_spectate:
 Moves you onto the spectator team. You will not spawn as Terrorist until you use
-"ttt_spectate 0" to turn this off again.
+"ttt_spectate 0" to turn this off again. Recommended you use the checkbox in the
+settings menu under F1 instead.
+
+**** Debug/cheat commands:
 
 ttt_force_terror:
 Forces you to spawn as a Terrorist. Cheat.
@@ -302,6 +326,7 @@ Forces your role to detective. Cheat.
 
 ttt_cheat_credits:
 Gives you many equipment credits. Cheat.
+
 
 *** Credits:
 Bad King Urgrain made this in 2009/2010

@@ -64,6 +64,9 @@ local function DrawTarget(tgt, size)
       if tgt.nick then
          surface.SetTextPos(scrpos.x - w/2, scrpos.y - sz - h/2)
          surface.DrawText(text)
+      else
+         surface.SetTextPos(scrpos.x - w/2, scrpos.y - h/2)
+         surface.DrawText(text)
       end
 
       if tgt.t then

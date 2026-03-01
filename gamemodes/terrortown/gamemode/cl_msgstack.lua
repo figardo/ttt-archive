@@ -1,5 +1,8 @@
 ---- HUD stuff similar to weapon/ammo pickups but for game status messages
 
+-- This is some of the oldest TTT code, and some of the first Lua code I ever
+-- wrote. It's not the greatest.
+
 MSTACK = {}
 
 MSTACK.msgs = {}
@@ -20,7 +23,6 @@ local text_width = msg_width - (margin * 3) -- three margins for a little more r
 
 local text_height = draw.GetFontHeight(msgfont)
 
-
 local top_y = margin
 local top_x = ScrW() - margin - msg_width
 
@@ -39,6 +41,9 @@ local msgcolors = {
 
    background = Color(0, 0, 0, 200)
 };
+
+-- Total width we take up on screen, for other elements to read
+MSTACK.width = msg_width + margin
 
 -- Add a given message to the stack, will be rendered in a different font if it
 -- is a special traitor-only message that traitors should pay attention to

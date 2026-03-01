@@ -60,8 +60,6 @@ function SWEP:PrimaryAttack()
    if self:IsTargetingCorpse() and not self.dt.processing then
       self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
-      -- TODO: sound
-
       if SERVER then
          self.dt.processing = true
          self.dt.start_time = CurTime()
@@ -134,7 +132,7 @@ local confirm = Sound("npc/turret_floor/click1.wav")
 function SWEP:IdentifyCorpse()
    if SERVER then
       local tr = self.Owner:GetEyeTraceNoCursor()
-      ShowRagdollSearch(self.Owner, tr.Entity, false)
+      ShowRagdollSearch(self.Owner, tr.Entity, false, true)
    elseif IsFirstTimePredicted() then
       LocalPlayer():EmitSound(confirm)
    end

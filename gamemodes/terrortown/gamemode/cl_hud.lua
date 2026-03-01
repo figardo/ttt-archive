@@ -171,19 +171,20 @@ local function SpecHUDPaint(client)
 
       width, height = 200, 25
       x = ScrW() / 2 - width/2
-      y = ScrH() - margin - height * 2
+      --y = ScrH() - margin - height * 2
+      y = margin/2 + height
 
       PaintBar(x, y, width, height, ammo_colors, punch)
 
       local spec = {text="PUNCH-O-METER", font="HealthAmmo", pos={ScrW() / 2, y}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=bg_colors.background_main}
       draw.Text(spec)
 
-      spec = {text="Move keys or jump: punch object. Crouch: leave object", font="TabLarge", pos={ScrW() / 2, y - height}, xalign=TEXT_ALIGN_CENTER}
+      spec = {text="Move keys or jump: punch object. Crouch: leave object.", font="TabLarge", pos={ScrW() / 2, margin}, xalign=TEXT_ALIGN_CENTER}
       draw.Text(spec)
 
       local bonus = client:GetNWInt("bonuspunches", 0)
       if bonus != 0 then
-         spec = {font="TabLarge", pos={ScrW() / 2, ScrH() - height}, xalign=TEXT_ALIGN_CENTER}
+         spec = {font="TabLarge", pos={ScrW() / 2, y*2}, xalign=TEXT_ALIGN_CENTER}
 
          if bonus < 0 then
             spec.text = "Your bad score lowered your punch-o-meter limit by " .. bonus .. " :("
@@ -194,7 +195,7 @@ local function SpecHUDPaint(client)
          draw.Text(spec)
       end
    else
-      local spec = {text="Click mousebuttons to spectate players, or press USE on a physics object to possess it", font="TabLarge", pos={ScrW() / 2, ScrH() - 25}, xalign=TEXT_ALIGN_CENTER, yalign=0}
+      local spec = {text="Click to spectate players, or press USE on a physics object to possess it.", font="TabLarge", pos={ScrW() / 2, margin}, xalign=TEXT_ALIGN_CENTER, yalign=0}
 
       draw.Text(spec)
       draw.TextShadow(spec, 2, 155)
@@ -207,13 +208,14 @@ function GM:HUDPaint()
    
    GAMEMODE:HUDDrawTargetID()
    
-   -- Draw message stack, even when speccing
-   MSTACK:Draw(client)
-
    if not client:Alive() or client:Team() == TEAM_SPEC then 
       SpecHUDPaint(client)
+
+      MSTACK:Draw(client)
       return 
    end
+
+   MSTACK:Draw(client)
 
    RADAR:Draw(client)
    WSWITCH:Draw(client)

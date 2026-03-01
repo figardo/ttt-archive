@@ -22,10 +22,10 @@ SWEP.AutoSwitchTo       = false
 SWEP.AutoSwitchFrom     = false
 SWEP.DrawCrosshair      = true
 SWEP.ViewModelFlip      = false
-SWEP.Primary.ClipSize       = -1
-SWEP.Primary.DefaultClip    = -1
+SWEP.Primary.ClipSize       = 3
+SWEP.Primary.DefaultClip    = 1
 SWEP.Primary.Automatic      = true
-SWEP.Primary.Ammo       = "none"
+SWEP.Primary.Ammo       = "slam"
 SWEP.Primary.Delay = 1.0
 
 SWEP.Secondary.ClipSize     = -1
@@ -52,11 +52,17 @@ end
 
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
-   self:BeaconDrop()
+
+   if self:CanPrimaryAttack() then
+      self:BeaconDrop()
+   end
 end
 function SWEP:SecondaryAttack()
    self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
-   self:BeaconStick()
+
+   if self:CanPrimaryAttack() then
+      self:BeaconStick()
+   end
 end
 
 local throwsound = Sound( "Weapon_SLAM.SatchelThrow" )
@@ -95,9 +101,8 @@ function SWEP:BeaconDrop()
          if ValidEntity(phys) then
             phys:SetVelocity(vthrow)
          end   
-         self:Remove()
 
-         self.Planted = true
+         self:PlacedBeacon()
       end
    end
 
@@ -142,12 +147,29 @@ function SWEP:BeaconStick()
 
                beacon.IsOnWall = true
 
-               self:Remove()
-
-               self.Planted = true
+               self:PlacedBeacon()
             end
          end
       end
+   end
+end
+
+function SWEP:PlacedBeacon()
+   self:TakePrimaryAmmo(1)
+
+   if not self:CanPrimaryAttack() then
+      self:Remove()
+
+      self.Planted = true
+   end
+end
+
+function SWEP:PickupBeacon()
+   if self.Weapon:Clip1() >= self.Primary.ClipSize then
+      return false
+   else
+      self.Weapon:SetClip1(self.Weapon:Clip1() + 1)
+      return true
    end
 end
 

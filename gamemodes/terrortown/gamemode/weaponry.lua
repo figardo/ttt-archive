@@ -253,14 +253,17 @@ function OrderEquipment(ply, cmd, args)
             end
 
             received = true
+
+
+            -- extra ammo for silenced pistol
+            if id == "weapon_ttt_sipistol" then
+               ply:GiveAmmo( 16, "Pistol" )
+            elseif id == "weapon_ttt_beacon" and IsValid(w) then
+               w:SetClip1(w:Clip1() + 2)
+            end
          else
             TraitorMsg(ply, "YOU ARE ALREADY CARRYING A SPECIAL WEAPON!")
             return
-         end
-
-         -- extra ammo for silenced pistol
-         if id == "weapon_ttt_sipistol" then
-            ply:GiveAmmo( 16, "Pistol" )
          end
       end
    end

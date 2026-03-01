@@ -91,6 +91,9 @@ function GM:PlayerSpawn(ply)
       SendRoundState(GetRoundState(), ply)
    end
 
+   -- let the client do things on spawn
+   SendUserMessage("plyspawned", ply, ply:IsSpec())
+
    if ply:IsSpec() then
       ply:StripAll()
       ply:Spectate(OBS_MODE_ROAMING)
@@ -103,7 +106,7 @@ function GM:PlayerSpawn(ply)
    self:PlayerLoadout(ply)
    self:PlayerSetModel(ply)
 
-   SCORE:HandleSpawn(ply)   
+   SCORE:HandleSpawn(ply)
 end
 
 function GM:IsSpawnpointSuitable(ply, spwn, force, rigged)
@@ -539,7 +542,7 @@ function IdentifyBody(ply, rag)
 end
 
 -- Send a usermessage to client containing search results
-function ShowRagdollSearch(ply, rag, covert)
+function ShowRagdollSearch(ply, rag, covert, long_range)
    if not ValidEntity(ply) or not ValidEntity(rag) then return end
 
    local nick = rag:GetNWString("nick")
@@ -565,7 +568,7 @@ function ShowRagdollSearch(ply, rag, covert)
    end
 
    local credits = rag:GetNWInt("credits", 0)
-   if ply:IsActiveSpecial() and credits > 0 then
+   if ply:IsActiveSpecial() and credits > 0 and (not long_range) then
       local text = "YOU FOUND " .. credits .. ((credits == 1) and " CREDIT" or " CREDITS") .. " ON THE BODY!"
       TraitorMsg(ply, text)
       ply:AddCredits(credits)
@@ -955,6 +958,8 @@ function GM:PlayerDeath( victim, infl, attacker)
    end
 
    KARMA.Killed(attacker, victim)
+
+   SendUserMessage("plydied", victim)
 end
 
 -- kill hl2 beep

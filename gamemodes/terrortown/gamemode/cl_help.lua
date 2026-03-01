@@ -70,6 +70,8 @@ function HELPSCRN:Show()
    dgui:StretchToParent(padding,padding,padding,padding)
    dgui:SetName("Interface settings")
 
+   dgui:CheckBox("Show gameplay tips at the bottom of the screen while spectating", "ttt_tips_enable")
+
    dgui:CheckBox("Show voicechat indicators in the top-left", "ttt_voicechat_topleft")
 
    dgui:NumSlider("Start of round popup duration", "ttt_startpopup_duration", 0, 60, 0)

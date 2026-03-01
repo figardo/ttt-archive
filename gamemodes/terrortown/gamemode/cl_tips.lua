@@ -1,0 +1,252 @@
+---- Tips panel shown to specs
+
+CreateConVar("ttt_tips_enable", "1", FCVAR_ARCHIVE)
+
+local draw = draw
+
+--- Tip cycling button
+PANEL = {}
+
+PANEL.Colors = {
+   default = COLOR_LGRAY,
+   hover = COLOR_WHITE,
+   press = COLOR_RED
+};
+
+function PANEL:Paint()
+   -- parent panel will deal with the normal bg, we only need to worry about
+   -- mouse effects
+   
+   local clr = self.Colors.default
+   if self.Depressed or self:GetSelected() then
+      clr = self.Colors.press
+   elseif self.Hovered then
+      clr = self.Colors.hover
+   end
+
+   surface.SetDrawColor(clr.r, clr.g, clr.b, clr.a)
+   self:DrawOutlinedRect()
+end
+
+derma.DefineControl("TipsButton", "Tip cycling button", PANEL, "DSysButton")
+
+
+--- Main tip panel
+
+include("cl_tips_text.lua")
+
+PANEL = {}
+
+PANEL.IdealWidth = 450
+PANEL.IdealHeight = 45
+PANEL.BgColor = Color(0,0,0, 200)
+
+PANEL.NextSwitch = 0
+
+PANEL.AutoDelay = 15
+PANEL.ManualDelay = 25
+
+function PANEL:Init()
+--   self.title = vgui.Create("Label", self)
+--   self.title:SetText("Tips")
+
+   self.tiptext = vgui.Create("Label", self)
+   self.tiptext:SetContentAlignment(5)
+
+   self.bwrap = vgui.Create("Panel", self)
+
+   self.buttons = {}
+   self.buttons.left = vgui.Create("TipsButton", self.bwrap)
+   self.buttons.left:SetType("left")
+   self.buttons.left:SetTooltip("Previous tip")
+
+   self.buttons.left.DoClick = function() self:PrevTip() end
+
+   self.buttons.right = vgui.Create("TipsButton", self.bwrap)
+   self.buttons.right:SetType("right")
+   self.buttons.right:SetTooltip("Next tip")
+
+   self.buttons.right.DoClick = function() self:NextTip() end
+
+   self.buttons.help = vgui.Create("TipsButton", self.bwrap)
+   self.buttons.help:SetType("question")
+   self.buttons.help:SetConsoleCommand("ttt_helpscreen")
+
+   self.buttons.help:SetTooltip("Show Help and Settings window")
+
+   self.buttons.close = vgui.Create("TipsButton", self.bwrap)
+   self.buttons.close:SetType("close")
+   self.buttons.close:SetConsoleCommand("ttt_tips_hide")
+
+   self.buttons.close:SetTooltip("Hide tips (use the F1 settings to disable permanently)")
+
+   self.TipIndex = math.random(1, #TIPS)
+   self:SetTip(self.TipIndex)
+end
+
+function PANEL:SetTip(idx)
+   self.TipIndex = idx
+   self.tiptext:SetText("Tip: " .. TIPS[idx])
+
+   self:InvalidateLayout(true)
+end
+
+function PANEL:NextTip(auto)
+   local idx = self.TipIndex + 1
+   if idx > #TIPS then
+      idx = 1
+   end
+
+   self:SetTip(idx)
+
+   self.NextSwitch = CurTime() + (auto and self.AutoDelay or self.ManualDelay)
+end
+
+function PANEL:PrevTip(auto)
+   local idx = self.TipIndex - 1
+   if idx < 1 then
+      idx = #TIPS
+   end
+
+   self:SetTip(idx)
+
+   self.NextSwitch = CurTime() + (auto and self.AutoDelay or self.ManualDelay)
+end
+
+function PANEL:PerformLayout()
+   local m = 8
+   local off_bottom = 10
+   -- need to account for voice stuff in the bottom right and the time in the
+   -- bottom left
+   local off_left = 260
+   local off_right = 250
+   local room = ScrW() - off_left - off_right
+   local width = math.min(room, self.IdealWidth)
+
+   if width < 200 then
+      -- people who run 640x480 do not deserve tips
+      self:SetVisible(false)
+      return
+   end
+
+   local bsize = 15
+
+   -- position buttons
+   self.bwrap:SetSize(bsize * 2 + 2, bsize * 2 + 2)
+
+   self.buttons.left:SetSize(bsize,bsize)
+   self.buttons.left:SetPos(0,0)
+
+   self.buttons.right:SetSize(bsize,bsize)
+   self.buttons.right:SetPos(bsize + 2, 0)
+
+   self.buttons.help:SetSize(bsize,bsize)
+   self.buttons.help:SetPos(0, bsize + 2)
+
+   self.buttons.close:SetSize(bsize,bsize)
+   self.buttons.close:SetPos(bsize + 2, bsize + 2)
+
+   -- position content
+   self.tiptext:SetPos(m, m)
+   self.tiptext:SetTall(self.IdealHeight)
+   self.tiptext:SetWide(width - m*2 - self.bwrap:GetWide())
+   self.tiptext:SizeToContentsY()
+
+   local height = math.max(self.IdealHeight, self.tiptext:GetTall() + m*2)
+
+   local x = off_left + ((room - width) / 2)
+   local y = ScrH() - off_bottom - height
+   
+   self:SetPos(x, y)
+   self:SetSize(width, height)
+
+--   self.title:SizeToContents()
+--   self.title:SetPos(m, 0)
+
+   --self.bwrap:SetPos(width - self.bwrap:GetWide() - m, (height - self.bwrap:GetTall()) / 2)
+   self.bwrap:SetPos(width - self.bwrap:GetWide() - m, height - self.bwrap:GetTall() - m)
+end
+
+function PANEL:ApplySchemeSettings()
+   for k, but in pairs(self.buttons) do
+      but:SetTextColor(COLOR_WHITE)
+      but:SetContentAlignment(5)
+   end
+
+   self.bwrap:SetPaintBackgroundEnabled(false)
+   
+   self.tiptext:SetFont("DefaultBold")
+   self.tiptext:SetFGColor(COLOR_WHITE)
+   self.tiptext:SetWrap(true)
+
+--   self.title:SetFont("TabLarge")
+--   self.title:SetFGColor(COLOR_WHITE)
+end
+
+function PANEL:Paint()
+   draw.RoundedBox(8, 0, 0, self:GetWide(), self:GetTall(), self.BgColor)
+end
+
+function PANEL:Think()
+   if self.NextSwitch < CurTime() then
+      self:NextTip(true)
+   end
+end
+
+vgui.Register("TTTTips", PANEL, "Panel")
+
+
+--- Creation
+
+local tips_panel = nil
+function TipsCreate()
+   if ValidPanel(tips_panel) then
+      tips_panel:Remove()
+      tips_panel = nil
+   end
+
+   tips_panel = vgui.Create("TTTTips")
+
+   -- workaround for layout oddities, give it a poke next tick
+   timer.Simple(0, TipsNext)
+end
+
+function TipsShow()
+   if not GetConVar("ttt_tips_enable"):GetBool() then return end
+
+   if not tips_panel then
+      TipsCreate()
+   end
+
+   tips_panel:SetVisible(true)
+end
+
+function TipsHide()
+   if tips_panel then
+      tips_panel:SetVisible(false)
+   end
+end
+concommand.Add("ttt_tips_hide", TipsHide)
+
+function TipsNext()
+   if tips_panel then
+      tips_panel:NextTip()
+   end
+end
+
+function TipsPrev()
+   if tips_panel then
+      tips_panel:PrevTip()
+   end
+end
+
+local function TipsCallback(cv, prev, new)
+   if tobool(new) then
+      if LocalPlayer():IsSpec() then
+         TipsShow()
+      end
+   else
+      TipsHide()
+   end
+end
+cvars.AddChangeCallback("ttt_tips_enable", TipsCallback)
