@@ -143,7 +143,7 @@ function SWEP:Holster()
 end
 
 local function around( val )
- 	return math.Round( val * (10 ^ 6) ) / (10 ^ 6);
+   return math.Round( val * (10 ^ 6) ) / (10 ^ 6);
 end
 
 if CLIENT then

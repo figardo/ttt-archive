@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "271109"
+GM.Version = "011209"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -60,7 +60,8 @@ OPEN_NOTOGGLE = 4 --movelinear
 EQUIP_NONE = 0
 EQUIP_ARMOR = 1
 EQUIP_RADAR = 2
-EQUIP_MAX = 3 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
+EQUIP_DISGUISE = 3
+EQUIP_MAX = 4 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
 
 -- All servers run this at this point
 function DetectiveMode() return GetGlobalBool("ttt_detective", false) end

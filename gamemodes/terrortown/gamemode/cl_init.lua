@@ -218,9 +218,19 @@ function GM:HUDDrawTargetID()
    local color = COLOR_WHITE
 
    if ent:IsPlayer() then
-      text = ent:Nick()
+      if ent:GetNWBool("disguised", false) then
+         if client.is_traitor or client:IsSpec() then
+            text = ent:Nick() .. "(DISGUISED)"
+         else
+            text = "Disguised person"
+         end
 
-      client.last_id = ent
+         client.last_id = nil
+         color = COLOR_LGRAY
+      else
+         text = ent:Nick()
+         client.last_id = ent
+      end
 
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())

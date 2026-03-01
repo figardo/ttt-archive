@@ -46,6 +46,8 @@ SWEP.EntHolding = nil
 SWEP.CarryHack = nil
 SWEP.Constr = nil
 
+local allow_rag = CreateConVar("ttt_ragdoll_carrying", "0")
+
 CARRY_WEIGHT_LIMIT = 45
 
 function SWEP:reset()
@@ -164,7 +166,8 @@ function SWEP:DoAttack(pickup)
       if pickup then
          if (ply:EyePos() - trace.HitPos):Length() < 110 then
 
-            if phys:GetMass() < CARRY_WEIGHT_LIMIT and trace.Entity:GetClass() != "prop_ragdoll" and ply:GetGroundEntity() != trace.Entity then
+            if phys:GetMass() < CARRY_WEIGHT_LIMIT and (trace.Entity:GetClass() != "prop_ragdoll" or allow_rag:GetBool()) and ply:GetGroundEntity() != trace.Entity then
+
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                
@@ -263,7 +266,14 @@ function SWEP:Pickup()
 
          entphys:AddGameFlag(FVPHYSICS_PLAYER_HELD)
          local bone = math.Clamp(trace.PhysicsBone, 0, 1)
-         self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
+
+         if ent:GetClass() == "prop_ragdoll" then
+            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, 7000, true)
+            --self.Constr = constraint.Elastic(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, vector_origin, vector_origin, 10000, 1, 1, "cable/cable", 1, false)
+
+         else
+            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
+         end
 
          --entphys:EnableCollisions(false)
          --timer.Simple(0, entphys.EnableCollisions, entphys, true)
@@ -313,6 +323,21 @@ function SWEP:Drop()
 
          phys:ClearGameFlag(FVPHYSICS_PLAYER_HELD)
          --phys:SetMass(self.OldMass)
+      end
+
+      -- Try to limit ragdoll slinging
+      if self.EntHolding:GetClass() == "prop_ragdoll" then
+         for i=0, self.EntHolding:GetPhysicsObjectCount()-1 do
+            local subphys = self.EntHolding:GetPhysicsObjectNum(i)
+            if IsValid(subphys) then
+               subphys:SetVelocity(vector_origin)
+               subphys:SetVelocityInstantaneous(vector_origin)
+
+               subphys:AddAngleVelocity(-1 * subphys:GetAngleVelocity())
+            end
+         end
+
+         self.EntHolding:SetVelocity(vector_origin)
       end
 
       -- this is already done in reset()

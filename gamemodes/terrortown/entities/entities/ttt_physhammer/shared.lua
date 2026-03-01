@@ -113,8 +113,19 @@ if SERVER then
 
       if self.PunchRemaining <= 0 then
 --         self.Entity:StopParticles()
-         WorldSound(diesound, self:GetPos(), 100, 100)
+
+         local pos = self:GetPos()
+
+         util.BlastDamage(self, self:GetOwner(), pos, 384, 125)
+
+         WorldSound(diesound, pos, 100, 100)
          self:Remove()
+
+
+         local effect = EffectData()
+         effect:SetStart(pos)
+         effect:SetOrigin(pos)
+         util.Effect("Explosion", effect, true, true) 
       else
          self.PunchRemaining = self.PunchRemaining - 1
 

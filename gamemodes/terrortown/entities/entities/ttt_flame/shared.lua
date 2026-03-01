@@ -123,7 +123,7 @@ function ENT:Explode()
 
    util.Effect("Explosion", effect, true, true)
 
-   util.BlastDamage(self, self:GetDamageParent(), pos, 256, 40)
+   util.BlastDamage(self, self:GetDamageParent(), pos, 300, 40)
 end
 
 function ENT:Think()

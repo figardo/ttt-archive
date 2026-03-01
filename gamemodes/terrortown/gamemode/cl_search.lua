@@ -75,6 +75,7 @@ local TypeToMat = {
    words="halp",
    eq_armor="armor",
    eq_radar="radar",
+   eq_disg="disguise",
    traitor={[true]="traitor", [false]="inno"},
    code="code",
    dmg=DmgToMat,
@@ -127,10 +128,18 @@ local function PreprocSearch(raw)
       elseif t == "eq_armor" then
          if d then
             search[t].text = "He was wearing nonstandard body armor."
+            search[t].p = 17
+         end
+      elseif t == "eq_disg" then
+         if d then
+            search[t].text = "He was carrying a device that could hide his identity."
+            search[t].p = 18
          end
       elseif t == "eq_radar" then
          if d then
             search[t].text = "He was carrying some sort of radar. It is no longer functioning."
+
+            search[t].p = 19
          end
       elseif t == "code" then
          if d != "" then
@@ -138,6 +147,7 @@ local function PreprocSearch(raw)
          end
       elseif t == "dmg" then
          search[t].text = "From his wounds you can tell " .. DmgToText(d) .. "."
+         search[t].p = 12
       elseif t == "wep" then
          local wep = EnumToWep(d)
          if wep then
@@ -147,9 +157,13 @@ local function PreprocSearch(raw)
          if d then
             search[t].text = "The fatal wound was a headshot."
          end
+         search[t].p = 15
       elseif t == "dtime" then
          if d != 0 then
-            search[t].text = "He died roughly " .. string.FormattedTime(d, "%02i:%02i") .. " ago."
+            local ftime = string.FormattedTime(d, "%02i:%02i")
+            search[t].text = "He died roughly " .. ftime .. " ago."
+
+            search[t].text_icon = ftime
          end
       elseif t == "kills" then
          local num = table.Count(d)
@@ -174,6 +188,8 @@ local function PreprocSearch(raw)
 
             search[t].text = txt .. "."
          end
+
+         search[t].p = 20
       elseif t == "lastid" then
          if d and d.idx != -1 then
             local ent = Entity(d.idx)
@@ -329,6 +345,8 @@ function ShowSearchScreen(search_raw)
    local start_icon = nil
    for t, info in SortedPairsByMemberValue(search, "p") do
       local ic = nil
+
+      -- Certain items need a special icon conveying additional information
       if t == "nick" then
          local name = info.nick
          local avply = nil
@@ -346,6 +364,9 @@ function ShowSearchScreen(search_raw)
          ic = vgui.Create("SimpleIconAvatar", dlist)
          ic:SetPlayer(info.ply)
          ic:SetAvatarSize(24)
+      elseif t == "dtime" then
+         ic = vgui.Create("SimpleIconLabelled", dlist)
+         ic:SetIconText(info.text_icon)
       else
          ic = vgui.Create("SimpleIcon", dlist)
       end
@@ -382,6 +403,7 @@ local function ReceiveRagdollSearch(um)
    -- All equipment pieces get their own icon
    search.eq_armor = table.HasValue(eq, EQUIP_ARMOR)
    search.eq_radar = table.HasValue(eq, EQUIP_RADAR)
+   search.eq_disg = table.HasValue(eq, EQUIP_DISGUISE)
 
    -- Traitor things
    search.traitor = um:ReadBool()

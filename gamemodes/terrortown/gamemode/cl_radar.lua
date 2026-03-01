@@ -187,7 +187,6 @@ function CreateRadarMenu(parent, frame)
    dcheck:SetIndent(5)
    dcheck:SetValue(RADAR.repeating)
    dcheck.OnChange = function(s, val)
-                        print(val)
                         RADAR.repeating = val
                      end
    dform:AddItem(dcheck)

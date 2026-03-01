@@ -134,3 +134,48 @@ function PANEL:SetPlayer(ply)
 end
 
 vgui.Register( "SimpleIconAvatar", PANEL, "SimpleIcon" )
+
+
+
+
+local PANEL = {}
+
+AccessorFunc(PANEL, "IconText", "IconText")
+
+function PANEL:Init()
+   self.Icon = vgui.Create( "DImage", self )
+   self.Icon:SetMouseInputEnabled( false )
+   self.Icon:SetKeyboardInputEnabled( false )
+
+   self:SetIconSize(64)
+   self:SetIconText("")
+
+   -- DPanelSelect loves to overwrite its children's PaintOver hooks and such,
+   -- so have to use a dummy panel to do some custom painting.
+   self.FakeLabel = vgui.Create("Panel", self)
+   self.FakeLabel:SetMouseInputEnabled( false )
+   self.FakeLabel:SetKeyboardInputEnabled( false )
+
+end
+
+function PANEL:PerformLayout()
+   self:SetSize( self.m_iIconSize, self.m_iIconSize )   
+   self.Icon:StretchToParent( 0, 0, 0, 0 )
+
+   self.FakeLabel:StretchToParent(0,0,0,0)
+
+   self:SetLabelText(self:GetIconText())
+end
+
+function PANEL:SetLabelText(txt)
+   if self.FakeLabel then
+      local spec = {pos = {32, 32}, color=Color(255,200,0), text=self:GetIconText(), font="TargetID", xalign=TEXT_ALIGN_CENTER, yalign=TEXT_ALIGN_CENTER}
+      self.FakeLabel.Paint = function()
+                                draw.Text(spec)
+                                draw.TextShadow(spec, 2, 255)
+                             end
+   end
+end
+
+vgui.Register("SimpleIconLabelled", PANEL, "SimpleIcon")
+

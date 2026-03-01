@@ -216,7 +216,7 @@ end
 concommand.Add("ttt_order_equipment", OrderEquipment)
 
 -- Destroy any equipment we have foreverrrr
-function DestroyEquipment(ply, cmd, args)
+local function DestroyEquipment(ply, cmd, args)
    if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
 
    if not ply:HasEquipment() then return end
@@ -235,7 +235,21 @@ function DestroyEquipment(ply, cmd, args)
 end
 concommand.Add("ttt_destroy_equipment", DestroyEquipment)
 
-function CheatCredits(ply)
+local function SetDisguise(ply, cmd, args)
+   if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
+
+   if ply:HasEquipmentItem(EQUIP_DISGUISE) then
+      local state = #args == 1 and tobool(args[1])
+
+      ply:SetNWBool("disguised", state)
+      ply:ChatPrint("Disguise " .. (state and "enabled!" or "disabled."))
+   else
+      ply:ChatPrint("You do not have a disguise!")      
+   end
+end
+concommand.Add("ttt_set_disguise", SetDisguise)
+
+local function CheatCredits(ply)
    if server_settings.Bool("sv_cheats", false) and ValidEntity(ply) then
       ply:AddCredits(10)
    end

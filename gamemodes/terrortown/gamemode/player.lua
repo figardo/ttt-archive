@@ -437,6 +437,14 @@ function ShowRagdollSearch(ply, rag, covert)
       IdentifyBody(ply, rag)
    end
 
+   if ply:IsActiveTraitor() and rag.credits and rag.credits > 0 then
+      local text = "YOU FOUND " .. rag.credits .. ((rag.credits == 1) and " CREDIT" or " CREDITS") .. " ON THE BODY!"
+      TraitorMsg(ply, text)
+      ply:AddCredits(rag.credits)
+
+      rag.credits = 0
+   end
+
    -- identifier so we know whether a ttt_confirm_death was legit
    ply.search_id = rag:EntIndex() + dtime
 
@@ -591,6 +599,7 @@ local function MakeRagdoll(ply, dmginfo)
       rag.time = CurTime()
       rag.kills = table.Copy(ply.kills)
 
+      rag.credits = ply:GetCredits()
 
       -- position the bones
       local num = rag:GetPhysicsObjectCount()-1

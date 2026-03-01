@@ -1,30 +1,25 @@
 
-if ( SERVER ) then
-
-	AddCSLuaFile( "shared.lua" )
-	
-	SWEP.HoldType			= "melee"
-	
+if SERVER then
+   AddCSLuaFile( "shared.lua" )
+   
+   SWEP.HoldType			= "melee"
 end
 
-if ( CLIENT ) then
-
-	SWEP.PrintName			= "Crowbar"
-	SWEP.Instructions		= "Bash heads. Open locked doors."
-	SWEP.Slot				= 0
-	SWEP.SlotPos			= 0
-	SWEP.IconLetter			= "u"
-	
-	SWEP.ViewModelFOV = 54
+if CLIENT then
+   SWEP.PrintName			= "Crowbar"
+   SWEP.Instructions		= "Bash heads. Open locked doors."
+   SWEP.Slot				= 0
+   SWEP.SlotPos			= 0
+   SWEP.IconLetter			= "u"
+   
+   SWEP.ViewModelFOV = 54
 end
 
 SWEP.Base				= "weapon_tttbase"
-SWEP.Spawnable			= true
-SWEP.AdminSpawnable		= true
 SWEP.ViewModel			= "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel			= "models/weapons/w_crowbar.mdl"
 SWEP.Weight			= 5
-SWEP.AutoSwitchTo		= false
+SWEP.AutoSwitchTo		= true
 SWEP.AutoSwitchFrom		= false
 SWEP.DrawCrosshair		= false
 SWEP.ViewModelFlip		= false

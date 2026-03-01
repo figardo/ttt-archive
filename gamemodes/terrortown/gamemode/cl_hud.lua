@@ -158,6 +158,13 @@ local function SpecHUDPaint()
       draw.Text(spec)
       draw.TextShadow(spec, 2, 255)
    end
+
+   local tgt = LocalPlayer() and LocalPlayer():GetObserverTarget()
+   if IsValid(tgt) and tgt:IsPlayer() then
+      local spec = {text=tgt:Nick(), font="TimeLeft", pos={margin, margin}, xalign=TEXT_ALIGN_LEFT, yalign=0, color=COLOR_WHITE}
+      draw.Text(spec)
+      draw.TextShadow(spec, 2, 255)
+   end
 end
 
 -- Paints player status HUD element in the bottom left
@@ -167,7 +174,6 @@ local function HUDPaint()
    -- Draw message stack, even when speccing
    MSTACK:Draw()
 
-   -- TODO: toggle with invnext etc
    WSWITCH:Draw()
 
    if not client:Alive() or client:Team() == TEAM_SPEC then 

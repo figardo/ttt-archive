@@ -8,6 +8,7 @@ local tags = {
    {txt="SUSPECT", color=COLOR_YELLOW},
    {txt="AVOID", color=Color(255, 150, 0, 255)},
    {txt="KILL", color=COLOR_RED},
+   {txt="MISSING", color=Color(130, 190, 130, 255)},
    {txt=nil, color=nil}
 }
 

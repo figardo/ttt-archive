@@ -113,12 +113,13 @@ function plymeta:ResetRoundFlags()
    self.kills = {}
 
    self.dying_wep = nil
+   self.was_headshot = false
 
    -- communication
    self.mute_team = -1
    self.traitor_gvoice = false
 
-   self.was_headshot = false
+   self:SetNWBool("disguised", false)
 end
 
 -- Given an equipment id, returns if player owns this. Given nil, returns if

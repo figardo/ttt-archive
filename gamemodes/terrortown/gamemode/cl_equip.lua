@@ -1,5 +1,7 @@
 ---- Traitor equipment menu
 
+include("cl_disguise.lua")
+
 -- stick to around 35 chars per description line
 local equipicons = {
    -- body armor
@@ -13,7 +15,7 @@ local equipicons = {
    -- radar
    { id=EQUIP_RADAR,
      type="Active use item",
-     model="models/props_lab/eyescanner",
+     model="models/props_lab/eyescanner.mdl",
      name="Radar",
      desc="Allows user to scan for life signs.\nUse Radar tab in this menu to scan."
    },
@@ -58,6 +60,14 @@ local equipicons = {
       model="models/weapons/w_pist_usp.mdl",
       name="Silenced Pistol",
       desc="Low-noise handgun, uses normal pistol\nammo."
+   },
+
+   -- Identity hider
+   {  id=EQUIP_DISGUISE,
+      type="Active use item",
+      model="models/props/cs_office/projector_remote.mdl",
+      name="Disguiser",
+      desc="Hides your nametag while enabled.\nUse Disguise tab in this menu to toggle."
    }
 };
 
@@ -257,9 +267,16 @@ function TraitorMenuPopup()
 
    dsheet:AddSheet("Order Equipment", dequip, "gui/silkicons/bomb", false, false, "Traitor equipment menu")
 
-   if owned_ids and table.HasValue(owned_ids, EQUIP_RADAR) then
-      local dradar = CreateRadarMenu(dsheet, dframe)
-      dsheet:AddSheet("Radar", dradar, "gui/silkicons/magnifier", false,false, "Radar control")
+   if owned_ids then
+      if table.HasValue(owned_ids, EQUIP_RADAR) then
+         local dradar = CreateRadarMenu(dsheet, dframe)
+         dsheet:AddSheet("Radar", dradar, "gui/silkicons/magnifier", false,false, "Radar control")
+      end
+
+      if table.HasValue(owned_ids, EQUIP_DISGUISE) then
+         local ddisguise = CreateDisguiseMenu(dsheet)
+         dsheet:AddSheet("Disguise", ddisguise, "gui/silkicons/user", false,false, "Disguise control")
+      end
    end
    
 
