@@ -47,21 +47,32 @@ include("player_ext_shd.lua")
 include("player_ext.lua")
 include("player.lua")
 
-
 CreateConVar("ttt_roundtime_minutes", "10", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
-CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
-local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 CreateConVar("ttt_spawn_wave_interval", "0")
 
-CreateConVar("ttt_traitor_max", "6", FCVAR_NOTIFY)
+CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
+CreateConVar("ttt_traitor_max", "32")
 
+CreateConVar("ttt_detective_pct", "0.13", FCVAR_NOTIFY)
+CreateConVar("ttt_detective_max", "32")
+CreateConVar("ttt_detective_min_players", "10")
+
+-- Traitor credits
 CreateConVar("ttt_credits_starting", "1")
 CreateConVar("ttt_credits_award_pct", "0.5")
 CreateConVar("ttt_credits_award_size", "1")
 CreateConVar("ttt_credits_award_repeat", "0")
+
+CreateConVar("ttt_credits_detectivekill", "1")
+
+
+-- Detective credits
+CreateConVar("ttt_det_credits_starting", "1")
+CreateConVar("ttt_det_credits_traitorkill", "1")
+
 
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
@@ -72,8 +83,8 @@ CreateConVar("ttt_time_limit_minutes", "75", FCVAR_NOTIFY + FCVAR_REPLICATED)
 
 CreateConVar("ttt_idle_limit", "180", FCVAR_NOTIFY)
 
-local ttt_detective = CreateConVar("ttt_detective_mode", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-
+local ttt_detective = CreateConVar("ttt_sherlock_mode", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 -- debuggery
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
@@ -123,7 +134,7 @@ function GM:Initialize()
    GameMsg("GAME HAS LOADED, WAITING FOR PLAYERS...")
 
    if ttt_detective:GetBool() and not server_settings.Bool("sv_scriptenforcer", false) then
-      ErrorNoHalt("WARNING: ttt_detective_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
+      ErrorNoHalt("WARNING: ttt_sherlock_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
    end
 end
 
@@ -288,13 +299,18 @@ function PrepareRound()
    local ptime = GetConVar("ttt_preptime_seconds"):GetInt()
    timer.Create("prep2begin", ptime, 1, BeginRound)
 
+   -- Mute for a second around traitor selection, to counter a dumb exploit
+   -- related to traitor's mics cutting off for a second when they're selected.
+   timer.Create("selectmute", ptime - 1, 1, MuteForRestart, true)
+
    GameMsg("A NEW ROUND BEGINS IN " .. ptime .. " SECONDS. PREPARE YOURSELF.")
    SetRoundState(ROUND_PREP)
 
    -- Delay spawning until next frame to avoid ent overload
    timer.Simple(0.01, SpawnEntities)
 
-   -- Unmute players soon
+   -- Undo the roundrestart mute, though they will once again be muted for the
+   -- selectmute timer.
    timer.Create("restartmute", 1, 1, MuteForRestart, false)
 
    hook.Call("TTTPrepareRound")
@@ -424,17 +440,22 @@ function BeginRound()
    -- Remove their ragdolls
    RemoveRagdolls(true)
 
-   -- Select traitors
+   -- Select traitors & co
    SelectTraitors()
+   
+   SelectDetectives()
+
+
    GameMsg("THE TRAITORS HAVE BEEN SELECTED.")
-   SendFullTraitorUpdate()
+   SendFullStateUpdate()
 
    -- Edge case where a player joins just as the round starts and is picked as
    -- traitor, but for whatever reason does not get the traitor state msg. So
    -- re-send after a second just to make sure everyone is getting it.
-   timer.Simple(1, SendFullTraitorUpdate)
+   timer.Simple(1, SendFullStateUpdate)
 
-   SCORE:HandleTraitorSelection() -- log traitors
+
+   SCORE:HandleSelection() -- log traitors and detectives
 
    timer.Simple(1.5, TellTraitorsAboutTraitors)
 
@@ -444,24 +465,32 @@ function BeginRound()
    -- Start the win condition check timer
    StartWinChecks()
 
+   timer.Create("selectmute", 1.5, 1, MuteForRestart, false)
+
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)
    GameMsg("THE ROUND HAS BEGUN!")
+
+   ServerLog("Round proper has begun...\n")
 
    hook.Call("TTTBeginRound")
 end
 
 function EndRound(type)
-   MsgN("Round is ending.")
+   ServerLog("Round ended.\n")
 
    if type == WIN_TIMELIMIT then
       GameMsg("TIME HAS RUN OUT. THE TRAITORS LOSE.")
+      ServerLog("Result: timelimit reached, traitors lose.")
    elseif type == WIN_TRAITOR then
       GameMsg("THE TRAITORS HAVE WON!")
+      ServerLog("Result: traitors win.")
    elseif type == WIN_INNOCENT then
       GameMsg("THE TRAITORS HAVE BEEN DEFEATED!")
+      ServerLog("Result: innocent win.")
    else
       GameMsg("SOMETHING HAPPENED! THE ROUND IS OVER!")
+      ServerLOG("Result: unknown victory condition!")
    end
 
    -- first handle round end
@@ -613,6 +642,67 @@ function SelectTraitors()
 
       -- if he was picked, remove from choices table and count
       if pply:GetTraitor() then
+         table.remove(choices, pick)
+         ts = ts + 1
+      end
+   end
+end
+
+function GetDetectiveCount(ply_count)
+   if ply_count < GetConVar("ttt_detective_min_players"):GetInt() then
+      return 0
+   end
+
+   local det_count = math.floor(ply_count * GetConVar("ttt_detective_pct"):GetFloat())
+
+   -- limit to a max   
+   det_count = math.Clamp(det_count, 1, GetConVar("ttt_detective_max"):GetInt())
+
+   return det_count
+end
+
+function SelectDetectives()
+   -- need to count differently than SelectTraitors because we want to count
+   -- traitors but not consider them as choices
+   local base_count = 0
+
+   -- build a table of all players who can be detective
+   local choices = {}
+   local prev_dets = {}
+   for k,v in pairs(player.GetAll()) do
+      if v:GetDetective() then
+         table.insert(prev_dets, v)
+      end
+
+      v:SetDetective(false)
+
+      -- specs and those who got picked as traitor are not an option
+      if not v:IsSpec() then
+         if not v:GetTraitor() then
+            table.insert(choices, v)
+         end
+
+         base_count = base_count + 1
+      end
+   end
+
+   local choice_count = table.Count(choices)
+   -- base the detective count on the count that includes traitors
+   local det_count = GetDetectiveCount(base_count)
+
+   local ts = 0
+   while ts < det_count do
+      -- select random index in choices table
+      local pick = math.random(1, choice_count - ts)
+
+      -- the player we consider
+      local pply = choices[pick]
+
+      pply:MakeDetective(not table.HasValue(prev_dets, pply) or
+                         math.random(1, 3) == 2)
+
+      -- if he was picked, remove from choices table and count
+      if pply:GetDetective() then
          table.remove(choices, pick)
          ts = ts + 1
       end

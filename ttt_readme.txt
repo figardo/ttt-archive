@@ -94,7 +94,7 @@ in it. Odd behaviour can occur if that is not the case.
 
 **** Gameplay convars:
 
-ttt_detective_mode (def. 1):
+ttt_sherlock_mode (def. 1):
 Enables a large set of gameplay elements that make the game more
 detective-like. Most importantly, when a player dies this is no longer
 immediately visible on the scoreboard. Rather, his body has to be found to
@@ -105,9 +105,22 @@ Percentage of total players that will be a traitor. The number of players will
 be multiplied by this number, and then rounded down. If the result is less than
 1 or more than the player count, it is clamped to those values.
 
-ttt_traitor_max (def. 4):
-Maximum number of traitors. Only increase for playercounts above 16 or so (which
-is what most TTT maps are made for).
+ttt_traitor_max (def. 32):
+Maximum number of traitors. Customize this if you want to finetune the number of
+traitors at your server's max playercount, for example to make sure there are
+max 3 traitors on a 16 player server. By default there is basically no max.
+
+ttt_detective_pct (def. 0.13):
+Percentage of total players that will be a loyalist (detective
+innocent). Handled similar to traitor_pct (rounded down etc).
+
+ttt_detective_max (def. 32):
+Maximum number of loyalists. Can be used to cap or disable loyalists.
+
+ttt_detective_min_players (def. 10):
+Minimum number of players before loyalists enter play. At lower playercounts it
+will be purely normal innocents vs traitors, at higher ones some innocents will
+be loyalist.
 
 ttt_minimum_players (def. 2):
 Number of players that must be present before the round begins. This is checked
@@ -215,6 +228,17 @@ Whether the credit award is handed out multiple times. if for example you set
 the percentage to 0.25, and enable this, traitors will be awarded credits at 25%
 killed, 50% killed, and 75% killed.
 
+ttt_credits_detectivekill (def. 1):
+Number of credits a traitor receives when he kills a loyalist (detective)
+player.
+
+**** Loyalist equipment credits convars:
+
+ttt_det_credits_starting (def. 1):
+Number of credits loyalist players start with.
+
+ttt_det_credits_traitorkill (def. 1):
+Number of credits loyalists receive when they kill a traitor.
 
 **** Misc. convars:
 

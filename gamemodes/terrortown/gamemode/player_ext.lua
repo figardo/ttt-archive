@@ -56,7 +56,11 @@ end
 function plymeta:SubtractCredits(amt) self:AddCredits(-amt) end
 
 function plymeta:SetDefaultCredits()
-   self:SetCredits(math.ceil(GetConVarNumber("ttt_credits_starting")))
+   if self:GetTraitor() then
+      self:SetCredits(math.ceil(GetConVarNumber("ttt_credits_starting")))
+   elseif self:GetDetective() then
+      self:SetCredits(math.ceil(GetConVarNumber("ttt_det_credits_starting")))
+   end
 end
 
 function plymeta:SendCredits()
@@ -96,7 +100,7 @@ end
 function plymeta:AddBought(id)
    if not self.bought then self.bought = {} end
 
-   table.insert(self.bought, id)
+   table.insert(self.bought, tostring(id))
 
    self:SendBought()
 end
@@ -119,6 +123,7 @@ end
 -- Sets all flags (is_traitor, force_spec, etc) to their default
 function plymeta:ResetStatus()
    self:SetTraitor(false)
+   self:SetDetective(false)
    self:SetRagdollSpec(false)
    self:SetForceSpec(false)
 
@@ -185,10 +190,13 @@ function plymeta:GiveEquipmentItem(id)
 end
 
 function plymeta:MakeTraitor(state)
-   if state then
-      self:SetTraitor(true)
-      self:SetDefaultCredits()
-   end
+   self:SetTraitor(state)
+   self:SetDefaultCredits()
+end
+
+function plymeta:MakeDetective(state)
+   self:SetDetective(state)
+   self:SetDefaultCredits()
 end
 
 -- Forced specs and latejoin specs should not get points

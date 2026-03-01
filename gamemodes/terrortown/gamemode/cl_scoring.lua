@@ -13,6 +13,7 @@ CLSCORE = {}
 CLSCORE.Events = {}
 CLSCORE.Scores = {}
 CLSCORE.TraitorIDs = {}
+CLSCORE.DetectiveIDs = {}
 CLSCORE.Players = {}
 CLSCORE.StartTime = 0
 CLSCORE.Panel = nil
@@ -241,8 +242,8 @@ function CLSCORE:BuildScorePanel(dpanel)
    for id, s in pairs(scores) do
       if id != -1 then
          local was_traitor = s.was_traitor
-         local role = was_traitor and "Traitor" or ""
-         --      local surv = s.deaths > 0 and "DEAD" or ""
+         local role = was_traitor and "Traitor" or (s.was_detective and "Loyalist" or "")
+
          local surv = ""
          if s.deaths > 0 then
             surv = vgui.Create("DImage", dlist)
@@ -519,6 +520,7 @@ function CLSCORE:Reset()
    self.Events = {}
    --self.StoredEvents = nil
    self.TraitorIDs = {}
+   self.DetectiveIDs = {}
    self.Scores = {}
    self.Players = {}
    self.RoundStarted = 0
@@ -530,11 +532,13 @@ function CLSCORE:Init(events)
    -- Get start time and traitors
    local starttime = nil
    local traitors = nil
+   local detectives = nil
    for k, e in pairs(events) do
       if e.id == EVENT_GAME and e.state == ROUND_ACTIVE then
          starttime = e.t
       elseif e.id == EVENT_SELECTED then
          traitors = e.traitor_ids
+         detectives = e.detective_ids
       end
 
       if starttime and traitors then
@@ -552,11 +556,12 @@ function CLSCORE:Init(events)
       end
    end
 
-   scores = ScoreEventLog(events, scores, traitors)
+   scores = ScoreEventLog(events, scores, traitors, detectives)
 
    self.Players = nicks
    self.Scores = scores
    self.TraitorIDs = traitors
+   self.DetectiveIDs = detectives
    self.StartTime = starttime
    self.Events = events
 end

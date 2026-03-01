@@ -195,7 +195,7 @@ function PreprocSearch(raw)
                search[t].ply = ent
             end
          end
-      elseif t == "eidx" or t == "has_words" or t == "owner" then
+      elseif t == "eidx" or t == "has_words" or t == "owner" or t == "finder" or t == "show" then
          -- Never display this stuff to players
          search[t] = nil
       else
@@ -428,13 +428,24 @@ local function ReceiveRagdollSearch(um)
       search.lastid.t = um:ReadShort()
    end
 
+   -- should we show a menu for this result?
+   search.finder = um:ReadShort()
+
+   search.show = (LocalPlayer():EntIndex() == search.finder)
+
+   -- continuation bit for last words
    search.has_words = um:ReadBool()
 
    if not search.has_words then
-      ShowSearchScreen(search)
+      
+      if search.show then
+         ShowSearchScreen(search)
+      end
 
       if search.owner then
          search.owner.search_result = search
+
+         print("recv search result of", search.owner, search.owner.search_result)
       end
 
       search = nil
@@ -451,7 +462,9 @@ local function ReceiveRagdollWords(um)
    if search and search.has_words then
       search.words = um:ReadString()
 
-      ShowSearchScreen(search)
+      if search.show then
+         ShowSearchScreen(search)
+      end
 
       if search.owner then
          search.owner.search_result = search

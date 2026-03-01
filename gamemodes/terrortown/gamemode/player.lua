@@ -60,12 +60,14 @@ function GM:PlayerInitialSpawn( ply )
    if rstate <= ROUND_PREP then
       SendTraitorList(GetTraitorFilter())
       SendConfirmedTraitors(GetInnocentFilter())
+      SendDetectiveList()
    end
 
    -- Game has started, tell this guy where the round is at
    if rstate != ROUND_WAIT then
       SendRoundState(rstate, ply)
       SendConfirmedTraitors(ply)
+      SendDetectiveList(ply)
    end
 
    -- Handle spec bots
@@ -459,6 +461,7 @@ function GM:PlayerDisconnected(ply)
    -- Prevent the disconnecter from being in the resends
    if IsValid(ply) then
       ply:SetTraitor(false)
+      ply:SetDetective(false)
    end
 
    -- Keep traitor entindices in sync on traitor clients
@@ -466,6 +469,8 @@ function GM:PlayerDisconnected(ply)
 
    -- Same for confirmed traitors on innocent clients
    SendConfirmedTraitors(GetInnocentFilter(false))
+
+   SendDetectiveList()
 
    if KARMA.IsEnabled() then
       KARMA.Remember(ply)
@@ -544,6 +549,7 @@ function ShowRagdollSearch(ply, rag, covert)
 
    local nick = rag:GetNWString("nick")
    local traitor = rag.was_traitor
+   local detective = rag.was_detective
    -- these might be nil
    local eq = rag.equipment or {}
    local code = rag.bomb_code or ""
@@ -562,7 +568,7 @@ function ShowRagdollSearch(ply, rag, covert)
       IdentifyBody(ply, rag)
    end
 
-   if ply:IsActiveTraitor() and rag.credits and rag.credits > 0 then
+   if (ply:IsActiveTraitor() or ply:IsActiveDetective()) and rag.credits and rag.credits > 0 then
       local text = "YOU FOUND " .. rag.credits .. ((rag.credits == 1) and " CREDIT" or " CREDITS") .. " ON THE BODY!"
       TraitorMsg(ply, text)
       ply:AddCredits(rag.credits)
@@ -603,8 +609,12 @@ function ShowRagdollSearch(ply, rag, covert)
 
    local nkills = table.Count(kill_entids)
 
+   -- If found by detective, send to all, else just the finder
+   local receiver = ply
+   if ply:GetDetective() then receiver = nil end
+
    -- Send a message with basic info
-   umsg.Start("ragsrch", ply)
+   umsg.Start("ragsrch", receiver)
    umsg.Short(rag:EntIndex()) -- 2 bytes
    umsg.Short(owner)  -- 2 bytes
    umsg.String(nick)
@@ -630,10 +640,13 @@ function ShowRagdollSearch(ply, rag, covert)
       umsg.Short(lastid_time)
    end
 
+   -- Who found this, so if we get this from a detective we can decide not to
+   -- show a window
+   umsg.Short(ply:EntIndex())
+
    -- Will there be a last words umsg coming up?
    umsg.Bool(words != "") -- 1b
    umsg.End()
-
 
    if words != "" then
       -- umsgs only have 128 bytes of room, so if last words is really long we
@@ -646,6 +659,8 @@ function ShowRagdollSearch(ply, rag, covert)
       umsg.String(words)
       umsg.End()
    end
+
+   -- Lazy hack to 
 
 end
 
@@ -718,6 +733,7 @@ local function MakeRagdoll(ply, dmginfo)
       -- if someone searches this body they can find info on the ply
       rag.equipment = ply:GetEquipmentItems()
       rag.was_traitor = ply:GetTraitor()
+      rag.was_detective = ply:GetDetective()
       rag.bomb_code = ply.bomb_code
       rag.dmgtype = dmginfo:GetDamageType()
       rag.dmgwep = WepToEnum(util.WeaponFromDamage(dmginfo))
@@ -892,13 +908,24 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       PlayDeathSound(ply)
    end
 
-   print(ply.was_headshot,
-           dmginfo:IsDamageType(DMG_SLASH),
-              (IsValid(killwep) and killwep.IsSilent))
-
-
    if not ply:GetTraitor() then
       CheckCreditAward()
+   end
+
+   -- Check for T killing D or vice versa
+   if IsValid(attacker) then
+      local reward = 0
+      if attacker:IsActiveTraitor() and ply:GetDetective() then
+         reward = math.ceil(GetConVarNumber("ttt_credits_detectivekill"))
+      elseif attacker:IsActiveDetective() and ply:GetTraitor() then
+         reward = math.ceil(GetConVarNumber("ttt_det_credits_traitorkill"))
+      end
+
+      if reward > 0 then
+         attacker:AddCredits(reward)
+
+         TraitorMsg(attacker, "YOU HAVE RECEIVED " ..  reward .. ((reward == 1) and " CREDIT" or "CREDITS") .. " FOR KILLING A " .. (ply:GetTraitor() and "TRAITOR" or "LOYALIST") .. ".")
+      end
    end
 end
 

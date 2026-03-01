@@ -16,7 +16,8 @@ local bg_colors = {
    
    noround = Color(100,100,100,200),
    traitor = Color(200, 25, 25, 200),
-   innocent = Color(25, 200, 25, 200)
+   innocent = Color(25, 200, 25, 200),
+   detective = Color(25, 25, 200, 200)
 };
 
 local health_colors = {
@@ -100,7 +101,7 @@ function GetAmmo(ply)
    return ammo_clip, ammo_max, ammo_inv
 end
 
-local function DrawBg(x, y, width, height, is_traitor)
+local function DrawBg(x, y, width, height, client)
    -- Traitor area sizes
    local th = 30
    local tw = 150
@@ -116,19 +117,16 @@ local function DrawBg(x, y, width, height, is_traitor)
    draw.RoundedBox(8, x, y, width, height, bg_colors.background_main)
    
    -- main border, traitor based
-   local traitor_col = is_traitor and bg_colors.traitor or bg_colors.innocent
+   local col = bg_colors.innocent
    if GAMEMODE.round_state != ROUND_ACTIVE then
-      traitor_col = bg_colors.noround
+      col = bg_colors.noround
+   elseif client:GetTraitor() then
+      col = bg_colors.traitor
+   elseif client:GetDetective() then
+      col = bg_colors.detective
    end
---   surface.SetDrawColor(clr(traitor_col))
---   surface.DrawOutlinedRect(x, y, width, height)
 
-   -- traitor area bg
-   -- drawn on top of bg
-   --surface.SetDrawColor(clr(traitor_col)) -- color is same as border, atm
---   surface.DrawRect(x, y, tw, th)
-
-   draw.RoundedBox(8, x, y, tw, th, traitor_col)
+   draw.RoundedBox(8, x, y, tw, th, col)
 end
 
 local function SpecHUDPaint(client)
@@ -233,7 +231,7 @@ function GM:HUDPaint()
    local x = margin
    local y = ScrH() - margin - height
    
-   DrawBg(x, y, width, height, client.is_traitor)
+   DrawBg(x, y, width, height, client)
 
    local bar_height = 25
    local bar_width = width - (margin*2)
@@ -264,7 +262,7 @@ function GM:HUDPaint()
    local traitor_y = y - 30
    local text = "No Round"
    if GAMEMODE.round_state == ROUND_ACTIVE then
-      text = client.is_traitor and "TRAITOR" or "INNOCENT"
+      text = client.is_traitor and "TRAITOR" or (client.is_detective and "LOYALIST" or "INNOCENT")
    else
       text = FormatRoundState()
    end

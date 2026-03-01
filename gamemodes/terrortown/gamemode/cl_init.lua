@@ -92,6 +92,8 @@ local function ReceiveTraitorState(um)
    -- them
    if not state then
       LocalPlayer().traitor_ids = {}
+   else
+      LocalPlayer():SetDetective(false)
    end
 end
 usermessage.Hook("traitor_state", ReceiveTraitorState)
@@ -107,7 +109,7 @@ local function ReceiveTraitorList(um)
    -- This should not be necessary, but I have had a report of traitor state
    -- persisting across rounds.
    for _, ply in pairs(player.GetAll()) do
-      ply.is_traitor = nil
+      ply:SetTraitor(false)
    end
 
    local traitors = {}
@@ -128,6 +130,47 @@ local function ReceiveTraitorList(um)
    LocalPlayer().traitor_ids = traitors
 end
 usermessage.Hook("traitor_list", ReceiveTraitorList)
+
+-- Detective state communication
+local function ReceiveDetectiveState(um)
+   local state = um:ReadBool()
+
+   Msg(state and "You are a detective.\n" or "You are NOT a detective.\n")
+
+   LocalPlayer():SetDetective(state)
+
+   if state then
+      LocalPlayer():SetTraitor(false)
+   end
+end
+usermessage.Hook("detective_state", ReceiveDetectiveState)
+
+local function ReceiveDetectiveList(um)
+   local num_dets = um:ReadChar()
+   Msg("Detective count: " .. num_dets .. "\n")
+
+   for _, ply in pairs(player.GetAll()) do
+      ply:SetDetective(false)
+   end
+
+   local dets = {}
+   for i=1, num_dets do
+      dets[i] = um:ReadShort()
+
+      local ply = player.GetByID(dets[i])
+      if IsValid(ply) then
+         Msg("  Detective: " .. ply:Nick() .. "\n")
+
+         ply:SetDetective(true)
+      else
+         Msg("  Detective: <no player found for id, disconnected?>\n")
+      end
+   end
+
+   LocalPlayer().detective_ids = dets
+end
+usermessage.Hook("detective_list", ReceiveDetectiveList)
+
 
 
 -- Round state comm
@@ -158,7 +201,9 @@ function ClearClientState()
 
    local client = LocalPlayer()
    client.is_traitor = false
+   client.is_detective = false
    client.traitor_ids = {}
+   client.detective_ids = {}
    client.cl_equipment_items = {}
    client.cl_credits = 0
    client.cl_bought = {}
@@ -168,7 +213,8 @@ function ClearClientState()
    for _, p in pairs(player.GetAll()) do
       if IsValid(p) then
          p.sb_tag = nil
-         p.is_traitor = nil
+         p.is_traitor = false
+         p.is_detective = false
          p.search_result = nil
       end
    end

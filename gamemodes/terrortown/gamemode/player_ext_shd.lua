@@ -6,12 +6,17 @@ if not plymeta then return end
 function plymeta:IsTerror() return self:Team() == TEAM_TERROR end
 function plymeta:IsSpec() return self:Team() == TEAM_SPEC end
 
+AccessorFunc(plymeta, "is_traitor", "Traitor", FORCE_BOOL)
+AccessorFunc(plymeta, "is_detective", "Detective", FORCE_BOOL)
+
 -- only works for the localplayer on the client right now
 function plymeta:IsActiveTraitor() 
-   return self.is_traitor and self:IsTerror() and GAMEMODE.round_state == ROUND_ACTIVE
+   return self:GetTraitor() and self:IsTerror() and GAMEMODE.round_state == ROUND_ACTIVE
 end
 
-AccessorFunc(plymeta, "is_traitor", "Traitor", FORCE_BOOL)
+function plymeta:IsActiveDetective()
+   return self:GetDetective() and self:IsTerror() and GAMEMODE.round_state == ROUND_ACTIVE
+end
 
 function plymeta:GetBaseKarma() return self:GetNWFloat("karma", 1000) end
 

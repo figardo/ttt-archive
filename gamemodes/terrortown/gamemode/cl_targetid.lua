@@ -66,6 +66,7 @@ function GM:HUDDrawTargetID()
    if (not trace.Hit) or (not trace.HitNonWorld) then return end
 
    local target_traitor = false
+   local target_detective = false
    local text = nil
    local color = COLOR_WHITE
 
@@ -106,6 +107,9 @@ function GM:HUDDrawTargetID()
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(client.traitor_ids, ent:EntIndex())
       end
+
+      target_detective = table.HasValue(client.detective_ids, ent:EntIndex())
+
    elseif cls == "prop_ragdoll" then
       -- only show this if the ragdoll has a nick, else it could be a mattress
       if ent:GetNWString("nick", false) == false then return end
@@ -127,9 +131,14 @@ function GM:HUDDrawTargetID()
 
    local w, h = 0,0 -- text width/height, reused several times
 
-   if target_traitor then
+   if target_traitor or target_detective then
       surface.SetTexture(ring_tex)
-      surface.SetDrawColor(255, 0, 0, 200)
+
+      if target_traitor then
+         surface.SetDrawColor(255, 0, 0, 200)
+      else
+         surface.SetDrawColor(0, 0, 255, 220)
+      end
       surface.DrawTexturedRect(x-32, y-32, 64, 64)
    end
 
@@ -196,29 +205,31 @@ function GM:HUDDrawTargetID()
       draw.SimpleText( text, font, x, y, COLOR_LGRAY )
    end
 
-   -- Draw player hint
    if target_traitor then
       text = "FELLOW TRAITOR"
+      clr = COLOR_RED
+   elseif target_detective then
+      text = "LOYALIST"
+      clr = COLOR_BLUE
+   elseif ent.sb_tag and ent.sb_tag.txt != nil then
+      text = ent.sb_tag.txt
+      clr = ent.sb_tag.color
+   else
+      text = nil
+   end
+
+   if text then
       w, h = surface.GetTextSize( text )
       x = x_orig - w / 2
       y = y + h + 5
 
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
-      draw.SimpleText( text, font, x, y, COLOR_RED )
-   elseif ent.sb_tag and ent.sb_tag.txt != nil then
-      text = ent.sb_tag.txt
-      w, h = surface.GetTextSize(text)
-
-      x = x_orig - w / 2
-      y = y + h + 5
-
-      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
-      draw.SimpleText( text, font, x, y, ent.sb_tag.color )      
+      draw.SimpleText( text, font, x, y, clr )
    end
 end
 
 function DrawPropSpecLabels(client)
-   if not client:IsSpec() or GetRoundState() != ROUND_POST then return end
+   if (not client:IsSpec()) or (GetRoundState() != ROUND_POST) then return end
 
    surface.SetFont("TabLarge")
    surface.SetTextColor(220,200,0,120)

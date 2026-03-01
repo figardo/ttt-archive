@@ -134,12 +134,37 @@ end
 
 concommand.Add("ttt_dropweapon", DropActiveWeapon)
 
+-- List of equipment ids traitors are allowed to buy. Necessary to make sure
+-- they don't buy detective-only stuff and vice versa.
+local traitor_whitelist = {
+   -- items
+   EQUIP_ARMOR,
+   EQUIP_RADAR,
+   EQUIP_DISGUISE,
+
+   -- weapons
+   "weapon_ttt_c4",
+   "weapon_ttt_sipistol",
+   "weapon_ttt_flaregun",
+   "weapon_ttt_phammer",
+   "weapon_ttt_knife",
+   "weapon_ttt_radio",
+   "weapon_ttt_teleport"
+};
+
+local detective_whitelist = {
+   -- item
+   EQUIP_RADAR,
+
+   -- weapons
+   "weapon_ttt_teleport"
+};
 
 ---- Traitor equipment
 function OrderEquipment(ply, cmd, args)
    if not ValidEntity(ply) or #args != 1 then return end
 
-   if not ply:IsActiveTraitor() then return end
+   if not (ply:IsActiveTraitor() or ply:IsActiveDetective()) then return end
 
    if ply:GetCredits() < 1 then
       TraitorMsg(ply, "YOU HAVE NO CREDITS TO SPEND ON EQUIPMENT!")
@@ -152,6 +177,16 @@ function OrderEquipment(ply, cmd, args)
 
    if ply:HasBought(id) then
       TraitorMsg(ply, "YOU ALREADY BOUGHT THIS EQUIPMENT BEFORE THIS ROUND!")
+      return
+   end
+
+   local whitelist = (ply:GetTraitor() and traitor_whitelist) or (ply:GetDetective() and detective_whitelist) or nil
+
+   if not whitelist then return end
+
+   if not table.HasValue(whitelist, is_item or id) then
+      TraitorMsg(ply, "YOU ARE NOT ALLOWED TO BUY THIS ITEM.")
+      print(ply, "tried to buy item not on whitelist for his class.")
       return
    end
 

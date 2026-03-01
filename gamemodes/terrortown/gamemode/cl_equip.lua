@@ -7,7 +7,7 @@
 local mat_dir = "VGUI/ttt/"
 
 -- stick to around 35 chars per description line
-local equipicons = {
+local traitor_items = {
    -- body armor
    {  id=EQUIP_ARMOR,
       type="Passive effect item",
@@ -102,9 +102,31 @@ local equipicons = {
    }
 };
 
-local function ItemIsWeapon(item)
-   return not tonumber(item.id)
-end
+
+
+--- Detective stuff, some of it same as traitors
+local detective_items = {
+   -- radar
+   {  id=EQUIP_RADAR,
+      type="Active use item",
+      model="models/props_lab/eyescanner.mdl",
+      material="icon_radar",
+      name="Radar",
+      desc="Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
+   },
+
+   -- Teleport
+   {  id="weapon_ttt_teleport",
+      type="Weapon",
+      model="models/props_lab/miniteleport.mdl",
+      material="icon_tport",
+      name="Teleporter",
+      desc="Teleport to a previously marked spot.\n\nTeleporting makes noise, and the\nnumber of uses is limited."
+   }
+};
+
+
+local function ItemIsWeapon(item) return not tonumber(item.id) end
 
 local color_bad = Color(220, 60, 60, 255)
 local color_good = Color(0, 200, 0, 255)
@@ -165,9 +187,12 @@ end
 local eqframe = nil
 function TraitorMenuPopup()
    local ply = LocalPlayer()
-   if not ply or not ply.is_traitor or not GAMEMODE.round_state == ROUND_ACTIVE then
+   if not ply or not (ply:GetTraitor() or ply:GetDetective()) or not GAMEMODE.round_state == ROUND_ACTIVE then
       return 
    end
+
+   -- traitor or detective?
+   local is_traitor = ply:GetTraitor()
 
    -- Close any existing traitor menu
    if eqframe and ValidPanel(eqframe) then eqframe:Close() end
@@ -179,7 +204,7 @@ function TraitorMenuPopup()
    local w, h = 500, 350
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Traitor Menu")
+   dframe:SetTitle("Equipment")
    dframe:SetVisible(true)
    dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
@@ -218,8 +243,9 @@ function TraitorMenuPopup()
    dlist:EnableHorizontal(true)
    dlist:SetPadding(4)
    
+   local items = is_traitor and traitor_items or detective_items
    local to_select = nil
-   for k, item in pairs(equipicons) do
+   for k, item in pairs(items) do
       local ic = nil
 
       if item.material then
@@ -307,9 +333,9 @@ function TraitorMenuPopup()
 
    dhelp:SizeToContents()
 
-   local dconfirm = vgui.Create("DButton", dframe)
-   --dconfirm:SetPos(dlistw + m, dih + m)
-   dconfirm:SetPos(dlistw + m*2 + padding, h - bh - 14)
+   local dconfirm = vgui.Create("DButton", dinfobg)
+   dconfirm:SetPos(0, dinfobg:GetTall() - bh*2 + m)
+   --dconfirm:SetPos(dlistw + m*2 + padding, h - bh - 14)
    dconfirm:SetSize(bw, bh)
    dconfirm:SetDisabled(true)
    dconfirm:SetText("Buy Equipment")
@@ -388,7 +414,7 @@ concommand.Add("ttt_cl_traitorpopup", TraitorMenuPopup)
 
 function GM:OnContextMenuOpen()
    local r = GetRoundState()
-   if r == ROUND_ACTIVE and not LocalPlayer().is_traitor then 
+   if r == ROUND_ACTIVE and not (LocalPlayer():GetTraitor() or LocalPlayer():GetDetective()) then 
       return
    elseif r == ROUND_POST or r == ROUND_PREP then
       CLSCORE:Reopen()
@@ -426,7 +452,7 @@ local function ReceiveBought(um)
    local num = um:ReadChar()
    for i=1,num do
       table.insert(ply.cl_bought, um:ReadString())
-   end   
+   end
 end
 usermessage.Hook("bought", ReceiveBought)
 

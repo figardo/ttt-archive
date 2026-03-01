@@ -61,7 +61,7 @@ local indicator = surface.GetTextureID("effects/select_ring")
 local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 
 function RADAR:Draw(client)
-   if not client or not client:IsActiveTraitor() then return end
+   if (not client) or (not client:IsActiveTraitor()) and (not client:IsActiveDetective()) then return end
 
    surface.SetFont("HudSelectionText")
 
@@ -89,6 +89,9 @@ function RADAR:Draw(client)
       if table.HasValue(client.traitor_ids, tgt.idx) then
          surface.SetDrawColor(255, 0, 0, alpha)
          surface.SetTextColor(255, 0, 0, alpha)
+      elseif table.HasValue(client.detective_ids, tgt.idx) then
+         surface.SetDrawColor(0, 0, 255, alpha)
+         surface.SetTextColor(0, 0, 255, alpha)
       else
          surface.SetDrawColor(0, 255, 0, alpha)
          surface.SetTextColor(0, 255, 0, alpha)
@@ -204,8 +207,8 @@ local indicator_mat = Material("VGUI/ttt/sprite_traitor")
 local indicator_col = Color(255, 255, 255, 75)
 
 local function DrawTraitorIndicator(ply)
-   local client = LocalPlayer()
    if not IsValid(ply) then return end
+   local client = LocalPlayer()
 
    if client:GetTraitor() and ply:IsActiveTraitor() then
       local pos = ply:GetPos()

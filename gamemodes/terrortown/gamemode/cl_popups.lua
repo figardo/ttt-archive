@@ -46,6 +46,10 @@ local function GetInnocentText()
    return text
 end
 
+local function GetDetectiveText()
+   return "You are a Loyalist! Terrorist HQ has given you extra resources to root out the traitors.\nUse them to help the innocent survive, but be careful: the traitors will be looking to take you down first!\n\nPress the Context Menu key (default C) to receive your equipment!"
+end
+
 local startshowtime = CreateConVar("ttt_startpopup_duration", "17", FCVAR_ARCHIVE)
 -- shows info about goal and fellow traitors (if any)
 function RoundStartPopup()
@@ -67,8 +71,10 @@ function RoundStartPopup()
 
 
    local text = nil
-   if LocalPlayer().is_traitor then
+   if LocalPlayer():GetTraitor() then
       text = GetTraitorText()
+   elseif LocalPlayer():GetDetective() then
+      text = GetDetectiveText()
    else
       text = GetInnocentText()
    end
@@ -88,19 +94,10 @@ function RoundStartPopup()
    dframe:SetSize( w + m*2, h + m*2 )
    dframe:Center()
 
-   --bg:StretchToParent(5,5,5,5)
-   
-   --dtext:StretchToParent(m, m, m, m )	
-   
---   dframe:MakePopup()
-
    dframe:AlignBottom( 10 )
-
---   gui.EnableScreenClicker(false)
 
    timer.Simple(startshowtime:GetInt(), function() dframe:Remove() end)
 end
-
 concommand.Add("ttt_cl_startpopup", RoundStartPopup)
 
 

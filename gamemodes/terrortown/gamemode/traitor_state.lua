@@ -72,11 +72,61 @@ function SendFullTraitorUpdate()
    SendTraitorList(GetTraitorFilter())
 end
 
+---- Detective state communication
+function SendDetectiveState()
+   local innocent_rp = RecipientFilter()
+   local det_ids = {}
+   for k, v in pairs(player.GetAll()) do
+      if not v:GetTraitor() then
+         if v:GetDetective() then
+            table.insert(det_ids, v:UniqueID())
+         end
+
+         innocent_rp:AddPlayer(v)
+      end
+   end
+
+   -- Tell innocents
+   umsg.Start("detective_state", innocent_rp)
+   umsg.Bool(false)
+   umsg.End()
+end
+
+function SendDetectiveList(ply_or_rf)
+   local det_ids = {}
+   for k, v in pairs(player.GetAll()) do
+      if v:GetDetective() then
+         if not pred or (pred and pred(v)) then
+            table.insert(det_ids, v:EntIndex())
+         end
+      end
+   end
+
+   umsg.Start("detective_list", ply_or_rf)
+   local num_dets = #det_ids
+   umsg.Char(num_dets)
+   for i=1, num_dets do
+      umsg.Short(det_ids[i])
+   end
+   umsg.End()
+end
+
+function SendFullDetectiveUpdate()
+   SendDetectiveState()
+   SendDetectiveList()
+end
+
+function SendFullStateUpdate()
+   SendFullTraitorUpdate()
+   SendFullDetectiveUpdate()
+end
+
 ---- Console commands
 
 function force_terror(ply)
    if server_settings.Bool("sv_cheats", 0) then
-      ply.is_traitor = false
+      ply:SetTraitor(false)
+      ply:SetDetective(false)
       ply:UnSpectate()
       ply:SetTeam(TEAM_TERROR)
 
@@ -89,30 +139,29 @@ function force_terror(ply)
       SendTraitorList()
    end
 end
+concommand.Add("ttt_force_terror", force_terror)
 
 function force_traitor(ply)
    if server_settings.Bool("sv_cheats", 0) then
-      ply.is_traitor = true
-      am_i_traitor(ply)
+      ply:SetTraitor(true)
+      ply:SetDetective(false)
 
       SendTraitorState()
       SendTraitorList()
    end
 end
+concommand.Add("ttt_force_traitor", force_traitor)
 
--- ye olde testing commande
-function am_i_traitor(ply)
-   if ply:Team() == TEAM_SPEC then
-      ply:PrintMessage(HUD_PRINTCENTER, "You are not even alive!")
-      return
-   end
+function force_detective(ply)
+   if server_settings.Bool("sv_cheats", 0) then
+      ply:SetTraitor(false)
+      ply:SetDetective(true)
 
-   if ply.is_traitor then
-      ply:PrintMessage(HUD_PRINTCENTER, "You are a traitor! Kill them all!")
-   else
-      ply:PrintMessage(HUD_PRINTCENTER, "You are innocent! Be on your guard!")
+      SendFullDetectiveUpdate()
    end
 end
+concommand.Add("ttt_force_detective", force_detective)
+
 
 function force_spectate(ply, cmd, arg)
    if ValidEntity(ply) then
@@ -127,12 +176,6 @@ function force_spectate(ply, cmd, arg)
       end
    end
 end
-
-concommand.Add("ttt_force_terror", force_terror)
-concommand.Add("ttt_force_traitor", force_traitor)
-
-concommand.Add("ttt_am_i_traitor", am_i_traitor)
-
 concommand.Add("ttt_spectate", force_spectate)
 
 local function GetPrintFn(ply)

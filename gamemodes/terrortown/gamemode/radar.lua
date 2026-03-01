@@ -5,7 +5,7 @@
 local chargetime = 30
 
 local function RadarScan(ply, cmd, args)
-   if ValidEntity(ply) and ply:IsTerror() then
+   if IsValid(ply) and ply:IsTerror() then
       if ply:HasEquipmentItem(EQUIP_RADAR) then
 
          if ply.radar_charge > CurTime() then

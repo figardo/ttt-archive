@@ -90,15 +90,18 @@ function SCORE:HandleSpawn( ply )
    end
 end
 
-function SCORE:HandleTraitorSelection()
+function SCORE:HandleSelection()
    local traitors = {}
+   local detectives = {}
    for k, ply in pairs(player.GetAll()) do
-      if ply.is_traitor then
+      if ply:GetTraitor() then
          table.insert(traitors, ply:UniqueID())
+      elseif ply:GetDetective() then
+         table.insert(detectives, ply:UniqueID())
       end
    end
 
-   self:AddEvent({id=EVENT_SELECTED, traitor_ids=traitors})
+   self:AddEvent({id=EVENT_SELECTED, traitor_ids=traitors, detective_ids=detectives})
 end
 
 function SCORE:HandleBodyFound(finder, found)
@@ -113,18 +116,21 @@ end
 function SCORE:ApplyEventLogScores()
    local scores = {}
    local traitors = {}
+   local detectives = {}
    for k, ply in pairs(player.GetAll()) do
       scores[ply:UniqueID()] = {}
 
       if ply:GetTraitor() then
          table.insert(traitors, ply:UniqueID())
+      elseif ply:GetDetective() then
+         table.insert(detectives, ply:UniqueID())
       end
    end
 
    -- individual scores, and count those left alive
    local alive = {traitors = 0, innos = 0}
    local dead = {traitors = 0, innos = 0}
-   local scored_log = ScoreEventLog(self.Events, scores, traitors)
+   local scored_log = ScoreEventLog(self.Events, scores, traitors, detectives)
    local ply = nil
    for id, s in pairs(scored_log) do
       ply = player.GetByUniqueID(id)
@@ -176,10 +182,7 @@ local function CompressForStream(events)
    -- may want to filter out data later
    -- just serialize for now
 
---   local h_a, h_b, h_c = debug.gethook()
---   debug.sethook()
    local status, result = pcall(glon.encode, events)
---   debug.sethook(h_a, h_b, h_c)
 
    if not status then
       ErrorNoHalt("Round report event encoding returned an error: " .. result .. "\n")

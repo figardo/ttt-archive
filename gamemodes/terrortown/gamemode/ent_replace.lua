@@ -538,4 +538,3 @@ function ImportEntities(map)
 
    return true
 end
-
