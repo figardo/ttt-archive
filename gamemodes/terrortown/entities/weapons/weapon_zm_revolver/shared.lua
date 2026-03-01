@@ -23,9 +23,9 @@ SWEP.Base				= "weapon_tttbase"
 
 SWEP.Primary.Ammo       = "AlyxGun" -- hijack an ammo type we don't use otherwise
 SWEP.Primary.Recoil			= 5
-SWEP.Primary.Damage = 28
-SWEP.Primary.Delay = 0.9
-SWEP.Primary.Cone = 0.025
+SWEP.Primary.Damage = 29
+SWEP.Primary.Delay = 0.8
+SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 6
 SWEP.Primary.ClipMax = 36
 SWEP.Primary.DefaultClip = 6

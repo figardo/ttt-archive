@@ -35,7 +35,7 @@ function ENT:Initialize()
    end
    self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
    self.Entity:SetSolid(SOLID_BBOX)
-   self.Entity:SetCollisionGroup(COLLISION_GROUP_PROJECTILE)
+   self.Entity:SetCollisionGroup(COLLISION_GROUP_WEAPON)
 
    if SERVER then
       self.Entity:SetUseType(SIMPLE_USE)
@@ -44,8 +44,8 @@ function ENT:Initialize()
    self:SetExplodeTime(0)
    if not self:GetThrower() then self:SetThrower(nil) end
 
-   if not self:GetRadius() then self:SetRadius(1280) end
-   if not self:GetDmg() then self:SetDmg(256) end
+   if not self:GetRadius() then self:SetRadius(1100) end
+   if not self:GetDmg() then self:SetDmg(150) end
 
 --   self.is_welded = false
 end
@@ -81,6 +81,71 @@ function ENT:UseOverride(activator)
       self:ShowC4Config(ply)
    end
 end
+
+function ENT:WeldToGround(state)
+   if state then
+      -- getgroundentity does not work for non-players
+      -- so sweep ent downward to find what we're lying on
+      local ignore = player.GetAll()
+      table.insert(ignore, self.Entity)
+
+      local tr = util.TraceEntity({start=self:GetPos(), endpos=self:GetPos() - Vector(0,0,16), filter=ignore, mask=MASK_SOLID}, self.Entity)
+
+      if tr.Hit and (ValidEntity(tr.Entity) or tr.HitWorld) then
+         constraint.Weld(self, tr.Entity, 0, 0, 0, true)
+
+         local phys = self:GetPhysicsObject()
+         if tr.HitWorld and ValidEntity(phys) then
+            phys:EnableMotion(false)
+         end
+      end
+   else
+      constraint.RemoveConstraints(self.Entity, "Weld")
+      local phys = self:GetPhysicsObject()
+      if ValidEntity(phys) then
+         phys:EnableMotion(true)
+      end
+   end
+end
+
+function ENT:SphereDamage(center, radius)
+   -- It seems intuitive to use FindInSphere here, but that will find all ents
+   -- in the radius, whereas there exist only 16 players. Hence it is more
+   -- efficient to cycle through all those players and do a Lua-side distance
+   -- check.
+
+   local r = radius ^ 2 -- square so we can compare with dotproduct directly
+   local dmgowner = self:GetThrower()
+
+   -- pre-declare to avoid realloc
+   local d = 0.0
+   local diff = nil
+   local dmg = 0
+   local dmginfo = nil
+   for _, ent in pairs(ents.FindByClass("player")) do
+      -- goddamn gmod, really. I'm asking for players, why do I get invalid ents?
+      if not ValidEntity(ent) then return end
+
+      -- dot of the difference with itself is distance squared
+      diff = center - ent:GetPos()
+      d = diff:DotProduct(diff)
+
+      if d < r then
+         -- somewhat parabolic fallof beyond 300 units
+         dmg = -0.01 * (math.sqrt(d) ^ 1.5) + 150
+
+         dmginfo = DamageInfo()
+         dmginfo:SetDamage(dmg)
+         dmginfo:SetAttacker(dmgowner)
+         dmginfo:SetInflictor(self.Entity)
+         dmginfo:SetDamageType(DMG_BLAST)
+         dmginfo:SetDamageForce(center - ent:GetPos())
+
+         ent:TakeDamageInfo(dmginfo)
+      end
+   end
+end
+
 
 function ENT:Explode(tr)
    if SERVER then
@@ -124,6 +189,9 @@ function ENT:Explode(tr)
       -- explosion damage
       util.BlastDamage(self, self:GetThrower(), pos, self:GetRadius(), self:GetDmg())
 
+      -- damage through walls
+      self:SphereDamage(pos, 600)
+
       -- extra push
       local phexp = ents.Create("env_physexplosion")
       phexp:SetPos(pos)
@@ -163,7 +231,7 @@ function ENT:Think()
       self:Explode(tr)
    elseif SERVER and self:GetArmed() and CurTime() > self.Beep then
       --self:EmitSound(beep, 100, 100)
-      WorldSound(beep, self:GetPos(), 60, 100)
+      WorldSound(beep, self:GetPos(), 62, 100)
       self.Beep = CurTime() + 1.1 - (1 / (etime - CurTime()))
    end
 
@@ -180,7 +248,7 @@ if SERVER then
    end
 
    local function ReceiveC4Config(ply, cmd, args)
-      if not ValidEntity(ply) or #args != 3 then return end
+      if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 3 then return end
       local idx = tonumber(args[1])
       local time = tonumber(args[2])
       local code = tostring(args[3])
@@ -193,29 +261,35 @@ if SERVER then
       if ValidEntity(bomb) and not bomb:GetArmed()then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to arm it."), false)
-         elseif time < 0 or time > 600 or string.len(code) != CODELENGTH then
+         elseif time < 30 or time > 600 or string.len(code) != CODELENGTH then
             PlayerMsg(ply, string.upper("Failed to arm bom due to invalid time or code."), false)
          else
             PlayerMsg(ply, string.upper("You have successfully armed the bomb."), false)
+
+            ply.bomb_code = code
+            
             --print("C4 will explode in", time)
             bomb:SetDetonateTimer(time)
             bomb:SetCode(code)
             bomb:SetArmed(true)
+            bomb:WeldToGround(true)
          end
       end
       
    end
    concommand.Add("ttt_c4_config", ReceiveC4Config)
 
-   local function SendDisarmResult(ply, idx, result)
+   local function SendDisarmResult(ply, idx, results)
       umsg.Start("c4_disarm_result", ply)
       umsg.Short(idx)
-      umsg.Bool(result)
+      for i=1, CODELENGTH do
+         umsg.Bool(results[i])
+      end
       umsg.End()      
    end
 
    local function ReceiveC4Disarm(ply, cmd, args)
-      if not ValidEntity(ply) or #args != 2 then return end
+      if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 2 then return end
       local idx = tonumber(args[1])
       local code = tostring(args[2])
       
@@ -232,15 +306,51 @@ if SERVER then
                PlayerMsg(ply, string.upper("You have successfully disarmed the bomb."), false)
                bomb:SetDetonateExact(0)
                bomb:SetArmed(false)
+               bomb:WeldToGround(false)
 
                -- only case with success umsg
-               SendDisarmResult(ply, idx, true)
+               SendDisarmResult(ply, idx, {true, true, true})
                return
+            end
+         else
+            local attempt = string.ToTable(code)
+            local correct = string.ToTable(bomb:GetCode())
+
+            local r = {}
+            for k, a in pairs(attempt) do
+               r[k] = (a == correct[k])
+            end
+
+            if table.Count(r) == CODELENGTH then
+               SendDisarmResult(ply, idx, r)
             end
          end
          
-         SendDisarmResult(ply, idx, false)
+         SendDisarmResult(ply, idx, {false, false, false})
       end
    end
    concommand.Add("ttt_c4_disarm", ReceiveC4Disarm)
+
+
+   local function ReceiveC4Pickup(ply, cmd, args)
+      if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 1 then return end
+      local idx = tonumber(args[1])
+
+      if not idx then return end
+
+      local bomb = ents.GetByIndex(idx)
+      if ValidEntity(bomb) and not bomb:GetArmed() then
+         if bomb:GetPos():Distance(ply:GetPos()) > 256 then
+            PlayerMsg(ply, string.upper("You are too far from the bomb to take it."), false)
+         elseif ply:HasEquipment() then
+            PlayerMsg(ply, string.upper("You are already carrying special equipment."), false)
+         else
+            bomb:Remove()
+
+            ply:Give("weapon_ttt_c4")
+            return
+         end
+      end
+   end
+   concommand.Add("ttt_c4_pickup", ReceiveC4Pickup)
 end

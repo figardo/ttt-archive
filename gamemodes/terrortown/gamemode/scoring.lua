@@ -27,23 +27,6 @@ function SCORE:AddEvent(entry)
    table.insert(self.Events, entry)
 end
 
-local function WepToEnum(wep)
-   local cls = wep:GetClass()
-   if cls == "weapon_zm_pistol" then
-      return AMMO_PISTOL
-   elseif cls == "weapon_zm_shotgun" then
-      return AMMO_SHOTGUN
-   elseif cls == "weapon_zm_rifle" then 
-      return AMMO_RIFLE
-   elseif cls == "weapon_zm_revolver" then
-      return AMMO_DEAGLE
-   elseif cls == "weapon_zm_mac10" then
-      return AMMO_MAC10
-   elseif cls == "weapon_zm_improvised" then
-      return AMMO_CROWBAR
-   end
-end
-
 local function CopyDmg(dmg)
 
    local wep = util.WeaponFromDamage(dmg)

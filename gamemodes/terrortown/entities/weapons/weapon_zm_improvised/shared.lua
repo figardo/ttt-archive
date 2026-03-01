@@ -196,7 +196,7 @@ end
 
 function SWEP:SecondaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
-   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
+   self.Weapon:SetNextSecondaryFire( CurTime() + 0.1 )
 
    local tr = self.Owner:GetEyeTrace()
 
@@ -212,6 +212,8 @@ function SWEP:SecondaryAttack()
 
       self.Weapon:EmitSound(sound_single)      
       self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
+
+      self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
    end
 end
 

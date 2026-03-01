@@ -7,7 +7,9 @@ if not plymeta then return end
 function plymeta:IsTerror() return self:Team() == TEAM_TERROR end
 function plymeta:IsSpec() return self:Team() == TEAM_SPEC end
 
-function plymeta:IsActiveTraitor() return self.is_traitor and self:IsTerror() end
+function plymeta:IsActiveTraitor() 
+   return self.is_traitor and self:IsTerror() and GetRoundState() == ROUND_ACTIVE
+end
 
 function plymeta:SetRagdollSpec(s)
    if s then
@@ -32,7 +34,6 @@ end
 
 function plymeta:ResetEquipment()
    self:SetEquipmentItem(EQUIP_NONE)
-   self.has_ordered = false
 end
 
 -- Strips player of all equipment
@@ -50,6 +51,18 @@ function plymeta:ResetStatus()
    self:SetTraitor(false)
    self:SetRagdollSpec(false)
    self:SetForceSpec(false)
+
+   self:ResetRoundFlags()
+end
+
+-- Sets round-based misc flags to default position
+function plymeta:ResetRoundFlags()
+   -- equipment
+   self:ResetEquipment()
+   self.has_ordered = false
+
+   -- c4
+   self.bomb_code = nil
 end
 
 -- Given an equipment id, returns if player owns this. Given nil, returns if

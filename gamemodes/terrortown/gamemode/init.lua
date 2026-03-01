@@ -13,7 +13,9 @@ AddCSLuaFile("cl_popups.lua")
 AddCSLuaFile("cl_help.lua")
 AddCSLuaFile("cl_help_text.lua")
 AddCSLuaFile("cl_scoreboard.lua")
+AddCSLuaFile("cl_voice.lua")
 AddCSLuaFile("scoring_shd.lua")
+AddCSLuaFile("util.lua")
 
 include("shared.lua")
 include("entity.lua")
@@ -271,6 +273,9 @@ function SpawnWillingPlayers(dead_only)
          ply:StripAll()
          ply:SetTeam(TEAM_TERROR)
          ply:Spawn()
+      elseif ValidEntity(ply) and ply:IsTerror() and ply:Alive() then
+         -- if the player did not need respawn, make sure he has full health
+         ply:SetHealth(ply:GetMaxHealth())
       end
    end
 end

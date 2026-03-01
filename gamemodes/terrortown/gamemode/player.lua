@@ -67,6 +67,9 @@ end
 -- Override this to avoid the base gamemode messing with our spectators
 function GM:PlayerSpawn(ply)
 
+   -- Clear out stuff like whether we ordered guns or what bomb code we used
+   ply:ResetRoundFlags()
+
    if ply:Team() == TEAM_SPEC then
       ply:StripAll()
       ply:Spectate(OBS_MODE_ROAMING)
@@ -170,6 +173,8 @@ local function KeyRelease(ply, key)
          if tr.Entity.CanUseKey and tr.Entity.UseOverride then
             tr.Entity:UseOverride(ply)
             return true
+         elseif tr.Entity.player_ragdoll then
+            ShowRagdollSearch(ply, tr.Entity)
          end
       end
    end
@@ -183,6 +188,33 @@ end
 hook.Add("PlayerDisconnected", "TTTPlayerDisconnect", PlayerDisconnect)
 
 ---- Death affairs
+
+-- Send a usermessage to client containing search results
+function ShowRagdollSearch(ply, rag)
+   if not ValidEntity(ply) or not ValidEntity(rag) then return end
+
+   local nick = rag:GetNWString("nick")
+   local traitor = rag.was_traitor
+   -- these might be nil
+   local eq = rag.equipment or EQUIP_NONE
+   local code = rag.bomb_code or ""
+   local dmg = rag.dmgtype or DMG_GENERIC
+   local wep = rag.dmgwep or -1
+
+   print(dmg, rag.dmgtype)
+
+   if nick == nil or eq == nil or traitor == nil then return end
+
+   umsg.Start("ragsearch", ply)
+   umsg.String(nick)
+   umsg.Short(eq)
+   umsg.Bool(traitor)
+   umsg.String(code)
+   umsg.Long(dmg) -- enum goes high
+   umsg.Short(wep)
+   umsg.End()
+end
+
 
 local function PaintDown(start, effname, ignore)
    local btrace = {start=start, endpos=(start + (Vector(0,0,-1) * 256)), filter=ignore}
@@ -207,7 +239,7 @@ local function CreateDeathEffect(ent, marked)
 end
 
 -- Creates client or server ragdoll depending on settings
-local function MakeRagdoll(ply)
+local function MakeRagdoll(ply, dmginfo)
    if not GetConVar("ttt_server_ragdolls"):GetBool() then
       ply:CreateRagdoll()
       return nil -- signifies we should spectate GetRagdollEntity
@@ -227,7 +259,14 @@ local function MakeRagdoll(ply)
 
       -- flag this ragdoll as being a player's
       rag.player_ragdoll = true
-      -- will add more data when body discovery is in
+      rag:SetNWString("nick", ply:Nick())
+
+      -- if someone searches this body they can find info on the ply
+      rag.equipment = ply:GetEquipmentItem()
+      rag.was_traitor = ply:GetTraitor()
+      rag.bomb_code = ply.bomb_code
+      rag.dmgtype = dmginfo:GetDamageType()
+      rag.dmgwep = WepToEnum(util.WeaponFromDamage(dmginfo))
 
 
       -- position the bones
@@ -262,7 +301,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    end
 
    -- Create ragdoll and hook up marking effects
-   local rag = MakeRagdoll(ply)
+   local rag = MakeRagdoll(ply, dmginfo)
    ply.server_ragdoll = rag -- nil if clientside
    
    CreateDeathEffect(ply, false)
@@ -304,6 +343,7 @@ function GM:PlayerDeath( victim, infl, attacker)
          GameMsg("AN INNOCENT TERRORIST HAS DIED!")
       end
    end
+
 end
 
 function GM:PlayerDeathThink(ply)
@@ -448,7 +488,7 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
       end
    elseif ent:IsPlayer() then
       -- scale phys damage
-      if dmginfo:GetDamageType() == DMG_CRUSH then
+      if util.HasDamageBit(dmginfo:GetDamageType(), DMG_CRUSH) then
          dmginfo:ScaleDamage(0.25)
          if ValidEntity(infl) and ValidEntity(infl:GetOwner()) and infl:GetOwner():IsPlayer() then
             dmginfo:ScaleDamage(0)

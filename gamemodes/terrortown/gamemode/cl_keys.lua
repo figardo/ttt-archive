@@ -10,10 +10,10 @@ end
 hook.Add("OnSpawnMenuOpen", "TTTSendWeaponDrop", SendWeaponDrop) 
 
 local function TTTWeaponSwitchCmds(ply, bind, pressed)
-   if bind == "invnext" then
+   if bind == "invnext" and pressed then
       WSWITCH:SelectNext()
       return true
-   elseif bind == "invprev" then
+   elseif bind == "invprev" and pressed then
       WSWITCH:SelectPrev()
       return true
    elseif bind == "+attack" then
@@ -21,9 +21,19 @@ local function TTTWeaponSwitchCmds(ply, bind, pressed)
          WSWITCH:ConfirmSelection()
          return true
       end
-   elseif string.find(bind, "slot") then
+   elseif string.find(bind, "slot") and pressed then
       local idx = tonumber(string.sub(bind, 5, -1))
-      WSWITCH:SelectSlot(idx)
+
+      -- if radiomenu is open, override weapon select
+      if RADIO.Show then
+         RADIO:SendCommand(idx)
+      else
+         WSWITCH:SelectSlot(idx)
+      end
+      return true
+   elseif string.find(bind, "zoom") and pressed then
+      -- open or close radio
+      RADIO:ShowRadioCommands(not RADIO.Show)
       return true
    end
 end

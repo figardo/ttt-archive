@@ -41,3 +41,60 @@ function util.UnbridledHateForULX()
       Msg("TTT: Automatically removed ULX /me chat hook...")
    end
 end
+
+
+-- Lua does not have bit twiddling, so gotta do something more clunky
+-- these are the numeric values for all DMG_ enum values
+-- thinking about it I could've just used the DMG_ names directly but oh well
+local dmgenum = {
+   536870912,
+   268435456,
+   134217728,
+   67108864,
+   33554432,
+   16777216,
+   8388608,
+   4194304,
+   2097152,
+   1048576,
+   524288,
+   262144,
+   131072,
+   65536,
+   32768,
+   16384,
+   8192,
+   4096,
+   2048,
+   1024,
+   512,
+   256,
+   128,
+   64,
+   32,
+   16,
+   8,
+   4,
+   2,
+   1,
+   0
+};
+
+-- the pain... the pain...
+function util.HasDamageBit(dmg, bit)
+   local r = 0
+   for _, d in pairs(dmgenum) do
+      r = dmg - d
+      if r >= 0 then
+         if d == bit then 
+            return true 
+         end
+
+         dmg = r
+      else
+         if d == bit then 
+            return false
+         end
+      end
+   end
+end

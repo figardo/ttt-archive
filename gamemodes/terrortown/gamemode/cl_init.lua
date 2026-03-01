@@ -16,6 +16,7 @@ hud_round_end = -1
 cl_traitor_ids = {}
 
 include("scoring_shd.lua")
+include("util.lua")
 
 include("cl_scoreboard.lua")
 include("cl_help.lua")
@@ -26,6 +27,7 @@ include("cl_keys.lua")
 include("cl_wepswitch.lua")
 include("cl_scoring.lua")
 include("cl_popups.lua")
+include("cl_voice.lua")
 
 -- Traitor state communication
 local function traitor_state_hook(um)
@@ -123,8 +125,9 @@ end
 local ring_tex = surface.GetTextureID("effects/select_ring")
 function GM:HUDDrawTargetID()
    local client = LocalPlayer()
-   local tr = utilx.GetPlayerTrace(client, client:GetCursorAimVector())
-   local trace = util.TraceLine(tr)
+--   local tr = utilx.GetPlayerTrace(client, client:GetCursorAimVector())
+--   local trace = util.TraceLine(tr)
+   local trace = client:GetEyeTraceNoCursor()
   
    if (not trace.Hit) or (not trace.HitNonWorld) then return end
 
@@ -136,6 +139,8 @@ function GM:HUDDrawTargetID()
       if client.is_traitor and hud_round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(cl_traitor_ids, trace.Entity:EntIndex())
       end
+   elseif trace.Entity:GetClass() == "prop_ragdoll" and trace.Entity:GetNWString("nick") != "" then
+      text = trace.Entity:GetNWString("nick")
    else
       return
    end
@@ -163,7 +168,13 @@ function GM:HUDDrawTargetID()
 	
    y = y + h + 5
    
-   text = HealthToString(trace.Entity:Health())
+   if trace.Entity:IsPlayer() then
+      text = HealthToString(trace.Entity:Health())
+   elseif trace.Entity.player_ragdoll then
+      text = "Corpse"
+   else
+      return
+   end
    font = "TargetIDSmall"
 	
    surface.SetFont( font )
@@ -256,3 +267,4 @@ function ChatInterrupt(um)
    end
 end
 usermessage.Hook("interrupt_chat", ChatInterrupt)
+

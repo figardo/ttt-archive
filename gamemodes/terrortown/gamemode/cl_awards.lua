@@ -40,14 +40,14 @@ end
 local function ExplosiveGrant(events, scores, players, traitors)
    local bombers = {}
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and e.dmg.t == DMG_BLAST then
+      if e.id == EVENT_KILL and util.HasDamageBit(e.dmg.t, DMG_BLAST) then
          bombers[e.att.uid] = (bombers[e.att.uid] or 0) + 1
       end
    end
 
    local award = {title="Explosives Research Grant"}
 
-   if #bombers != 0 then
+   if table.Count(bombers) > 0 then
       for uid, num in pairs(bombers) do
          -- award goes to whoever reaches this first I guess
          if num > 2 then
@@ -65,7 +65,7 @@ end
 
 local function ExplodedSelf(events, scores, players, traitors)
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and e.dmg.t == DMG_BLAST and e.att.uid == e.vic.uid then
+      if e.id == EVENT_KILL and util.HasDamageBit(e.dmg.t, DMG_BLAST) and e.att.uid == e.vic.uid then
          return {title="Field Research", text="tested his own resistance to explosions. It was not high enough.", nick=e.vic.ni}
       end
    end
@@ -75,9 +75,9 @@ end
 
 local function FirstBlood(events, scores, players, traitors)
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and e.att.uid != e.vic.uid then
+      if e.id == EVENT_KILL and e.att.uid != e.vic.uid and e.att.uid != -1 then
          local award = {nick=e.att.ni}
-         if not award.nick then return nil end
+         if not award.nick or award.nick == "" then return nil end
 
          if e.att.tr and not e.vic.tr then -- traitor legit k
             award.title = "First Blood"
@@ -204,8 +204,12 @@ end
 
 local function FallDeath(events, scores, players, traitors)
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and e.dmg.t == DMG_FALL then
-         return {title="Floored", nick=e.vic.ni, text="let his body hit the floor after falling from a significant altitude."}
+      if e.id == EVENT_KILL and util.HasDamageBit(e.dmg.t, DMG_FALL) then
+         if e.att.ni != "" then
+            return {title="No Mr. Bond, I Expect You To Fall", nick=e.att.ni, text="pushed someone off a great height."}
+         else
+            return {title="Floored", nick=e.vic.ni, text="let his body hit the floor after falling from a significant altitude."}
+         end
       end
    end
 
@@ -215,7 +219,7 @@ end
 local function Headshots(events, scores, players, traitors)
    local hs = {}
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and e.dmg.h and e.dmg.t == DMG_BULLET then
+      if e.id == EVENT_KILL and e.dmg.h and util.HasDamageBit(e.dmg.t, DMG_BULLET) then
          hs[e.att.uid] = (hs[e.att.uid] or 0) + 1
       end
    end
@@ -419,6 +423,29 @@ local function MAC10User(events, scores, players, traitors)
    return award
 end
 
+local function SilencedPistolUser(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_SIPISTOL)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick}
+   local kills = most.kills
+   if kills == 1 then
+      award.title = "Silent But Violent"
+      award.text = "shot a terrorist with the silenced pistol."
+   elseif kills > 1 and kills < 4 then
+      award.title = "Be Quiet"
+      award.text = "shut a few people up with the silenced pistol."
+   elseif kills >= 4 then
+      award.title = "Silenced Assassin"
+      award.text = "killed numerous people who did not hear themselves die."
+   end
+
+   return award
+end
+
 local function TeamKiller(events, scores, players, traitors)
    local num_traitors = table.Count(traitors)
    local num_inno = table.Count(players) - num_traitors
@@ -479,7 +506,7 @@ end
 local function Burner(events, scores, players, traitors)
    local brn = {}
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and e.dmg.t == DMG_BURN then
+      if e.id == EVENT_KILL and util.HasDamageBit(e.dmg.t, DMG_BURN) then
          brn[e.att.uid] = (brn[e.att.uid] or 0) + 1
       end
    end
@@ -503,7 +530,7 @@ local function Burner(events, scores, players, traitors)
 
    local award = {nick=nick}
    if m_num == 1 then
-      award.title = "Up in Smoke"
+      award.title = "Up In Smoke"
       award.text = "burned a man alive."
    elseif m_num > 1 and m_num < 4 then
       award.title = "Like Grandma Used To Make Them"
@@ -527,4 +554,4 @@ local function TestAward(events, scores, players)
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser }

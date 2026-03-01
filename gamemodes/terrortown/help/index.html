@@ -73,10 +73,32 @@
     <table class="keys">
       <tr><th>Keyboard menu name</th><th>Default key</th><th>Function in TTT</th></tr>
       <tr><td>Spawn Menu</td><td>Q</td><td>Drop weapon (including ammo)</td></tr>
-	  <tr><td>Context Menu</td><td>C</td><td>Equipment menu (works only when traitor)</td></tr>
+      <tr><td>Context Menu</td><td>C</td><td>Equipment menu (works only when traitor)</td></tr>
+      <tr><td>Sprint</td><td>Shift</td><td>While held: voicechat is sent only to traitors (works only when traitor)</td></tr>
+      <tr><td>Suit Zoom</td><td>(none)</td><td>Shows quickchat/radio commands (see below)</td></tr>
       <tr><td>Show Help</td><td>F1</td><td>Shows special TTT help</td></tr>
     </table>
+    
+    <h3>Quickchat keys</h3>
+    <p>Pressing the key that Suit Zoom is set to in your keyboard configuration will show a little popup with voice commands. Pressing the number key listed for a voice command will send the text to the chat. For some commands this will include the name of the player you are aiming at.</p>
+    
+    <p>You may want to bind certain voice commands to dedicated keys, especially if you don't have a microphone and find you can't type quickly enough in sticky situations. I assume you know how to bind a key that isn't in the keyboard menu. If not either google on something like "bind key Source" or ask people.</p>
+    
+    <p>The console command used to send a quickchat is "ttt_radio". You need to supply which quickchat text to send by adding its name, for example: "ttt_radio help" to send the "Help!" chat. Binding that to a key could look like:</p>
+    
+    <p><tt>bind "h" "ttt_radio help"</tt></p>
+    
+    <p>Entered into the console of course. These are the possible quickchat names:</p>
+    
+    <table class="keys">
+        <tr><th>Name</th><th>Text</th></tr>
+        <tr><td>yes</td><td>Yes.</td></tr>
+        <tr><td>no</td><td>No.</td></tr>
+        <tr><td>help</td><td>Help!</td></tr>
+        <tr><td>imwith</td><td>I'm with (player you aim at).</td></tr>
+        <tr><td>see</td><td>I see (player you aim at).</td></tr>
+        <tr><td>traitor</td><td>(player you aim at) is the traitor!.</td></tr>
+    </table>
 
-    <p>More to come when new keys are added.</p>
   </body>
 </html>

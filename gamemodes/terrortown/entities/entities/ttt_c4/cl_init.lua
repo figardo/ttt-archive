@@ -2,7 +2,7 @@
 
 include("shared.lua")
 
-local starttime = 30
+local starttime = 60
 
 local beep = Sound("weapons/c4/c4_click.wav")
 
@@ -49,7 +49,7 @@ function ShowC4Config(bomb)
 --   dtime:SetPos(m*3, m*2 + ch)
    dtime:SetWide(w - m*4)
    dtime:SetText("Seconds until detonation")
-   dtime:SetMin(0)
+   dtime:SetMin(30)
    dtime:SetMax(600)
    dtime:SetDecimals(0)
    dtime:SetValue(starttime)
@@ -118,13 +118,15 @@ function ShowC4Config(bomb)
    local cw, ch = dformcode:GetSize()
 
    -- Buttons
-   local bw, bh = 100, 25
+   local bw, bh = 75, 25
    dconf = vgui.Create("DButton", bg)
    dconf:SetPos(m*2, m + 250)
    dconf:SetSize(bw, bh)
    dconf:SetText("Arm")
    dconf:SetDisabled(true)
    dconf.DoClick = function()
+                      if not LocalPlayer() or not LocalPlayer():Alive() then return end
+
                       local c = dcode:GetValue()
                       c = string.gsub(c, "[^%d]", "")
                       local t = dtime:GetValue()
@@ -141,6 +143,17 @@ function ShowC4Config(bomb)
    dcancel:SetText("Cancel")
    dcancel.DoClick = function() dframe:Close() end
 
+   local dgrab = vgui.Create("DButton", bg)
+   dgrab:SetPos(m*2 + bw + 22, m + 250)
+   dgrab:SetSize(bw, bh)
+   dgrab:SetText("Pick Up")
+   dgrab:SetDisabled(false)
+   dgrab.DoClick = function()
+                      if not LocalPlayer() or not LocalPlayer():Alive() then return end
+                      
+                      RunConsoleCommand("ttt_c4_pickup", bomb:EntIndex())
+                      dframe:Close()
+                   end
 
 
    dframe:MakePopup()
@@ -178,6 +191,7 @@ function ShowC4Disarm(bomb)
 
    local rightside = vgui.Create("DPanel", dformcode)
    rightside:SetPaintBackground(false)
+   
 
    local codebg = vgui.Create("DColouredBox", rightside)
    codebg:SetColor(Color(100, 40, 40, 255))
@@ -196,21 +210,41 @@ function ShowC4Disarm(bomb)
    darmed:SetText("ARMED")
    darmed:SetFont("HealthAmmo")
    darmed:SizeToContents()
-   darmed:SetWide(200)
-   darmed:SetPos(m, 50)
+   darmed:SetWide(120)
+   darmed:SetPos(m + 40, 50)
+   darmed:SetContentAlignment(6)
 
    local dtimer = vgui.Create("DLabel", rightside)
    dtimer:SetText("??:??")
    dtimer:SetFont("HealthAmmo")
    dtimer:SizeToContents()
-   dtimer:SetWide(200)
-   dtimer:SetPos(m, 80)
+   dtimer:SetWide(120)
+   dtimer:SetPos(m + 40, 80)
+   dtimer:SetContentAlignment(6)
 
    dtimer.Bomb = bomb
 
    disarm_timer = dtimer
 
+
+   local dcorrect = {}
+   
+   local corx, cory = 3, dch + 10
+   for i=1,CODELENGTH do
+      dcorrect[i] = vgui.Create("DLabel", rightside)
+      dcorrect[i]:SetPos(corx, cory)
+      dcorrect[i]:SetText("9")
+      dcorrect[i]:SetFont("TraitorState")
+      dcorrect[i]:SizeToContents()
+
+      corx = corx + dcorrect[i]:GetWide()
+
+      dcorrect[i]:SetText(" ")
+   end
+   
+
    local testing_code = false
+   local dpad = nil
 
    local bw, bh = 100, 25
    dconf = vgui.Create("DButton", rightside)
@@ -230,7 +264,7 @@ function ShowC4Disarm(bomb)
                          codebg:SetColor(Color(50, 50, 50, 255))
                          dconf:SetDisabled(true)
 
-                         darmed:SetText("CHECKING")
+                         darmed:SetText("TESTING")
                          testing_code = true
 
                          RunConsoleCommand("ttt_c4_disarm", bomb:EntIndex(), c)
@@ -239,7 +273,7 @@ function ShowC4Disarm(bomb)
 
    rightside:SetSize(170, 100)
 
-   local dpad = vgui.Create("DNumPad", dformcode)
+   dpad = vgui.Create("DNumPad", dformcode)
 --   dpad:SetPos()
    dpad:SetButtonSize(20)
    dpad:SetPadding(1)
@@ -289,6 +323,19 @@ function ShowC4Disarm(bomb)
    local cw, ch = dformcode:GetSize()
 
    -- Buttons
+
+   local dgrab = vgui.Create("DButton", bg)
+   dgrab:SetPos(m*2, m + 150)
+   dgrab:SetSize(bw, bh)
+   dgrab:SetText("Pick Up")
+   dgrab:SetDisabled(true)
+   dgrab.DoClick = function()
+                      if not LocalPlayer() or not LocalPlayer():Alive() then return end
+                      
+                      RunConsoleCommand("ttt_c4_pickup", bomb:EntIndex())
+                      dframe:Close()
+                   end
+
    local dcancel = vgui.Create("DButton", bg)
    dcancel:SetPos( w - m*4 - bw, m + 150)
    dcancel:SetSize(bw, bh)
@@ -299,7 +346,7 @@ function ShowC4Disarm(bomb)
                         disarm_timer = nil
                         dframe:Close() 
                      end
-   dcancel:CenterHorizontal()
+--   dcancel:CenterHorizontal()
 
 
    -- Prep the function that will be called on succesful code test
@@ -308,18 +355,37 @@ function ShowC4Disarm(bomb)
                      dpad:SetDisabled(true)
                      darmed:SetText("DISARMED")
 
+                     dgrab:SetDisabled(false)
+
                      dtimer:SetText("")
                      dtimer.Bomb = nil
+
+                     for i=1,CODELENGTH do
+                        if dcorrect[i] then
+                           dcorrect[i]:SetText("")
+                        end
+                     end
 
                      codebg:SetColor(Color(40, 100, 40, 255))
                      LocalPlayer():EmitSound(disarm_success)
                   end
 
-   code_fail = function()
+   code_fail = function(results)
                   testing_code = false
                   dconf:SetDisabled(true)
                   dpad:SetDisabled(false)
+                  dgrab:SetDisabled(true)
+
+                  local cur = string.ToTable(dcode:GetValue())
+
+                  for i=1,CODELENGTH do
+                     if results[i] and dcorrect[i] then
+                        dcorrect[i]:SetText(cur[i])
+                     end
+                  end
+
                   dcode:SetText(string.rep("*", CODELENGTH))
+
                   darmed:SetText("ARMED")
                   codebg:SetColor(Color(100, 40, 40, 255))
                   LocalPlayer():EmitSound(disarm_fail)
@@ -344,14 +410,21 @@ usermessage.Hook("c4_config", C4ConfigHook)
 
 local function C4DisarmResultHook(um)
    local idx = um:ReadShort()
-   local result = um:ReadBool()
+   local result = {}
+
+   local correct = true
+   for i=1,CODELENGTH do
+      result[i] = um:ReadBool()
+
+      correct = correct and result[i]
+   end
 
    local bomb = ents.GetByIndex(idx)
    if ValidEntity(bomb) then
-      if result and code_success then
+      if correct and code_success then
          code_success()
       elseif code_fail then
-         code_fail()
+         code_fail(result)
       end
    end   
 end

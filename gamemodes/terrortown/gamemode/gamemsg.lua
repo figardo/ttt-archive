@@ -105,6 +105,12 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
       return false
    end
 
+   -- traitors pressing sprint use traitor-only voicechat
+   -- note that activetraitor requires an active round
+   if speaker:IsActiveTraitor() and speaker:KeyDown(IN_SPEED) then
+      return listener:IsActiveTraitor()
+   end
+
    return true
 end
 

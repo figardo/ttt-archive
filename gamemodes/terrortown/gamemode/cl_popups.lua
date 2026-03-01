@@ -30,6 +30,8 @@ local function GetTraitorText()
       text = text .. " You have no fellow traitors this round.\n\nKill all others to win!"
    end
 
+   text = text .. "\n\nPress the Context Menu key (default C) to receive special equipment!"
+
    return text
 end
 
@@ -339,3 +341,106 @@ local function ReceiveEquipment(um)
 end
 usermessage.Hook("equipment", ReceiveEquipment)
 
+-- "From his body you can tell XXX"
+local function DmgToText(d)
+   if util.HasDamageBit(d, DMG_CRUSH) then
+      return "the impact of a heavy object killed him"
+   elseif util.HasDamageBit(d, DMG_BULLET) then
+      return "he was shot to death"
+   elseif util.HasDamageBit(d, DMG_FALL) then
+      return "he fell to his death"
+   elseif util.HasDamageBit(d, DMG_BLAST) then
+      return "an explosion caused his end"
+   elseif util.HasDamageBit(d, DMG_CLUB) then
+      return "he was clubbed to death like a baby seal"
+   elseif util.HasDamageBit(d, DMG_DROWN) then
+      return "he drowned"
+--   elseif util.HasDamageBit(d, DMG_SLASH) then
+--      return "he was cut with a knife"
+--   elseif util.HasDamageBit(d, DMG_SHOCK) then
+--      return "he was electrocuted"
+--   elseif util.HasDamageBit(d, DMG_VEHICLE) then
+--      return "he was run over"
+   else
+      return "he was hurt, but not what killed him"
+   end
+end
+
+function ShowSearchScreen(search)
+   local client = LocalPlayer()
+   if not ValidEntity(client) or not client:Alive() then return end
+
+   PrintTable(search)
+
+   local text = "This is the body of " .. search.nick .. ". He was " .. (search.traitor and "a traitor!" or "an innocent terrorist.") .. "\n\n"
+
+   if search.eq == EQUIP_ARMOR then
+      text = text .. "He was wearing nonstandard body armor. "
+   end
+   if search.code != "" then
+      text = text .. "In a pocket you find a note with the bomb code '" .. search.code .. "' on it."
+   end
+   
+   text = text .. "\n\nFrom his body you can tell " .. DmgToText(search.dmg) .. "."
+   
+   if search.wep != 0 then
+      local wep = EnumToWep(search.wep)
+      if wep then
+         text = text .. " It appears a " .. wep .. " was used."
+      end
+   end
+
+   local m = 8
+   local bw, bh = 75, 25
+   local w, h = 400, 190
+
+   local dframe = vgui.Create("DFrame")
+   dframe:SetSize(w, h)
+   dframe:Center()
+   dframe:SetTitle("Traitor Menu")
+   dframe:SetVisible(true)
+   dframe:ShowCloseButton(true)
+   dframe:SetMouseInputEnabled(true)
+   dframe:SetDeleteOnClose(true)
+
+   local bg = vgui.Create("DColouredBox", dframe)
+   bg:SetColor(Color(50, 50, 50, 255))
+   bg:SetPos(m, 25)
+   bg:SetSize(w - m*2, h - bh - 25 - m*2)
+
+   local tm = 5
+   local dtext = vgui.Create( "DLabel", bg )
+   dtext:SetPos(tm,tm)
+   dtext:SetText(text)
+   dtext:StretchToParent(tm,tm,tm,tm)
+   dtext:SetContentAlignment( 5 )
+   dtext:SetWrap(true)
+
+   local tw, th = dtext:GetSize()
+
+   local dcancel = vgui.Create("DButton", dframe)
+   dcancel:SetPos(0, h - bh - m)
+   dcancel:SetSize(bw, bh)
+   dcancel:SetDisabled(false)
+   dcancel:SetText("Close")
+   dcancel:CenterHorizontal()
+   dcancel.DoClick = function() dframe:Close() end
+
+   dframe:MakePopup()
+   
+end
+
+
+local function ReceiveRagdollSearch(um)
+   local search = {}
+   search.nick = um:ReadString()
+   search.eq = um:ReadShort()
+   search.traitor = um:ReadBool()
+   search.code = um:ReadString()
+   search.dmg = um:ReadLong()
+   search.wep = um:ReadShort()
+
+   ShowSearchScreen(search)
+   
+end
+usermessage.Hook("ragsearch", ReceiveRagdollSearch)

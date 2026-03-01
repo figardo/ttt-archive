@@ -23,48 +23,37 @@ local app_icon = Material("gui/silkicons/application")
 
 surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge")
 
-local function AmmoToGun(ammo)
-    if ammo == AMMO_PISTOL then
-       return "pistol"
-    elseif ammo == AMMO_MAC10 then
-       return "MAC10"
-    elseif ammo == AMMO_SHOTGUN then
-       return "shotgun"
-    elseif ammo == AMMO_RIFLE then
-       return "rifle"
-    elseif ammo == AMMO_DEAGLE then
-       return "deagle"
-    else
-       return nil
-    end
-end
-
 function CLSCORE:TextForEvent(e)
    if e.id == EVENT_KILL then
       if e.att.uid == e.vic.uid then
          return string.format("%s couldn't take the strain and killed himself", e.vic.ni)
       end
 
+      if e.att.uid == -1 then
+         return string.format("Something killed %s", e.vic.ni)
+      end
+
       local dmg = e.dmg
-      if dmg.t == DMG_FALL then
+      if util.HasDamageBit(dmg.t, DMG_FALL) then
          if e.att.ni != "" then
             return string.format("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
          else
             return string.format("%s fell to his death", e.vic.ni)
          end
-      elseif dmg.t == DMG_BULLET then
-         local gun = AmmoToGun(dmg.g)
+      elseif util.HasDamageBit(dmg.t, DMG_BULLET) then
+         local gun = EnumToWep(dmg.g)
          if gun != nil then
             return string.format("%s killed %s using a %s", e.att.ni, e.vic.ni, gun)
          else
             return string.format("%s killed %s", e.att.ni, e.vic.ni)
          end
-      elseif dmg.t == DMG_DROWN then
+      elseif util.HasDamageBit(dmg.t, DMG_DROWN) then
          return string.format("%s drowned", e.vic.ni)
-      elseif dmg.t == DMG_BLAST then
+      elseif util.HasDamageBit(dmg.t, DMG_BLAST) then
          return string.format("%s was exploded by %s", e.vic.ni, e.att.ni)
-      elseif dmg.t == DMG_BURN then
+      elseif util.HasDamageBit(dmg.t, DMG_BURN) then
          return string.format("%s was fried by %s", e.vic.ni, e.att.ni)
+      elseif util.HasDamageBit(dmg.t, DMG_CLUB) then
       else
          return string.format("%s killed %s", e.att.ni, e.vic.ni)
       end
@@ -157,8 +146,8 @@ function CLSCORE:BuildEventLogPanel(dpanel)
    local w, h = dpanel:GetSize()
 
    local dlist = vgui.Create("DListView", dpanel)
-   dlist:SetPos(0, 0)
-   dlist:SetSize(w, h - margin)
+   dlist:SetPos(0, 2)
+   dlist:SetSize(w, h - 25)
    dlist:SetSortable(true)
    dlist:SetMultiSelect(false)
 

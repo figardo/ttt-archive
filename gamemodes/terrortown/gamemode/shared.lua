@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "270909"
+GM.Version = "290909"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -24,8 +24,7 @@ WIN_TRAITOR = 2
 WIN_INNOCENT = 3
 WIN_TIMELIMIT = 4
 
--- No longer using CTakeDamageInfo ammo types, but still using these consts
--- Following match ammo type enum
+-- Not actually ammo identifiers anymore, but still gun identifiers
 AMMO_DEAGLE = 2
 AMMO_PISTOL = 3
 AMMO_MAC10 = 4
@@ -33,6 +32,8 @@ AMMO_RIFLE = 5
 AMMO_SHOTGUN = 7
 -- Following are custom, intentionally out of ammo enum range
 AMMO_CROWBAR = 50
+AMMO_SIPISTOL = 51
+AMMO_C4 = 52
 
 -- Traitor menu equipment
 EQUIP_NONE = 0
@@ -69,4 +70,54 @@ function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
       return true
    end
 end
+
+-- something the client can display
+function EnumToWep(ammo)
+   if ammo == AMMO_PISTOL then
+      return "pistol"
+   elseif ammo == AMMO_MAC10 then
+      return "MAC10"
+   elseif ammo == AMMO_SHOTGUN then
+      return "shotgun"
+   elseif ammo == AMMO_RIFLE then
+      return "rifle"
+   elseif ammo == AMMO_DEAGLE then
+      return "deagle"
+   elseif ammo == AMMO_CROWBAR then
+      return "crowbar"
+   elseif ammo == AMMO_SIPISTOL then
+      return "silenced pistol"
+   elseif ammo == AMMO_C4 then
+      return "bomb"
+   else
+      return nil
+   end
+end
+
+-- something cheap to send over the network
+function WepToEnum(wep)
+   if not ValidEntity(wep) then return -1 end
+
+   local cls = wep:GetClass()
+   if cls == "weapon_zm_pistol" then
+      return AMMO_PISTOL
+   elseif cls == "weapon_zm_shotgun" then
+      return AMMO_SHOTGUN
+   elseif cls == "weapon_zm_rifle" then 
+      return AMMO_RIFLE
+   elseif cls == "weapon_zm_revolver" then
+      return AMMO_DEAGLE
+   elseif cls == "weapon_zm_mac10" then
+      return AMMO_MAC10
+   elseif cls == "weapon_zm_improvised" then
+      return AMMO_CROWBAR
+   elseif cls == "weapon_ttt_sipistol" then
+      return AMMO_SIPISTOL
+   elseif cls == "weapon_ttt_c4" then
+      return AMMO_C4
+   else
+      return -1
+   end
+end
+
 

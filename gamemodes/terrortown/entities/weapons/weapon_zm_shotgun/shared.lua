@@ -25,7 +25,7 @@ SWEP.Base				= "weapon_tttbase"
 SWEP.Primary.Ammo = "Buckshot"
 SWEP.Primary.Damage = 11
 SWEP.Primary.Cone = 0.08
-SWEP.Primary.Delay = 0.7
+SWEP.Primary.Delay = 0.8
 SWEP.Primary.ClipSize = 8
 SWEP.Primary.ClipMax = 24
 SWEP.Primary.DefaultClip = 8
@@ -35,7 +35,7 @@ SWEP.Primary.NumShots = 8
 SWEP.ViewModel			= "models/weapons/v_shot_xm1014.mdl"
 SWEP.WorldModel			= "models/weapons/w_shot_xm1014.mdl"
 SWEP.Primary.Sound			= Sound( "Weapon_XM1014.Single" )
-SWEP.Primary.Recoil			= 5
+SWEP.Primary.Recoil			= 7
 --SWEP.IronSightsPos 		= Vector( 5.7, -3, 3 )
 
 SWEP.IronSightsPos = Vector( 5.14, -5, 2.14 )
