@@ -275,6 +275,11 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
 
    -- Clear out any weapon or equipment we still have
    ply:StripAll()
+
+   -- Tell the client to send their chat contents
+   -- Use a pseudo unique id to prevent people from abusing the concmd
+   ply.last_words_id = math.floor(CurTime() + math.random(100))
+   SendUserMessage("interrupt_chat", ply, ply.last_words_id)
 end
 
 function GM:PlayerDeath( victim, infl, attacker)
@@ -309,7 +314,13 @@ function GM:PlayerDeathThink(ply)
       end
    elseif ply:GetMoveType() < MOVETYPE_NOCLIP and ply:GetMoveType() > 0 or ply:GetMoveType() == MOVETYPE_LADDER then
       ply:Spectate(OBS_MODE_ROAMING)
-   elseif ply:KeyPressed(IN_ATTACK) then
+   end
+end
+
+function SpectatorKeys(ply, key)
+   if not ValidEntity(ply) or not ply:IsSpec() or ply:GetRagdollSpec() then return end
+
+   if key == IN_ATTACK then
       -- snap to random guy
       ply:Spectate(OBS_MODE_ROAMING)
       ply:SpectateEntity(nil)
@@ -322,7 +333,7 @@ function GM:PlayerDeathThink(ply)
       if ValidEntity(target) then
          ply:SetPos(target:EyePos())
       end
-   elseif ply:KeyPressed(IN_ATTACK2) then
+   elseif key == IN_ATTACK2 then
       -- spectate random guy in chase
       local alive = util.GetAlivePlayers()
 
@@ -333,7 +344,7 @@ function GM:PlayerDeathThink(ply)
          ply:Spectate(OBS_MODE_CHASE)
          ply:SpectateEntity(target)
       end
-   elseif ply:KeyPressed(IN_JUMP) then
+   elseif key == IN_JUMP then
       local pos = ply:GetPos()
       local ang = ply:EyeAngles()
 
@@ -345,6 +356,7 @@ function GM:PlayerDeathThink(ply)
       ply:SetEyeAngles(ang)
    end
 end
+hook.Add("KeyPress", "TTTSpecKeys", SpectatorKeys)
 
 function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
    ply.was_headshot = (hitgroup == HITGROUP_HEAD)
@@ -450,7 +462,7 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
 end
 hook.Add("EntityTakeDamage", "TTTDamage", TakeDamage)
 
--- Drowning
+-- Drowning and such
 function DrownTick()
    for _, ply in pairs(player.GetAll()) do
       if ply:IsTerror() then

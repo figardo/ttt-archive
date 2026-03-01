@@ -108,3 +108,14 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
    return true
 end
 
+function LastWords(ply, cmd, args)
+   if ValidEntity(ply) and not ply:Alive() and #args > 1 then
+      local id = args[1]
+      if tonumber(id) == ply.last_words_id then
+         local text = "(LAST WORDS) " .. ply:Nick() .. "\t" .. string.Trim(args[2]) .. "--"
+         PrintMessage(HUD_PRINTTALK, text)
+      end
+   end
+end
+concommand.Add("deathsay", LastWords)
+

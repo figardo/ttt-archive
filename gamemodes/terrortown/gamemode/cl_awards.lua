@@ -447,7 +447,7 @@ local function TeamKiller(events, scores, players, traitors)
    if not nick then return nil end
 
    local was_traitor = table.HasValue(traitors, tker)
-   local kills = was_traitor and scores[tker].traitors or scores[tker].innos
+   local kills = was_traitor and scores[tker].traitors > 0 or scores[tker].innos > 0
    local award = {nick=nick}
    if kills == 1 then
       award.title = "Made An Oopsie"

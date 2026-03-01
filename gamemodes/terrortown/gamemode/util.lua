@@ -32,3 +32,12 @@ function util.GetAlivePlayers()
 
    return alive
 end
+
+function util.UnbridledHateForULX()
+   -- urk
+   local hooks = hook.GetTable()
+   if hooks and hooks["PlayerSay"] and hooks["PlayerSay"]["ULXMeCheck"] then
+      hook.Remove("PlayerSay", "ULXMeCheck")
+      Msg("TTT: Automatically removed ULX /me chat hook...")
+   end
+end

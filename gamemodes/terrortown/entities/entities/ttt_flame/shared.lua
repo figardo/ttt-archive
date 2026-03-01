@@ -8,8 +8,11 @@ ENT.Model = Model("models/weapons/w_eq_flashbang_thrown.mdl")
 
 AccessorFunc(ENT, "dmgparent", "DamageParent")
 
+AccessorFunc(ENT, "die_explode", "ExplodeOnDeath")
+AccessorFunc(ENT, "dietime", "DieTime")
+
 ENT.firechild = nil
-ENT.fireparams = {size=125, growth=1}
+ENT.fireparams = {size=120, growth=1}
 
 ENT.dietime = 0
 ENT.next_hurt = 0
@@ -17,7 +20,7 @@ ENT.hurt_interval = 1
 
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
-   --self.Entity:SetNoDraw(true)
+   self.Entity:SetNoDraw(true)
 
    self.Entity:PhysicsInit(SOLID_VPHYSICS)
    self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
@@ -28,6 +31,36 @@ function ENT:Initialize()
    self.next_hurt = CurTime() + self.hurt_interval + math.Rand(0, 3)
 
    if self.dietime == 0 then self.dietime = CurTime() + 20 end
+end
+
+function StartFires(pos, tr, num, lifetime, explode, dmgowner)
+   for i=1, num do
+--      local ang = Angle(math.Rand(60, 120), math.Rand(0, 360), 0)
+      local ang = Angle(-math.Rand(0, 180), math.Rand(0, 360), math.Rand(0, 360))
+
+      local vstart = pos + tr.HitNormal * 64
+
+      local flame = ents.Create("ttt_flame")
+--      flame:SetPos(vstart)
+      flame:SetPos(pos)
+      flame:SetDamageParent(dmgowner)
+      flame:SetOwner(dmgowner)
+      flame:SetDieTime(CurTime() + lifetime + math.Rand(-2, 2))
+      flame:SetExplodeOnDeath(explode)
+
+      flame:Spawn()
+      flame:PhysWake()
+
+      local phys = flame:GetPhysicsObject()
+      if ValidEntity(phys) then
+         -- the balance between mass and force is subtle, be careful adjusting
+         phys:SetMass(2)
+         phys:ApplyForceCenter(ang:Forward() * 500)
+         phys:AddAngleVelocity(ang)
+      end
+
+   end
+   
 end
 
 function SpawnFire(pos, size, attack, fuel, owner, parent)
@@ -78,11 +111,30 @@ end
 function ENT:OnTakeDamage()
 end
 
+function ENT:Explode()
+   local pos = self:GetPos()
+
+   local effect = EffectData()
+   effect:SetStart(pos)
+   effect:SetOrigin(pos)
+   effect:SetScale(256)
+   effect:SetRadius(256)
+   effect:SetMagnitude(50)
+
+   util.Effect("Explosion", effect, true, true)
+
+   util.BlastDamage(self, self:GetDamageParent(), pos, 256, 40)
+end
+
 function ENT:Think()
 
    if CLIENT then return end
 
    if self.dietime < CurTime() then
+      if self:GetExplodeOnDeath() then
+         self:Explode()
+      end
+
       self:Remove()
       return
    end
@@ -97,7 +149,7 @@ function ENT:Think()
          dmg:SetAttacker(self:GetDamageParent())
          dmg:SetInflictor(self.firechild)
          
-         RadiusDamage(dmg, self:GetPos(), 128, self)
+         RadiusDamage(dmg, self:GetPos(), 132, self)
 
          self.next_hurt = CurTime() + self.hurt_interval
       end

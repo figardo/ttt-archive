@@ -170,6 +170,9 @@ end
 local function CleanUp()
    game.CleanUpMap()
 --   ReplaceEntities()
+
+   -- a different kind of cleanup
+   util.UnbridledHateForULX()
 end
 
 local function SpawnEntities()
@@ -443,13 +446,16 @@ function SelectTraitors()
       -- select random index in choices table
       local pick = math.random(1, ply_count - ts)
 
+      -- the player we consider
+      local pply = choices[pick]
+
       -- make this guy traitor if he was not a traitor last time, or if he makes
       -- a roll
-      choices[pick]:SetTraitor(not table.HasValue(prev_traitors, pick) or
-                               math.random(1, 3) != 3)
+      pply:SetTraitor(not table.HasValue(prev_traitors, pply) or
+                      math.random(1, 2) != 2)
 
       -- if he was picked, remove from choices table and count
-      if choices[pick]:GetTraitor() then
+      if pply:GetTraitor() then
          table.remove(choices, pick)
          ts = ts + 1
       end

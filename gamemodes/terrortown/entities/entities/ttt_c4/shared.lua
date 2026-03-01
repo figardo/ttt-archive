@@ -44,8 +44,8 @@ function ENT:Initialize()
    self:SetExplodeTime(0)
    if not self:GetThrower() then self:SetThrower(nil) end
 
-   if not self:GetRadius() then self:SetRadius(475) end
-   if not self:GetDmg() then self:SetDmg(175) end
+   if not self:GetRadius() then self:SetRadius(1280) end
+   if not self:GetDmg() then self:SetDmg(256) end
 
 --   self.is_welded = false
 end
@@ -129,9 +129,14 @@ function ENT:Explode(tr)
       phexp:SetPos(pos)
       phexp:SetKeyValue("magnitude", self:GetDmg())
       phexp:SetKeyValue("radius", self:GetRadius())
-      phexp:SetKeyValue("spawnflags", "27")
+--      phexp:SetKeyValue("spawnflags", "27")
+      phexp:SetKeyValue("spawnflags", "19")
       phexp:Spawn()
       phexp:Fire("Explode", "", 0)
+
+
+      -- few fire bits to ignite things
+      timer.Simple(0.2, function(p) StartFires(pos, tr, 4, 5, true, p) end, self:GetThrower())
 
       self:SetDetonateExact(0)
 

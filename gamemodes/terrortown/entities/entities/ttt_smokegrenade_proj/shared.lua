@@ -60,7 +60,7 @@ function ENT:CreateSmoke(center)
          p:SetGravity(Vector(randb(10), randb(10), math.Rand(-20, -45)))
          p:SetCollide(true)
          p:SetBounce(0.4)
-         p:SetLighting(1)
+         p:SetLighting(0)
       end
    end
 

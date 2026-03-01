@@ -185,26 +185,46 @@ function GM:HUDDrawTargetID()
 end
 
 function ChatText(idx, name, text, type)
-   if idx == 0 and type == "none" and string.sub(text, 1, 9) == "(TRAITOR)" then
-      -- do some extra handling because of our weird chat features
-      -- based on base gamemode's playerchat
-      local tab = {}
-      
-      -- (TRAITOR) nickname<TAB>text 
-      local nick, text_only = string.match(text, "%(TRAITOR%) (.-)\t(.*)")
-      
-      table.insert( tab, Color( 255, 30, 40 ) )
-      table.insert( tab, "(TRAITOR) " )
-      
-      table.insert( tab, Color( 255, 200, 20) )
-      table.insert( tab, nick)
+   if idx == 0 and type == "none" then
+      if string.sub(text, 1, 9) == "(TRAITOR)" then
+         -- do some extra handling because of our weird chat features
+         -- based on base gamemode's playerchat
+         local tab = {}
+         
+         -- (TRAITOR) nickname<TAB>text 
+         local nick, text_only = string.match(text, "%(TRAITOR%) (.-)\t(.*)")
+         
+         table.insert( tab, Color( 255, 30, 40 ) )
+         table.insert( tab, "(TRAITOR) " )
+         
+         table.insert( tab, Color( 255, 200, 20) )
+         table.insert( tab, nick)
 
-      table.insert( tab, Color( 255, 255, 255 ) )
-      table.insert( tab, ": ".. text_only )
-      
-      chat.AddText( unpack(tab) )
+         table.insert( tab, Color( 255, 255, 255 ) )
+         table.insert( tab, ": ".. text_only )
+         
+         chat.AddText( unpack(tab) )
 
-      return true
+         return true
+      elseif string.sub(text, 1, 12) == "(LAST WORDS)" then
+         local tab = {}
+         
+         -- (LAST WORDS) nickname<TAB>text 
+         local nick, text_only = string.match(text, "%(LAST WORDS%) (.-)\t(.*)")
+         
+         table.insert( tab, Color( 150, 150, 150 ) )
+         table.insert( tab, "(LAST WORDS) " )
+         
+         table.insert( tab, Color( 0, 200, 0) )
+         table.insert( tab, nick)
+
+         table.insert( tab, Color( 255, 255, 255 ) )
+         table.insert( tab, ": ".. text_only )
+         
+         chat.AddText( unpack(tab) )
+
+         return true
+      end
    end
 end
 hook.Add("ChatText", "TTTChatText", ChatText)
@@ -222,4 +242,17 @@ function OnPlayerChat( ply, text, teamchat, dead )
 end
 hook.Add( "OnPlayerChat", "TTTOnPlayerChat", OnPlayerChat)
 
+local last_chat = ""
+function ChatTextChanged(text)
+   last_chat = text
+end
+hook.Add("ChatTextChanged", "TTTChatTextChanged", ChatTextChanged)
 
+function ChatInterrupt(um)
+   local id = um:ReadLong()
+
+   if last_chat != "" then
+      RunConsoleCommand("deathsay", tostring(id), last_chat)
+   end
+end
+usermessage.Hook("interrupt_chat", ChatInterrupt)

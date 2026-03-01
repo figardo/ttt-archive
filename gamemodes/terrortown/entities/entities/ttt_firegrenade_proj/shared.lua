@@ -19,37 +19,6 @@ function ENT:Initialize()
    return self.BaseClass.Initialize(self)
 end
 
-function ENT:StartFires(tr)
-   local pos = self:GetPos()
-
-   for i=1, 10 do
---      local ang = Angle(math.Rand(60, 120), math.Rand(0, 360), 0)
-      local ang = Angle(-math.Rand(0, 180), math.Rand(0, 360), math.Rand(0, 360))
-
-      local vstart = pos + tr.HitNormal * 64
-
-      local flame = ents.Create("ttt_flame")
---      flame:SetPos(vstart)
-      flame:SetPos(pos)
-      flame:SetDamageParent(self:GetThrower())
-      flame:SetOwner(self:GetThrower())
-      flame.dietime = CurTime() + 20
-
-      flame:Spawn()
-      flame:PhysWake()
-
-      local phys = flame:GetPhysicsObject()
-      if ValidEntity(phys) then
-         -- the balance between mass and force is subtle, be careful adjusting
-         phys:SetMass(2)
-         phys:ApplyForceCenter(ang:Forward() * 500)
-         phys:AddAngleVelocity(ang)
-      end
-
-   end
-   
-end
-
 function ENT:Explode(tr)
    if SERVER then
       self.Entity:SetNoDraw(true)
@@ -82,7 +51,7 @@ function ENT:Explode(tr)
 
       util.BlastDamage(self, self:GetThrower(), pos, self:GetRadius(), self:GetDmg())
 
-      self:StartFires(tr)
+      StartFires(pos, tr, 10, 20, false, self:GetThrower())
 
       self:SetDetonateExact(0)
 
