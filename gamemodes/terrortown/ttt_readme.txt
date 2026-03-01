@@ -47,11 +47,6 @@ The round report is displayed at the start of this phase. During this phase,
 stats/points are no longer tracked and everyone who survived gets to kill his
 fellow survivors. Specified in seconds again.
 
-ttt_latejoin_seconds (def. 60):
-The period of time after the start of the round (ie. AFTER the preparation 
-phase is over) during which newly connected players will spawn alive instead
-of having to spectate.
-
 ttt_traitor_pct (def. 0.3):
 Percentage of total players that will be a traitor. The number of players will
 be multiplied by this number, and then rounded down. If the result is less than
@@ -65,12 +60,13 @@ ttt_announce_deaths (def. 1, ie. enabled):
 Enables notification messages when a traitor or innocent player has died, of the
 form "A traitor has died", or "An innocent has died", ie. without names.
 
-ttt_ammo_removed_pct (def. 0.25):
+ttt_ammo_removed_pct (def. 0.0):
 Percentage of ammo items that will NOT be spawned. Increase this value to
 increase ammo scarcity, both for map-placed ammo and ammo in breakable creates.
+A value like 0.25 means 25% of all ammo will be removed.
 At zero it will have no effect.
 
-ttt_weapon_removed_pct (def. 0.25):
+ttt_weapon_removed_pct (def. 0.0):
 Percentage of weapons that will NOT be spawned. Again, increase to reduce the
 weapons available to players. At zero it will have no effect.
 

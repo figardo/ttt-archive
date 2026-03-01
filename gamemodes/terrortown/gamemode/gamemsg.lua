@@ -92,7 +92,7 @@ hook.Add("PlayerSay", "TTTPlayerSay", HandleChat)
 
 
 -- Of course voice has to be limited as well
-function GM:CanHearPlayersVoice( listener, speaker )
+function GM:PlayerCanHearPlayersVoice( listener, speaker )
    local limit = GetConVar("ttt_limit_spectator_voice"):GetBool()
    if not ValidEntity(speaker) or not ValidEntity(listener) then
       return false
