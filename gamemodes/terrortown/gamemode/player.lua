@@ -615,16 +615,10 @@ function ShowRagdollSearch(ply, rag, covert)
    end
 
    local lastid = -1
-   local lastid_time = -1
    if rag.lastid and ply:IsActiveDetective() then
       -- if the person this victim last id'd has since disconnected, send -1 to
       -- indicate this
       lastid = IsValid(rag.lastid.ent) and rag.lastid.ent:EntIndex() or -1
-
-      lastid_time = math.Round(rag.lastid.t + (CountTraitors() * 60) - CurTime())
-      if lastid_time < 0 then
-         lastid = -1
-      end
    end
 
    -- If found by detective, send to all, else just the finder
@@ -654,9 +648,6 @@ function ShowRagdollSearch(ply, rag, covert)
    end
 
    umsg.Short(lastid)
-   if lastid != -1 then
-      umsg.Short(lastid_time)
-   end
 
    -- Who found this, so if we get this from a detective we can decide not to
    -- show a window

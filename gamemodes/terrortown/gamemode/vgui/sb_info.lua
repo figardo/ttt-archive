@@ -73,6 +73,9 @@ function PANEL:UpdatePlayerData()
 
    if self.Search == self.Player.search_result then return end
   
+   self.List:Clear(true)
+   self.Scroll.Panels = {}
+
    local search_raw = self.Player.search_result
 
    -- standard search result preproc

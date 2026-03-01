@@ -31,11 +31,11 @@ local karmacolors_greenred = {
 };
 
 local karmacolors_yellows = {
-   max= Color(255,250,0,200),
-   high= Color(255,211,45,200),
-   med= Color(245,187,65,200),
-   low= Color(230,160,0,220),
-   min=Color(215,100,5,250),
+   max= Color(255,255,255,255),
+   high= Color(255,240,135,255),
+   med= Color(245,220,60,255),
+   low= Color(255,180,0,255),
+   min=Color(255,130,0,255),
 };
 
 local karmacolors = karmacolors_yellows

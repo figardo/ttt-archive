@@ -66,7 +66,7 @@ function GetDetectiveFilter(alive_only)
 end
 
 function GetInnocentFilter(alive_only)
-   return GetPlayerFilter(function(p) return not p:GetTraitor() and (not alive_only or p:Alive()) end)
+   return GetPlayerFilter(function(p) return (not p:IsTraitor()) and (not alive_only or p:Alive()) end)
 end
 
 ---- Communication control

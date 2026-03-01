@@ -2,7 +2,7 @@
 ---- voicechat popup, radio commands, text chat stuff
 
 
-
+-- special processing for certain special chat types
 function GM:ChatText(idx, name, text, type)
    if idx == 0 and type == "none" then
       if string.sub(text, 1, 9) == "(TRAITOR)" then
@@ -51,6 +51,15 @@ end
 
 local hintedmumble = false
 function GM:OnPlayerChat( ply, text, teamchat, dead )
+
+   -- Detectives have blue name
+   if IsValid(ply) and ply:IsActiveDetective() then
+      chat.AddText(Color(50, 50, 255),
+                   ply:Nick(),
+                   Color(255,255,255),
+                   ": " .. text)
+      return true
+   end
 
    -- Mumble hint
    if not hintedmumble and not teamchat and ValidEntity(ply) and (dead or ply:Team() == TEAM_SPEC) then
@@ -354,6 +363,10 @@ function GM:PlayerStartVoice( ply )
             pnl.Color = Color(200, 0, 0, 255)
          end
       end
+   end
+
+   if ply:IsActiveDetective() then
+      pnl.Color = Color(0, 0, 200, 255)
    end
    
    PositionVoicePanelList()

@@ -59,8 +59,18 @@ function SendFullStateUpdate()
    SendPlayerRoles()
    SendTraitorList(GetTraitorFilter())
    SendDetectiveList()
-
    -- not useful to sync confirmed traitors here
+end
+
+function SendRoleReset(ply_or_rf)
+   local plys = player.GetAll()
+   umsg.Start("role_list", ply_or_rf)
+   umsg.Char(ROLE_INNOCENT)
+   umsg.Char(#plys)
+   for k, v in pairs(plys) do
+      umsg.Short(v:EntIndex())
+   end
+   umsg.End()
 end
 
 ---- Console commands

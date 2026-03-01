@@ -316,6 +316,11 @@ function PrepareRound()
    -- selectmute timer.
    timer.Create("restartmute", 1, 1, MuteForRestart, false)
 
+   BroadcastLua("ClearClientState()")
+
+   -- In case client's cleanup fails, make client set all players to innocent role
+   timer.Simple(1, SendRoleReset)
+
    hook.Call("TTTPrepareRound")
 end
 

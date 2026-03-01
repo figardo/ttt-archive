@@ -190,7 +190,7 @@ function PreprocSearch(raw)
          if d and d.idx != -1 then
             local ent = Entity(d.idx)
             if IsValid(ent) and ent:IsPlayer() then
-               search[t].text = "Using your detective skills, you identified the last person he saw: " .. ent:Nick() .. ". The killer, or a coincidence? The info will fade in " .. string.FormattedTime(d.t, "%02i:%02i").."."
+               search[t].text = "Using your detective skills, you identified the last person he saw: " .. ent:Nick() .. ". The killer, or a coincidence?"
 
                search[t].ply = ent
             end
@@ -424,9 +424,6 @@ local function ReceiveRagdollSearch(um)
    end
 
    search.lastid = {idx=um:ReadShort()}
-   if search.lastid.idx != -1 then
-      search.lastid.t = um:ReadShort()
-   end
 
    -- should we show a menu for this result?
    search.finder = um:ReadShort()
@@ -443,7 +440,13 @@ local function ReceiveRagdollSearch(um)
       end
 
       if search.owner then
-         search.owner.search_result = search
+         -- if existing result was not ours, it was detective's, and should not
+         -- be overwritten
+         local ply = search.owner
+         if (not ply.search_result) or ply.search_result.show then
+            
+            ply.search_result = search
+         end
       end
 
       search = nil
@@ -465,7 +468,10 @@ local function ReceiveRagdollWords(um)
       end
 
       if search.owner then
-         search.owner.search_result = search
+         local ply = search.owner
+         if (not ply.search_result) or ply.search_result.show then 
+            ply.search_result = search
+         end
       end
 
       search = nil
