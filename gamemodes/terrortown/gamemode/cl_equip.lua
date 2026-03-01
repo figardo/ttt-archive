@@ -89,6 +89,17 @@ local function PreqLabels(form)
                         end
                      end
 
+   tbl.bought = vgui.Create("DLabel", form)
+   tbl.bought:SetToolTip("You can only buy one of each item per round.")
+   tbl.bought.Check = function(s, sel)
+                         local bought = LocalPlayer().cl_bought or {}
+                         if table.HasValue(bought, sel.id) then
+                            return false, "You have already bought this item this round."
+                         else
+                            return true, "You have not bought this item yet this round."
+                         end
+                      end
+
    for k, pnl in pairs(tbl) do
       pnl:SetFont("TabLarge")
       form:AddItem(pnl)
@@ -230,13 +241,7 @@ function TraitorMenuPopup()
    dhelp:SetName("Ordering Status")
    dhelp:SetPos(0, ih + m)
    dhelp:SetSize(diw, dih - ih - m*2)
-
---   local dhelptext = vgui.Create("DLabel", dhelp)
---   dhelptext:SetPos(0,0)
---   dhelptext:SetText("You can only spawn one piece of equipment per round!\nYou can only carry a single piece of special equipment at any\ntime, whether you spawned it or found it.\nTo get rid of your carried equipment, press Destroy Carried.")
---   dhelptext:SizeToContents()
---
---   dhelp:AddItem(dhelptext)
+   dhelp:SetSpacing(0)
 
    local update_preqs = PreqLabels(dhelp)
 
@@ -334,4 +339,15 @@ local function ReceiveCredits(um)
 end
 usermessage.Hook("credits", ReceiveCredits)
 
+local function ReceiveBought(um)
+   local ply = LocalPlayer()
+   if not ValidEntity(ply) then return end
+
+   ply.cl_bought = {}
+   local num = um:ReadChar()
+   for i=1,num do
+      table.insert(ply.cl_bought, um:ReadString())
+   end   
+end
+usermessage.Hook("bought", ReceiveBought)
 

@@ -46,18 +46,34 @@ end
 
 -- We do this instead of an NW var in order to limit the info to just this player
 function plymeta:SendEquipment()
-   umsg.Start("equipment", self)
-   umsg.Char(#self.equipment_items)
-   for k,v in pairs(self.equipment_items) do
-      umsg.Char(v)
-   end
-   umsg.End()
+   util.SendTable("equipment", self, self.equipment_items, "Char")
 end
 
 function plymeta:ResetEquipment()
    self.equipment_items = {}
-
    self:SendEquipment()
+end
+
+function plymeta:SendBought()
+   -- Send all as string, even though equipment are numbers, for simplicity
+   util.SendTable("bought", self, self.bought, "String")
+end
+
+function plymeta:ResetBought()
+   self.bought = {}
+   self:SendBought()
+end
+
+function plymeta:AddBought(id)
+   if not self.bought then self.bought = {} end
+
+   table.insert(self.bought, id)
+
+   self:SendBought()
+end
+
+function plymeta:HasBought(id)
+   return self.bought and table.HasValue(self.bought, id)
 end
 
 -- Strips player of all equipment
@@ -85,6 +101,8 @@ function plymeta:ResetRoundFlags()
    -- equipment
    self:ResetEquipment()
    self:SetCredits(0)
+
+   self:ResetBought()
 
    self.bomb_code = nil
    self.radar_charge = 0

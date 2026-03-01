@@ -11,6 +11,8 @@ CreateConVar("ttt_server_ragdolls", "1", FCVAR_CHEAT)
 
 CreateConVar("ttt_bots_are_spectators", "0", FCVAR_ARCHIVE)
 
+CreateConVar("ttt_dyingshot", "0")
+
 -- The team the player spawns on depends on the round state
 local function SelectTeam()
    local r = GetRoundState()
@@ -99,6 +101,124 @@ function GM:PlayerSpawn(ply)
    SCORE:HandleSpawn(ply)   
 end
 hook.Add("PlayerSpawn", "TTTPlayerSpawn", PlayerSpawn)
+
+function GM:IsSpawnpointSuitable(ply, spwn, force, rigged)
+   if not ValidEntity(ply) or not ply:IsTerror() then return true end
+   if not rigged and (not ValidEntity(spwn) or not spwn:IsInWorld()) then return false end
+
+   -- spwn is normally an ent, but we sometimes use a vector for jury rigged positions
+   local pos = rigged and spwn or spwn:GetPos()
+   local blocking = ents.FindInBox(pos + Vector( -16, -16, 0 ), pos + Vector( 16, 16, 64 ))
+
+   for k, p in pairs(blocking) do
+      if ValidEntity(p) and p:IsPlayer() and p:IsTerror() and p:Alive() then
+         if force then
+            p:Kill()
+         else
+            return false
+         end
+      end
+   end
+
+   return true
+end
+
+local SpawnTypes = {"info_player_start", "info_player_deathmatch",
+"info_player_combine", "info_player_rebel", "info_player_counterterrorist",
+"info_player_terrorist", "info_player_axis", "info_player_allies",
+"gmod_player_start", "info_player_teamspawn"}
+
+local function GetSpawnEnts()
+   local tbl = {}
+   for k, classname in pairs(SpawnTypes) do
+      table.Add(tbl, ents.FindByClass(classname))
+   end
+
+   return tbl
+end
+
+-- Generate points next to and above the spawn that we can test for suitability
+local function PointsAroundSpawn(spwn)
+   if not ValidEntity(spwn) then return {} end
+   local pos = spwn:GetPos()
+   
+   local w, h = 36, 72 -- bit roomier than player hull
+
+   -- all rigged positions
+   -- could be done without typing them out, but would take about as much time
+   return {
+      pos + Vector( w,  0,  0),
+      pos + Vector( 0,  w,  0),
+      pos + Vector( w,  w,  0),
+      pos + Vector(-w,  0,  0),
+      pos + Vector( 0, -w,  0),
+      pos + Vector(-w, -w,  0),
+      pos + Vector(-w,  w,  0),
+      pos + Vector( w, -w,  0),
+      pos + Vector( 0,  0,  h) -- just in case we're outside
+   };
+end
+
+function GM:PlayerSelectSpawn(ply)
+   if not IsTableOfEntitiesValid(self.SpawnPoints) then
+      
+      self.SpawnPoints = GetSpawnEnts()
+
+      -- One might think that we have to regenerate our spawnpoint
+      -- cache. Otherwise, any rigged spawn entities would not get reused, and
+      -- MORE new entities would be made instead. In reality, the map cleanup at
+      -- round start will remove our rigged spawns, and we'll have to create new
+      -- ones anyway.
+   end
+
+   local num = table.Count(self.SpawnPoints)
+   if num == 0 then
+      Error("No spawn entity found!\n")
+      return
+   end
+
+   -- Optimistic attempt: assume there are sufficient spawns for all and one is
+   -- free
+   for k, spwn in pairs(self.SpawnPoints) do
+      if self:IsSpawnpointSuitable(ply, spwn, false) then
+         return spwn
+      end
+   end
+
+   -- That did not work, so now look around spawns
+   local picked = nil
+
+   for k, spwn in pairs(self.SpawnPoints) do
+      picked = spwn -- just to have something if all else fails
+
+      -- See if we can jury rig a spawn near this one
+      local rigged = PointsAroundSpawn(spwn)
+      for k, rig in pairs(rigged) do
+         if self:IsSpawnpointSuitable(ply, rig, false, true) then
+            local rig_spwn = ents.Create("info_player_terrorist")
+            if ValidEntity(rig_spwn) then
+               rig_spwn:SetPos(rig)
+               rig_spwn:Spawn()
+
+               ErrorNoHalt("WARNING: Map has too few spawn points, using a rigged spawn for ".. tostring(ply) .. "\n")
+
+               self.HaveRiggedSpawn = true
+               return rig_spwn
+            end
+         end
+      end
+   end
+
+   -- Last attempt, force one
+   for k, spwn in pairs(self.SpawnPoints) do
+      if self:IsSpawnpointSuitable(ply, spwn, true) then
+         return spwn
+      end
+   end
+
+   return picked
+end
+
 
 function GM:PlayerSetModel(ply)
    ply:SetModel(GAMEMODE.playermodel or "models/player/phoenix.mdl")
@@ -549,10 +669,20 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    end
 
    -- Experimental: Fire a last shot if ironsighting and not headshot
---   local wep = ply:GetActiveWeapon()
---   if ValidEntity(wep) and wep.DyingShot and not ply.was_headshot and dmginfo:IsBulletDamage() then
---      wep:DyingShot()
---   end
+   if GetConVar("ttt_dyingshot"):GetBool() then
+      local wep = ply:GetActiveWeapon()
+      if ValidEntity(wep) and wep.DyingShot and not ply.was_headshot and dmginfo:IsBulletDamage() then
+         local fired = wep:DyingShot()
+         if fired then
+            return
+         end
+      end
+
+      -- Note that funny things can happen here because we fire a gun while the
+      -- player is dead. Specifically, this DoPlayerDeath is run twice for
+      -- him. This is ugly, and we have to return the first one to prevent crazy
+      -- shit.
+   end
 
    -- Drop all weapons
    for k, v in pairs(ply:GetWeapons()) do
@@ -728,8 +858,10 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
       -- headshot if it was dealt by a bullet
       ply.was_headshot = dmginfo:IsBulletDamage()
 
+      print("inflictor", dmginfo:GetInflictor())
+
       local wep = util.WeaponFromDamage(dmginfo)
-      local cls = wep:GetClass()
+      local cls = wep and wep:GetClass() or ""
       -- standard multiplier is three times the damage for headshots
       local s = 3
 

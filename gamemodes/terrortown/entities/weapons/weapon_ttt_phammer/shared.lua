@@ -11,8 +11,8 @@ if CLIENT then
 
    SWEP.PrintName			= "Poltergeist"
    SWEP.Author				= "TTT"
-   SWEP.Slot				= 1
-   SWEP.SlotPos			= 1
+   SWEP.Slot				= 6
+   SWEP.SlotPos			= 0
    SWEP.IconLetter			= "u"
    
    SWEP.ViewModelFlip = false
@@ -29,7 +29,7 @@ SWEP.Primary.ClipMax = 5
 SWEP.Primary.Ammo = "Gravity"
 SWEP.Primary.Automatic = false
 
-SWEP.NextPrimary = 0
+SWEP.IsEquipment = true
 
 SWEP.ViewModel	= "models/weapons/v_IRifle.mdl"
 SWEP.WorldModel	= "models/weapons/w_IRifle.mdl"
@@ -209,7 +209,7 @@ if CLIENT then
       cang:RotateAroundAxis(cang:Up(), 90)
       cam.Start3D2D(cpos, cang, 0.05)
 
-      surface.SetDrawColor(255, 255, 255, 10)
+      surface.SetDrawColor(255, 55, 55, 50)
       surface.DrawOutlinedRect(0, 0, 50, 15)
 
       local sz = 48

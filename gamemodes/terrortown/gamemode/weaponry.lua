@@ -160,6 +160,11 @@ function OrderEquipment(ply, cmd, args)
    local id = args[1]
    local is_item = tonumber(id)
 
+   if ply:HasBought(id) then
+      TraitorMsg(ply, "YOU ALREADY BOUGHT THIS EQUIPMENT BEFORE THIS ROUND!")
+      return
+   end
+
    local received = false
 
    if is_item then
@@ -204,6 +209,8 @@ function OrderEquipment(ply, cmd, args)
    if received then
       ply:SubtractCredits(1)
       TraitorMsg(ply, "YOU HAVE RECEIVED YOUR SPECIAL EQUIPMENT.")
+
+      ply:AddBought(id)
    end
 end
 concommand.Add("ttt_order_equipment", OrderEquipment)
@@ -228,6 +235,13 @@ function DestroyEquipment(ply, cmd, args)
 end
 concommand.Add("ttt_destroy_equipment", DestroyEquipment)
 
+function CheatCredits(ply)
+   if server_settings.Bool("sv_cheats", false) and ValidEntity(ply) then
+      ply:AddCredits(10)
+   end
+end
+concommand.Add("ttt_cheat_credits", CheatCredits)
+
 -- Protect against non-TTT weapons that may break the HUD
 function WeaponEquip(wep)
    if ValidEntity(wep) then
@@ -240,30 +254,3 @@ function WeaponEquip(wep)
 end
 hook.Add("WeaponEquip", "TTTWeaponEquip", WeaponEquip)
 
-
-function TestHammer(ply)
-   if server_settings.Bool("sv_cheats", false) and ValidEntity(ply) then
-      local tr = ply:GetEyeTraceNoCursor()
-
-      -- TODO: dist check
-      -- TODO: when turning into weapon, take checks from ent's stickto as well
-      if tr.HitNonWorld and ValidEntity(tr.Entity) and tr.Entity:GetMoveType() == MOVETYPE_VPHYSICS and ValidEntity(tr.Entity:GetPhysicsObject()) and not tr.Entity.punched then
-
-         local hammer = ents.Create("ttt_physhammer")
-         if ValidEntity(hammer) then
-            local ang = ply:GetAimVector():Angle()
-            ang:RotateAroundAxis(ang:Right(), 90)
-
-            hammer:SetPos(tr.HitPos)
-            hammer:SetAngles(ang)
-
-            hammer:Spawn()
-
-            hammer:SetOwner(ply)
-
-            hammer:StickTo(tr.Entity)
-         end
-      end
-   end
-end
-concommand.Add("ttt_debug_hammer", TestHammer)

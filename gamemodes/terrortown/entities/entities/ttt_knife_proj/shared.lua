@@ -60,6 +60,8 @@ function ENT:HitPlayer(other, tr)
 
       other.effect_fn = function(rag)
 
+                           if not ValidEntity(knife) or not ValidEntity(rag) then return end
+
                            -- we might find a better location
 --                           local rtr = util.TraceLine({start=pos, endpos=pos + norm * 20, filter=knife, mask=MASK_SHOT_HULL})
 --

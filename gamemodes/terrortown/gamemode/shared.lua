@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "121109"
+GM.Version = "131109"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -98,7 +98,7 @@ local e2w = {
 
 -- something the client can display
 function EnumToWep(ammo)
-   return e2w[ammo]
+   return e2w[ammo] or "something"
 end
 
 local w2e = {

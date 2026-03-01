@@ -49,8 +49,36 @@ function SWEP:DrawHUD()
 
 end
 
+-- Shooting functions largely copied from weapon_cs_base
+function SWEP:PrimaryAttack()
 
--- Moved into here to fix a bug
+	self.Weapon:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
+	self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+
+	if ( !self:CanPrimaryAttack() ) then return end
+	
+	self.Weapon:EmitSound( self.Primary.Sound )
+
+	self:CSShootBullet( self.Primary.Damage, self.Primary.Recoil, self.Primary.NumShots, self.Primary.Cone )
+	
+	self:TakePrimaryAmmo( 1 )
+	
+	if not ValidEntity(self.Owner) or self.Owner:IsNPC() or not self.Owner.ViewPunch then return end
+	
+	self.Owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
+	
+	if ( (SinglePlayer() && SERVER) || CLIENT ) then
+		self.Weapon:SetNetworkedFloat( "LastShootTime", CurTime() )
+	end
+	
+    if SERVER then
+       -- Someone explain to me why there is no way to access the times set by
+       -- SetNext*Fire
+
+       self.LastPrimary = CurTime()
+    end
+end
+
 function SWEP:CSShootBullet( dmg, recoil, numbul, cone )
    local sights = self.Weapon:GetNWBool("Ironsights", false)
 
@@ -94,11 +122,13 @@ function SWEP:CSShootBullet( dmg, recoil, numbul, cone )
 end
 
 function SWEP:SetIronsights( b )
-   self.Weapon:SetNetworkedBool( "Ironsights", b )
+   if ValidEntity(self.Weapon) then
+      self.Weapon:SetNetworkedBool( "Ironsights", b )
 
-   -- Obsessive optimization: cache ironsight state so server can get at it
-   -- without doing string stuff like it would need to do when using the NW var
-   self.sighting = b
+      -- Obsessive optimization: cache ironsight state so server can get at it
+      -- without doing string stuff like it would need to do when using the NW var
+      self.sighting = b
+   end
 end
 
 function SWEP:GetIronsights()
@@ -160,13 +190,39 @@ function SWEP:Initialize()
       self:SetWeaponHoldType( self.HoldType )
    end
    
+   self.LastPrimary = 0
+
    self.Weapon:SetNetworkedBool( "Ironsights", false )
 end
 
 function SWEP:DyingShot()
+   local fired = false
    if self.Weapon:GetNWBool("Ironsights", false) then
-      self:PrimaryAttack()
+      self:SetIronsights(false)
+
+      if self.LastPrimary + self.Primary.Delay > CurTime() then
+         return fired
+      end
+
+      -- Owner should still be alive here
+      if ValidEntity(self.Owner) then
+         local punch = (self.Primary.Recoil or 5) * 2
+
+         -- Punch view to disorient aim before firing dying shot
+         local eyeang = self.Owner:EyeAngles()
+         eyeang.pitch = eyeang.pitch - math.Rand(-punch, punch)
+         eyeang.yaw = eyeang.yaw - math.Rand(-punch, punch)
+         self.Owner:SetEyeAngles( eyeang )
+
+         MsgN("DYING SHOT")
+
+         self:PrimaryAttack()
+
+         fired = true
+      end
    end
+
+   return fired
 end
 
 

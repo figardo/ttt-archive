@@ -135,14 +135,17 @@ usermessage.Hook("game_msg", game_msg_hook)
 
 -- Cleanup at start of new round
 function ClearClientState()
+   -- TODO: ought to move these into LocalPlayer
    cl_traitor_ids = {}
    cl_kill_ids = {}
 
    CLSCORE:ClearPanel()
 
-   LocalPlayer().is_traitor = false
-   LocalPlayer().cl_equipment_items = {}
-   LocalPlayer().cl_credits = 0
+   local client = LocalPlayer()
+   client.is_traitor = false
+   client.cl_equipment_items = {}
+   client.cl_credits = 0
+   client.cl_bought = {}
 
    CycleMuteState(MUTE_NONE)
 

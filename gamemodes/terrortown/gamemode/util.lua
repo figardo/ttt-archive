@@ -58,6 +58,16 @@ function util.GetNextAlivePlayer(ply)
    return choice
 end
 
+if SERVER then
+   function util.SendTable(umsgname, ply_or_filter, tbl, type)
+      umsg.Start(umsgname, ply_or_filter)
+      umsg.Char(table.Count(tbl))
+      for k,v in pairs(tbl) do
+         umsg[type](v)
+      end
+      umsg.End()
+   end
+end
 
 function util.PaintDown(start, effname, ignore)
    local btrace = {start=start, endpos=(start + Vector(0,0,-256)), filter=ignore}

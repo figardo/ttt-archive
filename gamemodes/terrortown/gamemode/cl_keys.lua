@@ -57,6 +57,7 @@ local function Pressed(ply, key)
    if not ValidEntity(ply) or ply != LocalPlayer() then return end
 
    if key == IN_SPEED and ply:IsActiveTraitor() then
+      RunConsoleCommand("tvog", 0) -- just to make sure
       timer.Simple(0.05, RunConsoleCommand, "+voicerecord")
    end
 end
@@ -77,7 +78,6 @@ local function StartVoice(ply)
       if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
          client.traitor_gvoice = true
          RunConsoleCommand("tvog", 1)
---         print("Sending tvog 1")
       end
    end
 end
