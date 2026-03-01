@@ -109,7 +109,7 @@ end
 
 function force_spectate(ply, cmd, arg)
    if ValidEntity(ply) then
-      if #arg == 1 and arg[1] == "0" then
+      if #arg == 1 and tonumber(arg[1]) == 0 then
          ply:SetForceSpec(false)
       else
          GAMEMODE:PlayerSpawnAsSpectator(ply)

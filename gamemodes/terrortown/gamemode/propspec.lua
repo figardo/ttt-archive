@@ -3,7 +3,7 @@
 local string = string
 local math = math
 
-local propspec_toggle = CreateConVar("ttt_spec_prop_control", "0")
+local propspec_toggle = CreateConVar("ttt_spec_prop_control", "1")
 
 local propspec_base = CreateConVar("ttt_spec_prop_base", "8")
 local propspec_min = CreateConVar("ttt_spec_prop_maxpenalty", "-6")
@@ -54,7 +54,7 @@ function PropSpecEnd(ply)
    ply.propspec = nil
    ply:SpectateEntity(nil)
    ply:Spectate(OBS_MODE_ROAMING)
-   ply:SetEyeAngles(Angle(0,0,0))
+   ply:ResetViewRoll()
 end
 
 local propspec_force = CreateConVar("ttt_spec_prop_force", "100")

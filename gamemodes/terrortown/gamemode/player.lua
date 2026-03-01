@@ -306,6 +306,8 @@ function GM:KeyPress(ply, key)
       end
 
       if key == IN_ATTACK then
+         ply:ResetViewRoll()
+
          -- snap to random guy
          ply:Spectate(OBS_MODE_ROAMING)
          ply:SpectateEntity(nil)
@@ -319,6 +321,8 @@ function GM:KeyPress(ply, key)
             ply:SetPos(target:EyePos())
          end
       elseif key == IN_ATTACK2 then
+         ply:ResetViewRoll()
+
          -- spectate either the next guy or a random guy in chase
          local target = util.GetNextAlivePlayer(ply:GetObserverTarget())
 
@@ -327,6 +331,8 @@ function GM:KeyPress(ply, key)
             ply:SpectateEntity(target)
          end
       elseif key == IN_DUCK then
+         ply:ResetViewRoll()
+
          local pos = ply:GetPos()
          local ang = ply:EyeAngles()
 
@@ -344,6 +350,8 @@ function GM:KeyPress(ply, key)
          ply:SetEyeAngles(ang)
          return true
       elseif key == IN_JUMP then
+         ply:ResetViewRoll()
+
          -- unfuck if you're on a ladder etc
          if not (ply:GetMoveType() == MOVETYPE_NOCLIP) then
             ply:SetMoveType(MOVETYPE_NOCLIP)
@@ -405,6 +413,11 @@ end
 concommand.Add("ttt_spec_use", SpecUseKey)
 
 function GM:PlayerDisconnected(ply)
+   -- Prevent the disconnecter from being in the resends
+   if IsValid(ply) then
+      ply:SetTraitor(false)
+   end
+
    -- Keep traitor entindices in sync on traitor clients
    SendTraitorList(GetTraitorFilter(false), nil)
 
@@ -816,6 +829,10 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
 
       if ValidEntity(attacker) and attacker:IsPlayer() then
          attacker:RecordKill(ply)
+
+         ServerLog("KILL:\t" .. attacker:Nick() .. " killed " .. ply:Nick() .. "\n")
+      else
+         ServerLog("KILL:\t<something> killed " .. ply:Nick() .. "\n")
       end
    end
 
@@ -987,6 +1004,10 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          dmginfo:SetDamage(0)
       end
    elseif ent:IsPlayer() then
+      if IsValid(att) and att:IsPlayer() and GetRoundState() == ROUND_ACTIVE then
+         ServerLog("DMG:\t" .. att:Nick() .. " damaged " .. ent:Nick() .. " for " .. dmginfo:GetDamage() .. "\n")
+      end
+
       -- scale phys damage
       if dmginfo:IsDamageType(DMG_CRUSH) then
          dmginfo:ScaleDamage(0.25)
@@ -1051,6 +1072,10 @@ function GM:Tick()
          end
       elseif tm == TEAM_SPEC and ply.propspec then
          PropSpecRecharge(ply)
+
+         if IsValid(ply:GetObserverTarget()) then
+            ply:SetPos(ply:GetObserverTarget():GetPos())
+         end
       end
    end
 end

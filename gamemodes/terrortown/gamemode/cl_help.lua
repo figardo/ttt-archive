@@ -41,16 +41,30 @@ function HELPSCRN:Show()
 
    dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "How TTT works")
 
-   local dsettings = vgui.Create("DForm", dtabs)
-   dsettings:StretchToParent(padding,padding,padding,padding)
-   dsettings:SetName("Client-side settings")
+   local dsettings = vgui.Create("Panel", dtabs)
+   dsettings:StretchToParent(0,0,padding,0)   
 
-   dsettings:CheckBox("Show voicechat indicators in the top-left", "ttt_voicechat_topleft")
+   local dgui = vgui.Create("DForm", dsettings)
+   dgui:StretchToParent(padding,padding,padding,padding)
+   dgui:SetName("Interface settings")
 
-   dsettings:NumSlider("Start of round popup duration", "ttt_startpopup_duration", 0, 60, 0)
+   dgui:CheckBox("Show voicechat indicators in the top-left", "ttt_voicechat_topleft")
+
+   dgui:NumSlider("Start of round popup duration", "ttt_startpopup_duration", 0, 60, 0)
+
+   dgui:PerformLayout()
+
+   local gw, gh = dgui:GetSize()
+
+   local dplay = vgui.Create("DForm", dsettings)
+   dplay:SetPos(padding, gh + padding)
+   dplay:SetName("Gameplay settings")
+
+   dplay:CheckBox("Spectate-only mode (always stay spectator)", "ttt_spectator_mode")
+   
+   dplay:CopyWidth(dgui)
 
    dtabs:AddSheet("Settings", dsettings, "gui/silkicons/wrench", false, false, "Client-side settings")
-
 
    local dform_ttt = vgui.Create("DForm", dstart)
    dform_ttt:StretchToParent(padding,padding,padding,padding)
@@ -123,3 +137,15 @@ function ShowTTTHelp(ply, cmd, args)
    end
 end
 concommand.Add("ttt_helpscreen", ShowTTTHelp)
+
+-- Some spectator mode bookkeeping
+CreateConVar("ttt_spectator_mode", "0")
+
+local function SpectateCallback(cv, old, new)
+   local num = tonumber(new)
+   if num and (num == 0 or num == 1) then
+      RunConsoleCommand("ttt_spectate", num)
+   end
+end
+cvars.AddChangeCallback("ttt_spectator_mode", SpectateCallback)
+

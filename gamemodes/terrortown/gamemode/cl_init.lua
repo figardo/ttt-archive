@@ -42,7 +42,10 @@ include("cl_voice.lua")
 
 function GM:Initialize()
    GAMEMODE.round_state = ROUND_WAIT
-   
+
+   -- sync our spec setting
+   timer.Simple(0.1, RunConsoleCommand, "ttt_spectate", GetConVar("ttt_spectator_mode"):GetInt())
+
    self.BaseClass:Initialize()
 end
 

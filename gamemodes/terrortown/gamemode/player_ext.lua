@@ -220,3 +220,10 @@ function plymeta:SendLastWords(dmginfo)
    umsg.Long(self.last_words_id)
    umsg.End()
 end
+
+
+function plymeta:ResetViewRoll()
+   local ang = self:EyeAngles()
+   ang.r = 0
+   self:SetEyeAngles(ang)
+end

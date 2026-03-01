@@ -1,13 +1,11 @@
 
 ---- Carry weapon SWEP
----- Loosely based on "Super Gravity Gun" SWEP by LuaPineapple
-
-if (SERVER) then
+if SERVER then
    AddCSLuaFile("shared.lua")
    SWEP.HoldType           = "pistol"
 end
 
-if (CLIENT) then
+if CLIENT then
    SWEP.PrintName       = "Magneto-stick"
    SWEP.Instructions = "Pick things up with this."
    SWEP.Slot            = 4
@@ -46,7 +44,7 @@ SWEP.EntHolding = nil
 SWEP.CarryHack = nil
 SWEP.Constr = nil
 
-local allow_rag = CreateConVar("ttt_ragdoll_carrying", "0")
+local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
 local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "8000")
 
 CARRY_WEIGHT_LIMIT = 45

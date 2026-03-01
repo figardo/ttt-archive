@@ -46,8 +46,20 @@ end
 
 local namecolor = {
    default = COLOR_WHITE,
-   admin = Color(220, 180, 0, 255)
+   admin = Color(220, 180, 0, 255),
+   dev = Color(100, 240, 105, 255)
 };
+
+local function ColorForPlayer(ply)
+   if IsValid(ply) then
+      if ply:SteamID() == "STEAM_0:0:1963640" then
+         return namecolor.dev
+      elseif ply:IsAdmin() then
+         return namecolor.admin
+      end
+   end
+   return namecolor.default
+end
 
 function PANEL:Paint()
    if not ValidEntity(self.Player) then return end
@@ -79,6 +91,8 @@ end
 
 function PANEL:GetPlayer() return self.Player end
 
+
+
 function PANEL:UpdatePlayerData()
    if not IsValid(self.Player) then return end
 
@@ -89,9 +103,7 @@ function PANEL:UpdatePlayerData()
 
    self.nick:SetText(ply:Nick())
 
-   if IsValid(ply) and ply:IsAdmin() then
-      self.nick:SetFGColor(namecolor.admin)
-   end
+   self.nick:SetFGColor(ColorForPlayer(ply))
 
    local ptag = ply.sb_tag
    self.tag:SetText(ptag and ptag.txt or "")
@@ -108,11 +120,7 @@ function PANEL:ApplySchemeSettings()
    end
 
    self.nick:SetFont("treb_small")
-   if IsValid(self.Player) and self.Player:IsAdmin() then
-      self.nick:SetFGColor(namecolor.admin)
-   else
-      self.nick:SetFGColor(namecolor.default)
-   end
+   self.nick:SetFGColor(ColorForPlayer(self.Player))
 
    local ptag = self.Player and self.Player.sb_tag
    self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)

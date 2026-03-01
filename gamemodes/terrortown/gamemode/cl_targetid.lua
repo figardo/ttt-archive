@@ -33,8 +33,10 @@ function GM:HUDDrawTargetID()
    local client = LocalPlayer()
 --   local tr = utilx.GetPlayerTrace(client, client:GetCursorAimVector())
 --   local trace = util.TraceLine(tr)
+
+   DrawPropSpecLabels(client)
+
    local trace = client:GetEyeTraceNoCursor()
-  
    if (not trace.Hit) or (not trace.HitNonWorld) then return end
 
    local target_traitor = false
@@ -164,3 +166,22 @@ function GM:HUDDrawTargetID()
    end
 end
 
+function DrawPropSpecLabels(client)
+   if not client:IsSpec() then return end
+
+   surface.SetFont("TargetIDSmall")
+   surface.SetTextColor(200,200,0,255)
+
+   for _, ply in ipairs(player.GetAll()) do
+      if ply:IsSpec() then
+         local tgt = ply:GetObserverTarget()
+         if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then
+            local scrpos = tgt:GetPos():ToScreen()
+            if not IsOffScreen(scrpos) then
+               surface.SetTextPos(scrpos.x, scrpos.y)
+               surface.DrawText(ply:Nick())
+            end
+         end
+      end
+   end
+end

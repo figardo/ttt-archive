@@ -26,7 +26,7 @@ function RADAR:Timeout()
    end
 end
 
-local function IsOffScreen(scrpos)
+function IsOffScreen(scrpos)
    return not scrpos.visible or scrpos.x < 0 or scrpos.y < 0 or scrpos.x > ScrW() or scrpos.y > ScrH()
 end
 
@@ -206,12 +206,15 @@ local indicator_col = Color(255, 255, 255, 75)
 
 local function DrawTraitorIndicator(ply)
    local client = LocalPlayer()
-   if not IsValid(ply) or not client:GetTraitor() or not ply:IsActiveTraitor() then return end
-   local pos = ply:GetPos()
-   pos.z = pos.z + 74
+   if not IsValid(ply) then return end
 
-   render.SetMaterial(indicator_mat)
-   render.DrawQuadEasy(pos, client:GetForward() * -1, 8, 8, indicator_col, 180)
+   if client:GetTraitor() and ply:IsActiveTraitor() then
+      local pos = ply:GetPos()
+      pos.z = pos.z + 74
+
+      render.SetMaterial(indicator_mat)
+      render.DrawQuadEasy(pos, client:GetForward() * -1, 8, 8, indicator_col, 180)
+   end
 end
 -- An undocumented hook! I'm so excited!
 hook.Add( "PrePlayerDraw", "TTTTraitorIndicator", DrawTraitorIndicator)

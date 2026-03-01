@@ -141,7 +141,8 @@ function RADIO:ShowRadioCommands(state)
 
          for key, command in pairs(self.Commands) do
             local dlabel = vgui.Create("DLabel", radioframe)
-            local txt = key  .. ": " .. command.text
+            local id = key .. ": "
+            local txt = id .. command.text
             if command.format then
                dlabel:SetText(string.format(txt, "nobody"))
             else
@@ -151,11 +152,20 @@ function RADIO:ShowRadioCommands(state)
             dlabel:SizeToContents()
 
             if command.format then
-               dlabel.nick = "nobody"
-               dlabel.txt = txt
+               dlabel.nick = ""
+               dlabel.id = id
+               dlabel.txt = command.text
                dlabel.Think = function(s)
-                                 if s.nick != RADIO:GetTarget() then
-                                    s:SetText(string.format(s.txt, RADIO:GetTarget()))
+                                 local tgt, v = RADIO:GetTarget()
+                                 if s.nick != tgt then
+                                    s.nick = tgt
+
+                                    tgt = string.format(s.txt, tgt)
+                                    if v then
+                                       tgt = util.Capitalize(tgt)
+                                    end
+
+                                    s:SetText(s.id .. tgt)
                                     s:SizeToContents()
                                     radioframe:ForceResize()
                                  end
@@ -190,6 +200,8 @@ function RADIO:SendCommand(slotidx)
    end
 end
 
+-- Returns targeted nick, with second return value indicating whether it is
+-- generic (ie. "nobody") and can therefore be capitalized
 function RADIO:GetTargetNick()
    if not ValidEntity(LocalPlayer()) then return end
    local trace = LocalPlayer():GetEyeTraceNoCursor()
@@ -200,16 +212,16 @@ function RADIO:GetTargetNick()
 
    if ent:IsPlayer() then
       if ent:GetNWBool("disguised", false) then
-         return "someone in disguise", false
+         return "someone in disguise", true
       else
-         return ent:Nick(), true
+         return ent:Nick(), false
       end
    elseif ent:GetClass() == "prop_ragdoll" and ent:GetNWString("nick") != "" then
 
       if DetectiveMode() and not ent:GetNWBool("found", false) then
-         return "an unidentified corpse", false
+         return "an unidentified corpse", true
       else
-         return ent:GetNWString("nick") .. "'s corpse", true
+         return ent:GetNWString("nick") .. "'s corpse", false
       end
    end
 end
@@ -226,7 +238,7 @@ function RADIO:GetTarget()
          return stored.nick, stored.vague
       end
    end
-   return "nobody"
+   return "nobody", true
 end
 
 function RADIO:StoreTarget()
@@ -264,14 +276,16 @@ local function RadioCommand(ply, cmd, arg)
    elseif type == "see" then
       text = "I see " .. target .. "."
    elseif type == "traitor" then
-      if vague then target = util.Capitalize(target) end
       text = target .. " is the traitor!"
    elseif type == "suspect" then
-      if vague then target = util.Capitalize(target) end
       text = target .. " acts suspicious."
    else
       print("ttt_radio failed, argument not valid radiocommand")
       return
+   end
+
+   if vague then
+      text = util.Capitalize(text)
    end
 
    lastradio = CurTime()
@@ -379,11 +393,15 @@ timer.Create( "VoiceClean", 10, 0, VoiceClean )
 
 
 function GM:PlayerEndVoice( ply )
-    if ( IsValid( PlayerVoicePanels[ ply ] ) ) then
-        g_VoicePanelList:RemoveItem( PlayerVoicePanels[ ply ] )
-        PlayerVoicePanels[ ply ]:Remove()
-        PlayerVoicePanels[ ply ] = nil
-     end
+   if ( IsValid( PlayerVoicePanels[ ply ] ) ) then
+      g_VoicePanelList:RemoveItem( PlayerVoicePanels[ ply ] )
+      PlayerVoicePanels[ ply ]:Remove()
+      PlayerVoicePanels[ ply ] = nil
+   end
+
+   if IsValid(ply) then
+      ply.traitorvoice = true
+   end
 
    if client == ply and client:IsActiveTraitor() then
       if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
