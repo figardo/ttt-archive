@@ -51,6 +51,10 @@ function GM:PlayerInitialSpawn( ply )
    -- Always spawn innocent initially, traitor will be selected later
    ply:ResetStatus()
 
+   -- Start off with clean karma
+   ply:ResetKarma()
+   -- TODO: reconnect handling
+
    -- We never have weapons here, but this inits our equipment state
    ply:StripAll()
 
@@ -719,21 +723,6 @@ local function MakeRagdoll(ply, dmginfo)
       return rag -- we'll be speccing this
    end
 end
-
-local function LastID(ply, cmd, args)
-   if IsValid(ply) and not ply:Alive() and #args > 1 then
-      if tonumber(args[1]) == ply.last_words_id then
-         local idx = tonumber(args[2])
-         if idx then
-            local ent = Entity(idx)
-            if IsValid(ent) and ent:IsPlayer() and ply.server_ragdoll then
-               ply.server_ragdoll.lastid = {ent=ent, t=CurTime()}
-            end
-         end
-      end
-   end
-end
-concommand.Add("_lastid", LastID)
 
 local deathsounds = {
    Sound("player/death1.wav"),

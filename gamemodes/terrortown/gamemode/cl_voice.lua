@@ -69,16 +69,13 @@ function GM:ChatTextChanged(text)
 end
 
 function ChatInterrupt(um)
+   local client = LocalPlayer()
    local id = um:ReadLong()
 
-   if last_chat != "" then
-      RunConsoleCommand("_deathsay", tostring(id), last_chat)
-   end
+   local last_seen = IsValid(client.last_id) and client.last_id:EntIndex() or 0
+   local last_words = (last_chat == "") and "." or last_chat
 
-   -- Piggyback last targetid
-   if LocalPlayer() and IsValid(LocalPlayer().last_id) then
-      RunConsoleCommand("_lastid", tostring(id), tostring(LocalPlayer().last_id:EntIndex()))
-   end
+   RunConsoleCommand("_deathrec", tostring(id), tostring(last_seen), last_words)
 end
 usermessage.Hook("interrupt_chat", ChatInterrupt)
 
@@ -332,7 +329,7 @@ function GM:PlayerStartVoice( ply )
 
    -- Tell server this is global
    if client == ply and client:IsActiveTraitor() then
-      if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
+      if (not client:KeyDown(IN_SPEED)) and (not client:KeyDownLast(IN_SPEED)) then
          client.traitor_gvoice = true
          RunConsoleCommand("tvog", "1")
       else

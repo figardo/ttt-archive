@@ -13,6 +13,7 @@ end
 
 AccessorFunc(plymeta, "is_traitor", "Traitor", FORCE_BOOL)
 
+function plymeta:GetBaseKarma() return self:GetNWFloat("karma", -1) end
 
 function plymeta:HasEquipmentWeapon()
    for _, wep in pairs(self:GetWeapons()) do
@@ -41,3 +42,5 @@ if CLIENT then
       return false
    end
 end
+
+

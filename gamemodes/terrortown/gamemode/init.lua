@@ -31,6 +31,7 @@ AddCSLuaFile("vgui/sb_team.lua")
 include("resources.lua")
 include("shared.lua")
 
+include("karma.lua")
 include("entity.lua")
 include("scoring_shd.lua")
 include("util.lua")

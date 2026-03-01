@@ -187,12 +187,34 @@ local function LastWords(ply, cmd, args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then
       local id = args[1]
       if tonumber(id) == ply.last_words_id then
-         local words = string.Trim(args[2])
+         -- never allow multiple last word stuff
+         ply.last_words_id = nil
 
-         -- only append "--" if there's no ending interpunction
-         local final = string.match(words, "[\.\!\?]$") != nil
+         -- we will be storing this on the ragdoll
+         local rag = ply.server_ragdoll
+         if not (IsValid(rag) and rag.player_ragdoll) then
+            rag = nil
+         end
+
+         --- last id'd person
+         local last_seen = tonumber(args[2])
+         if last_seen then
+            local ent = Entity(last_seen)
+            if IsValid(ent) and ent:IsPlayer() and rag then
+               rag.lastid = {ent=ent, t=CurTime()}
+            end
+         end
+
+         --- last words
+         local words = string.Trim(args[3])
+
+         -- nothing of interest
+         if string.len(words) < 2 then return end
 
          if ttt_lastwords:GetBool() or ply.death_type == KILL_FALL then
+            -- only append "--" if there's no ending interpunction
+            local final = string.match(words, "[\.\!\?]$") != nil
+
             -- add optional context relating to death type
             local context = LastWordContext[ply.death_type] or ""
 
@@ -200,14 +222,13 @@ local function LastWords(ply, cmd, args)
             PrintMessage(HUD_PRINTTALK, text)
          end
 
-         local rag = ply.server_ragdoll
-         if ValidEntity(rag) and rag.player_ragdoll then
+         if rag then
             rag.last_words = words
          end
       end
    end
 end
-concommand.Add("_deathsay", LastWords)
+concommand.Add("_deathrec", LastWords)
 
 
 

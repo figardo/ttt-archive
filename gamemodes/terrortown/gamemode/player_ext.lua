@@ -14,7 +14,36 @@ function plymeta:GetRagdollSpec() return self.spec_ragdoll end
 
 AccessorFunc(plymeta, "force_spec", "ForceSpec", FORCE_BOOL)
 
--- Equipment credits
+--- Karma
+
+-- The base/start karma is determined once per round and determines the player's
+-- damage penalty. It is networked and shown on clients.
+function plymeta:SetBaseKarma(k)
+   self:SetNWFloat("karma", k)
+end
+
+-- The live karma starts equal to the base karma, but is updated "live" as the
+-- player damages/kills others. When another player damages/kills this one, the
+-- live karma is used to determine his karma penalty.
+AccessorFunc(plymeta, "live_karma", "LiveKarma", FORCE_NUMBER)
+
+-- The damage factor scales how much damage the player deals, so if it is .9
+-- then the player only deals 90% of his original damage.
+AccessorFunc(plymeta, "dmg_factor", "DamageFactor", FORCE_NUMBER)
+
+-- If a player does not damage team members in a round, he has a "clean" round
+-- and gets a bonus for it.
+AccessorFunc(plymeta, "clean_round", "CleanRound", FORCE_BOOL)
+
+function plymeta:ResetKarma()
+   local k = KARMA.cv.starting:GetFloat()
+   self:SetBaseKarma(k)
+   self:SetLiveKarma(k)
+   self:SetDamageFactor(1.0)
+   self:SetCleanRound(true)
+end
+
+--- Equipment credits
 function plymeta:GetCredits(amt) return self.equipment_credits end
 function plymeta:SetCredits(amt)
    self.equipment_credits = amt
@@ -36,7 +65,7 @@ function plymeta:SendCredits()
    umsg.End()
 end
 
--- Equipment items
+--- Equipment items
 function plymeta:GetEquipmentItems() return self.equipment_items end
 function plymeta:AddEquipmentItem(id)
    table.insert(self.equipment_items, tonumber(id))
@@ -120,6 +149,9 @@ function plymeta:ResetRoundFlags()
    self.traitor_gvoice = false
 
    self:SetNWBool("disguised", false)
+
+   -- karma
+   self:SetCleanRound(true)
 end
 
 -- Given an equipment id, returns if player owns this. Given nil, returns if
@@ -200,9 +232,13 @@ function plymeta:SetSpeed(slowed)
    end
 end
 
+function plymeta:ResetLastWords()
+   self.last_words_id = nil
+end
+
 function plymeta:SendLastWords(dmginfo)
    -- Use a pseudo unique id to prevent people from abusing the concmd
-   self.last_words_id = math.floor(CurTime() + math.random(100))
+   self.last_words_id = math.floor(CurTime() + math.random(500))
 
    -- See if the damage was interesting
    local dtype = KILL_NORMAL
@@ -219,6 +255,9 @@ function plymeta:SendLastWords(dmginfo)
    umsg.Start("interrupt_chat", ply)
    umsg.Long(self.last_words_id)
    umsg.End()
+
+   -- any longer than this and you're out of luck
+   timer.Simple(1, self.ResetLastWords, self)
 end
 
 
