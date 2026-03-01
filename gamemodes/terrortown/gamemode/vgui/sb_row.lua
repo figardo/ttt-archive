@@ -71,6 +71,9 @@ function PANEL:UpdatePlayerData()
    if IsValid(ply) and ply:IsAdmin() then
       self.nick:SetFGColor(namecolor.admin)
    end
+
+   -- cols are likely to need re-centering
+   self:LayoutColumns()
 end
 
 function PANEL:ApplySchemeSettings()
@@ -87,6 +90,13 @@ function PANEL:ApplySchemeSettings()
    end
 end
 
+function PANEL:LayoutColumns()
+   for k,v in ipairs(self.cols) do
+      v:SizeToContents()
+      v:SetPos(self:GetWide() - (50*k) - v:GetWide()/2, (SB_ROW_HEIGHT - v:GetTall()) / 2)
+   end
+end
+
 function PANEL:PerformLayout()
    self.avatar:SetPos(0,0)
    self.avatar:SetSize(SB_ROW_HEIGHT,SB_ROW_HEIGHT)
@@ -95,13 +105,9 @@ function PANEL:PerformLayout()
 
    self.nick:SizeToContents()
 
-   local offset = (SB_ROW_HEIGHT - self.nick:GetTall()) / 2
-   self.nick:SetPos(SB_ROW_HEIGHT + 10, offset)
+   self.nick:SetPos(SB_ROW_HEIGHT + 10, (SB_ROW_HEIGHT - self.nick:GetTall()) / 2)
 
-   for k,v in ipairs(self.cols) do
-      v:SizeToContents()
-      v:SetPos(self:GetWide() - (50*k) - v:GetWide()/2, offset)
-   end   
+   self:LayoutColumns()
 end
 
 vgui.Register( "TTTScorePlayerRow", PANEL, "Panel" )

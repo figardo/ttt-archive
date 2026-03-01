@@ -47,7 +47,7 @@ function PANEL:Paint()
 
    -- Alternating row background
    for i=1,self.rowcount do
-      if (i % 2) == 0 then
+      if (i % 2) != 0 then
          surface.SetDrawColor(75,75,75, 100)
          surface.DrawRect(0, (i-1) * SB_ROW_HEIGHT + (i-1) + 24, self:GetWide(), SB_ROW_HEIGHT)
       end
@@ -105,23 +105,13 @@ function PANEL:UpdatePlayerData()
 --      print(CurTime(), "Removed player", ply)
 
       self.rows[ply] = nil
-
-      -- Change happened, force update
---      self:GetParent().NextUpdate = CurTime() + 0.05
    end
    self.rowcount = table.Count(self.rows)
 
    self:InvalidateLayout()
 end
 
---function PANEL:Think()
---   if not self.upd or self.upd < CurTime() then
---      self.upd = CurTime() + 0.5
---      self:UpdatePlayerData()
---   end
---end
-
-local function ScoreSorter(pa, pb)
+local function CompareScore(pa, pb)
    if not ValidPanel(pa) then return false end
    if not ValidPanel(pb) then return true end
 
@@ -150,7 +140,7 @@ function PANEL:PerformLayout()
       table.insert(srt, v)
    end
 
-   table.sort(srt, ScoreSorter)
+   table.sort(srt, CompareScore)
 
    local y = 24
    for k, v in ipairs(srt) do

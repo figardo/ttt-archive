@@ -114,7 +114,7 @@ function PANEL:Init()
    self.cols[3]:SetText( "Score" )
 
    self:UpdateScoreboard()
-   timer.Create( "ScoreboardUpdater", 0.5, 0, self.UpdateScoreboard, self )
+   timer.Create( "ScoreboardUpdater", 0.3, 0, self.UpdateScoreboard, self )
 end
 
 local colors = {
@@ -144,9 +144,9 @@ function PANEL:PerformLayout()
    local h = y_logo_off + 110 + self.ply_frame:GetCanvas():GetTall()
 
    -- if we will have to clamp our height, enable the mouse so player can scroll
-   if h > ScrH() * 0.95 then
-      gui.EnableScreenClicker(true)
-   end
+   local scrolling = h > ScrH() * 0.95
+   gui.EnableScreenClicker(scrolling)
+   self.ply_frame:SetScroll(scrolling)
 
    h = math.Clamp(h, 110 + y_logo_off, ScrH() * 0.95)
    
@@ -156,7 +156,7 @@ function PANEL:PerformLayout()
    self:SetPos( (ScrW() - w) / 2, math.min(72, (ScrH() - h) / 4))
 
    self.ply_frame:SetPos(8, y_logo_off + 109)
-   self.ply_frame:SetSize(self:GetWide() - 16, self:GetTall() - 109 - y_logo_off - 10)
+   self.ply_frame:SetSize(self:GetWide() - 16, self:GetTall() - 109 - y_logo_off - 5)
 
    -- position groups and find their total size
    local gy = 0
@@ -195,11 +195,6 @@ function PANEL:PerformLayout()
    end
 
    self.hostname:SetText(hname)
-
---   self.hostname:SetText(GetHostName())
---   if string.len(GetHostName()) > 60 then
---      self.hostname:SetText(string.sub(GetHostName(), 1, 58) .. "...")
---   end
 
    self.mapchange:SizeToContents()
    self.mapchange:SetPos(w - self.mapchange:GetWide() - 8, y_logo_off + 60)
@@ -261,15 +256,6 @@ function PANEL:UpdateScoreboard( force )
    end
 end
 
---function PANEL:Think()
---   if self.NextUpdate < CurTime() then
---      self.NextUpdate = CurTime() + 0.25
---
---      -- children may set NextUpdate to force a quicker one
---      self:UpdateScoreboard()
---   end
---end
-
 vgui.Register( "TTTScoreboard", PANEL, "Panel" )
 
 ---- PlayerFrame is defined in sandbox and is basically a little scrolling
@@ -279,22 +265,37 @@ local PANEL = {}
 function PANEL:Init()
    self.pnlCanvas  = vgui.Create( "Panel", self )
    self.YOffset = 0
+
+   self.scroll = vgui.Create("DVScrollBar", self)
 end
 
 function PANEL:GetCanvas() return self.pnlCanvas end
 
 function PANEL:OnMouseWheeled( dlta )
-   local MaxOffset = self.pnlCanvas:GetTall() - self:GetTall()
-   self.YOffset = MaxOffset > 0 and math.Clamp( self.YOffset + dlta * -100, 0, MaxOffset ) or 0
+   self.scroll:AddScroll(dlta * -2)
 
    self:InvalidateLayout()
 end
 
-function PANEL:PerformLayout()
-   self.pnlCanvas:SetPos( 0, self.YOffset * -1 )
-   self.pnlCanvas:SetSize( self:GetWide(), self.pnlCanvas:GetTall() )
+function PANEL:SetScroll(st)
+   self.scroll:SetEnabled(st)
+end
 
+function PANEL:PerformLayout()
    self.pnlCanvas:SetVisible(self:IsVisible())
+
+   -- scrollbar
+   self.scroll:SetPos(self:GetWide() - 16, 0)
+   self.scroll:SetSize(16, self:GetTall())
+
+   local was_on = self.scroll.Enabled
+   self.scroll:SetUp(self:GetTall(), self.pnlCanvas:GetTall())
+   self.scroll:SetEnabled(was_on) -- setup mangles enabled state
+
+   self.YOffset = self.scroll:GetOffset()
+
+   self.pnlCanvas:SetPos( 0, self.YOffset )
+   self.pnlCanvas:SetSize( self:GetWide() - (self.scroll.Enabled and 16 or 0), self.pnlCanvas:GetTall() )
 end
 vgui.Register( "TTTPlayerFrame", PANEL, "Panel" )
 

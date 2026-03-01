@@ -55,7 +55,7 @@ function SWEP:PrimaryAttack(worldsnd)
 	self.Weapon:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
 	self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
-	if ( !self:CanPrimaryAttack() ) then return end
+	if not self:CanPrimaryAttack() then return end
 	
     if not worldsnd then
        self.Weapon:EmitSound( self.Primary.Sound )
@@ -81,6 +81,32 @@ function SWEP:PrimaryAttack(worldsnd)
 
        self.LastPrimary = CurTime()
     end
+ end
+
+function SWEP:DryFire(setnext)
+   if CLIENT and LocalPlayer() == self.Owner then
+      self:EmitSound( "Weapon_Pistol.Empty" )
+   end
+
+   setnext(self, CurTime() + 0.2)
+
+   self:Reload()
+end
+
+function SWEP:CanPrimaryAttack()
+   if self.Weapon:Clip1() <= 0 then
+      self:DryFire(self.SetNextPrimaryFire)
+      return false
+   end
+   return true
+end
+
+function SWEP:CanSecondaryAttack()
+   if self.Weapon:Clip2() <= 0 then
+      self:DryFire(self.SetNextSecondaryFire)
+      return false
+   end
+   return true
 end
 
 function SWEP:CSShootBullet( dmg, recoil, numbul, cone )

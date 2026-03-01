@@ -1,28 +1,26 @@
 
-if ( SERVER ) then
+if SERVER then
 
-	AddCSLuaFile( "shared.lua" )
-	SWEP.HoldType			= "ar2"
-	
+   AddCSLuaFile( "shared.lua" )
+   SWEP.HoldType           = "ar2"
+    
 end
 
-if ( CLIENT ) then
-
-	SWEP.PrintName			= "Rifle"			
-	SWEP.Author				= "TTT"
-	SWEP.Slot				= 2
-	SWEP.SlotPos			= 1
-	SWEP.IconLetter			= "w"
-	
-	killicon.AddFont( "weapon_m16", "CSKillIcons", SWEP.IconLetter, Color( 255, 80, 0, 255 ) )
-	
+if CLIENT then
+   
+   SWEP.PrintName          = "Rifle"           
+   SWEP.Author             = "TTT"
+   SWEP.Slot               = 2
+   SWEP.SlotPos            = 1
+   SWEP.IconLetter         = "w"
+    
 end
 
 
-SWEP.Base				= "weapon_tttbase"
+SWEP.Base               = "weapon_tttbase"
 
-SWEP.Primary.Delay			= 1.5
-SWEP.Primary.Recoil			= 7
+SWEP.Primary.Delay          = 1.5
+SWEP.Primary.Recoil         = 7
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "357"
 SWEP.Primary.Damage = 40 -- not an accurate reflection of in-game damage, sadly
@@ -31,21 +29,18 @@ SWEP.Primary.ClipSize = 10
 SWEP.Primary.ClipMax = 20 -- keep mirrored to ammo
 SWEP.Primary.DefaultClip = 10
 
---SWEP.ViewModel			= "models/weapons/v_rif_m4a1.mdl"
---SWEP.WorldModel			= "models/weapons/w_rif_m4a1.mdl"
-
-SWEP.ViewModel			= "models/weapons/v_snip_scout.mdl"
-SWEP.WorldModel			= "models/weapons/w_snip_scout.mdl"
+SWEP.ViewModel          = "models/weapons/v_snip_scout.mdl"
+SWEP.WorldModel         = "models/weapons/w_snip_scout.mdl"
 
 SWEP.Primary.Sound = Sound("weapons/scout/scout_fire-1.wav")
---SWEP.Primary.Sound			= Sound( "Weapon_Scout.Single" )
+--SWEP.Primary.Sound            = Sound( "Weapon_Scout.Single" )
 
---SWEP.IronSightsPos 		= Vector( 5, 0, 1 )
-SWEP.IronSightsPos 		= Vector( 5, -15, -2 )
-SWEP.IronSightsAng 		= Vector( 2.6, 1.37, 3.5 )
+--SWEP.IronSightsPos        = Vector( 5, 0, 1 )
+SWEP.IronSightsPos      = Vector( 5, -15, -2 )
+SWEP.IronSightsAng      = Vector( 2.6, 1.37, 3.5 )
 
 function SWEP:SetZoom(state)
-	if CLIENT then 
+    if CLIENT then 
        return
     else
        if state then
@@ -59,38 +54,38 @@ end
 -- Add some zoom to ironsights for this gun
 function SWEP:SecondaryAttack()
 
-	if ( !self.IronSightsPos ) then return end
-	if ( self.NextSecondaryAttack > CurTime() ) then return end
-	
-	bIronsights = !self.Weapon:GetNetworkedBool( "Ironsights", false )
-	
-	self:SetIronsights( bIronsights )
-	
-	if SERVER then
-		self:SetZoom(bIronsights)
-	end
-	
-	self.NextSecondaryAttack = CurTime() + 0.3
-	
+    if not self.IronSightsPos then return end
+    if self.NextSecondaryAttack > CurTime() then return end
+    
+    bIronsights = not self.Weapon:GetNetworkedBool( "Ironsights", false )
+    
+    self:SetIronsights( bIronsights )
+    
+    if SERVER then
+        self:SetZoom(bIronsights)
+    end
+    
+    self.NextSecondaryAttack = CurTime() + 0.3
+    
 end
 
 function SWEP:PreDrop()
-	self:SetZoom(false)
-	self:SetIronsights(false)
-	return self.BaseClass.PreDrop(self)
+    self:SetZoom(false)
+    self:SetIronsights(false)
+    return self.BaseClass.PreDrop(self)
 end
 
 function SWEP:Reload()
-	self.Weapon:DefaultReload( ACT_VM_RELOAD );
-	self:SetIronsights( false )
-	self:SetZoom(false)
+    self.Weapon:DefaultReload( ACT_VM_RELOAD );
+    self:SetIronsights( false )
+    self:SetZoom(false)
 end
 
 
 function SWEP:Holster()
-	self:SetIronsights(false)
-	self:SetZoom(false)
-	return true
+    self:SetIronsights(false)
+    self:SetZoom(false)
+    return true
 end
 
 if CLIENT then

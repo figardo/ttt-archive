@@ -94,14 +94,16 @@ end
 
 function SCORE:ApplyEventLogScores()
    local scores = {}
+   local traitors = {}
    for k, ply in pairs(player.GetAll()) do
       scores[ply:UniqueID()] = {}
+      table.insert(traitors, ply:UniqueID())
    end
 
    -- individual scores, and count those left alive
    local alive = {traitors = 0, innos = 0}
    local dead = {traitors = 0, innos = 0}
-   local scored_log = ScoreEventLog(self.Events, scores) 
+   local scored_log = ScoreEventLog(self.Events, scores, traitors)
    local ply = nil
    for id, s in pairs(scored_log) do
       ply = player.GetByUniqueID(id)
@@ -129,8 +131,6 @@ function SCORE:ApplyEventLogScores()
          end
       end
    end
-
-
 end
 
 function SCORE:RoundStateChange(newstate)
@@ -155,7 +155,7 @@ local function CompressForStream(events)
 --   debug.sethook(h_a, h_b, h_c)
 
    if not status then
-      Msg("Round report event encoding returned an error: " .. result .. "\n")
+      ErrorNoHalt("Round report event encoding returned an error: " .. result .. "\n")
       return false
    else
       return result

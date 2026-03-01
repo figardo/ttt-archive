@@ -84,15 +84,20 @@ function SWEP:OpenEnt(hitEnt)
       local openable = OpenableEnt(hitEnt)
 
       if openable == OPEN_DOOR or openable == OPEN_ROT then
-         if CrowbarCanUnlock(openable) then
+         local unlock = CrowbarCanUnlock(openable)
+         if unlock then
             self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, door!")
             hitEnt:Fire("Unlock", nil, 0)
          end
 
-         if openable == OPEN_ROT then
-            hitEnt:Fire("OpenAwayFrom", self.Owner, 0)
+         if unlock or hitEnt:HasSpawnFlags(256) then
+            if openable == OPEN_ROT then
+               hitEnt:Fire("OpenAwayFrom", self.Owner, 0)
+            end
+            hitEnt:Fire("Toggle", nil, 0)
+         else
+            return OPEN_NO
          end
-         hitEnt:Fire("Toggle", nil, 0)
       elseif openable == OPEN_BUT then
          if CrowbarCanUnlock(openable) then
             self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, button!")
@@ -104,6 +109,8 @@ function SWEP:OpenEnt(hitEnt)
          if CrowbarCanUnlock(openable) then
             self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, sliding door!")
             hitEnt:Fire("Open", nil, 0)
+         else
+            return OPEN_NO
          end
       end
       return openable
