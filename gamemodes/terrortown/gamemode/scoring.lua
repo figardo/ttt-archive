@@ -128,7 +128,7 @@ function SCORE:ApplyEventLogScores()
    local ply = nil
    for id, s in pairs(ScoreEventLog(self.Events, scores)) do
       ply = player.GetByUniqueID(id)
-      if ply != nil then
+      if ply then
          ply:AddFrags(KillsToPoints(s))
       end
    end

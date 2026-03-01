@@ -1,5 +1,9 @@
 -- Ammo override base
 
+if ( SERVER ) then
+	AddCSLuaFile( "shared.lua" )
+end
+
 ENT.Type = "anim"
 --ENT.Base = ""
 

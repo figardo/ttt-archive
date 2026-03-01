@@ -94,7 +94,7 @@ end
 -- and immediately fix them.
 function FixSpectators()
    for k, ply in pairs(player.GetAll()) do
-      if ply:Team() == TEAM_SPEC and ply:GetMoveType() != MOVETYPE_NOCLIP then
+      if ply:Team() == TEAM_SPEC and ply.spec_ragdoll == false and ply:GetMoveType() < MOVETYPE_NOCLIP then
          ply:Spectate(OBS_MODE_ROAMING)
       end
    end
@@ -556,6 +556,7 @@ function GM:PlayerDeath( victim, infl, attacker)
 
    victim.spec_ragdoll = true
    victim.spec_ragdoll_start = CurTime()
+--   victim:Spectate(OBS_MODE_NOCLIP)
    victim:Spectate(OBS_MODE_CHASE)
    victim:SpectateEntity(victim:GetRagdollEntity())
 

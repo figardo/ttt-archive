@@ -21,11 +21,11 @@ local text_height = h
 local top_y = margin
 local top_x = ScrW() - margin - msg_width
 
-local staytime = 8
-local max_items = 7
+local staytime = 12
+local max_items = 8
 
 local fadein = 0.1
-local fadeout = 0.5
+local fadeout = 0.7
 
 local movespeed = 2
 
