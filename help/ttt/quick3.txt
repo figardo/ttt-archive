@@ -1,0 +1,14 @@
+<html>
+<head>
+<title>Quick help 3</title>
+<link rel="stylesheet" type="text/css" href="help/ttt/quick.css"/>
+</head>
+<body>
+<div class="main c">
+<p>Traitors can buy <b class="tr">special equipment</b>.</p>
+<p>Their <b class="tr">Traitor Menu</b> can be opened by pressing <img class="m" src="help/ttt/img/c.gif" alt="C"/></p>
+<p><img src="help/ttt/img/tmenu.gif" /></p>
+<p class="r">Some equipment can be controlled through the Traitor Menu, such as the <b>Radar</b> and <b>Disguiser</b> items.</p>
+</div>
+</body>
+</html>

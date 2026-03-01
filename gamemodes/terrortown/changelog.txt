@@ -14,6 +14,27 @@ The changelogs are posted in a forum thread, and are pasted here unmodified, so
 if anything looks like it was supposed to be a link, it probably was one.
 
 --------
+v241209:
+
+- Reworked HL2DM weapon/ammo replacement. Code has been simplified and (probably) sped up.
+  * The ammo and weapon removal convars have been removed, they weren't used (or useful) in practice and they complicated stuff.
+  * When entities are imported from a placement script, all HL2DM weapons and ammo are now removed as they should.
+
+- Added placement scripts for all standard CS:S maps. The contributors who provided all but two of these scripts were: Ajunk, Broadsword, eeny, JossiRossi, that guy, and worbat.
+
+- Added unobtrusive hint on spectator HUD about basic keys (switching through players, prop possession)
+
+- Fixed players in spectator mode who disable spec mode during prep not getting spawned when the round starts.
+
+- Fixed the top MAC10 kills award text being too long, getting clipped.
+
+- Weapon Placer STOOL improvements:
+  * Count button that prints a report of the number of primary weapons, secondary weapons, grenades, etc.
+  * Added dialogues for importing and exporting that allow you to change the name of the file.
+  * Entity list now shows more descriptive names rather than the raw entity classes.
+  * Ammo is now placed by selecting the matching gun and right clicking, rather than separate entries in the list.
+  * It is now possible to make random weapons create ammo by manually editing the script. See de_piranesi script for an example. I'll document this in the guide soon.
+---
 
 v201209b:
 

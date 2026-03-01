@@ -113,16 +113,6 @@ and is killed (by a gun, and not a headshot) to fire an inaccurate dying shot.
 
 **** Map-related convars:
 
-ttt_ammo_removed_pct (def. 0.0):
-Percentage of ammo items that will NOT be spawned. Increase this value to
-increase ammo scarcity, both for map-placed ammo and ammo in breakable creates.
-A value like 0.25 means 25% of all ammo will be removed.
-At zero it will have no effect.
-
-ttt_weapon_removed_pct (def. 0.0):
-Percentage of weapons that will NOT be spawned. Again, increase to reduce the
-weapons available to players. At zero it will have no effect.
-
 ttt_use_weapon_spawn_scripts (def. 1):
 Toggles whether weapon scripts will be used. These .txt files in the /maps/
 folder can be used to override or add weapon, ammo and player spawnpoints in a
@@ -202,6 +192,7 @@ Weapon/ammo/player spawn placement scripts included in TTT (such as those for
 the CS:S maps) were contributed by the following people:
   Ajunk
   Broadsword
+  eeny
   JossiRossi
   that guy
   worbat

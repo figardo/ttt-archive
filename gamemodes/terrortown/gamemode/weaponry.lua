@@ -162,7 +162,7 @@ function OrderEquipment(ply, cmd, args)
             ply:GiveEquipmentItem(id)
             received = true
 
-            if EQUIP_RADAR then
+            if id == EQUIP_RADAR then
                ply:ConCommand("ttt_radar_scan")
             end
          else

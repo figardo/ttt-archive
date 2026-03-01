@@ -1,0 +1,18 @@
+<html>
+<head>
+<title>Quick help 1</title>
+<link rel="stylesheet" type="text/css" href="help/ttt/quick.css"/>
+<style type="text/css">
+p { padding: 10px 10px 5px 10px }
+</style>
+</head>
+<body>
+<div class="main c">
+<p style="padding-top: 25px">It's all about <img class="m" src="help/ttt/img/traitor.gif"/> versus <img class="m" src="help/ttt/img/inno.gif"/></p>
+<p>A small group of Traitors is <b class="in">randomly picked</b>.</p>
+<p>Together they have to <b class="tr">kill all the Innocent</b>.</p>
+<p><b class="in">The Innocent</b> do not know <b class="tr">who is a Traitor</b> and who isn't.</p>
+<p><b class="tr">The Traitors</b> must use this fact, because they are <b class="in">outnumbered</b>.</p>
+</div>
+</body>
+</html>

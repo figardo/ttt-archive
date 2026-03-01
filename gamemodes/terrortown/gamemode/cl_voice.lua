@@ -98,7 +98,6 @@ RADIO.Commands = {
    {cmd="see", text="I see %s.", format=true},
    {cmd="suspect", text="%s acts suspicious.", format=true},
    {cmd="traitor", text="%s is the traitor!", format=true}
-   -- watch commas when adding more
 };
 
 local radioframe = nil
@@ -326,10 +325,10 @@ local PlayerVoicePanels = {}
 
 function GM:PlayerStartVoice( ply )
    local client = LocalPlayer()
-   if (!IsValid( g_VoicePanelList ) ) or not IsValid(client) then return end
+   if not IsValid(g_VoicePanelList) or not IsValid(client) then return end
    
    -- There'd be an extra one if voice_loopback is on, so remove it.
-   GAMEMODE:PlayerEndVoice( ply )
+   GAMEMODE:PlayerEndVoice(ply, true)
 
    -- Tell server this is global
    if client == ply and client:IsActiveTraitor() then
@@ -342,8 +341,11 @@ function GM:PlayerStartVoice( ply )
       end
    end
 
-   local pnl = vgui.Create( "VoiceNotify" )
-   pnl:Setup( ply )
+   MsgN("V: ".. tostring(ply) .. " started chat, gvoice: " .. tostring(client.traitor_gvoice))
+
+
+   local pnl = vgui.Create("VoiceNotify")
+   pnl:Setup(ply)
 
    if client:IsActiveTraitor() then
       if ply == client then
@@ -351,7 +353,7 @@ function GM:PlayerStartVoice( ply )
             pnl.Color = Color(210, 0, 0, 255)
          end
       elseif ply:IsActiveTraitor() then
-         if ply.traitorvoice then
+         if not ply.traitor_gvoice then
             pnl.Color = Color(200, 0, 0, 255)
          end
       end
@@ -360,7 +362,7 @@ function GM:PlayerStartVoice( ply )
    PositionVoicePanelList()
    g_VoicePanelList:AddItem( pnl )
    
-   PlayerVoicePanels[ ply ] = pnl
+   PlayerVoicePanels[ply] = pnl
 end
 
 local function ReceiveVoiceState(um)
@@ -373,10 +375,13 @@ local function ReceiveVoiceState(um)
 
    local ply = player.GetByID(idx)
    if ValidEntity(ply) then
-      ply.traitorvoice = state
+      ply.traitor_gvoice = state
+      
+      MsgN("V: Received tvo for ".. tostring(ply) .. ", gvoice now " .. tostring(state))
 
       if IsValid(PlayerVoicePanels[ply]) then
-         PlayerVoicePanels[ply].Color = state and Color(200,0,0) or Color(0, 200, 0)
+         PlayerVoicePanels[ply].Color = state and Color(0,200,0) or Color(200, 0, 0)
+         MsgN("V: Colouring existing panel")
       end
    end
 end
@@ -384,23 +389,23 @@ usermessage.Hook("tvo", ReceiveVoiceState)
 
 local function VoiceClean()
    for k, v in pairs( PlayerVoicePanels ) do
-      if ( !IsValid( v ) ) then
-         GAMEMODE:PlayerEndVoice( v )
+      if not IsValid(v) then
+         GAMEMODE:PlayerEndVoice(v)
       end
    end
 end
 timer.Create( "VoiceClean", 10, 0, VoiceClean )
 
 
-function GM:PlayerEndVoice( ply )
-   if ( IsValid( PlayerVoicePanels[ ply ] ) ) then
-      g_VoicePanelList:RemoveItem( PlayerVoicePanels[ ply ] )
-      PlayerVoicePanels[ ply ]:Remove()
-      PlayerVoicePanels[ ply ] = nil
+function GM:PlayerEndVoice(ply, no_reset)
+   if IsValid( PlayerVoicePanels[ply] ) then
+      g_VoicePanelList:RemoveItem( PlayerVoicePanels[ply] )
+      PlayerVoicePanels[ply]:Remove()
+      PlayerVoicePanels[ply] = nil
    end
 
-   if IsValid(ply) then
-      ply.traitorvoice = true
+   if IsValid(ply) and not no_reset then
+      ply.traitor_gvoice = false
    end
 
    if client == ply and client:IsActiveTraitor() then

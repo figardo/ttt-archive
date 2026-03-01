@@ -1,6 +1,15 @@
 ---- Help screen
 
-include("cl_help_text.lua")
+--include("cl_help_text.lua")
+
+local help = {}
+
+help.main = file.Read("../help/ttt/full.txt")
+help.quick = {}
+
+for i=1,5 do
+   help.quick[i] = file.Read("../help/ttt/quick" .. i .. ".txt")
+end
 
 HELPSCRN = {}
 
@@ -34,12 +43,21 @@ function HELPSCRN:Show()
    
    dtabs:AddSheet("Start", dstart, "gui/silkicons/page", false, false, "Pick what to do")
 
-   local html = vgui.Create("HTML", dframe)
    padding = padding * 2
-   html:StretchToParent(padding,padding,padding,padding)
-   html:SetHTML(HELPTEXT)
 
-   dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "How TTT works")
+   local tutparent = vgui.Create("DPanel", dtabs)
+   tutparent:SetPaintBackground(false)
+   tutparent:StretchToParent(0, 0, 0, 0)
+
+   CreateTutorial(tutparent)
+
+   dtabs:AddSheet("Tutorial", tutparent, "gui/silkicons/add", false, false, "How TTT works, in 5 steps")
+
+   local html = vgui.Create("HTML", dframe)
+   html:StretchToParent(padding,padding,padding,padding)
+   html:SetHTML(help.main or "Help not found")
+
+   dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "Full help")
 
    local dsettings = vgui.Create("Panel", dtabs)
    dsettings:StretchToParent(0,0,padding,0)   
@@ -72,7 +90,7 @@ function HELPSCRN:Show()
 
    local dtohelp = vgui.Create("DButton", dform_ttt)
    dtohelp:SetFont("Trebuchet22")
-   dtohelp:SetText("Show the Help for Trouble in Terrorist Town")
+   dtohelp:SetText("Show the quick guide")
    dtohelp:SizeToContents()
    dtohelp:SetSize(dtohelp:GetWide() + margin * 2, dtohelp:GetTall() + margin * 2)
    dtohelp:SetPos(margin, 100)
@@ -85,7 +103,7 @@ function HELPSCRN:Show()
    local helpsheet = nil
    if dtabs.Items then
       for k,v in pairs(dtabs.Items) do
-         if v.Panel == html then helpsheet = v.Tab end
+         if v.Panel == tutparent then helpsheet = v.Tab end
       end
    end
 
@@ -148,3 +166,70 @@ local function SpectateCallback(cv, old, new)
 end
 cvars.AddChangeCallback("ttt_spectator_mode", SpectateCallback)
 
+
+--- Tutorial
+include("menu/ProgressBar.lua")
+
+function CreateTutorial(parent)
+   local w, h = parent:GetSize()
+   local m = 5
+
+   local tut = vgui.Create("HTML", parent)
+   tut:StretchToParent(0, 0, 0, 0)
+   tut:SetTall(330)
+   tut:SetHTML(help.quick[1] or "Not found")
+   tut:SetVerticalScrollbarEnabled(false)
+
+   tut.current = 1
+
+
+   local bw, bh = 100, 30
+
+   local bar = vgui.Create("DProgressBar", parent)
+   bar:SetSize(200, bh)
+   bar:SetPos(0, 330)
+   bar:CenterHorizontal()
+   bar:SetMin(1)
+   bar:SetMax(5)
+   bar:SetValue(1)
+   bar:SetColor(Color(0,200,0))
+
+   -- fixing your panels...
+   bar.UpdateText = function(s)
+                       s.Label:SetText(Format("%i / %i", s.m_iValue, s.m_iMax))
+                    end
+
+   bar:UpdateText()
+
+
+   local bnext = vgui.Create("DButton", parent)
+   bnext:SetFont("Trebuchet22")
+   bnext:SetSize(bw, bh)
+   bnext:SetText("Next")
+   bnext:SetPos(w - bw - 10, 330)
+
+   local bprev = vgui.Create("DButton", parent)
+   bprev:SetFont("Trebuchet22")
+   bprev:SetSize(bw, bh)
+   bprev:SetText("Previous")
+   bprev:SetPos(0, 330)
+
+   bnext.DoClick = function()
+                      if tut.current < 5 then
+                         tut.current = tut.current + 1
+                         tut:SetHTML(help.quick[tut.current] or "Not found")
+                         bar:SetValue(tut.current)
+                      end
+                   end
+
+   bprev.DoClick = function()
+                      if tut.current > 1 then
+                         tut.current = tut.current - 1
+                         tut:SetHTML(help.quick[tut.current] or "Not found")
+                         bar:SetValue(tut.current)
+                      end
+                   end
+
+   bnext.ApplySchemeSettings = function() end
+   bprev.ApplySchemeSettings = function() end
+end

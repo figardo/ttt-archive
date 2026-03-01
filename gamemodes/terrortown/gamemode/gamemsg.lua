@@ -134,7 +134,7 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
       return false
    end
 
-   -- traitors "team"chat by default, if they have speed down they global chat
+   -- traitors "team"chat by default
    if speaker:IsActiveTraitor() then
       return listener:IsActiveTraitor() or speaker.traitor_gvoice
    end
@@ -161,8 +161,8 @@ local function TraitorGlobalVoice(ply, cmd, args)
    
    ply.traitor_gvoice = (state == 1)
 
-   SendTraitorVoiceState(ply, not ply.traitor_gvoice)
---   print("Received tvog", state == 1)
+   SendTraitorVoiceState(ply, ply.traitor_gvoice)
+   MsgN("V: Received tvog " .. tostring(ply.traitor_gvoice) .. " from " .. tostring(ply))
 end
 concommand.Add("tvog", TraitorGlobalVoice)
 

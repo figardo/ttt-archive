@@ -57,7 +57,7 @@ function RoundStateChange(o, n)
 
    -- whatever round state we get, clear out the voice flags
    for k,v in pairs(player.GetAll()) do
-      v.traitorvoice = false
+      v.traitor_gvoice = true
    end
 end
 
@@ -100,7 +100,7 @@ local function ReceiveTraitorList(um)
          Msg("  Traitor: " .. ply:Nick() .. "\n")
 
          ply.is_traitor = true
-         ply.traitorvoice = true -- assume traitorchat by default
+         ply.traitor_gvoice = false -- assume traitorchat by default
       else
          Msg("  Traitor: <no player found for id, disconnected?>\n")
       end
