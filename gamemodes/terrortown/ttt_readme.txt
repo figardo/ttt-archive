@@ -34,7 +34,7 @@ either the traitors win, or the innocents win, or the timelimit is reached.
 Then a moment of contemplation and review occurs in the form of the post-
 round phase.
 
-ttt_roundtime_minutes (def. 30):
+ttt_roundtime_minutes (def. 20):
 The time limit for each round, given in minutes.
 
 ttt_preptime_seconds (def. 30):
@@ -69,6 +69,9 @@ At zero it will have no effect.
 ttt_weapon_removed_pct (def. 0.0):
 Percentage of weapons that will NOT be spawned. Again, increase to reduce the
 weapons available to players. At zero it will have no effect.
+
+ttt_bots_are_spectators (def. 0):
+Bots are spawned as spectators and will never be traitor. Useful for sourcetv.
 
 ttt_debug_preventwin (def. 0, ie. disabled):
 Prevents the round from ending, useful for testing on your own, but little 

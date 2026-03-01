@@ -120,6 +120,9 @@ end
 
 function GM:PlayerLoadout( ply )
    if ply:Team() != TEAM_SPEC then
+      -- clear out equipment flags
+      ply:ResetEquipment()
+
       GiveBasicWeapons(ply)
 
       local num = table.Count(ply:GetWeapons())
@@ -268,6 +271,9 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       SCORE:HandleKill(ply, attacker, dmginfo)
       ply:AddDeaths(1)
    end
+
+   -- Clear out any weapon or equipment we still have
+   ply:StripAll()
 end
 
 function GM:PlayerDeath( victim, infl, attacker)

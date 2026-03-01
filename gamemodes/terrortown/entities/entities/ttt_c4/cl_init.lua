@@ -218,7 +218,7 @@ function ShowC4Disarm(bomb)
    dconf:SetSize(bw, bh)
    dconf:SetText("Attempt Disarm")
    dconf.DoClick = function()
-                      if not LocalPlayer:Alive() then
+                      if not LocalPlayer():Alive() then
                          dpad:SetDisabled(true)
                          dconf:SetDisabled(true)
                       end
@@ -251,7 +251,7 @@ function ShowC4Disarm(bomb)
    dpad.OnButtonPressed = function(self, num, but)
                              if testing_code then return end
 
-                             if not LocalPlayer:Alive() then
+                             if not LocalPlayer():Alive() then
                                 dpad:SetDisabled(true)
                                 dconf:SetDisabled(true)
                              end

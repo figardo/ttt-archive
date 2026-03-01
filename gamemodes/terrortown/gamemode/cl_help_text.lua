@@ -2,8 +2,12 @@
 -- stuff inside the /gamemode/ directory. This means I have to get server admins
 -- to put a file somewhere else, I guess? Fuck that.
 
-HELPTEXT = [[<html>
+HELPTEXT = [[<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
   <head>
+    <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
     <title>Help</title>
     <style type="text/css">
       body { 
@@ -62,15 +66,21 @@ HELPTEXT = [[<html>
 
     <p>As soon as either party has won, a victory screen is shown and the <em>round complete</em> phase starts. In this short phase everyone gets a chance to look through the victory screen, and any surviving players can kill each other in a free for all (these kills will not count for or against your score). When the time is up, a new round starts with a new preparation phase.</p>
 
+	<h3>Special Equipment</h3>
+	<p>Traitors have the ability to grant themselves a single piece of special equipment from a selection of useful items and weapons. They can only do this once per round. If a traitor carrying a special weapon dies, it will drop just like his other weapons, and can be picked up by anyone. However, you can only carry a single piece of special equipment at any time. Hence, if you already have C4 in your inventory, you cannot also pickup a silenced pistol that someone dropped. Items also count towards this limit, so wearing body armor will prevent you from using special weapons.</p>
+
+	<p>If you are a traitor, press the "Context Menu" key (default is "C") to open the equipment screen. Select your choice and confirm it to receive the equipment. In this menu you can also destroy any equipment you are currently carrying, so that you can for example get rid of your body armor so that you can carry a special weapon you found.</p>
+	
     <h2>Keys</h2>
     <p>The following keys perform a special function in TTT:</p>
 
     <table class="keys">
       <tr><th>Keyboard menu name</th><th>Default key</th><th>Function in TTT</th></tr>
       <tr><td>Spawn Menu</td><td>Q</td><td>Drop weapon (including ammo)</td></tr>
+	  <tr><td>Context Menu</td><td>C</td><td>Equipment menu (works only when traitor)</td></tr>
       <tr><td>Show Help</td><td>F1</td><td>Shows special TTT help</td></tr>
     </table>
 
     <p>More to come when new keys are added.</p>
   </body>
-      </html>]];
+</html>]];

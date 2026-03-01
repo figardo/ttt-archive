@@ -30,6 +30,11 @@ function plymeta:SetEquipmentItem(id)
    umsg.End()
 end
 
+function plymeta:ResetEquipment()
+   self:SetEquipmentItem(EQUIP_NONE)
+   self.has_ordered = false
+end
+
 -- Strips player of all equipment
 function plymeta:StripAll()
    -- standard stuff
@@ -37,7 +42,7 @@ function plymeta:StripAll()
    self:StripWeapons()
    
    -- our stuff 
-   self:SetEquipmentItem(EQUIP_NONE)
+   self:ResetEquipment()
 end
 
 -- Sets all flags (is_traitor, force_spec, etc) to their default
