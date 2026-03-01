@@ -173,3 +173,7 @@ function SWEP:Initialize()
 		self:SetWeaponHoldType( self.HoldType )
 	end
 end
+
+function SWEP:OnDrop()
+	self:Remove()
+end

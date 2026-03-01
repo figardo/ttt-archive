@@ -9,7 +9,7 @@ ENT.Model = Model("models/weapons/w_eq_flashbang_thrown.mdl")
 AccessorFunc(ENT, "dmgparent", "DamageParent")
 
 ENT.firechild = nil
-ENT.fireparams = {size=100, growth=2}
+ENT.fireparams = {size=100, growth=1}
 
 ENT.dietime = 0
 ENT.next_hurt = 0
@@ -100,7 +100,8 @@ function ENT:Think()
          self.next_hurt = CurTime() + self.hurt_interval
       end
       return
-   else
+   elseif self.Entity:GetVelocity() == Vector(0,0,0) then
       self.firechild = SpawnFire(self:GetPos(), self.fireparams.size, self.fireparams.growth, 999, self:GetDamageParent(), self)
    end
+
 end

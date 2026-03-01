@@ -42,10 +42,12 @@ SWEP.Secondary.Ammo		= "none"
 SWEP.pin_pulled = false
 SWEP.throw_time = 0
 
-SWEP.detonate_timer = 2.5
+SWEP.detonate_timer = 5
 
 AccessorFuncNW( SWEP, "pin_pulled", "Pin", false, FORCE_BOOL )
 AccessorFuncNW( SWEP, "throw_time", "ThrowTime", 0 )
+
+AccessorFunc(SWEP, "det_time", "DetTime")
 
 function SWEP:PrimaryAttack()
    self:PullPin()
@@ -65,6 +67,8 @@ function SWEP:PullPin()
 
    self:SetPin(true)
 
+   self:SetDetTime(CurTime() + self.detonate_timer)
+
    self.Weapon:SetNextPrimaryFire(CurTime() + self.Primary.Delay)
 end
 
@@ -73,14 +77,38 @@ function SWEP:Think()
    if not ValidEntity(ply) then return end
 
    -- pin pulled and attack loose = throw
-   if self:GetPin() and not ply:KeyDown(IN_ATTACK) then
-      self:StartThrow()
+   if self:GetPin() then
+      -- we will throw now
+      if not ply:KeyDown(IN_ATTACK) then
+         self:StartThrow()
 
-      self:SetPin(false)
-      self.Weapon:SendWeaponAnim(ACT_VM_THROW)
+         self:SetPin(false)
+         self.Weapon:SendWeaponAnim(ACT_VM_THROW)
+      else
+         -- still cooking it, see if our time is up
+         if SERVER and self:GetDetTime() < CurTime() then
+            self:BlowInFace()
+         end
+      end
    elseif self:GetThrowTime() > 0 and self:GetThrowTime() < CurTime() then
       self:Throw()
    end
+end
+
+function SWEP:BlowInFace()
+   local ply = self.Owner
+   if not ValidEntity(ply) then return end   
+
+   -- drop the grenade so it can immediately explode
+
+   local ang = ply:GetAngles()
+   local src = ply:GetPos() + ply:GetViewOffset()
+   src = src + (ang:Right() * 10)   
+
+   self:CreateGrenade(src, Angle(0,0,0), Vector(0,0,1), Angle(0,0,1), ply)
+
+   self:SetThrowTime(0)
+   self:Remove()
 end
 
 function SWEP:StartThrow()
@@ -141,7 +169,8 @@ function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
    gren:SetFriction(0.2)
    gren:SetElasticity(0.45)
 
-   gren:SetDetonateTimer(self.detonate_timer)
+--   gren:SetDetonateTimer(self.detonate_timer)
+   gren:SetDetonateExact(self:GetDetTime())
 
    gren:Spawn()
 
@@ -180,6 +209,7 @@ function SWEP:Initialize()
       self:SetWeaponHoldType(self.HoldType)
    end
 
+   self:SetDetTime(0)
    self:SetThrowTime(0)
    self:SetPin(false)
 end

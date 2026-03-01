@@ -38,7 +38,9 @@ function ENT:SetDetonateTimer(length)
    self.explode_time = CurTime() + length
 end
 
-
+function ENT:SetDetonateExact(t)
+   self.explode_time = t
+end
 
 function ENT:StartFires(tr)
    local pos = self:GetPos()
