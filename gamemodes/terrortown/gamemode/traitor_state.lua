@@ -262,3 +262,5 @@ function DamageLog(txt)
       table.insert(GAMEMODE.DamageLog, txt)
    end
 end
+
+

@@ -288,6 +288,8 @@ function SWEP:Equip(newowner)
          self:Extinguish()
       end
 
+      self.fingerprints = self.fingerprints or {}
+
       if not table.HasValue(self.fingerprints, newowner) then
          table.insert(self.fingerprints, newowner)
       end

@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "170210b"
+GM.Version = "200210"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -49,7 +49,7 @@ WIN_TRAITOR = 2
 WIN_INNOCENT = 3
 WIN_TIMELIMIT = 4
 
--- Not actually ammo identifiers anymore, but still gun identifiers
+-- Not actually ammo identifiers anymore, but still weapon identifiers
 AMMO_DEAGLE = 2
 AMMO_PISTOL = 3
 AMMO_MAC10 = 4
@@ -64,8 +64,17 @@ AMMO_KNIFE = 54
 AMMO_M249 = 55
 AMMO_M16 = 56
 AMMO_DISCOMB = 57
+AMMO_POLTER = 58
+AMMO_TELEPORT = 59
+AMMO_RADIO = 60
+AMMO_DEFUSER = 61
+AMMO_WTESTER = 62
+AMMO_BEACON = 63
+AMMO_HEALTHSTATION = 64
+AMMO_MOLOTOV = 65
+AMMO_SMOKE = 66
 
--- Keep gun ids within 1 byte range please, future me.
+-- Keep weapon ids within 1 byte range please, future me.
 
 -- Kill types discerned by last words
 KILL_NORMAL = 0
@@ -152,7 +161,17 @@ local e2w = {
    [AMMO_KNIFE] = "knife",
    [AMMO_M249] = "H.U.G.E",
    [AMMO_DISCOMB] = "discombobulator",
-   [AMMO_M16] = "M16"
+   [AMMO_M16] = "M16",
+   [AMMO_FLARE] = "flare gun",
+   [AMMO_POLTER] = "Poltergeist",
+   [AMMO_TELEPORT] = "teleporter",
+   [AMMO_RADIO] = "radio",
+   [AMMO_DEFUSER] = "bomb defuser",
+   [AMMO_WTESTER] = "DNA sampler",
+   [AMMO_BEACON] = "beacon",
+   [AMMO_HEALTHSTATION] = "health station",
+   [AMMO_SMOKE] = "smoke grenade",
+   [AMMO_MOLOTOV] = "incendiary grenade"
 };
 
 -- something the client can display
@@ -160,21 +179,31 @@ function EnumToWep(ammo)
    return e2w[ammo] or nil
 end
 
+-- could just smack these ids on the SWEPs... oh well
 local w2e = {
-   ["weapon_zm_pistol"]= AMMO_PISTOL,
-   ["weapon_zm_shotgun"]= AMMO_SHOTGUN,
-   ["weapon_zm_rifle"] = AMMO_RIFLE,
-   ["weapon_zm_revolver"]= AMMO_DEAGLE,
-   ["weapon_zm_mac10"]= AMMO_MAC10,
-   ["weapon_zm_improvised"]= AMMO_CROWBAR,
-   ["weapon_ttt_sipistol"]= AMMO_SIPISTOL,
-   ["weapon_ttt_c4"]= AMMO_C4,
-   ["weapon_ttt_knife"]= AMMO_KNIFE,
-   ["ttt_knife_proj"]= AMMO_KNIFE,
-   ["weapon_ttt_flaregun"]= AMMO_FLARE,
-   ["weapon_zm_sledge"]= AMMO_M249,
-   ["weapon_ttt_confgrenade"] = AMMO_DISCOMB,
-   ["weapon_ttt_m16"]= AMMO_M16
+   weapon_zm_pistol    = AMMO_PISTOL,
+   weapon_zm_shotgun   = AMMO_SHOTGUN,
+   weapon_zm_rifle     = AMMO_RIFLE,
+   weapon_zm_revolver  = AMMO_DEAGLE,
+   weapon_zm_mac10     = AMMO_MAC10,
+   weapon_zm_improvised= AMMO_CROWBAR,
+   weapon_ttt_sipistol = AMMO_SIPISTOL,
+   weapon_ttt_c4       = AMMO_C4,
+   weapon_ttt_knife    = AMMO_KNIFE,
+   ttt_knife_proj      = AMMO_KNIFE,
+   weapon_ttt_flaregun = AMMO_FLARE,
+   weapon_zm_sledge    = AMMO_M249,
+   weapon_ttt_confgrenade = AMMO_DISCOMB,
+   weapon_ttt_m16      = AMMO_M16,
+   weapon_ttt_wtester  = AMMO_WTESTER,
+   weapon_ttt_radio    = AMMO_RADIO,
+   weapon_ttt_health_station = AMMO_HEALTHSTATION,
+   weapon_ttt_beacon   = AMMO_BEACON,
+   weapon_ttt_teleport = AMMO_TELEPORT,
+   weapon_ttt_defuser  = AMMO_DEFUSER,
+   weapon_ttt_phammer  = AMMO_POLTER,
+   weapon_ttt_smokegrenade = AMMO_SMOKE,
+   weapon_zm_molotov   = AMMO_MOLOTOV
 };
 
 -- something cheap to send over the network
@@ -189,5 +218,3 @@ function WepToEnum(wep)
       return -1
    end
 end
-
-

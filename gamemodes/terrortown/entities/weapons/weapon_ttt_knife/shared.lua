@@ -121,6 +121,7 @@ function SWEP:PrimaryAttack()
          ang:RotateAroundAxis(ang:Right(), -90)
          pos = pos - (ang:Forward() * 7)
 
+         local prints = self.fingerprints
          local ignore = self.Owner
 
          hitEnt.effect_fn = function(rag)
@@ -141,9 +142,16 @@ function SWEP:PrimaryAttack()
                                knife:SetPos(pos)
                                knife:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
                                knife:SetAngles(ang)
+                               knife:SetNWBool("HasPrints", true)
+                               knife.fingerprints = prints
+
                                knife:Spawn()
 
-                               knife:SetSolid(SOLID_NONE)
+                               --knife:SetSolid(SOLID_NONE)
+                               local phys = knife:GetPhysicsObject()
+                               if IsValid(phys) then
+                                  phys:EnableCollisions(false)
+                               end
 
                                constraint.Weld(rag, knife, bone, 0, 0, true)
                             end
@@ -202,6 +210,8 @@ function SWEP:SecondaryAttack()
       if not ValidEntity(knife) then return end
       knife:SetPos(src)
       knife:SetAngles(knife_ang)
+
+      knife.fingerprints = self.fingerprints
 
       knife:Spawn()
 

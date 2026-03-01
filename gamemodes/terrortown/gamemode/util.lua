@@ -174,4 +174,31 @@ function table.HasValue(tbl, val)
    return false
 end
 
+-- Value equality for tables
+function table.EqualValues(a, b)
+   if a == b then return true end
+
+   for k, v in pairs(a) do
+      if v != b[k] then
+         return false
+      end
+   end
+
+   return true
+end
+
+-- Basic table.HasValue pointer checks are insufficient when checking a table of
+-- tables, so this uses table.EqualValues instead.
+function table.HasTable(tbl, needle)
+   if not tbl then return end
+
+   for k, v in pairs(tbl) do
+      if v == needle then
+         return true
+      elseif table.EqualValues(v, needle) then
+         return true
+      end
+   end
+   return false
+end
 

@@ -127,20 +127,12 @@ local detective_items = {
       desc="Instantly defuse a C4 explosive.\n\nUnlimited uses. C4 will be easier to\nnotice if you carry this."
    },
 
-   {  id=EQUIP_FOOTSTEPS,
-      type="Passive effect item",
-      model="models/props_lab/eyescanner.mdl",
-      material="icon_foot",
-      name="Footstep Scanner",
-      desc="Shows footsteps of all players."
-   },
-
    {  id="weapon_ttt_wtester",
       type="Weapon",
       model="models/props_lab/eyescanner.mdl",
       material="icon_wtester",
-      name="Weapon Examiner",
-      desc="Shows fingerprints on weapons.\n\nUse on a weapon to find out who has\ncarried it."
+      name="DNA sampler",
+      desc="Collect DNA samples from people\nand items. Match them to find who\nhas used the item."
    },
 
    {  id="weapon_ttt_beacon",
@@ -157,6 +149,14 @@ local detective_items = {
       material="icon_health",
       name="Health Station",
       desc="Allows people to heal when placed.\n\nLimited charge. Anyone can use it, and\nit can be damaged. Can be checked for\nfingerprints of its users."
+   },
+
+   {  id=EQUIP_FOOTSTEPS,
+      type="Passive effect item",
+      model="models/props_lab/eyescanner.mdl",
+      material="icon_foot",
+      name="Footstep Scanner",
+      desc="Shows footsteps of all players."
    },
 
    -- Teleport

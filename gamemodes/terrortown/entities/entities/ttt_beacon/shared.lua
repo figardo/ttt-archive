@@ -5,7 +5,7 @@ end
 
 ENT.Type = "anim"
 ENT.Model = Model("models/props_lab/reciever01b.mdl")
-
+ENT.CanHavePrints = true
 ENT.CanUseKey = true
 
 function ENT:Initialize()
@@ -32,9 +32,14 @@ end
 
 function ENT:UseOverride(activator)
    if IsValid(activator) and self:GetOwner() == activator then
+      local prints = self.fingerprints or {}
       self:Remove()
 
-      activator:Give("weapon_ttt_beacon")
+      local wep = activator:Give("weapon_ttt_beacon")
+      if IsValid(wep) then
+         wep.fingerprints = wep.fingerprints or {}
+         table.Add(wep.fingerprints, prints)
+      end
    end
 end
 

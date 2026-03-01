@@ -58,7 +58,7 @@ CreateConVar("ttt_traitor_max", "32")
 
 CreateConVar("ttt_detective_pct", "0.13", FCVAR_NOTIFY)
 CreateConVar("ttt_detective_max", "32")
-CreateConVar("ttt_detective_min_players", "10")
+CreateConVar("ttt_detective_min_players", "8")
 CreateConVar("ttt_detective_karma_min", "600")
 
 

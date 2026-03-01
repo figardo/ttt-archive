@@ -51,7 +51,8 @@ local function DmgToMat(d)
    end
 end
 
-local WepToMat = {
+-- global, also used to display weapons elsewhere
+WeaponToIcon = {
    [AMMO_PISTOL]="pistol",
    [AMMO_MAC10]="mac",
    [AMMO_SHOTGUN]="shotgun",
@@ -63,7 +64,17 @@ local WepToMat = {
    [AMMO_KNIFE]="knife",
    [AMMO_M249]="m249",
    [AMMO_M16]="m16",
-   [AMMO_FLARE]="flare"
+   [AMMO_DISCOMB]="nades",
+   [AMMO_MOLOTOV]="nades",
+   [AMMO_SMOKE]="nades",
+   [AMMO_FLARE]="flare",
+   [AMMO_POLTER]="polter",
+   [AMMO_TELEPORT]="tport",
+   [AMMO_RADIO]="radio",
+   [AMMO_DEFUSER]="defuser",
+   [AMMO_WTESTER]="wtester",
+   [AMMO_BEACON]="beacon",
+   [AMMO_HEALTHSTATION]="health"
 }
 
 local TypeToMat = {
@@ -76,7 +87,7 @@ local TypeToMat = {
    traitor={[true]="traitor", [false]="inno"},
    code="code",
    dmg=DmgToMat,
-   wep=WepToMat,
+   wep=WeaponToIcon,
    head="head",
    dtime="time",
    lastid="lastid",

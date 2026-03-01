@@ -13,7 +13,7 @@ ENT.Projectile = true
 
 ENT.Stuck = false
 ENT.Weaponised = false
-
+ENT.CanHavePrints = true
 ENT.IsSilent = true
 
 function ENT:Initialize()
@@ -59,6 +59,7 @@ function ENT:HitPlayer(other, tr)
       pos = pos - (ang:Forward() * 8)
 
       local knife = self.Entity
+      local prints = self.fingerprints
 
       other.effect_fn = function(rag)
 
@@ -81,7 +82,15 @@ function ENT:HitPlayer(other, tr)
                            knife:SetMoveCollide(MOVECOLLIDE_DEFAULT)
                            knife:SetMoveType(MOVETYPE_VPHYSICS)
 
-                           knife:SetSolid(SOLID_NONE)
+                           knife.fingerprints = prints
+                           knife:SetNWBool("HasPrints", true)
+
+                           --knife:SetSolid(SOLID_NONE)
+                           -- knife needs to be trace-able to get prints
+                           local phys = knife:GetPhysicsObject()
+                           if IsValid(phys) then
+                              phys:EnableCollisions(false)
+                           end
 
                            constraint.Weld(rag, knife, bone, 0, 0, true)
                         end
@@ -140,10 +149,14 @@ if SERVER then
          wep:SetPos(self:GetPos())
          wep:SetAngles(self:GetAngles())
          wep.IsDropped = true
+
+         local prints = self.fingerprints or {}
          
          self:Remove()
 
          wep:Spawn()
+         wep.fingerprints = wep.fingerprints or {}
+         table.Add(wep.fingerprints, prints)
       end
    end
 end

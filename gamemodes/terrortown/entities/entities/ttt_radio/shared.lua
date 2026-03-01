@@ -6,7 +6,7 @@ ENT.Type = "anim"
 ENT.Model = Model("models/props/cs_office/radio.mdl")
 
 ENT.CanUseKey = true
-
+--ENT.CanHavePrints = true
 ENT.SoundLimit = 5
 ENT.SoundDelay = 0.5
 
@@ -31,13 +31,19 @@ function ENT:Initialize()
 
    self.SoundQueue = {}
    self.Playing = false
+   self.fingerprints = {}
 end
 
 function ENT:UseOverride(activator)
    if ValidEntity(activator) and activator:IsPlayer() and activator:IsActiveTraitor() then
+      local prints = self.fingerprints or {}
       self:Remove()
 
-      activator:Give("weapon_ttt_radio")
+      local wep = activator:Give("weapon_ttt_radio")
+      if IsValid(wep) then
+         wep.fingerprints = wep.fingerprints or {}
+         table.Add(wep.fingerprints, prints)
+      end
    end
 end
 
@@ -66,14 +72,6 @@ function ENT:OnRemove()
          LocalPlayer().radio = nil
       end
    end
---   if SERVER then
---      -- Tell owner he no longer has a radio
---      if IsValid(self:GetOwner()) then
---         umsg.Start("plant_radio", self:GetOwner())
---         umsg.Entity(nil)
---         umsg.End()
---      end
---   end
 end
 
 function ENT:AddSound(snd)

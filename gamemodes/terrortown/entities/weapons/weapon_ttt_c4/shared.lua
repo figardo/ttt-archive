@@ -89,6 +89,8 @@ function SWEP:BombDrop()
          ang:RotateAroundAxis(ang:Up(), 180)
          bomb:SetAngles(ang)
 
+         bomb.fingerprints = self.fingerprints
+
          bomb:PhysWake()
          local phys = bomb:GetPhysicsObject()
          if ValidEntity(phys) then
@@ -140,6 +142,8 @@ function SWEP:BombStick()
                bomb:SetOwner(ply)
                bomb:SetThrower(ply)
                bomb:Spawn()
+
+               bomb.fingerprints = self.fingerprints
                
                local phys = bomb:GetPhysicsObject()
                if ValidEntity(phys) then

@@ -83,6 +83,8 @@ function SWEP:RadioDrop()
          radio:SetOwner(ply)
          radio:Spawn()
 
+         radio.fingerprints = self.fingerprints
+
          -- TODO: tell owner about radio ent
 
          --radio:PointAtEntity(ply)
@@ -132,6 +134,8 @@ function SWEP:RadioStick()
                radio:SetAngles(ang)
                radio:SetOwner(ply)
                radio:Spawn()
+
+               --radio.fingerprints = self.fingerprints
                
                local phys = radio:GetPhysicsObject()
                if ValidEntity(phys) then

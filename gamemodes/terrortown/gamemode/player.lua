@@ -572,19 +572,6 @@ function ShowRagdollSearch(ply, rag, covert)
       rag.credits = 0
    end
 
-   if ply:IsActiveDetective() and traitor and not rag.awarded_dets then
-      rag.awarded_dets = true
-
-      local amt = GetConVarNumber("ttt_det_credits_traitorfind") or 1
-      for _, ply in pairs(player.GetAll()) do
-         if ply:IsActiveDetective() then
-            ply:AddCredits(amt)
-         end
-      end
-
-      TraitorMsg(GetDetectiveFilter(true), "DETECTIVES, YOU HAVE BEEN AWARDED " .. amt .. " EQUIPMENT CREDIT" .. (amt > 1 and "S" or "") .. " FOR YOUR PERFORMANCE.")
-   end
-
    -- identifier so we know whether a ttt_confirm_death was legit
    ply.search_id = rag:EntIndex() + dtime
 
@@ -794,8 +781,24 @@ local function PlayDeathSound(victim)
 end
 
 -- See if we should award credits now
-local function CheckCreditAward()
-   if not GAMEMODE.AwardedCredits or GetConVar("ttt_credits_award_repeat"):GetBool() then
+local function CheckCreditAward(victim, attacker)
+   if not IsValid(victim) then return end
+
+   -- DETECTIVE AWARD
+   if IsValid(attacker) and attacker:IsActiveDetective() and victim:IsTraitor() then
+      local amt = GetConVarNumber("ttt_det_credits_traitorfind") or 1
+      for _, ply in pairs(player.GetAll()) do
+         if ply:IsActiveDetective() then
+            ply:AddCredits(amt)
+         end
+      end
+
+      TraitorMsg(GetDetectiveFilter(true), "DETECTIVES, YOU HAVE BEEN AWARDED " .. amt .. " EQUIPMENT CREDIT" .. (amt > 1 and "S" or "") .. " FOR YOUR PERFORMANCE.")
+   end
+
+
+   -- TRAITOR AWARD
+   if (not victim:IsTraitor()) and (not GAMEMODE.AwardedCredits or GetConVar("ttt_credits_award_repeat"):GetBool()) then
       local inno_alive = 0
       local inno_dead = 0
       for _, ply in pairs(player.GetAll()) do
@@ -905,9 +908,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       PlayDeathSound(ply)
    end
 
-   if not ply:GetTraitor() then
-      CheckCreditAward()
-   end
+   CheckCreditAward(ply, attacker)
 
    -- Check for T killing D or vice versa
    if IsValid(attacker) and attacker:IsPlayer() then

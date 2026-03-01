@@ -12,6 +12,7 @@ MINIMUM_TIME = 45
 ENT.Type = "anim"
 ENT.Model = Model("models/weapons/w_c4_planted.mdl")
 
+ENT.CanHavePrints = true
 ENT.CanUseKey = true
 
 AccessorFunc( ENT, "thrower", "Thrower")
@@ -22,9 +23,6 @@ AccessorFunc( ENT, "dmg", "Dmg", FORCE_NUMBER )
 AccessorFunc( ENT, "armcode", "Code" )
 AccessorFunc( ENT, "arm_time", "ArmTime", FORCE_NUMBER)
 AccessorFunc( ENT, "timer_length", "TimerLength", FORCE_NUMBER)
-
---AccessorFuncNW( ENT, "explode_time", "ExplodeTime", 0 )
---AccessorFuncNW( ENT, "Armed", "Armed", false)
 
 -- Generate accessors for DT vars. This way all consumer code can keep accessing
 -- the vars as they always did, the only difference is that behind the scenes
@@ -434,9 +432,14 @@ if SERVER then
          elseif ply:HasEquipmentWeapon() then
             PlayerMsg(ply, string.upper("You are already carrying special equipment."), false)
          else
+            local prints = bomb.fingerprints or {}
             bomb:Remove()
 
-            ply:Give("weapon_ttt_c4")
+            local wep = ply:Give("weapon_ttt_c4")
+            if IsValid(wep) then
+               wep.fingerprints = wep.fingerprints or {}
+               table.Add(wep.fingerprints, prints)
+            end
             return
          end
       end

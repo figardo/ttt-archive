@@ -42,6 +42,8 @@ function SWEP:Initialize()
    if SERVER then
       self:SetWeaponHoldType(self.HoldType)
    end
+
+   self.fingerprints = {}
 end
 
 function SWEP:OnDrop()
@@ -79,6 +81,8 @@ function SWEP:BeaconDrop()
          beacon:SetPos(vsrc + vang * 10)
          beacon:SetOwner(ply)
          beacon:Spawn()
+
+         beacon.fingerprints = self.fingerprints
 
          beacon:PointAtEntity(ply)
          
