@@ -168,12 +168,13 @@ hook.Add("PlayerUse", "TTTPlayerUse", CanUse)
 local function KeyRelease(ply, key)
    if key == IN_USE and ValidEntity(ply) then
       -- see if we need to do some custom usekey overriding
-      local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 72, ply)
+      local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 84, ply)
       if tr.Hit and ValidEntity(tr.Entity) then
-         if tr.Entity.CanUseKey and tr.Entity.UseOverride then
+         if ply:IsTerror() and tr.Entity.CanUseKey and tr.Entity.UseOverride then
             tr.Entity:UseOverride(ply)
             return true
          elseif tr.Entity.player_ragdoll then
+            -- non-terror can also search
             ShowRagdollSearch(ply, tr.Entity)
          end
       end
@@ -200,8 +201,6 @@ function ShowRagdollSearch(ply, rag)
    local code = rag.bomb_code or ""
    local dmg = rag.dmgtype or DMG_GENERIC
    local wep = rag.dmgwep or -1
-
-   print(dmg, rag.dmgtype)
 
    if nick == nil or eq == nil or traitor == nil then return end
 
@@ -394,9 +393,42 @@ function SpectatorKeys(ply, key)
 
       ply:SetPos(pos)
       ply:SetEyeAngles(ang)
+      return true
    end
 end
 hook.Add("KeyPress", "TTTSpecKeys", SpectatorKeys)
+
+local function SendTraitorVoiceState(speaker, state)
+   -- send umsg to living traitors that this is traitor-only talk
+   local rf = RecipientFilter()
+   AddTraitorsToFilter(rf, true)
+   
+   -- tiny umsg in the hope of it arriving asap
+   umsg.Start("tvo")
+   umsg.Short(speaker:EntIndex())
+   umsg.Bool(state)
+   umsg.End()
+end
+
+function VoiceChatKeyPress(ply, key)
+   if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
+
+   if key == IN_SPEED then
+      SendTraitorVoiceState(ply, true)
+      return true
+   end
+end
+hook.Add("KeyPress", "TTTVoicePress", VoiceChatKeyPress)
+
+function VoiceChatKeyRelease(ply, key)
+   if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
+
+   if key == IN_SPEED then
+      SendTraitorVoiceState(ply, false)
+      return true
+   end
+end
+hook.Add("KeyRelease", "TTTVoiceRelease", VoiceChatKeyRelease)
 
 function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
    ply.was_headshot = (hitgroup == HITGROUP_HEAD)

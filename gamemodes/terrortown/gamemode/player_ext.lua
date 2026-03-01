@@ -1,15 +1,8 @@
 
--- extensions to player table
+-- serverside extensions to player table
 
 local plymeta = FindMetaTable( "Player" )
 if not plymeta then return end
-
-function plymeta:IsTerror() return self:Team() == TEAM_TERROR end
-function plymeta:IsSpec() return self:Team() == TEAM_SPEC end
-
-function plymeta:IsActiveTraitor() 
-   return self.is_traitor and self:IsTerror() and GetRoundState() == ROUND_ACTIVE
-end
 
 function plymeta:SetRagdollSpec(s)
    if s then
@@ -19,7 +12,6 @@ function plymeta:SetRagdollSpec(s)
 end
 function plymeta:GetRagdollSpec() return self.spec_ragdoll end
 
-AccessorFunc(plymeta, "is_traitor", "Traitor", FORCE_BOOL)
 AccessorFunc(plymeta, "force_spec", "ForceSpec", FORCE_BOOL)
 
 

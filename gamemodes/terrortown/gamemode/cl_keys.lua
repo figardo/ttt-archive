@@ -10,6 +10,9 @@ end
 hook.Add("OnSpawnMenuOpen", "TTTSendWeaponDrop", SendWeaponDrop) 
 
 local function TTTWeaponSwitchCmds(ply, bind, pressed)
+   if not ValidEntity(ply) then return end
+
+
    if bind == "invnext" and pressed then
       WSWITCH:SelectNext()
       return true
@@ -36,7 +39,25 @@ local function TTTWeaponSwitchCmds(ply, bind, pressed)
       RADIO:ShowRadioCommands(not RADIO.Show)
       return true
    end
+
 end
 hook.Add("PlayerBindPress", "TTTWeaponSwitchCmds", TTTWeaponSwitchCmds)
 
+local function Pressed(ply, key)
+   if not ValidEntity(ply) or ply != LocalPlayer() then return end
+
+   if key == IN_SPEED and ply:IsActiveTraitor() then
+      RunConsoleCommand("+voicerecord")
+   end
+end
+hook.Add("KeyPress", "TTTClientKeyPress", Pressed)
+
+local function Released(ply, key)
+   if not ValidEntity(ply) or ply != LocalPlayer() then return end
+
+   if key == IN_SPEED and ply:IsActiveTraitor() then
+      RunConsoleCommand("-voicerecord")
+   end
+end
+hook.Add("KeyRelease", "TTTClientKeyRelease", Released)
 

@@ -123,8 +123,7 @@ function ENT:SphereDamage(center, radius)
    local dmg = 0
    local dmginfo = nil
    for _, ent in pairs(ents.FindByClass("player")) do
-      -- goddamn gmod, really. I'm asking for players, why do I get invalid ents?
-      if not ValidEntity(ent) then return end
+      if not ValidEntity(ent) or not ent:IsTeam() == TEAM_TERROR then return end
 
       -- dot of the difference with itself is distance squared
       diff = center - ent:GetPos()
@@ -146,7 +145,7 @@ function ENT:SphereDamage(center, radius)
    end
 end
 
-
+local c4boom = Sound("Weapon_C4.Explode")
 function ENT:Explode(tr)
    if SERVER then
       self.Entity:SetNoDraw(true)
@@ -176,15 +175,11 @@ function ENT:Explode(tr)
          effect:SetNormal(tr.HitNormal)
       end
 
-      local boomer = function(pos) 
-                        effect:SetOrigin(pos)
-                        util.Effect("Explosion", effect, true, true) 
-                        util.Effect("HelicopterMegaBomb", effect, true, true)
-                     end
+      effect:SetOrigin(pos)
+      util.Effect("Explosion", effect, true, true) 
+      util.Effect("HelicopterMegaBomb", effect, true, true)
 
-      boomer(pos)
-      timer.Simple(0, boomer, pos + tr.HitNormal * math.random(15))
-      timer.Simple(0.1, boomer, pos + tr.HitNormal * math.random(25))
+      timer.Simple(0.1, function() WorldSound(c4boom, pos, 100, 100) end)
 
       -- explosion damage
       util.BlastDamage(self, self:GetThrower(), pos, self:GetRadius(), self:GetDmg())
@@ -228,7 +223,11 @@ function ENT:Think()
       local spos = self.Entity:GetPos()
       local tr = util.TraceLine({start=spos, endpos=spos + Vector(0,0,-32), mask=MASK_SHOT_HULL, filter=self:GetThrower()})
 
-      self:Explode(tr)
+      local success = pcall(self.Explode, self, tr)
+      if not success then
+         -- prevent effect spam on Lua error
+         self:Remove()
+      end
    elseif SERVER and self:GetArmed() and CurTime() > self.Beep then
       --self:EmitSound(beep, 100, 100)
       WorldSound(beep, self:GetPos(), 62, 100)

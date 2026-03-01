@@ -41,6 +41,14 @@ function ShowRoundStartPopup()
    end   
 end
 
+function AddTraitorsToFilter(filter, alive_only)
+   for k, v in pairs(player.GetAll()) do
+      if ValidEntity(v) and v:GetTraitor() and (not alive_only or v:Alive()) then
+         filter:AddPlayer(v)
+      end
+   end   
+end
+
 ---- Communication control
 CreateConVar("ttt_limit_spectator_chat", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_limit_spectator_voice", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)

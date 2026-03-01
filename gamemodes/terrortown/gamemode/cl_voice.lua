@@ -4,14 +4,17 @@
 RADIO = {}
 RADIO.Show = false
 
+RADIO.StoredTarget = {nick="", t=0}
+
 -- [key] -> command
+-- format: 0 = none needed, 1 = simple, 2 = first letter uppercased
 RADIO.Commands = {
-   {cmd="yes", text="Yes."},
-   {cmd="no", text="No."},
-   {cmd="help", text="Help!"},
-   {cmd="imwith", text="I'm with <aimed player>."},
-   {cmd="see", text="I see <aimed player>."},
-   {cmd="traitor", text="<aimed player> is the traitor!"}
+   {cmd="yes", text="Yes.", format=false},
+   {cmd="no", text="No.", format=false},
+   {cmd="help", text="Help!", format=false},
+   {cmd="imwith", text="I'm with %s.", format=true},
+   {cmd="see", text="I see %s.", format=true},
+   {cmd="traitor", text="%s is the traitor!", format=true}
    -- watch commas when adding more
 };
 
@@ -34,11 +37,8 @@ function RADIO:ShowRadioCommands(state)
          
          local w, h = 200, 300
 
-         --         radioframe = vgui.Create("DFrame")
-
          radioframe = vgui.Create("DForm")
          radioframe:SetName("Quickchat keys")
-         radioframe:StretchToParent(5,5,5,5)
          radioframe:SetSize(w, h)
          --         radioframe:SetDeleteOnClose(true)
          --         radioframe:SetDraggable(false)
@@ -48,17 +48,44 @@ function RADIO:ShowRadioCommands(state)
 
          radioframe:CenterVertical()
 
+         -- ASS
+         radioframe.ForceResize = function(s)
+                                     local w = 0
+                                     for k,v in pairs(s.Items) do
+                                        if v.Left:GetWide() > w then
+                                           w = v.Left:GetWide()
+                                        end
+                                     end
+                                     s:SetWide(w + 20)
+                                  end
+
          for key, command in pairs(self.Commands) do
             local dlabel = vgui.Create("DLabel", radioframe)
-            dlabel:SetText(key .. ": " .. command.text)
+            local txt = key  .. ": " .. command.text
+            if command.format then
+               dlabel:SetText(string.format(txt, "nobody"))
+            else
+               dlabel:SetText(txt)
+            end
             dlabel:SetFont("TabLarge")
             dlabel:SizeToContents()
+
+            if command.format then
+               dlabel.nick = "nobody"
+               dlabel.txt = txt
+               dlabel.Think = function(s)
+                                 if s.nick != RADIO:GetTarget() then
+                                    s:SetText(string.format(s.txt, RADIO:GetTarget()))
+                                    s:SizeToContents()
+                                    radioframe:ForceResize()
+                                 end
+                              end
+            end
 
             radioframe:AddItem(dlabel)
          end
 
-         radioframe:SizeToContents()
-         radioframe:SetWide(w)
+         radioframe:ForceResize()
       end
 
       radioframe:MakePopup()
@@ -83,7 +110,7 @@ function RADIO:SendCommand(slotidx)
    end
 end
 
-local function GetTarget()
+function RADIO:GetTarget()
    local client = LocalPlayer()
    if ValidEntity(client) then
 
@@ -94,21 +121,47 @@ local function GetTarget()
          end
       end
 
+      local stored = self.StoredTarget
+      if stored.nick != "" and stored.t > (CurTime() - 2) then
+         return stored.nick
+      end
    end
    return "nobody"
 end
 
+local function StoreTarget()
+   if not ValidEntity(LocalPlayer()) then return end
+   local trace = LocalPlayer():GetEyeTraceNoCursor()
+  
+   if not trace or (not trace.Hit) or (not trace.HitNonWorld) then return end
+
+   if trace.Entity:IsPlayer() then
+      RADIO.StoredTarget.nick = trace.Entity:Nick()
+   elseif trace.Entity:GetClass() == "prop_ragdoll" and trace.Entity:GetNWString("nick") != "" then
+      RADIO.StoredTarget.nick = trace.Entity:GetNWString("nick") .. "'s corpse"
+   else
+      -- store nothing and leave time alone
+      return
+   end
+
+   RADIO.StoredTarget.t = CurTime()
+end
+hook.Add("Tick", "TTTStoreTarget", StoreTarget)
+
 -- Radio commands are a console cmd instead of directly sent from RADIO, because
 -- this way players can bind keys to them
+local lastradio = 0
 local function RadioCommand(ply, cmd, arg)
    if not ValidEntity(ply) or #arg != 1 then 
       print("ttt_radio failed, too many arguments?")
       return
    end
 
+   if lastradio > (CurTime() - 0.5) then return end
+
    local type = arg[1]
    local text = ""
-   local target = GetTarget()
+   local target = RADIO:GetTarget()
 
    if type == "yes" then
       text = "Yes."
@@ -125,7 +178,10 @@ local function RadioCommand(ply, cmd, arg)
       text = target .. " is the traitor!"
    else
       print("ttt_radio failed, argument not valid radiocommand")
+      return
    end
+
+   lastradio = CurTime()
 
    RunConsoleCommand("say", text)
 end
@@ -152,7 +208,12 @@ function GM:PlayerStartVoice( ply )
     local pnl = vgui.Create( "VoiceNotify" )
     pnl:Setup( ply )
 
-    if ply:KeyDown(IN_SPEED) and LocalPlayer().is_traitor and hud_round_state == ROUND_ACTIVE then
+    local client = LocalPlayer()
+    if not ValidEntity(client) then return end
+
+    if ply == client and client:KeyDown(IN_SPEED) and client:IsActiveTraitor() then
+       pnl.Color = Color(210, 0, 0, 255)
+    elseif ply.traitorvoice then
        pnl.Color = Color(200, 0, 0, 255)
     end
     
@@ -161,6 +222,16 @@ function GM:PlayerStartVoice( ply )
     PlayerVoicePanels[ ply ] = pnl
 end
 
+local function ReceiveVoiceState(um)
+   local idx = um:ReadShort()
+   local state = um:ReadBool()
+
+   local ply = player.GetByID(idx)
+   if ValidEntity(ply) then
+      ply.traitorvoice = state
+   end
+end
+usermessage.Hook("tvo", ReceiveVoiceState)
 
 local function VoiceClean()
     for k, v in pairs( PlayerVoicePanels ) do

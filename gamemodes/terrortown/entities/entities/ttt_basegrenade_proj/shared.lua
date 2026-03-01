@@ -46,7 +46,13 @@ function ENT:Think()
       local spos = self.Entity:GetPos()
       local tr = util.TraceLine({start=spos, endpos=spos + Vector(0,0,-32), mask=MASK_SHOT_HULL, filter=self.thrower})
 
-      self:Explode(tr)
+--      self:Explode(tr)
+
+      local success = pcall(self.Explode, self, tr)
+      if not success then
+         -- prevent effect spam on Lua error
+         self:Remove()
+      end
    end
 
 end

@@ -10,13 +10,11 @@ COLOR_RED = Color(255, 0, 0, 255)
 function clr(color) return color.r, color.g, color.b, color.a; end
 
 -- Globals that will be set by umsgs in cl_init, used in cl_hud
-hud_round_state = ROUND_WAIT
-hud_round_end = -1
-
 cl_traitor_ids = {}
 
 include("scoring_shd.lua")
 include("util.lua")
+include("player_ext_shd.lua")
 
 include("cl_scoreboard.lua")
 include("cl_help.lua")
@@ -28,6 +26,12 @@ include("cl_wepswitch.lua")
 include("cl_scoring.lua")
 include("cl_popups.lua")
 include("cl_voice.lua")
+
+local function ClientInit()
+   GAMEMODE.round_state = ROUND_WAIT
+   GAMEMODE.round_end = -1   
+end
+hook.Add("Initialize", "TTTClientInit", ClientInit)
 
 -- Traitor state communication
 local function traitor_state_hook(um)
@@ -67,9 +71,9 @@ usermessage.Hook("traitor_list", traitor_list_hook)
 
 -- Round state comm
 local function round_state_hook(um)
-   hud_round_state = um:ReadChar()
+   GAMEMODE.round_state = um:ReadChar()
 
-   if hud_round_state == ROUND_PREP then
+   if GAMEMODE.round_state == ROUND_PREP then
       ClearClientTraitorState()
    end
 
@@ -82,7 +86,7 @@ local function round_end_hook(um)
    
    Msg("Round endtime is in " .. math.Round(t - CurTime()) .. " seconds\n")
 
-   hud_round_end = t
+   GAMEMODE.round_end = t
 end
 usermessage.Hook("round_end", round_end_hook)
 
@@ -136,7 +140,7 @@ function GM:HUDDrawTargetID()
    if trace.Entity:IsPlayer() then
       text = trace.Entity:Nick()
 
-      if client.is_traitor and hud_round_state == ROUND_ACTIVE then
+      if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(cl_traitor_ids, trace.Entity:EntIndex())
       end
    elseif trace.Entity:GetClass() == "prop_ragdoll" and trace.Entity:GetNWString("nick") != "" then
@@ -170,7 +174,7 @@ function GM:HUDDrawTargetID()
    
    if trace.Entity:IsPlayer() then
       text = HealthToString(trace.Entity:Health())
-   elseif trace.Entity.player_ragdoll then
+   elseif trace.Entity:GetClass() == "prop_ragdoll" then
       text = "Corpse"
    else
       return

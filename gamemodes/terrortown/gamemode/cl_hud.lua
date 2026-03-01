@@ -72,11 +72,11 @@ local function PaintBar(x, y, w, h, colors, value)
 end
 
 function FormatRoundState()
-   if hud_round_state == ROUND_ACTIVE then
+   if GAMEMODE.round_state == ROUND_ACTIVE then
       return "In progress..."
-   elseif hud_round_state == ROUND_PREP then
+   elseif GAMEMODE.round_state == ROUND_PREP then
       return "Preparing..."
-   elseif hud_round_state == ROUND_POST then
+   elseif GAMEMODE.round_state == ROUND_POST then
       return "Round over"
    else
       return "Waiting..."
@@ -112,7 +112,7 @@ local function DrawBg(x, y, width, height, is_traitor)
    
    -- main border, traitor based
    local traitor_col = is_traitor and bg_colors.traitor or bg_colors.innocent
-   if hud_round_state != ROUND_ACTIVE then
+   if GAMEMODE.round_state != ROUND_ACTIVE then
       traitor_col = bg_colors.noround
    end
 --   surface.SetDrawColor(clr(traitor_col))
@@ -147,8 +147,8 @@ local function SpecHUDPaint()
    draw.TextShadow(spec, 2, 255)
    
    -- Draw round time
-   if hud_round_state == ROUND_ACTIVE then
-      local text = string.FormattedTime(hud_round_end - CurTime(), "%02i:%02i")
+   if GAMEMODE.round_state == ROUND_ACTIVE then
+      local text = string.FormattedTime(GAMEMODE.round_end - CurTime(), "%02i:%02i")
       local spec = {text=text, font="TimeLeft", pos={time_x+margin, time_y}, xalign=0, yalign=0, color=COLOR_WHITE}
       draw.Text(spec)
       draw.TextShadow(spec, 2, 255)
@@ -210,7 +210,7 @@ local function HUDPaint()
    -- Draw traitor state
    local traitor_y = y - 30
    local text = "No Round"
-   if hud_round_state == ROUND_ACTIVE then
+   if GAMEMODE.round_state == ROUND_ACTIVE then
       text = client.is_traitor and "TRAITOR" or "INNOCENT"
    else
       text = FormatRoundState()
@@ -220,8 +220,8 @@ local function HUDPaint()
    draw.TextShadow(spec, 2, 255)
    
    -- Draw round time
-   if hud_round_state == ROUND_ACTIVE then
-      local text = string.FormattedTime(hud_round_end - CurTime(), "%02i:%02i")
+   if GAMEMODE.round_state == ROUND_ACTIVE then
+      local text = string.FormattedTime(GAMEMODE.round_end - CurTime(), "%02i:%02i")
       local spec = {text=text, font="TimeLeft", pos={x+margin+165, traitor_y+3}, xalign=0, yalign=0, color=COLOR_WHITE}
       draw.Text(spec)
       draw.TextShadow(spec, 2, 255)

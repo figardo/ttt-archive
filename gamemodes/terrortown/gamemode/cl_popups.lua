@@ -368,9 +368,7 @@ end
 
 function ShowSearchScreen(search)
    local client = LocalPlayer()
-   if not ValidEntity(client) or not client:Alive() then return end
-
-   PrintTable(search)
+   if not ValidEntity(client) then return end
 
    local text = "This is the body of " .. search.nick .. ". He was " .. (search.traitor and "a traitor!" or "an innocent terrorist.") .. "\n\n"
 
