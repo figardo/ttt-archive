@@ -153,7 +153,7 @@ local function SpecHUDPaint()
    
    -- Draw round time
    if GAMEMODE.round_state == ROUND_ACTIVE then
-      local text = string.FormattedTime(GAMEMODE.round_end - CurTime(), "%02i:%02i")
+      local text = string.FormattedTime(GetGlobalFloat("ttt_round_end", 0) - CurTime(), "%02i:%02i")
       local spec = {text=text, font="TimeLeft", pos={time_x+margin, time_y}, xalign=0, yalign=0, color=COLOR_WHITE}
       draw.Text(spec)
       draw.TextShadow(spec, 2, 255)
@@ -226,7 +226,7 @@ local function HUDPaint()
    
    -- Draw round time
    if GAMEMODE.round_state == ROUND_ACTIVE then
-      local text = string.FormattedTime(math.max(0, GAMEMODE.round_end - CurTime()), "%02i:%02i")
+      local text = string.FormattedTime(math.max(0, GetGlobalFloat("ttt_round_end", 0) - CurTime()), "%02i:%02i")
       local spec = {text=text, font="TimeLeft", pos={x+margin+165, traitor_y+3}, xalign=0, yalign=0, color=COLOR_WHITE}
       draw.Text(spec)
       draw.TextShadow(spec, 2, 255)

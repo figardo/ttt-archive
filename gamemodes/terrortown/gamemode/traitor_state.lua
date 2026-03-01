@@ -116,14 +116,24 @@ concommand.Add("ttt_am_i_traitor", am_i_traitor)
 
 concommand.Add("ttt_spectate", force_spectate)
 
+local function TraitorSort(a,b)
+   if not IsValid(a) then return true end
+   if not IsValid(b) then return false end
+
+   if a:GetTraitor() then return true end
+   if b:GetTraitor() then return false end
+
+   return false
+end
+
 function PrintTraitors(ply)
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
       local ps = player.GetAll()
-      table.sort(ps, function(a, b) return a and a:GetTraitor() end)
+      table.sort(ps, TraitorSort)
 
       for _, p in pairs(ps) do
          if ValidEntity(p) then
-            print(p:Nick(), "is", p:GetTraitor() and "TRAITOR" or "innocent")
+            print(p:GetTraitor() and "TRAITOR" or "Innocent", ":", p:Nick())
          end
       end
    end
@@ -146,14 +156,25 @@ function PrintReport(ply)
       end
 
       local scored_log = ScoreEventLog(SCORE.Events, scores) 
-      table.sort(scored_log, function(a, b) return a and a:GetTraitor() end)
+      table.sort(scored_log, TraitorSort)
       
+      print("### Player summary:")
+
       for id, s in pairs(scored_log) do
          local p = player.GetByUniqueID(id)
          if ValidEntity(p) then
             print(p:Nick() .. (p:GetTraitor() and " [TRAITOR]" or " [inno.]") .. " killed " .. s.innos .. " innocents and " .. s.traitors .. " traitors.")
          end
       end
+
+      print("\n### Full kill report:")
+
+      for k, e in pairs(SCORE.Events) do
+         if e.id == EVENT_KILL then
+            print(e.att.ni .. (e.att.tr and " [TRAITOR]" or " [inno.]") .. " killed " .. e.vic.ni .. (e.vic.tr and " [TRAITOR]" or " [inno.]"))
+         end
+      end
+
    else
       if ValidEntity(ply) then
          ply:PrintMessage(HUD_PRINTCONSOLE, "You do not appear to be RCON or a superadmin!")
@@ -161,5 +182,6 @@ function PrintReport(ply)
    end
 end
 concommand.Add("ttt_print_adminreport", PrintReport)
+
 
 

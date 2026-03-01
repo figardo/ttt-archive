@@ -1,10 +1,10 @@
 
 
 GM.Name = "Trouble in Terrorist Town"
-GM.Author = "theGreenBunny"
+GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "151109"
+GM.Version = "191109b"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -63,7 +63,7 @@ EQUIP_RADAR = 2
 EQUIP_MAX = 3 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
 
 -- All servers run this at this point
-function DetectiveMode() return GetGlobalBool("detective", false) end
+function DetectiveMode() return GetGlobalBool("ttt_detective", false) end
 
 -- Create teams
 TEAM_TERROR = 1

@@ -39,7 +39,6 @@ include("cl_voice.lua")
 
 local function ClientInit()
    GAMEMODE.round_state = ROUND_WAIT
-   GAMEMODE.round_end = -1
 end
 hook.Add("Initialize", "TTTClientInit", ClientInit)
 
@@ -111,16 +110,6 @@ local function round_state_hook(um)
    Msg("Round state: " .. FormatRoundState() .. "\n")
 end
 usermessage.Hook("round_state", round_state_hook)
-
-local function round_end_hook(um)
-   local t = um:ReadLong()
-   
-   Msg("Round endtime is in " .. math.Round(t - CurTime()) .. " seconds\n")
-
-   GAMEMODE.round_end = t
-end
-usermessage.Hook("round_end", round_end_hook)
-
 
 -- Game state message channel
 local function game_msg_hook(um)

@@ -112,6 +112,8 @@ function plymeta:ResetRoundFlags()
 
    self.kills = {}
 
+   self.dying_wep = nil
+
    -- communication
    self.mute_team = -1
    self.traitor_gvoice = false

@@ -7,13 +7,15 @@ if not util then return end
 function util.WeaponFromDamage(dmg)
    local inf = dmg:GetInflictor()
    local wep = nil
-   if ValidEntity(inf) then
+   if IsValid(inf) then
       if inf:IsWeapon() or inf.Projectile then
          wep = inf
       elseif inf:IsPlayer() then
          wep = inf:GetActiveWeapon()
-         if not ValidEntity(wep) then
-            wep = nil
+         if not IsValid(wep) then
+            -- this may have been a dying shot, in which case we need a
+            -- workaround to find the weapon because it was dropped on death
+            wep = IsValid(inf.dying_wep) and inf.dying_wep or nil
          end
       end
    end
@@ -25,7 +27,7 @@ end
 function util.GetAlivePlayers()
    local alive = {}
    for k, p in pairs(player.GetAll()) do
-      if ValidEntity(p) and p:Alive() and p:IsTerror() then
+      if IsValid(p) and p:Alive() and p:IsTerror() then
          table.insert(alive, p)
       end
    end
@@ -41,7 +43,7 @@ function util.GetNextAlivePlayer(ply)
    local prev = nil
    local choice = nil
 
-   if ValidEntity(ply) then
+   if IsValid(ply) then
       for k,p in pairs(alive) do
          if prev == ply then
             choice = p
@@ -51,7 +53,7 @@ function util.GetNextAlivePlayer(ply)
       end
    end
 
-   if not ValidEntity(choice) then
+   if not IsValid(choice) then
       choice = alive[1]
    end
 
@@ -77,7 +79,7 @@ function util.PaintDown(start, effname, ignore)
 end
 
 local function DoBleed(ent)
-   if not ValidEntity(ent) or (ent:IsPlayer() and (not ent:Alive() or not ent:IsTerror())) then
+   if not IsValid(ent) or (ent:IsPlayer() and (not ent:Alive() or not ent:IsTerror())) then
       return
    end
 
@@ -91,7 +93,7 @@ end
 
 -- Something hurt us, start bleeding for a bit depending on the amount
 function util.StartBleeding(ent, dmg, t)
-   if dmg < 5 or not ValidEntity(ent) then
+   if dmg < 5 or not IsValid(ent) then
       return
    end
 
@@ -197,3 +199,20 @@ function util.HasDamageBit(dmg, bit)
       end
    end
 end
+
+-- Nice Fisher-Yates implementation, from wikipedia
+function util.ShuffleTable(t)
+  local n = #t
+ 
+  while n > 2 do
+    -- n is now the last pertinent index
+    local k = math.random(n) -- 1 <= k <= n
+    -- Quick swap
+    t[n], t[k] = t[k], t[n]
+    n = n - 1
+  end
+ 
+  return t
+end
+
+

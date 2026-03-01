@@ -220,6 +220,8 @@ function SWEP:DyingShot()
 
          MsgN(self.Owner:Nick() .. " fired his DYING SHOT")
 
+         self.Owner.dying_wep = self.Weapon
+
          self:PrimaryAttack(true)
 
          fired = true

@@ -28,7 +28,7 @@ SWEP.Primary.Ammo = "357"
 SWEP.Primary.Damage = 40 -- not an accurate reflection of in-game damage, sadly
 SWEP.Primary.Cone = 0.005
 SWEP.Primary.ClipSize = 10
-SWEP.Primary.ClipMax = 20
+SWEP.Primary.ClipMax = 20 -- keep mirrored to ammo
 SWEP.Primary.DefaultClip = 10
 
 --SWEP.ViewModel			= "models/weapons/v_rif_m4a1.mdl"

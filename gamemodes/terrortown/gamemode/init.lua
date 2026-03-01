@@ -21,6 +21,9 @@ AddCSLuaFile("player_ext_shd.lua")
 AddCSLuaFile("cl_radar.lua")
 AddCSLuaFile("cl_search.lua")
 AddCSLuaFile("vgui/SimpleIcon.lua")
+AddCSLuaFile("vgui/sb_main.lua")
+AddCSLuaFile("vgui/sb_row.lua")
+AddCSLuaFile("vgui/sb_team.lua")
 
 include("resources.lua")
 
@@ -80,9 +83,8 @@ function GameInit()
    MsgN("Trouble In Terrorist Town gamemode initializing...")
    ShowVersion()
 
---   GAMEMODE.traitors = nil
-   GAMEMODE.round_start = -1
-   GAMEMODE.round_end = -1
+   --GAMEMODE.round_start = -1
+   SetGlobalFloat("ttt_round_end", -1)
 
    -- Default crowbar unlocking settings, may be overridden by config entity
    GAMEMODE.crowbar_unlocks = {
@@ -97,11 +99,11 @@ function GameInit()
    GAMEMODE.MapWin = WIN_NONE
    GAMEMODE.AwardedCredits = false
 
-   SetGlobalBool("detective", ttt_detective:GetBool())
+   SetGlobalBool("ttt_detective", ttt_detective:GetBool())
 
    -- can't stick networked vars onto GAMEMODE, so use a "global", where global
    -- means conveniently networked
-   SetGlobalInt("rounds_played", 0)
+   SetGlobalInt("ttt_rounds_played", 0)
 
    GAMEMODE.playermodel = GetRandomPlayerModel()
 
@@ -176,7 +178,7 @@ end
 -- Used to be in think, now a timer
 function WinChecker()
    if GetRoundState() == ROUND_ACTIVE then
-      if CurTime() > GAMEMODE.round_end then
+      if CurTime() > GetGlobalFloat("ttt_round_end", 0) then
          EndRound(WIN_TIMELIMIT)
       else
          local win = CheckForWin()
@@ -246,18 +248,8 @@ function PrepareRound()
    timer.Simple(0.01, SpawnEntities)
 end
 
--- In retrospect it would be easier to make this a networked var on the
--- GAMEMODE, but oh well, don't fix if it isn't broken
-function SendRoundEnd(endtime, ply)
-   umsg.Start("round_end", ply)
-   umsg.Long(endtime)
-   umsg.End()
-end
-
 function SetRoundEnd(endtime)
-   GAMEMODE.round_end = endtime
-   
-   SendRoundEnd(endtime, nil) -- send to all
+   SetGlobalFloat("ttt_round_end", endtime)
 end
 
 function TellTraitorsAboutTraitors()
@@ -324,7 +316,7 @@ local function StopRoundTimers()
 end
 
 function BeginRound()
-   SetGlobalBool("detective", ttt_detective:GetBool())
+   SetGlobalBool("ttt_detective", ttt_detective:GetBool())
 
    -- Make sure we have the players to do a round, people can leave during prep
    if not EnoughPlayers() then
@@ -338,7 +330,7 @@ function BeginRound()
    AnnounceVersion()
 
    -- Init round values
-   GAMEMODE.round_start = CurTime()
+   --GAMEMODE.round_start = CurTime()
    SetRoundEnd(CurTime() + (GetConVar("ttt_roundtime_minutes"):GetInt() * 60))
 
    -- Respawn dumb people who died during prep
@@ -392,8 +384,8 @@ function EndRound(type)
    StopWinChecks()
 
    -- Check for mapswitch
-   local rounds_played = GetGlobalInt("rounds_played", 0) + 1
-   SetGlobalInt("rounds_played", rounds_played)
+   local rounds_played = GetGlobalInt("ttt_rounds_played", 0) + 1
+   SetGlobalInt("ttt_rounds_played", rounds_played)
 
    local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - rounds_played)
    local time_left = math.max(0, (GetConVar("ttt_time_limit_minutes"):GetInt() * 60) - CurTime())

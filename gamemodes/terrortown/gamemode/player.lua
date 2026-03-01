@@ -63,7 +63,6 @@ function GM:PlayerInitialSpawn( ply )
    -- Game has started, tell this guy where the round is at
    if rstate != ROUND_WAIT then
       SendRoundState(rstate, ply)
-      SendRoundEnd(GAMEMODE.round_end, ply)
       SendConfirmedTraitors(ply)
    end
 
@@ -83,7 +82,6 @@ function GM:PlayerSpawn(ply)
    -- latejoiner, send him some info
    if GetRoundState() == ROUND_ACTIVE then
       SendRoundState(GetRoundState(), ply)
-      SendRoundEnd(GAMEMODE.round_end, ply)
    end
 
    if ply:IsSpec() then
@@ -133,12 +131,14 @@ local function GetSpawnEnts()
    for k, classname in pairs(SpawnTypes) do
       for _, e in pairs(ents.FindByClass(classname)) do
          if ValidEntity(e) then
-            -- Insert them in a random-ish way so the same players do not spawn
-            -- in the same place all the time.
-            table.insert(tbl, math.random(1, #tbl + 1), e)
+            table.insert(tbl, e)
          end
       end
    end
+
+   -- give it a good shuffling
+   util.ShuffleTable(tbl)
+
    return tbl
 end
 
