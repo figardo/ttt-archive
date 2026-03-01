@@ -50,7 +50,7 @@ function RoundStateChange(o, n)
       ClearClientState()
       CleanUpMap()
    elseif n == ROUND_ACTIVE then
-      ToggleMuteLiving(false)
+      CycleMuteState(MUTE_NONE)
    end
 
    -- whatever round state we get, clear out the voice flags
@@ -143,7 +143,7 @@ function ClearClientState()
    LocalPlayer().cl_equipment_items = {}
    LocalPlayer().cl_credits = 0
 
-   ToggleMuteLiving(false)
+   CycleMuteState(MUTE_NONE)
 
    RADAR:Clear()
 end

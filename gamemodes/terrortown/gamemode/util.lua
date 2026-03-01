@@ -112,7 +112,8 @@ function util.BasicKeyHandler(pnl, kc)
    -- passthrough F5
    if kc == KEY_F5 then
       RunConsoleCommand("jpeg")
-   elseif table.HasValue(CloseKeys, kc) then
+--   elseif table.HasValue(CloseKeys, kc) then
+   else
       pnl:Close()
    end
 end

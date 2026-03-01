@@ -17,7 +17,7 @@ end
 function RADAR:Timeout()
    self:Clear()
 
-   if self.repeating then
+   if self.repeating and LocalPlayer() and LocalPlayer():IsActiveTraitor() then
       RunConsoleCommand("ttt_radar_scan")
    end
 end
@@ -41,6 +41,14 @@ local function DrawTarget(tgt, size)
 
       surface.SetTextPos(scrpos.x - w/2, scrpos.y - h/2)
       surface.DrawText(text)
+
+      if tgt.t then
+         text = string.FormattedTime(tgt.t - CurTime(), "%02i:%02i")
+         w, h = surface.GetTextSize(text)
+         
+         surface.SetTextPos(scrpos.x - w / 2, scrpos.y + sz / 2)
+         surface.DrawText(text)
+      end
    end
 end
 
@@ -50,14 +58,14 @@ local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 local client = nil
 local function Radar()
    client = LocalPlayer()
-   if not client or not client.is_traitor then return end
+   if not client or not client:IsActiveTraitor() then return end
 
    surface.SetFont("HudSelectionText")
 
    -- C4 warnings
    if #RADAR.bombs != 0 then
       surface.SetTexture(c4warn)
-      surface.SetTextColor(200, 55, 55, 200)
+      surface.SetTextColor(200, 55, 55, 220)
       surface.SetDrawColor(255, 255, 255, 200)
       
       for k, bomb in pairs(RADAR.bombs) do
@@ -92,8 +100,9 @@ local function ReceiveC4Warn(um)
 
    if armed then
       local pos = um:ReadVector()
+      local etime = um:ReadFloat()
 
-      table.insert(RADAR.bombs, {idx=idx, pos=pos})
+      table.insert(RADAR.bombs, {idx=idx, pos=pos, t=etime})
    else
       for k, bomb in pairs(RADAR.bombs) do
          if idx == bomb.idx then

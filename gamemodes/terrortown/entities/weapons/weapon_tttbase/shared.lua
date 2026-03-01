@@ -105,8 +105,19 @@ end
 function SWEP:PreDrop()
    if SERVER and ValidEntity(self.Owner) and self.Primary.Ammo != "none" then
       local ammo = self:Ammo1()
+
+      -- Do not drop ammo if we have another gun that uses this type
+      for _, w in pairs(self.Owner:GetWeapons()) do
+         if ValidEntity(w) and w != self and w:GetPrimaryAmmoType() == self:GetPrimaryAmmoType() then
+            ammo = 0
+         end
+      end
+      
       self.StoredAmmo = ammo
-      self.Owner:RemoveAmmo(ammo, self.Primary.Ammo)
+
+      if ammo > 0 then
+         self.Owner:RemoveAmmo(ammo, self.Primary.Ammo)
+      end
    end
 end
 
@@ -119,12 +130,12 @@ function SWEP:Equip(newowner)
 end
 
 function SWEP:Initialize()
-	if CLIENT and self.Weapon:Clip1() == -1 then
-		self.Weapon:SetClip1(self.Primary.DefaultClip)
-	elseif SERVER then
-	    self:SetWeaponHoldType( self.HoldType )
-	end
-	
-	self.Weapon:SetNetworkedBool( "Ironsights", false )
+   if CLIENT and self.Weapon:Clip1() == -1 then
+      self.Weapon:SetClip1(self.Primary.DefaultClip)
+   elseif SERVER then
+      self:SetWeaponHoldType( self.HoldType )
+   end
+   
+   self.Weapon:SetNetworkedBool( "Ironsights", false )
 end
 

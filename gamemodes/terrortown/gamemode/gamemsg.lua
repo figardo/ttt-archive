@@ -121,10 +121,10 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
    end
 
    -- limited if specific convar is on, or we're in detective mode
-   local limit = GetConVar("ttt_limit_spectator_voice"):GetBool() or DetectiveMode()
-   if speaker:Team() == TEAM_SPEC and listener:Team() != TEAM_SPEC and limit and GetRoundState() == ROUND_ACTIVE then
+   local limit = DetectiveMode() or GetConVar("ttt_limit_spectator_voice"):GetBool()
+   if speaker:IsSpec() and not listener:IsSpec() and limit and GetRoundState() == ROUND_ACTIVE then
       return false
-   elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and listener.mute_living then
+   elseif listener:IsSpec() and listener.mute_team == speaker:Team() then
       return false
    end
 
@@ -143,16 +143,17 @@ local function TraitorGlobalVoice(ply, cmd, args)
    
    ply.traitor_gvoice = (state == 1)
 
-   print("Received tvog", state == 1)
+--   print("Received tvog", state == 1)
 end
 concommand.Add("tvog", TraitorGlobalVoice)
 
-local function MuteLiving(ply, cmd, args)
+local function MuteTeam(ply, cmd, args)
    if not ValidEntity(ply) or not ply:IsSpec() then return end
+   if not #args == 1 and tonumber(args[1]) then return end
 
-   ply.mute_living = not ply.mute_living
+   ply.mute_team = tonumber(args[1])
 end
-concommand.Add("ttt_toggle_mute_living", MuteLiving)
+concommand.Add("ttt_mute_team", MuteTeam)
 
 local function LastWords(ply, cmd, args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then

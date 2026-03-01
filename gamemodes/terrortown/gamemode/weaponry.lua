@@ -172,7 +172,16 @@ function OrderEquipment(ply, cmd, args)
       if wep2type[id] == WEAPON_EQUIP then
          -- if we already have an equipment weapon, this one will just drop
          if not ply:HasEquipmentWeapon() then
-            ply:Give(id)
+            local w = ply:Give(id)
+            if not ValidEntity(w) then
+               -- Give failed for some reason, most likely Source being whiny
+               -- about the player's location, so try and spawn it manually.
+               w = ents.Create(id)
+               if ValidEntity(w) then
+                  w:SetPos(ply:GetShootPos())
+                  w:Spawn()
+               end
+            end
          else
             TraitorMsg(ply, "YOU ARE ALREADY CARRYING A SPECIAL WEAPON!")
             return

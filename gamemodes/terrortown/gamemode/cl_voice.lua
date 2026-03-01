@@ -277,19 +277,38 @@ local function CreateVoiceVGUI()
     MutedState:SetPos(ScrW() - 200, ScrH() - 50)
     MutedState:SetSize(200, 50)
     MutedState:SetFont("Trebuchet19")
-    MutedState:SetText("LIVING PLAYERS MUTED")
-    MutedState:SetTextColor(Color(200, 200, 0, 250))
+    MutedState:SetText("")
+    MutedState:SetTextColor(Color(240, 240, 240, 250))
     MutedState:SetVisible(false)
 end
 hook.Add( "InitPostEntity", "CreateVoiceVGUI", CreateVoiceVGUI )
 
-function ToggleMuteLiving(forced)
+MUTE_NONE = 0
+MUTE_TERROR = TEAM_TERROR
+MUTE_SPEC = TEAM_SPEC
+
+local MuteStates = {MUTE_NONE, MUTE_TERROR, MUTE_SPEC}
+
+local MuteText = {
+   [MUTE_NONE] = "",
+   [MUTE_TERROR] = "LIVING PLAYERS MUTED",
+   [MUTE_SPEC] = "SPECTATORS MUTED"
+};
+
+function SetMuteState(state)
    if MutedState then
-      if forced != nil then
-         MutedState:SetVisible(forced)
-      else
-         MutedState:SetVisible(not MutedState:IsVisible())
-      end
+      MutedState:SetText(MuteText[state])
+      MutedState:SetVisible(state != MUTE_NONE)
    end
 end
 
+local mute_state = MUTE_NONE
+function CycleMuteState(force_state)
+   mute_state = force_state or next(MuteText, mute_state)
+
+   if not mute_state then mute_state = MUTE_NONE end
+
+   SetMuteState(mute_state)
+
+   return mute_state
+end

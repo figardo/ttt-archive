@@ -132,7 +132,11 @@ function ENT:Think()
 
    if self.dietime < CurTime() then
       if self:GetExplodeOnDeath() then
-         self:Explode()
+         local success, err = pcall(self.Explode, self)
+
+         if not success then
+            ErrorNoHalt("ERROR CAUGHT: ttt_flame: " .. err .. "\n")
+         end
       end
 
       self:Remove()

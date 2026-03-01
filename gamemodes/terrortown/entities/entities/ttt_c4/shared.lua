@@ -243,6 +243,7 @@ if SERVER then
       umsg.Bool(armed)
       if armed then
          umsg.Vector(self.Entity:GetPos())
+         umsg.Float(self:GetExplodeTime())
       end
       umsg.End()
    end

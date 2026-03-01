@@ -41,8 +41,8 @@ local function TTTWeaponSwitchCmds(ply, bind, pressed)
       RunConsoleCommand("ttt_spec_use")
       return true
    elseif bind == "+walk" and pressed and ply:IsSpec() then
-      ToggleMuteLiving()
-      RunConsoleCommand("ttt_toggle_mute_living")
+      local m = CycleMuteState()
+      RunConsoleCommand("ttt_mute_team", m)
       return true
    elseif bind == "messagemode" and pressed and ply:IsSpec() then
       if GAMEMODE.round_state == ROUND_ACTIVE and DetectiveMode() then
