@@ -170,7 +170,7 @@ function GetSpawnEnts(shuffled, force_all)
    end
 
    if shuffled then
-      util.ShuffleTable(tbl)
+      table.Shuffle(tbl)
    end
 
    return tbl

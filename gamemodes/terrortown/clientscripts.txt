@@ -12,6 +12,7 @@ includes\init.lua
 includes\compat.lua
 includes\util.lua
 includes\util\sql.lua
+includes\modules\datastream.lua
 includes\modules\concommand.lua
 includes\modules\saverestore.lua
 includes\modules\gamemode.lua

@@ -211,7 +211,7 @@ function util.HasDamageBit(dmg, bit)
 end
 
 -- Nice Fisher-Yates implementation, from wikipedia
-function util.ShuffleTable(t)
+function table.Shuffle(t)
   local n = #t
  
   while n > 2 do
@@ -225,4 +225,12 @@ function util.ShuffleTable(t)
   return t
 end
 
+-- Override with nil check
+function table.HasValue(tbl, val)
+   if not tbl then return end
 
+   for k, v in pairs(tbl) do
+      if v == val then return true end
+   end
+   return false
+end

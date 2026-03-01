@@ -34,6 +34,8 @@ include("cl_equip.lua")
 include("cl_voice.lua")
 
 function GM:Initialize()
+   MsgN("TTT Client initializing...")
+
    GAMEMODE.round_state = ROUND_WAIT
 
    -- sync our spec setting
@@ -43,7 +45,7 @@ function GM:Initialize()
       timer.Create("idlecheck", 5, 0, CheckIdle)
    end
 
-   LocalPlayer().traitor_ids = {}
+   ClearClientState()
 
    self.BaseClass:Initialize()
 end
@@ -241,4 +243,6 @@ function CheckIdle()
       end
    end
 end
+
+
 
