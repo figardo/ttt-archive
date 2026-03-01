@@ -115,7 +115,7 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
    local limit = GetConVar("ttt_limit_spectator_voice"):GetBool() or DetectiveMode()
    if speaker:Team() == TEAM_SPEC and listener:Team() != TEAM_SPEC and limit and GetRoundState() == ROUND_ACTIVE then
       return false
-   elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and not GetConVar("ttt_spectators_hear_living"):GetBool() then
+   elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and (not GetConVar("ttt_spectators_hear_living"):GetBool() or listener:KeyDown(IN_WALK)) then
       return false
    end
 

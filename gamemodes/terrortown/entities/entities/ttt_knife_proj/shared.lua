@@ -12,6 +12,7 @@ ENT.Model = Model("models/weapons/w_knife_t.mdl")
 ENT.Projectile = true
 
 ENT.Stuck = false
+ENT.Weaponised = false
 
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
@@ -32,6 +33,7 @@ function ENT:Initialize()
       self.Entity:NextThink(CurTime())
    end
 
+   self.Weaponised = false
    self.Stuck = false
 end
 
@@ -127,12 +129,16 @@ if SERVER then
          return true
       end
 
-      local wep = ents.Create("weapon_ttt_knife")
-      wep:SetPos(self:GetPos())
-      wep:SetAngles(self:GetAngles())
+      if not self.Weaponised then
+         self.Weaponised = true
 
-      self:Remove()
+         local wep = ents.Create("weapon_ttt_knife")
+         wep:SetPos(self:GetPos())
+         wep:SetAngles(self:GetAngles())
 
-      wep:Spawn()
+         self:Remove()
+
+         wep:Spawn()
+      end
    end
 end

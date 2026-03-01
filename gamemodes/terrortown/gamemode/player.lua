@@ -296,26 +296,18 @@ function ShowRagdollSearch(ply, rag)
    umsg.End()
 end
 
-
-local function PaintDown(start, effname, ignore)
-   local btrace = {start=start, endpos=(start + (Vector(0,0,-1) * 256)), filter=ignore}
-   
-   local btr = util.TraceLine(btrace)
-   util.Decal(effname, btr.HitPos+btr.HitNormal, btr.HitPos-btr.HitNormal)
-end
-
 local function CreateDeathEffect(ent, marked)
    local pos = ent:GetPos() + Vector(0, 0, 20)
 
    local jit = 35.0
 
-   for i=1, 3 do
+--   for i=1,3 do
       local jitter = Vector(math.Rand(-jit, jit), math.Rand(-jit, jit), 0)
-      PaintDown(pos + jitter, "Blood", ent)
-   end
+      util.PaintDown(pos + jitter, "Blood", ent)
+--   end
 
    if marked then
-      PaintDown(pos, "Cross", ent)
+      util.PaintDown(pos, "Cross", ent)
    end
 end
 
@@ -397,7 +389,13 @@ local deathsounds = {
    Sound("vo/npc/Barney/ba_pain09.wav"),
    Sound("vo/npc/Barney/ba_ohshit03.wav"), --heh
    Sound("vo/npc/Barney/ba_no01.wav"),
-   Sound("vo/npc/male01/no02.wav")
+   Sound("vo/npc/male01/no02.wav"),
+   Sound("hostage/hpain/hpain1.wav"),
+   Sound("hostage/hpain/hpain2.wav"),
+   Sound("hostage/hpain/hpain3.wav"),
+   Sound("hostage/hpain/hpain4.wav"),
+   Sound("hostage/hpain/hpain5.wav"),
+   Sound("hostage/hpain/hpain6.wav")
 };
 
 
@@ -422,6 +420,8 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    ply.server_ragdoll = rag -- nil if clientside
    
    CreateDeathEffect(ply, false)
+
+   util.StartBleeding(rag, dmginfo:GetDamage(), 15)
 
    -- Score only when there is a round active.
    if GetRoundState() == ROUND_ACTIVE then
@@ -499,12 +499,9 @@ function SpectatorKeys(ply, key)
          ply:SetPos(target:EyePos())
       end
    elseif key == IN_ATTACK2 then
-      -- spectate random guy in chase
-      local alive = util.GetAlivePlayers()
+      -- spectate either the next guy or a random guy in chase
+      local target = util.GetNextAlivePlayer(ply:GetObserverTarget())
 
-      if #alive < 1 then return end
-
-      local target = table.Random(alive)
       if ValidEntity(target) then
          ply:Spectate(OBS_MODE_CHASE)
          ply:SpectateEntity(target)
@@ -693,6 +690,8 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
             end
          end
       end
+
+      util.StartBleeding(ent, dmginfo:GetDamage(), 5)
    end
 
    --Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")

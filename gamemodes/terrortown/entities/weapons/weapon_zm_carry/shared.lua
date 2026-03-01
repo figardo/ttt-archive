@@ -248,13 +248,34 @@ function SWEP:Pickup()
 
 end
 
+local down = Vector(0, 0, -1)
+function SWEP:AllowDrop()
+   local ply = self.Owner
+   local ent = self.CarryHack
+   if not ValidEntity(ply) or not ValidEntity(ent) then return false end
+
+   local ground = ply:GetGroundEntity()
+   if ground and (ground:IsWorld() or ValidEntity(ground)) then return true end
+
+   local diff = (ent:GetPos() - ply:GetShootPos()):Normalize()
+
+   if down:Dot(diff) > 0.75 then
+      return false
+   else
+      return true
+   end
+end
+
 -- Drop it
 function SWEP:Drop()
    if not self:CheckValidity() then return end
 
+   if not self:AllowDrop() then return end
+
    if SERVER then
       self.Constr:Remove()
       self.CarryHack:Remove()
+      
       
       local phys = self.EntHolding:GetPhysicsObject()
       if ValidEntity(phys) then
@@ -269,7 +290,9 @@ function SWEP:Drop()
          --phys:SetMass(self.OldMass)
       end
 
-      self.EntHolding:SetOwner(nil)
+
+      -- this is already done in reset()
+      --self.EntHolding:SetOwner(nil)
    end
 
    self:reset()

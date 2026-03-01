@@ -436,7 +436,17 @@ function ShowSearchScreen(search)
    dframe:SetVisible(true)
    dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
+   dframe:SetKeyboardInputEnabled(true)
    dframe:SetDeleteOnClose(true)
+
+   dframe.OnKeyCodePressed = function(s, kc)
+                                -- passthrough F5
+                                if kc == KEY_F5 then
+                                   RunConsoleCommand("jpeg")
+                                elseif kc == KEY_SPACE or kc == KEY_ENTER then
+                                   s:Close()
+                                end
+                             end
 
    local bg = vgui.Create("DColouredBox", dframe)
    bg:SetColor(Color(50, 50, 50, 255))
