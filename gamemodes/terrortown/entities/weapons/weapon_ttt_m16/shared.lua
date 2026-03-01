@@ -26,7 +26,7 @@ SWEP.Primary.Recoil			= 1.9
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "Pistol"
 SWEP.Primary.Damage = 18
-SWEP.Primary.Cone = 0.03
+SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 20
 SWEP.Primary.ClipMax = 60
 SWEP.Primary.DefaultClip = 20
@@ -36,7 +36,7 @@ SWEP.WorldModel			= "models/weapons/w_rif_m4a1.mdl"
 
 SWEP.Primary.Sound			= Sound( "Weapon_M4A1.Single" )
 
-SWEP.IronSightsPos 		= Vector( 6, 0, 1 )
+SWEP.IronSightsPos 		= Vector( 6, 0, 0.95 )
 SWEP.IronSightsAng 		= Vector( 2.6, 1.37, 3.5 )
 
 

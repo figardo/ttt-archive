@@ -73,7 +73,8 @@ local WepToMat = {
 local TypeToMat = {
    nick="id",
    words="halp",
-   eq= {[EQUIP_ARMOR]="armor", [EQUIP_RADAR]="radar"},
+   eq_armor="armor",
+   eq_radar="radar",
    traitor={[true]="traitor", [false]="inno"},
    code="code",
    dmg=DmgToMat,
@@ -122,10 +123,12 @@ local function PreprocSearch(raw)
          if d != "" then
             search[t].text = "Something tells you some of this person's last words were: \"" .. d .. "--.\""
          end
-      elseif t == "eq" then
-         if d == EQUIP_ARMOR then
+      elseif t == "eq_armor" then
+         if d then
             search[t].text = "He was wearing nonstandard body armor."
-         elseif d == EQUIP_RADAR then
+         end
+      elseif t == "eq_radar" then
+         if d then
             search[t].text = "He was carrying some sort of radar. It is no longer functioning."
          end
       elseif t == "code" then
@@ -176,7 +179,7 @@ local function PreprocSearch(raw)
       else
          -- Not matching a type, so don't display
          search[t] = nil
-         ErrorNoHalt("Body search preproc got unknown type: " .. t)
+         ErrorNoHalt("Body search preproc got unknown type: " .. t .. "\n")
       end
 
       -- anything matching a type but not given a text should be removed
@@ -349,17 +352,33 @@ end
 
 local function ReceiveRagdollSearch(um)
    local search = {}
+   -- Basic info
    search.eidx = um:ReadShort()
    search.nick = um:ReadString()
-   search.eq = um:ReadChar()
+
+   -- Equipment
+   local eq_num = um:ReadChar()
+   local eq = {}
+   for i=1,eq_num do
+      table.insert(eq, um:ReadChar())
+   end
+
+   -- All equipment pieces get their own icon
+   search.eq_armor = table.HasValue(eq, EQUIP_ARMOR)
+   search.eq_radar = table.HasValue(eq, EQUIP_RADAR)
+
+   -- Traitor things
    search.traitor = um:ReadBool()
    search.code = um:ReadString()
+
+   -- Kill info
    search.dmg = um:ReadLong()
    search.wep = um:ReadChar()
    search.head = um:ReadBool()
    search.dtime = um:ReadShort()
    search.words = um:ReadString()
 
+   -- Players killed
    local num_kills = um:ReadChar()
    if num_kills > 0 then
       search.kills = {}

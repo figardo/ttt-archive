@@ -294,7 +294,7 @@ function ShowRagdollSearch(ply, rag, covert)
    local nick = rag:GetNWString("nick")
    local traitor = rag.was_traitor
    -- these might be nil
-   local eq = rag.equipment or EQUIP_NONE
+   local eq = rag.equipment or {}
    local code = rag.bomb_code or ""
    local dmg = rag.dmgtype or DMG_GENERIC
    local wep = rag.dmgwep or -1
@@ -333,8 +333,8 @@ function ShowRagdollSearch(ply, rag, covert)
    local nickbytes = string.len(nick)
    local wordsbytes = string.len(words)
    local killbytes = nkills * 2
-   if (nickbytes + wordsbytes + killbytes) > 103 then
-      words = string.sub(words, - (103 - nickbytes - killbytes))
+   if (nickbytes + wordsbytes + killbytes) > 100 then
+      words = string.sub(words, - (100 - nickbytes - killbytes))
    end
 
    -- TODO: as more data is getting added, should start seriously considering
@@ -344,7 +344,10 @@ function ShowRagdollSearch(ply, rag, covert)
    umsg.Start("ragsearch", ply)
    umsg.Short(rag:EntIndex()) -- 2 bytes
    umsg.String(nick)
-   umsg.Char(eq)      -- 1 byte
+   umsg.Char(#eq)     -- 1 byte
+   for k,item in pairs(eq) do
+      umsg.Char(item) -- 1 byte a piece, often just 1
+   end
    umsg.Bool(traitor) -- 1 byte
    umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
    umsg.Long(dmg)     -- 4 bytes, enum goes high
@@ -429,7 +432,7 @@ local function MakeRagdoll(ply, dmginfo)
       rag:SetNWBool("found", false)
 
       -- if someone searches this body they can find info on the ply
-      rag.equipment = ply:GetEquipmentItem()
+      rag.equipment = ply:GetEquipmentItems()
       rag.was_traitor = ply:GetTraitor()
       rag.bomb_code = ply.bomb_code
       rag.dmgtype = dmginfo:GetDamageType()
@@ -498,6 +501,48 @@ local function PlayDeathSound(victim, dtype)
    WorldSound(table.Random(deathsounds), victim:GetShootPos(), 90, 100)
 end
 
+-- See if we should award credits now
+local function CheckCreditAward()
+   if not GAMEMODE.AwardedCredits or GetConVar("ttt_credits_award_repeat"):GetBool() then
+      local inno_alive = 0
+      local inno_dead = 0
+      for _, ply in pairs(player.GetAll()) do
+         if not ply:GetTraitor() then
+            if ply:IsTerror() then
+               inno_alive = inno_alive + 1
+            elseif ply:IsDeadTerror() then
+               inno_dead = inno_dead + 1
+            end
+         end
+      end
+
+      -- we check this at the death of an innocent who is still technically
+      -- Alive(), so add one to dead count and sub one from living
+      inno_dead = inno_dead + 1
+      inno_alive = math.max(inno_alive - 1, 0)
+
+      local pct = inno_dead / (inno_alive + inno_dead)
+      print(pct, inno_dead, inno_alive, #player.GetAll())
+      if pct >= GetConVarNumber("ttt_credits_award_pct") then
+         -- Traitors have killed sufficient people to get an award
+         local amt = GetConVarNumber("ttt_credits_award_size")
+
+         -- If size is 0, awards are off
+         if amt > 0 then
+            TraitorMsg(GetTraitorFilter(true), "TRAITORS, YOU HAVE BEEN AWARDED " .. amt .. " EQUIPMENT CREDIT" .. (amt > 1 and "S" or "") .. " FOR YOUR PERFORMANCE.")
+
+            for _, ply in pairs(player.GetAll()) do
+               if ply:IsActiveTraitor() then
+                  ply:AddCredits(amt)
+               end
+            end
+         end
+
+         GAMEMODE.AwardedCredits = true
+      end
+   end
+end
+
 function GM:DoPlayerDeath(ply, attacker, dmginfo)
    if ply:IsSpec() then
       return
@@ -534,6 +579,11 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    SendUserMessage("interrupt_chat", ply, ply.last_words_id)
 
    PlayDeathSound(ply, dmginfo:GetDamageType())
+
+
+   if not ply:GetTraitor() then
+      CheckCreditAward()
+   end
 end
 
 function GM:PlayerDeath( victim, infl, attacker)

@@ -29,6 +29,7 @@ function ReplaceAmmoSingle(ent, cls)
    -- there are item_* entities that we always want to keep, eg. item crates
    -- hence chanceremove is behind the conditions
 
+   -- this could be done in a much tidier way, but this is most likely faster
    if cls == "item_ammo_pistol" then
       -- fun with operators: if chanceremove returns false, runs replacesingle, else doesn't
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_pistol_ttt")

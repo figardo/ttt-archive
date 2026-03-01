@@ -12,3 +12,19 @@ function plymeta:IsActiveTraitor()
 end
 
 AccessorFunc(plymeta, "is_traitor", "Traitor", FORCE_BOOL)
+
+
+function plymeta:HasEquipmentWeapon()
+   for _, wep in pairs(self:GetWeapons()) do
+      if ValidEntity(wep) and wep.IsEquipment then
+         return true
+      end
+   end
+
+   return false
+end
+
+
+function plymeta:IsDeadTerror()
+   return (self:IsSpec() and not self:Alive())
+end

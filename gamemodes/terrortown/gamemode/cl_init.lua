@@ -33,6 +33,7 @@ include("cl_keys.lua")
 include("cl_wepswitch.lua")
 include("cl_scoring.lua")
 include("cl_popups.lua")
+include("cl_equip.lua")
 include("cl_voice.lua")
 
 local function ClientInit()

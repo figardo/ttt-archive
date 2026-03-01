@@ -14,18 +14,50 @@ function plymeta:GetRagdollSpec() return self.spec_ragdoll end
 
 AccessorFunc(plymeta, "force_spec", "ForceSpec", FORCE_BOOL)
 
+-- Equipment credits
+function plymeta:GetCredits(amt) return self.equipment_credits end
+function plymeta:SetCredits(amt)
+   self.equipment_credits = amt
+   self:SendCredits()
+end
 
-function plymeta:GetEquipmentItem() return self.equipment_item end
-function plymeta:SetEquipmentItem(id)
-   self.equipment_item = tonumber(id)
+function plymeta:AddCredits(amt)
+   self:SetCredits(self:GetCredits() + amt)
+end
+function plymeta:SubtractCredits(amt) self:AddCredits(-amt) end
 
+function plymeta:SetDefaultCredits()
+   self:SetCredits(math.ceil(GetConVarNumber("ttt_credits_starting")))
+end
+
+function plymeta:SendCredits()
+   umsg.Start("credits", self)
+   umsg.Char(self:GetCredits())
+   umsg.End()
+end
+
+-- Equipment items
+function plymeta:GetEquipmentItems() return self.equipment_items end
+function plymeta:AddEquipmentItem(id)
+   table.insert(self.equipment_items, tonumber(id))
+
+   self:SendEquipment()
+end
+
+-- We do this instead of an NW var in order to limit the info to just this player
+function plymeta:SendEquipment()
    umsg.Start("equipment", self)
-   umsg.Short(self.equipment_item or EQUIP_NONE)
+   umsg.Char(#self.equipment_items)
+   for k,v in pairs(self.equipment_items) do
+      umsg.Char(v)
+   end
    umsg.End()
 end
 
 function plymeta:ResetEquipment()
-   self:SetEquipmentItem(EQUIP_NONE)
+   self.equipment_items = {}
+
+   self:SendEquipment()
 end
 
 -- Strips player of all equipment
@@ -36,6 +68,7 @@ function plymeta:StripAll()
    
    -- our stuff 
    self:ResetEquipment()
+   self:SetCredits(0)
 end
 
 -- Sets all flags (is_traitor, force_spec, etc) to their default
@@ -51,7 +84,7 @@ end
 function plymeta:ResetRoundFlags()
    -- equipment
    self:ResetEquipment()
-   self.has_ordered = false
+   self:SetCredits(0)
 
    self.bomb_code = nil
    self.radar_charge = 0
@@ -72,20 +105,15 @@ end
 -- player has any equipment item.
 function plymeta:HasEquipmentItem(id)
    if not id then
-      return self:GetEquipmentItem() != EQUIP_NONE
+      return #self:GetEquipmentItems() != 0
    else
-      return self:GetEquipmentItem() == id
-   end
-end
-
-function plymeta:HasEquipmentWeapon()
-   for _, wep in pairs(self:GetWeapons()) do
-      if ValidEntity(wep) and wep.IsEquipment then
-         return true
+      for _,v in pairs(self:GetEquipmentItems()) do
+         if v == id then
+            return true
+         end
       end
+      return false
    end
-
-   return false
 end
 
 function plymeta:HasEquipment()
@@ -93,18 +121,19 @@ function plymeta:HasEquipment()
 end
 
 function plymeta:GiveEquipmentItem(id)
-   if self:GetEquipmentItem() == nil then
-      self:SetEquipmentItem(EQUIP_NONE)
-   end
-
-   if self:HasEquipmentItem() or self:HasEquipmentWeapon() then
+   if self:HasEquipmentItem(id) then
       return false
    elseif id and id > EQUIP_NONE and id < EQUIP_MAX then
-      self:SetEquipmentItem(id)
+      self:AddEquipmentItem(id)
       return true
    end
+end
 
-   return false
+function plymeta:MakeTraitor(state)
+   if state then
+      self:SetTraitor(true)
+      self:SetDefaultCredits()
+   end
 end
 
 -- Forced specs and latejoin specs should not get points

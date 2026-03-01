@@ -134,7 +134,9 @@ function CreateRadarMenu(parent, frame)
    dform:StretchToParent(0,0,0,0)
    dform:SetAutoSize(false)
 
-   if LocalPlayer().cl_equipment_item != EQUIP_RADAR then
+   local owned = table.HasValue(LocalPlayer().cl_equipment_items, EQUIP_RADAR)
+
+   if not owned then
       dform:Help("You are not carrying a radar!")
       return dform
    end
@@ -165,9 +167,8 @@ function CreateRadarMenu(parent, frame)
                      end
    dform:AddItem(dcheck)
 
-
    dform.Think = function(s)
-                    if RADAR.enable or LocalPlayer().cl_equipment_item != EQUIP_RADAR then
+                    if RADAR.enable or not owned then
                        dscan:SetDisabled(true)
                     else
                        dscan:SetDisabled(false)

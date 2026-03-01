@@ -65,9 +65,14 @@ function PlayerCanPickupWeapon(ply, wep)
    end
 
    -- Disallow pickup of equipment weapons if we already have equipment
-   if wep.IsEquipment and ply:HasEquipment() then
-      return false
-   end
+
+   -- REMOVED: it is now allowed to carry multiple equipment bits, as long as
+   -- they are not weapons, and the weapon protection is already done through
+   -- the slot limits
+
+--   if wep.IsEquipment and ply:HasEquipment() then
+--      return false
+--   end
 
    local tr = util.TraceEntity({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID}, wep)
 --   local tr = util.TraceLine({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID})
@@ -142,11 +147,8 @@ function OrderEquipment(ply, cmd, args)
 
    if not ply:IsActiveTraitor() then return end
 
-   if ply:HasEquipment() then
-      TraitorMsg(ply, "YOU ARE ALREADY CARRYING SPECIAL EQUIPMENT.")
-      return
-   elseif ply.has_ordered then
-      TraitorMsg(ply, "YOU HAVE ALREADY RECEIVED SPECIAL EQUIPMENT THIS ROUND.")
+   if ply:GetCredits() < 1 then
+      TraitorMsg(ply, "YOU HAVE NO CREDITS TO SPEND ON EQUIPMENT!")
       return
    end
 
@@ -157,13 +159,24 @@ function OrderEquipment(ply, cmd, args)
    if is_item then
       id = tonumber(id)
       if id and EQUIP_NONE < id and id < EQUIP_MAX then
-         ply:GiveEquipmentItem(id)
+         if not ply:HasEquipmentItem(id) then
+            ply:GiveEquipmentItem(id)
+         else
+            TraitorMsg(ply, "YOU ALREADY OWN THIS EQUIPMENT ITEM!")
+            return
+         end
       else
          return
       end
    else
       if wep2type[id] == WEAPON_EQUIP then
-         ply:Give(id)
+         -- if we already have an equipment weapon, this one will just drop
+         if not ply:HasEquipmentWeapon() then
+            ply:Give(id)
+         else
+            TraitorMsg(ply, "YOU ARE ALREADY CARRYING A SPECIAL WEAPON!")
+            return
+         end
 
          -- extra ammo for silenced pistol
          if id == "weapon_ttt_sipistol" then
@@ -174,10 +187,9 @@ function OrderEquipment(ply, cmd, args)
       end
    end
 
+   ply:SubtractCredits(1)
+
    TraitorMsg(ply, "YOU HAVE RECEIVED YOUR SPECIAL EQUIPMENT.")
-
-   ply.has_ordered = true
-
 end
 concommand.Add("ttt_order_equipment", OrderEquipment)
 
@@ -201,7 +213,7 @@ function DestroyEquipment(ply, cmd, args)
 end
 concommand.Add("ttt_destroy_equipment", DestroyEquipment)
 
-
+-- Protect against non-TTT weapons that may break the HUD
 function WeaponEquip(wep)
    if ValidEntity(wep) then
       local cls = string.sub(wep:GetClass(), 8, 9)

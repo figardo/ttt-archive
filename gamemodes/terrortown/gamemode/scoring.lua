@@ -58,7 +58,7 @@ function SCORE:HandleKill( victim, attacker, dmginfo )
    if ValidEntity(attacker) and attacker:IsPlayer() then
       e.att.ni = attacker:Nick()
       e.att.uid = attacker:UniqueID()
-      e.att.tr = attacker.is_traitor
+      e.att.tr = attacker:GetTraitor()
    end
 
    if victim:IsPlayer() then
@@ -66,7 +66,7 @@ function SCORE:HandleKill( victim, attacker, dmginfo )
       e.dmg.h = victim.was_headshot
    end
 
-   e.vic.tr = victim.is_traitor
+   e.vic.tr = victim:GetTraitor()
 
    self:AddEvent(e)
 end

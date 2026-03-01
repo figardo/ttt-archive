@@ -191,6 +191,7 @@ terrortown\gamemode\cl_scoring.lua
 includes\modules\glon.lua
 terrortown\gamemode\cl_awards.lua
 terrortown\gamemode\cl_popups.lua
+terrortown\gamemode\cl_equip.lua
 terrortown\gamemode\cl_voice.lua
 terrortown\gamemode\vgui\SimpleIcon.lua
 weapons\weapon_base\cl_init.lua

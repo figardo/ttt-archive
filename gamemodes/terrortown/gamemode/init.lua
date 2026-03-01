@@ -10,6 +10,7 @@ AddCSLuaFile("cl_wepswitch.lua")
 AddCSLuaFile("cl_awards.lua")
 AddCSLuaFile("cl_scoring.lua")
 AddCSLuaFile("cl_popups.lua")
+AddCSLuaFile("cl_equip.lua")
 AddCSLuaFile("cl_help.lua")
 AddCSLuaFile("cl_help_text.lua")
 AddCSLuaFile("cl_scoreboard.lua")
@@ -47,6 +48,11 @@ local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVA
 
 CreateConVar("ttt_traitor_max", "3", FCVAR_NOTIFY)
 
+CreateConVar("ttt_credits_starting", "1")
+CreateConVar("ttt_credits_award_pct", "0.5")
+CreateConVar("ttt_credits_award_size", "1")
+CreateConVar("ttt_credits_award_repeat", "0")
+
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 CreateConVar("ttt_ammo_removed_pct", "0.0", FCVAR_ARCHIVE)
@@ -79,6 +85,7 @@ function GameInit()
    GAMEMODE.round_end = -1
 
    GAMEMODE.MapWin = WIN_NONE
+   GAMEMODE.AwardedCredits = false
 
    SetGlobalBool("detective", ttt_detective:GetBool())
 
@@ -211,6 +218,8 @@ function PrepareRound()
    CleanUp()
 
    GAMEMODE.MapWin = WIN_NONE
+
+   GAMEMODE.AwardedCredits = false
 
    SCORE:Reset()
 
@@ -495,8 +504,8 @@ function SelectTraitors()
 
       -- make this guy traitor if he was not a traitor last time, or if he makes
       -- a roll
-      pply:SetTraitor(not table.HasValue(prev_traitors, pply) or
-                      math.random(1, 2) != 2)
+      pply:MakeTraitor(not table.HasValue(prev_traitors, pply) or
+                       math.random(1, 2) != 2)
 
       -- if he was picked, remove from choices table and count
       if pply:GetTraitor() then

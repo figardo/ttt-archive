@@ -11,8 +11,7 @@ CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLI
 CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 
 local namecolor = {
-   suspect = {r=200, g=175, b=50},
-   killed = {r=150, g=150, b=150}
+   admin = Color(220, 180, 0, 255)
 };
 
 function HUDDrawScoreBoard()
@@ -166,12 +165,18 @@ function HUDDrawScoreBoard()
                surface.SetDrawColor( 255, 0, 0, 30 )
                surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
             end
-            
+
             -- Fill out columns
             local px, py = xOffset + 16, yPosition
             local c = info.Color
+
+            -- Mark admins
+            if plinfo.PlayerObj:IsAdmin() then
+               c = namecolor.admin
+            end
+
             if table.HasValue(cl_kill_ids, idx) and team == TEAM_TERROR then
-               c = namecolor.killed
+               c = Color(c.r, c.g, c.b, 100)
             end
             
             surface.SetTextColor( c.r, c.g, c.b, alpha )
