@@ -52,7 +52,6 @@ end
 ---- Communication control
 CreateConVar("ttt_limit_spectator_chat", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_limit_spectator_voice", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-CreateConVar("ttt_spectators_hear_living", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 local mumbles = {"mumble", "mm", "hmm", "hum", "mum", "mbm", "mble", "ham", "mammaries", "political situation", "mrmm", "hrm", "uzbekistan", "mumu", "cheese export", "hmhm", "mmh", "mumble", "mphrrt", "mrh", "hmm", "mumble", "mbmm", "hmml", "mfrrm"}
 
@@ -115,7 +114,7 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
    local limit = GetConVar("ttt_limit_spectator_voice"):GetBool() or DetectiveMode()
    if speaker:Team() == TEAM_SPEC and listener:Team() != TEAM_SPEC and limit and GetRoundState() == ROUND_ACTIVE then
       return false
-   elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and (not GetConVar("ttt_spectators_hear_living"):GetBool() or listener:KeyDown(IN_WALK)) then
+   elseif listener:Team() == TEAM_SPEC and speaker:Team() != TEAM_SPEC and listener.mute_living then
       return false
    end
 
@@ -127,6 +126,13 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
 
    return true
 end
+
+function MuteLiving(ply, cmd, args)
+   if not ValidEntity(ply) or not ply:IsSpec() then return end
+
+   ply.mute_living = not ply.mute_living
+end
+concommand.Add("ttt_toggle_mute_living", MuteLiving)
 
 function LastWords(ply, cmd, args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then
@@ -144,4 +150,6 @@ function LastWords(ply, cmd, args)
    end
 end
 concommand.Add("deathsay", LastWords)
+
+
 

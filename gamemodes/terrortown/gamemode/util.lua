@@ -89,7 +89,7 @@ function util.StartBleeding(ent, dmg, t)
       return
    end
 
-   local times = math.max(1, math.Round(dmg / 15))
+   local times = math.Clamp(math.Round(dmg / 15), 1, 20)
 
    local delay = math.Clamp(t / times , 0.1, 2)
 

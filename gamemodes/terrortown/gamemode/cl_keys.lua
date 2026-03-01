@@ -40,6 +40,10 @@ local function TTTWeaponSwitchCmds(ply, bind, pressed)
    elseif bind == "+use" and pressed and ply:IsSpec() then
       RunConsoleCommand("ttt_spec_use")
       return true
+   elseif bind == "+walk" and pressed and ply:IsSpec() then
+      ToggleMuteLiving()
+      RunConsoleCommand("ttt_toggle_mute_living")
+      return true
    elseif bind == "messagemode" and pressed and ply:IsSpec() then
       if GAMEMODE.round_state == ROUND_ACTIVE and DetectiveMode() then
          ply:ChatPrint("HINT: As spectator, use team chat to talk during an active round!")

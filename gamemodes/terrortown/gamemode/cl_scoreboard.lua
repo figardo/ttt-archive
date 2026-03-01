@@ -4,6 +4,11 @@
 CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 
+local namecolor = {
+   suspect = {r=200, g=175, b=50},
+   killed = {r=150, g=150, b=150}
+};
+
 function HUDDrawScoreBoard()
 
    if (!GAMEMODE.ShowScoreboard) then return end
@@ -132,11 +137,10 @@ function HUDDrawScoreBoard()
          surface.DrawText( teamText )
          yPosition = yPosition + 2
          
-
-         
          yPosition = yPosition + txHeight + 2
          
          for index,plinfo in pairs(info.Players) do
+            local idx = plinfo.PlayerObj:EntIndex()
             
             -- Player name
             surface.SetFont( "ScoreboardText" )
@@ -145,22 +149,26 @@ function HUDDrawScoreBoard()
             txWidth, txHeight = surface.GetTextSize( plinfo.Name )
             
             -- Mark self
-            if (plinfo.PlayerObj == LocalPlayer()) then
+            if plinfo.PlayerObj == LocalPlayer() then
                surface.SetDrawColor( info.Color.r, info.Color.g, info.Color.b, am_traitor and 10 or 30 )
                surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
                surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, 255 )
             end
 
             -- Mark traitors
-            if table.HasValue(cl_traitor_ids, plinfo.PlayerObj:EntIndex()) then
+            if table.HasValue(cl_traitor_ids, idx) then
                surface.SetDrawColor( 255, 0, 0, 30 )
                surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
             end
             
-            
             -- Fill out columns
             local px, py = xOffset + 16, yPosition
-            surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, alpha )
+            local c = info.Color
+            if table.HasValue(cl_kill_ids, idx) and team == TEAM_TERROR then
+               c = namecolor.killed
+            end
+            
+            surface.SetTextColor( c.r, c.g, c.b, alpha )
 
             surface.DrawText( plinfo.Name )
             
@@ -213,6 +221,25 @@ function HUDDrawScoreBoard()
    return true
 end
 hook.Add("HUDDrawScoreBoard", "TTTScoreBoard", HUDDrawScoreBoard)
+
+--local function ScoreShow()
+--   gui.EnableScreenClicker(true)
+--end
+--hook.Add("ScoreboardShow", "TTTScoreShow", ScoreShow)
+--
+--local function ScoreHide()
+--   gui.EnableScreenClicker(false)
+--end
+--hook.Add("ScoreboardHide", "TTTScoreHide", ScoreHide)
+
+function ReceiveKill(um)
+   local idx = um:ReadShort()
+   
+   table.insert(cl_kill_ids, idx)
+end
+usermessage.Hook("record_kill", ReceiveKill)
+
+
 
 FAKETEAM_DEAD_NOTFOUND = 300
 FAKETEAM_DEAD_FOUND = 301

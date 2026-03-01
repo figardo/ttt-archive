@@ -196,6 +196,8 @@ local function RadioComplete(cmd, arg)
 end
 concommand.Add("ttt_radio", RadioCommand, RadioComplete)
 
+local MutedState = nil
+
 -- voice popups, copied from base gamemode and modified
 
 local PlayerVoicePanels = {}
@@ -270,8 +272,24 @@ local function CreateVoiceVGUI()
     g_VoicePanelList:SetDrawBackground( false )
     g_VoicePanelList:SetSpacing( 8 )
     g_VoicePanelList:SetBottomUp( true )
+
+    MutedState = vgui.Create("DLabel")
+    MutedState:SetPos(ScrW() - 200, ScrH() - 50)
+    MutedState:SetSize(200, 50)
+    MutedState:SetFont("Trebuchet19")
+    MutedState:SetText("LIVING PLAYERS MUTED")
+    MutedState:SetTextColor(Color(200, 200, 0, 250))
+    MutedState:SetVisible(false)
 end
 hook.Add( "InitPostEntity", "CreateVoiceVGUI", CreateVoiceVGUI )
 
-
+function ToggleMuteLiving(forced)
+   if MutedState then
+      if forced != nil then
+         MutedState:SetVisible(forced)
+      else
+         MutedState:SetVisible(not MutedState:IsVisible())
+      end
+   end
+end
 

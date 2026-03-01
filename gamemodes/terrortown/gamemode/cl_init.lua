@@ -9,12 +9,15 @@ COLOR_RED = Color(255, 0, 0, 255)
 -- Color unpacking
 function clr(color) return color.r, color.g, color.b, color.a; end
 
--- Globals that will be set by umsgs in cl_init, used in cl_hud
+-- Globals that will be set by umsgs in cl_init, used in cl_hud etc
 cl_traitor_ids = {}
+cl_kill_ids = {}
 
 include("scoring_shd.lua")
 include("util.lua")
 include("player_ext_shd.lua")
+
+include("vgui/SimpleIcon.lua")
 
 include("cl_scoreboard.lua")
 include("cl_help.lua")
@@ -89,6 +92,9 @@ local function round_state_hook(um)
    if GAMEMODE.round_state == ROUND_PREP then
       ClearClientState()
       CleanUpMap()
+   elseif GAMEMODE.round_state == ROUND_ACTIVE then
+      -- Really ought to move to a more general system for round changes
+      ToggleMuteLiving(false)
    end
 
    -- whatever round state we get, clear out the voice flags
@@ -126,11 +132,14 @@ usermessage.Hook("game_msg", game_msg_hook)
 -- Cleanup at start of new round
 function ClearClientState()
    cl_traitor_ids = {}
+   cl_kill_ids = {}
 
    CLSCORE:ClearPanel()
 
    LocalPlayer().is_traitor = false
    LocalPlayer().cl_has_ordered = false
+
+   ToggleMuteLiving(false)
 end
 
 function CleanUpMap()

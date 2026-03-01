@@ -215,12 +215,13 @@ local bodyfound = CreateConVar("ttt_announce_body_found", "1")
 function IdentifyBody(ply, rag)
    if not ply:IsTerror() then return end
 
+   local finder = ply:Nick()
    local nick = rag:GetNWString("nick")
    local traitor = rag.was_traitor
 
    -- Announce body
    if bodyfound:GetBool() and not rag:GetNWBool("found", false) then
-      local text = "THE BODY OF " .. nick .. " HAS BEEN FOUND."
+      local text = finder .. " FOUND THE BODY OF " .. nick .. "."
       if traitor then
          text = text .. " HE WAS A TRAITOR!"
       else
@@ -247,6 +248,26 @@ function IdentifyBody(ply, rag)
       end
 
       rag:SetNWBool("found", true)
+   end
+
+   -- Handle kill list
+   if traitor then
+      for k, vicid in pairs(rag.kills) do
+         -- filter out disconnected
+         local vic = player.GetByUniqueID(vicid)
+         -- is this an unconfirmed dead?
+         if ValidEntity(vic) and not vic:GetNWBool("body_found", false) then
+            GameMsg(finder .. " CONFIRMED THE DEATH OF " .. vic:Nick() .. ".")
+
+            -- update scoreboard status
+            vic:SetNWBool("body_found", true)
+
+            -- however, do not mark body as found. This lets players find the
+            -- body later and get the benefits of that
+            --local vicrag = vic.server_ragdoll
+            --vicrag:SetNWBool("found", true)
+         end
+      end
    end
 end
 
@@ -275,17 +296,34 @@ function ShowRagdollSearch(ply, rag)
       dtime = CurTime() - dtime
    end
 
+   local kill_entids = {}
+   if traitor then
+      for k, vicid in pairs(rag.kills) do
+         -- filter out disconnected
+         local vic = player.GetByUniqueID(vicid)
+         if ValidEntity(vic) then
+            table.insert(kill_entids, vic:EntIndex())
+         end
+      end
+   end
+
+   local nkills = table.Count(kill_entids)
+
    -- umsgs only have 128 bytes of room, standard stuff takes at least 10 bytes,
    -- so if last words is really long we have to truncate
    local nickbytes = string.len(nick)
    local wordsbytes = string.len(words)
-   if (nickbytes + wordsbytes) > 113 then
-      words = string.sub(words, - (110 - nickbytes))
+   local killbytes = nkills * 2
+   if (nickbytes + wordsbytes + killbytes) > 105 then
+      words = string.sub(words, - (105 - nickbytes - killbytes))
    end
 
+   -- TODO: as more data is getting added, should start seriously considering
+   -- sending the last words in a separate msg
+
+   -- Send a message with basic info
    umsg.Start("ragsearch", ply)
    umsg.String(nick)
-   umsg.String(words)
    umsg.Char(eq)      -- 1 byte
    umsg.Bool(traitor) -- 1 byte
    umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
@@ -293,6 +331,14 @@ function ShowRagdollSearch(ply, rag)
    umsg.Char(wep)     -- 1 byte
    umsg.Bool(hshot)   -- 1 byte
    umsg.Short(dtime)  -- 2 bytes
+   umsg.String(words)
+
+   umsg.Char(nkills)  -- 1 byte + (2 * nkills) bytes
+   for k, idx in pairs(kill_entids) do
+      -- might be possible to use chars here but this is safer
+      -- long last words + traitorness tend to not go together either
+      umsg.Short(idx)
+   end
    umsg.End()
 end
 
@@ -344,6 +390,7 @@ local function MakeRagdoll(ply, dmginfo)
       rag.dmgwep = WepToEnum(util.WeaponFromDamage(dmginfo))
       rag.was_headshot = ply.was_headshot
       rag.time = CurTime()
+      rag.kills = table.Copy(ply.kills)
 
 
       -- position the bones
@@ -426,6 +473,10 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    -- Score only when there is a round active.
    if GetRoundState() == ROUND_ACTIVE then
       SCORE:HandleKill(ply, attacker, dmginfo)
+
+      if ValidEntity(attacker) and attacker:IsPlayer() then
+         attacker:RecordKill(ply)
+      end
    end
 
    -- Clear out any weapon or equipment we still have

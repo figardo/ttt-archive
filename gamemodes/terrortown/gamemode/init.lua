@@ -17,6 +17,9 @@ AddCSLuaFile("cl_voice.lua")
 AddCSLuaFile("scoring_shd.lua")
 AddCSLuaFile("util.lua")
 AddCSLuaFile("player_ext_shd.lua")
+AddCSLuaFile("vgui/SimpleIcon.lua")
+
+include("resources.lua")
 
 include("shared.lua")
 include("entity.lua")

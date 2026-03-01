@@ -58,6 +58,11 @@ function plymeta:ResetRoundFlags()
 
    -- corpse
    self:SetNWBool("body_found", false)
+
+   -- kills
+   self.kills = {}
+
+   self.mute_living = false
 end
 
 -- Given an equipment id, returns if player owns this. Given nil, returns if
@@ -107,6 +112,25 @@ function plymeta:ShouldScore()
       return false
    else
       return true
+   end
+end
+
+function plymeta:RecordKill(victim)
+   if not ValidEntity(victim) then return end
+
+   if not self.kills then
+      self.kills = {}
+   end
+
+   table.insert(self.kills, victim:UniqueID())
+
+   -- send entidx to client, probably won't have to bother with consistency as
+   -- long as we don't show the colouring for specs. If a player leaves and a
+   -- new one joins on the same eidx, he'll be a spec so no problem.
+   if DetectiveMode() then
+      umsg.Start("record_kill", self)
+      umsg.Short(victim:EntIndex())
+      umsg.End()
    end
 end
 
