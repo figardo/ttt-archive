@@ -35,7 +35,7 @@ end
 
 -- override to describe what happens when the nade explodes
 function ENT:Explode(tr)
-   Msg("ERROR: BaseGrenadeProjectile explosion code not overridden!\n")
+   ErrorNoHalt("ERROR: BaseGrenadeProjectile explosion code not overridden!\n")
 end
 
 function ENT:Think()

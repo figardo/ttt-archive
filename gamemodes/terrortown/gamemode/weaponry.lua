@@ -27,8 +27,9 @@ wep2type = {
    ["weapon_ttt_smokegrenade"] = WEAPON_NADE,
 
    ["weapon_ttt_c4"] = WEAPON_EQUIP,
-   ["weapon_ttt_sipistol"] = WEAPON_EQUIP
-
+   ["weapon_ttt_sipistol"] = WEAPON_EQUIP,
+   ["weapon_ttt_flaregun"] = WEAPON_EQUIP,
+   ["weapon_ttt_knife"] = WEAPON_EQUIP
 };
 
 function TypeForWeapon(class)
@@ -185,8 +186,3 @@ function DestroyEquipment(ply, cmd, args)
    TraitorMsg(ply, "YOUR SPECIAL EQUIPMENT HAS BEEN DESTROYED.")
 end
 concommand.Add("ttt_destroy_equipment", DestroyEquipment)
-
-
-
-
-

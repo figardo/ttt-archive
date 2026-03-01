@@ -1,0 +1,106 @@
+
+if SERVER then
+   AddCSLuaFile( "shared.lua" )
+	
+   SWEP.HoldType			= "pistol"
+end
+
+if ( CLIENT ) then
+
+	SWEP.PrintName			= "Flare gun"
+	SWEP.Author				= "TTT"
+	SWEP.Slot				= 6
+	SWEP.SlotPos			= 0
+
+	SWEP.ViewModelFOV		= 54
+	SWEP.ViewModelFlip		= false
+end
+
+SWEP.Base = "weapon_tttbase"
+SWEP.Primary.Recoil	= 4
+SWEP.Primary.Damage = 5
+SWEP.Primary.Delay = 1.0
+SWEP.Primary.Cone = 0.02
+SWEP.Primary.ClipSize = 3
+SWEP.Primary.Automatic = false
+SWEP.Primary.DefaultClip = 3
+SWEP.Primary.ClipMax = 3
+
+-- if I run out of ammo types, this weapon is one I could move to a custom ammo
+-- handling strategy, because you never need to pick up ammo for it
+SWEP.Primary.Ammo = "AR2AltFire"
+
+SWEP.IsEquipment = true
+
+SWEP.ViewModel			= "models/weapons/v_357.mdl"
+SWEP.WorldModel			= "models/weapons/w_357.mdl"
+
+SWEP.Primary.Sound			= Sound( "Weapon_USP.SilencedShot" )
+SWEP.IronSightsPos 		= Vector( 4.53, -4, 3.2 )
+
+SWEP.Tracer = "AR2Tracer"
+
+-- models\weapons\flare.mdl
+
+
+function IgniteTarget(att, path, dmginfo)
+   if SERVER and path.Hit and path.HitNonWorld and ValidEntity(path.Entity) then
+      local ent = path.Entity
+
+      local dur = ent:IsPlayer() and 5 or 10
+
+      ent:Ignite(dur, 128)
+
+      if ent:GetClass() == "prop_ragdoll" then
+         ent:Fire("kill", nil, 5)
+      end
+   end
+end
+
+function SWEP:ShootFlare()
+   local cone = self.Primary.Cone
+   local bullet = {}
+   bullet.Num       = 1
+   bullet.Src       = self.Owner:GetShootPos()
+   bullet.Dir       = self.Owner:GetAimVector()
+   bullet.Spread    = Vector( cone, cone, 0 )
+   bullet.Tracer    = 1
+   bullet.Force     = 2
+   bullet.Damage    = self.Primary.Damage
+   bullet.TracerName = self.Tracer
+   bullet.Callback = IgniteTarget
+   
+   self.Owner:FireBullets( bullet )
+end
+
+function SWEP:PrimaryAttack()
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+
+   if not self:CanPrimaryAttack() then return end
+
+   self.Weapon:EmitSound( self.Primary.Sound )
+
+   self.Weapon:SendWeaponAnim( ACT_VM_PRIMARYATTACK )
+
+   self:ShootFlare()
+
+   self:TakePrimaryAmmo( 1 )
+
+   if ValidEntity(self.Owner) then
+      self.Owner:SetAnimation( PLAYER_ATTACK1 )
+
+      self.Owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
+   end
+
+   if ( (SinglePlayer() && SERVER) || CLIENT ) then
+      self.Weapon:SetNetworkedFloat( "LastShootTime", CurTime() )
+   end
+end
+
+function SWEP:SecondaryAttack()
+end
+
+ -- DEBUG
+--function SWEP:Reload()
+--   return false
+--end

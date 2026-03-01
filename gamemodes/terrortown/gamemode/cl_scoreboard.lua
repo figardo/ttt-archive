@@ -16,7 +16,11 @@ function HUDDrawScoreBoard()
    local alpha = 255
 
    local ScoreboardInfo = GAMEMODE:GetTeamScoreInfo()
-   
+
+   local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - GetGlobalInt("rounds_played", 0))
+   local time_left = math.floor(math.max(0, (GetConVar("ttt_time_limit_minutes"):GetInt() * 60) - CurTime()))
+
+
    local xOffset = ScrW() / 10
    local yOffset = 32
    local scrWidth = ScrW()
@@ -93,7 +97,7 @@ function HUDDrawScoreBoard()
 
    y = y + 2
    
-   surface.SetTextPos( xOffset + 16,								y)	surface.DrawText("#Name")
+   surface.SetTextPos( xOffset + 16, y)	surface.DrawText("#Name")
    surface.SetTextPos( xOffset + boardWidth - (colWidth*3) + 8,	y)	surface.DrawText("#Score")
    surface.SetTextPos( xOffset + boardWidth - (colWidth*2) + 8,	y)	surface.DrawText("#Deaths")
    surface.SetTextPos( xOffset + boardWidth - (colWidth*1) + 8,	y)	surface.DrawText("#Ping")
@@ -141,29 +145,50 @@ function HUDDrawScoreBoard()
          
          
          local px, py = xOffset + 16, yPosition
-         local textcolor = Color( info.Color.r, info.Color.g, info.Color.b, alpha )
-         local shadowcolor = Color( 0, 0, 0, alpha * 0.5 )
-         
---         draw.SimpleText( plinfo.Name, "ScoreboardText", px+1, py+1, shadowcolor )
-         draw.SimpleText( plinfo.Name, "ScoreboardText", px, py, textcolor)--,  0, 0, 1, shadowcolor)
+         surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, alpha )
+
+         surface.DrawText( plinfo.Name )
          
          px = xOffset + boardWidth - (colWidth*3) + 8			
---         draw.SimpleText( plinfo.Frags, "ScoreboardText", px+1, py+1, shadowcolor )
-         draw.SimpleText( plinfo.Frags, "ScoreboardText", px, py, textcolor)
+         surface.SetTextPos(px, py)
+         surface.DrawText( plinfo.Frags )
          
          px = xOffset + boardWidth - (colWidth*2) + 8			
---         draw.SimpleText( plinfo.Deaths, "ScoreboardText", px+1, py+1, shadowcolor )
-         draw.SimpleText( plinfo.Deaths, "ScoreboardText", px, py, textcolor)
+         surface.SetTextPos(px, py)
+         surface.DrawText( plinfo.Deaths )
          
          px = xOffset + boardWidth - (colWidth*1) + 8			
---         draw.SimpleText( plinfo.Ping, "ScoreboardText", px+1, py+1, shadowcolor )
-         draw.SimpleText( plinfo.Ping, "ScoreboardText", px, py, textcolor)
+         surface.SetTextPos(px, py)
+         surface.DrawText( plinfo.Ping )
 
          yPosition = yPosition + txHeight + 3
       end
    end
    
-   yPosition = yPosition + 8
+   yPosition = yPosition + 16
+
+   local px, py = xOffset + 32, yPosition
+
+   surface.SetTextColor( 255, 255, 255, 255 )
+   surface.SetTextPos(px - 16, py)
+   surface.DrawText("Until mapchange:")
+   yPosition = yPosition + 16
+   py = yPosition
+
+   surface.SetTextPos(px, py)
+   surface.DrawText( "Rounds left: " .. rounds_left )
+   surface.SetTextPos(px + 120, py)
+
+   -- string.FormattedTime does not like times over one hour
+   local h = math.floor(time_left / 3600)
+   time_left = time_left - math.floor(h * 3600)
+   local m = math.floor(time_left / 60)
+   time_left = time_left - math.floor(m * 60)
+   local s = math.floor(time_left)
+   surface.DrawText( "Time left: " .. string.format("%02i:%02i:%02i", h, m, s))
+
+
+   yPosition = yPosition + 24
    
    GAMEMODE.ScoreDesign.Height = (GAMEMODE.ScoreDesign.Height * 2) + (yPosition-yOffset)
    GAMEMODE.ScoreDesign.Height = GAMEMODE.ScoreDesign.Height / 3

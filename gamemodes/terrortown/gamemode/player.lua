@@ -220,16 +220,26 @@ function ShowRagdollSearch(ply, rag)
    local code = rag.bomb_code or ""
    local dmg = rag.dmgtype or DMG_GENERIC
    local wep = rag.dmgwep or -1
+   local words = rag.last_words or ""
 
    if nick == nil or eq == nil or traitor == nil then return end
 
+   -- umsgs only have 128 bytes of room, standard stuff takes at least 10 bytes,
+   -- so if last words is really long we have to truncate
+   local nickbytes = string.len(nick)
+   local wordsbytes = string.len(words)
+   if (nickbytes + wordsbytes) > 115 then
+      words = string.sub(words, - (110 - nickbytes))
+   end
+
    umsg.Start("ragsearch", ply)
    umsg.String(nick)
-   umsg.Short(eq)
-   umsg.Bool(traitor)
-   umsg.String(code)
-   umsg.Long(dmg) -- enum goes high
-   umsg.Short(wep)
+   umsg.String(words)
+   umsg.Char(eq)      -- 1 byte
+   umsg.Bool(traitor) -- 1 byte
+   umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
+   umsg.Long(dmg)     -- 4 bytes, enum goes high
+   umsg.Char(wep)     -- 1 byte
    umsg.End()
 end
 
@@ -304,6 +314,12 @@ local function MakeRagdoll(ply, dmginfo)
          end
       end
 
+      -- create advanced death effects (knives)
+      if ply.effect_fn then
+         timer.Simple(0, ply.effect_fn, rag)
+--         ply.effect_fn(rag)
+      end
+
       return rag -- we'll be speccing this
    end
 end
@@ -328,8 +344,8 @@ local deathsounds = {
 };
 
 
-local function PlayDeathSound(victim)
-   if not ValidEntity(victim) or victim.was_headshot then return end
+local function PlayDeathSound(victim, dtype)
+   if not ValidEntity(victim) or victim.was_headshot or util.HasDamageBit(dtype, DMG_SLASH) then return end
    
    WorldSound(table.Random(deathsounds), victim:GetShootPos(), 90, 100)
 end
@@ -364,7 +380,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    ply.last_words_id = math.floor(CurTime() + math.random(100))
    SendUserMessage("interrupt_chat", ply, ply.last_words_id)
 
-   PlayDeathSound(ply)
+   PlayDeathSound(ply, dmginfo:GetDamageType())
 end
 
 function GM:PlayerDeath( victim, infl, attacker)

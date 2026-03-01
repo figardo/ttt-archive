@@ -126,8 +126,14 @@ function LastWords(ply, cmd, args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then
       local id = args[1]
       if tonumber(id) == ply.last_words_id then
-         local text = "(LAST WORDS) " .. ply:Nick() .. "\t" .. string.Trim(args[2]) .. "--"
+         local words = string.Trim(args[2])
+         local text = "(LAST WORDS) " .. ply:Nick() .. "\t" .. words .. "--"
          PrintMessage(HUD_PRINTTALK, text)
+
+         local rag = ply.server_ragdoll
+         if ValidEntity(rag) and rag.player_ragdoll then
+            rag.last_words = words
+         end
       end
    end
 end

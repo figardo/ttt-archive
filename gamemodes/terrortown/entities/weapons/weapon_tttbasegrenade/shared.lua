@@ -152,7 +152,7 @@ function SWEP:Throw()
 --      local vup = ang:Up()
       
       local src = ply:GetPos() + ply:GetViewOffset()
-      src = src + (vfw * 16) + (vrt * 10)
+      src = src + (vfw * 8) + (vrt * 10)
 
       local thr = vfw * vel + ply:GetVelocity()
 

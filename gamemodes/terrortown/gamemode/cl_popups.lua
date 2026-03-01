@@ -123,6 +123,23 @@ local equipicons = {
       desc="Powerful timed explosive. Use bomb\nafter planting to arm it."
    },
 
+   -- flare
+   {  id="weapon_ttt_flaregun",
+      type="Weapon",
+      model="models/weapons/w_357.mdl",
+      name="Flare gun",
+      desc="Can be used to burn corpses so that\nthey are never found. Three shots."
+   },
+
+   -- knife
+   {  id="weapon_ttt_knife",
+      type="Weapon",
+      model="models/weapons/w_knife_t.mdl",
+      name="Knife",
+      desc="Kills instantly and without a sound, but\nonly once.\n"
+   },
+
+
    -- Silenced pistol
    {  id="weapon_ttt_sipistol",
       type="Weapon",
@@ -238,6 +255,7 @@ function TraitorMenuPopup()
    for _, k in pairs({"name", "type", "desc"}) do
       dfields[k] = vgui.Create("DLabel", dinfo)
       dfields[k]:SetFont("TabLarge")
+      dfields[k]:SetContentAlignment( 7 )
    end
    
    dinfo:AddItem(di_name, dfields.name)
@@ -255,7 +273,7 @@ function TraitorMenuPopup()
 
    local dhelptext = vgui.Create("DLabel", dhelp)
    dhelptext:SetPos(0,0)
-   dhelptext:SetText("You can only spawn a piece of equipment once per round!\nYou can only carry a single piece of special equipment at any\ntime, whether you spawned it or found it.\nTo get rid of your carried equipment, press Destroy Carried.")
+   dhelptext:SetText("You can only spawn one piece of equipment per round!\nYou can only carry a single piece of special equipment at any\ntime, whether you spawned it or found it.\nTo get rid of your carried equipment, press Destroy Carried.")
    dhelptext:SizeToContents()
 
    dhelp:AddItem(dhelptext)
@@ -360,8 +378,8 @@ local function DmgToText(d)
       return "he was clubbed to death like a baby seal"
    elseif util.HasDamageBit(d, DMG_DROWN) then
       return "he drowned"
---   elseif util.HasDamageBit(d, DMG_SLASH) then
---      return "he was cut with a knife"
+   elseif util.HasDamageBit(d, DMG_SLASH) then
+      return "he was cut with a knife"
 --   elseif util.HasDamageBit(d, DMG_SHOCK) then
 --      return "he was electrocuted"
 --   elseif util.HasDamageBit(d, DMG_VEHICLE) then
@@ -381,7 +399,10 @@ function ShowSearchScreen(search)
       text = text .. "He was wearing nonstandard body armor. "
    end
    if search.code != "" then
-      text = text .. "In a pocket you find a note with the bomb code '" .. search.code .. "' on it."
+      text = text .. "In a pocket you find a note with the bomb code '" .. search.code .. "' on it. "
+   end
+   if search.words != "" then
+      text = text .. "Something tells you some of his last words were: \"".. search.words .."--\"."
    end
    
    text = text .. "\n\nFrom his body you can tell " .. DmgToText(search.dmg) .. "."
@@ -395,12 +416,12 @@ function ShowSearchScreen(search)
 
    local m = 8
    local bw, bh = 75, 25
-   local w, h = 400, 190
+   local w, h = 400, 200
 
    local dframe = vgui.Create("DFrame")
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Traitor Menu")
+   dframe:SetTitle("Body Search Results")
    dframe:SetVisible(true)
    dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
@@ -437,11 +458,12 @@ end
 local function ReceiveRagdollSearch(um)
    local search = {}
    search.nick = um:ReadString()
-   search.eq = um:ReadShort()
+   search.words = um:ReadString()
+   search.eq = um:ReadChar()
    search.traitor = um:ReadBool()
    search.code = um:ReadString()
    search.dmg = um:ReadLong()
-   search.wep = um:ReadShort()
+   search.wep = um:ReadChar()
 
    ShowSearchScreen(search)
    

@@ -157,6 +157,12 @@ function ENT:Explode(tr)
          return
       end
 
+      -- damage through walls
+      self:SphereDamage(pos, 730)
+
+      -- explosion damage
+      util.BlastDamage(self, self:GetThrower(), pos, self:GetRadius(), self:GetDmg())
+
       local effect = EffectData()
       effect:SetStart(pos)
       effect:SetOrigin(pos)
@@ -174,12 +180,6 @@ function ENT:Explode(tr)
       util.Effect("HelicopterMegaBomb", effect, true, true)
 
       timer.Simple(0.1, function() WorldSound(c4boom, pos, 100, 100) end)
-
-      -- explosion damage
-      util.BlastDamage(self, self:GetThrower(), pos, self:GetRadius(), self:GetDmg())
-
-      -- damage through walls
-      self:SphereDamage(pos, 730)
 
       -- extra push
       local phexp = ents.Create("env_physexplosion")

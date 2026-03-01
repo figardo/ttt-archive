@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "051009"
+GM.Version = "071009"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -34,6 +34,9 @@ AMMO_SHOTGUN = 7
 AMMO_CROWBAR = 50
 AMMO_SIPISTOL = 51
 AMMO_C4 = 52
+AMMO_FLARE = 53
+
+-- Keep gun ids within 1 byte range please, future me.
 
 -- Traitor menu equipment
 EQUIP_NONE = 0

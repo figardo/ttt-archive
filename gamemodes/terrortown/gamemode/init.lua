@@ -44,8 +44,8 @@ CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_ammo_removed_pct", "0.0", FCVAR_ARCHIVE)
 CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
 
-CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
+CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 
 -- debuggery
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
@@ -62,11 +62,11 @@ function GameInit()
    GAMEMODE.round_start = -1
    GAMEMODE.round_end = -1
 
-   GAMEMODE.rounds_played = 0
+   -- can't stick networked vars onto GAMEMODE, so use a "global", where global
+   -- means conveniently networked
+   SetGlobalInt("rounds_played", 0)
 
    GAMEMODE.playermodel = GetRandomPlayerModel()
-
-   GAMEMODE.map_start = CurTime()
 
    math.randomseed(os.time())
 
@@ -215,6 +215,8 @@ function PrepareRound()
    timer.Simple(0.01, SpawnEntities)
 end
 
+-- In retrospect it would be easier to make this a networked var on the
+-- GAMEMODE, but oh well, don't fix if it isn't broken
 function SendRoundEnd(endtime, ply)
    umsg.Start("round_end", ply)
    umsg.Long(endtime)
@@ -350,17 +352,18 @@ function EndRound(type)
    SetRoundState(ROUND_POST)
 
    local ptime = GetConVar("ttt_posttime_seconds"):GetInt()
-   GameMsg("WELL THAT WAS SOMETHING, LET'S HAVE A BREATHER FOR " .. ptime .. " SECONDS AND SHOOT EVERYONE.")
+   GameMsg("LET'S LOOK AT THE ROUND REPORT FOR " .. ptime .. " SECONDS.")
    timer.Create("end2prep", ptime, 1, PrepareRound)
 
    -- Stop checking for wins
    StopWinChecks()
 
    -- Check for mapswitch
-   GAMEMODE.rounds_played = GAMEMODE.rounds_played + 1
+   local rounds_played = GetGlobalInt("rounds_played", 0) + 1
+   SetGlobalInt("rounds_played", rounds_played)
 
-   local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - GAMEMODE.rounds_played)
-   local time_left = math.max(0, (GetConVar("ttt_time_limit_minutes"):GetInt() * 60) - (CurTime() - GAMEMODE.map_start))
+   local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - rounds_played)
+   local time_left = math.max(0, (GetConVar("ttt_time_limit_minutes"):GetInt() * 60) - CurTime())
    local switchmap = false
    local nextmap = string.upper(game.GetMapNext())
    if rounds_left <= 0 then
