@@ -113,7 +113,7 @@ function SWEP:BombStick()
 
       if self.Planted then return end
 
-      local ignore = {ply, self.Entity}
+      local ignore = {ply, self.Weapon}
       local spos = ply:GetShootPos()
       local epos = spos + ply:GetAimVector() * 80
       local tr = util.TraceLine({start=spos, endpos=epos, filter=ignore, mask=MASK_SOLID})

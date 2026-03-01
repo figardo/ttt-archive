@@ -214,6 +214,10 @@ function ENT:Explode(tr)
    end
 end
 
+function ENT:TestAttach()
+   PrintTable(self:GetAttachment(self:LookupAttachment("controlpanel0_ll")))
+end
+
 --local beep = Sound("Buttons.snd17")
 local beep = Sound("weapons/c4/c4_beep1.wav")
 function ENT:Think()
@@ -385,3 +389,10 @@ if SERVER then
    end
    concommand.Add("ttt_c4_pickup", ReceiveC4Pickup)
 end
+
+--if CLIENT then
+--   function ENT:Draw()
+--      
+--   end
+--end
+

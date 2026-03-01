@@ -44,6 +44,7 @@ SWEP.AllowDrop = false
 SWEP.EntHolding = nil
 SWEP.CarryHack = nil
 SWEP.Constr = nil
+SWEP.WasOwner = false
 
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
 local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "8000")
@@ -60,7 +61,9 @@ function SWEP:reset()
    end
 
    if ValidEntity(self.EntHolding) then
-      self.EntHolding:SetOwner(nil)
+      if not self.WasOwner then
+         self.EntHolding:SetOwner(nil)
+      end
 
       local phys = self.EntHolding:GetPhysicsObject()
       if ValidEntity(phys) then
@@ -226,7 +229,6 @@ end
 function SWEP:Pickup()
    if CLIENT or ValidEntity(self.EntHolding) then return end
 
-
    local ply = self.Owner
    local trace = ply:GetEyeTrace()
    local ent = trace.Entity
@@ -253,6 +255,10 @@ function SWEP:Pickup()
          self.CarryHack:Spawn()
          --            self.CarryHack:Activate()
          --            self.CarryHack:StartMotionController()
+
+         -- if we already are owner before pickup, we will not want to disown
+         -- this entity when we drop it
+         self.WasOwner = (self.EntHolding:GetOwner() == ply)
 
          self.EntHolding:SetOwner(ply)
 

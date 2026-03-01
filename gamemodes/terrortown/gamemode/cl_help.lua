@@ -75,6 +75,8 @@ function HELPSCRN:Show()
 
    dgui:NumSlider("Start of round popup duration", "ttt_startpopup_duration", 0, 60, 0)
 
+   dgui:NumSlider("Crosshair opacity while using ironsights", "ttt_ironsights_crosshair_opacity", 0, 1, 1)
+
    dgui:PerformLayout()
 
    local gw, gh = dgui:GetSize()

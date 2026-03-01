@@ -576,13 +576,13 @@ local function TeamKiller(events, scores, players, traitors)
       award.text = "had his finger slip just when he was aiming at a buddy."
    elseif kills == 2 then
       award.title = "Double-Oops"
-      award.text = "thought he had the safety on the first time. The second time he was making sure it was off."
+      award.text = "thought he got a Traitor twice, but he was wrong both times."
    elseif kills == 3 then
       award.title = "Karma-conscious"
-      award.text = "couldn't stop after killing two teammates. Three is a lucky number."
+      award.text = "couldn't stop after killing two teammates. Three is his lucky number."
    elseif pct >= 1.0 then
       award.title = "Teamkiller"
-      award.text = "murdered the entirety of his team. BANBANBAN."
+      award.text = "murdered the entirety of his team. OMGBANBANBAN."
       award.priority = kills + math.random(3, 6)
    elseif pct >= 0.75 and not was_traitor then
       award.title = "Roleplayer"
@@ -590,11 +590,11 @@ local function TeamKiller(events, scores, players, traitors)
       award.priority = kills + 10
    elseif pct > 0.5 then
       award.title = "Moron"
-      award.text = "apparently couldn't figure out which side he was on, considering he killed over half of his comrades."
+      award.text = "couldn't figure out which side he was on, and killed over half of his comrades."
       award.priority = kills + math.random(2, 7)
    elseif pct >= 0.25 then
       award.title = "Redneck"
-      award.text = "protected his turf real good by killing some teammates."
+      award.text = "protected his turf real good by killing over a quarter of his teammates."
    else
       return nil
    end

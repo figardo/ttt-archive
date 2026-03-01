@@ -27,29 +27,33 @@ SWEP.AllowDrop = true
 SWEP.PrimaryAnim = ACT_VM_PRIMARYATTACK
 SWEP.ReloadAnim = ACT_VM_RELOAD
 
-function SWEP:DrawHUD()
-   local x = ScrW() / 2.0
-   local y = ScrH() / 2.0
-   local scale = math.max(0.2,  10 * self.Primary.Cone)
-   
-   local LastShootTime = self.Weapon:GetNetworkedFloat( "LastShootTime", 0 )
-   scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
-   
-   if self.Weapon:GetNWBool("Ironsights", false) then
-      surface.SetDrawColor(0,0,0, 150)
-   elseif self.Owner.is_traitor then
-      surface.SetDrawColor( 255, 50, 50, 255 )
-   else
-      surface.SetDrawColor( 0, 255, 0, 255 )
-   end
-   
-   local gap = 20 * scale
-   local length = gap + 20 * scale
-   surface.DrawLine( x - length, y, x - gap, y )
-   surface.DrawLine( x + length, y, x + gap, y )
-   surface.DrawLine( x, y - length, x, y - gap )
-   surface.DrawLine( x, y + length, x, y + gap )
+if CLIENT then
+   local sights_opacity = CreateConVar("ttt_ironsights_crosshair_opacity", "0.6")
 
+   function SWEP:DrawHUD()
+      local x = ScrW() / 2.0
+      local y = ScrH() / 2.0
+      local scale = math.max(0.2,  10 * self.Primary.Cone)
+      
+      local LastShootTime = self.Weapon:GetNetworkedFloat( "LastShootTime", 0 )
+      scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
+      
+      local alphafactor = self.Weapon:GetNWBool("Ironsights", false) and sights_opacity:GetFloat() or 1
+      
+      if self.Owner.is_traitor then
+         surface.SetDrawColor( 255, 50, 50, 255 * alphafactor)
+      else
+         surface.SetDrawColor( 0, 255, 0, 255 * alphafactor)
+      end
+      
+      local gap = 20 * scale
+      local length = gap + 20 * scale
+      surface.DrawLine( x - length, y, x - gap, y )
+      surface.DrawLine( x + length, y, x + gap, y )
+      surface.DrawLine( x, y - length, x, y - gap )
+      surface.DrawLine( x, y + length, x, y + gap )
+
+   end
 end
 
 -- Shooting functions largely copied from weapon_cs_base

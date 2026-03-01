@@ -16,7 +16,7 @@ function ENT:Initialize()
    self.Entity:PhysicsInit(SOLID_VPHYSICS)
    self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
    self.Entity:SetSolid(SOLID_VPHYSICS)
-   self.Entity:SetCollisionGroup(COLLISION_GROUP_WEAPON)
+   self.Entity:SetCollisionGroup(COLLISION_GROUP_NONE)
    if SERVER then
       self.Entity:SetMaxHealth(40)
    end
@@ -44,7 +44,7 @@ end
 local zapsound = Sound("npc/assassin/ball_zap1.wav")
 function ENT:OnTakeDamage(dmginfo)
    self:TakePhysicsDamage(dmginfo)
-   
+
    self:SetHealth(self:Health() - dmginfo:GetDamage())
    if self:Health() < 0 then
       self:Remove()
@@ -54,7 +54,9 @@ function ENT:OnTakeDamage(dmginfo)
       util.Effect("cball_explode", effect)
       WorldSound(zapsound, self:GetPos())
 
-      TraitorMsg(self:GetOwner(), "YOUR RADIO HAS BEEN DESTROYED!")
+      if IsValid(self:GetOwner()) then
+         TraitorMsg(self:GetOwner(), "YOUR RADIO HAS BEEN DESTROYED!")
+      end
    end
 end
 
