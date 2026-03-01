@@ -304,9 +304,14 @@ function CLSCORE:BuildHilitePanel(dpanel)
       if e.id == EVENT_FINISH then
          endtime = e.t
 
-         title = wintitle[e.win]
+         -- when win is due to timeout, innocents win
+         local wintype = e.win
+         if wintype == WIN_TIMELIMIT then wintype = WIN_INNOCENT end
+
+         title = wintitle[wintype]
       end
    end
+
    local roundtime = endtime - self.StartTime
 
    local numply = table.Count(self.Players)

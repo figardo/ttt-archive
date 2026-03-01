@@ -22,6 +22,8 @@
 			"1" "^zm_"
 			"2" "^ttt_"
             "3" "^dm_"
+            "4" "^cs_"
+            "5" "^de_"
         }
 		
 		"GCFRequires" // does this do anything? who knows! YAAAY
@@ -30,5 +32,5 @@
 		}
         
         "selectable"	"1"
-        "description"	"Terrorists are getting killed by Traitors, but who are the Traitors?"
+        "description"	"Terrorists are getting killed by Traitors and must defend themselves, but who are the Traitors?"
 }
