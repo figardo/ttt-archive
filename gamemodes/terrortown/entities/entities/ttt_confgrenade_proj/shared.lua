@@ -7,7 +7,7 @@ ENT.Type = "anim"
 ENT.Base = "ttt_basegrenade_proj"
 ENT.Model = Model("models/weapons/w_eq_fraggrenade_thrown.mdl")
 
-local function PushPullRadius(pos)
+local function PushPullRadius(pos, pusher)
    local radius = 400
    local phys_force = 1024
    local push_force = 256
@@ -23,7 +23,7 @@ local function PushPullRadius(pos)
             push.z = math.max(push.z, push_force)
             target:SetVelocity(target:GetVelocity() + push)
 
-            target.was_pushed = {att=self:GetThrower(), t=CurTime()}
+            target.was_pushed = {att=pusher, t=CurTime()}
          elseif ValidEntity(phys) then
             phys:ApplyForceCenter(dir * -1 * phys_force)
          end
@@ -56,7 +56,7 @@ function ENT:Explode(tr)
       -- make sure we are removed, even if errors occur later
       self:Remove()
 
-      PushPullRadius(pos)
+      PushPullRadius(pos, self:GetThrower())
 
       local effect = EffectData()
       effect:SetStart(pos)
