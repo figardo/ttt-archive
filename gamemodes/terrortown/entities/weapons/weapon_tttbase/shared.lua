@@ -50,14 +50,18 @@ function SWEP:DrawHUD()
 end
 
 -- Shooting functions largely copied from weapon_cs_base
-function SWEP:PrimaryAttack()
+function SWEP:PrimaryAttack(worldsnd)
 
 	self.Weapon:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
 	self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
 	if ( !self:CanPrimaryAttack() ) then return end
 	
-	self.Weapon:EmitSound( self.Primary.Sound )
+    if not worldsnd then
+       self.Weapon:EmitSound( self.Primary.Sound )
+    else
+       WorldSound(self.Primary.Sound, self:GetPos())
+    end
 
 	self:CSShootBullet( self.Primary.Damage, self.Primary.Recoil, self.Primary.NumShots, self.Primary.Cone )
 	
@@ -206,7 +210,7 @@ function SWEP:DyingShot()
 
       -- Owner should still be alive here
       if ValidEntity(self.Owner) then
-         local punch = (self.Primary.Recoil or 5) * 2
+         local punch = self.Primary.Recoil or 5
 
          -- Punch view to disorient aim before firing dying shot
          local eyeang = self.Owner:EyeAngles()
@@ -214,9 +218,9 @@ function SWEP:DyingShot()
          eyeang.yaw = eyeang.yaw - math.Rand(-punch, punch)
          self.Owner:SetEyeAngles( eyeang )
 
-         MsgN("DYING SHOT")
+         MsgN(self.Owner:Nick() .. " fired his DYING SHOT")
 
-         self:PrimaryAttack()
+         self:PrimaryAttack(true)
 
          fired = true
       end

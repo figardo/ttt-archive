@@ -196,3 +196,24 @@ function plymeta:SetSpeed(slowed)
       self:SetMaxSpeed(220)
    end
 end
+
+function plymeta:SendLastWords(dmginfo)
+   -- Use a pseudo unique id to prevent people from abusing the concmd
+   self.last_words_id = math.floor(CurTime() + math.random(100))
+
+   -- See if the damage was interesting
+   local dtype = KILL_NORMAL
+   if dmginfo:GetAttacker() == self or dmginfo:GetInflictor() == self then
+      dtype = KILL_SUICIDE
+   elseif dmginfo:IsDamageType(DMG_BURN) then
+      dtype = KILL_BURN
+   elseif dmginfo:IsFallDamage() then
+      dtype = KILL_FALL
+   end
+
+   self.death_type = dtype
+
+   umsg.Start("interrupt_chat", ply)
+   umsg.Long(self.last_words_id)
+   umsg.End()
+end

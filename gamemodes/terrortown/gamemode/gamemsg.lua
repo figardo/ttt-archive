@@ -155,12 +155,26 @@ local function MuteTeam(ply, cmd, args)
 end
 concommand.Add("ttt_mute_team", MuteTeam)
 
+local LastWordContext = {
+   [KILL_NORMAL] = "",
+   [KILL_SUICIDE] = " *kills self*",
+   [KILL_FALL] = " *SPLUT*",
+   [KILL_BURN] = " *crackle*"
+};
+
 local function LastWords(ply, cmd, args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then
       local id = args[1]
       if tonumber(id) == ply.last_words_id then
          local words = string.Trim(args[2])
-         local text = "(LAST WORDS) " .. ply:Nick() .. "\t" .. words .. "--"
+
+         -- only append "--" if there's no ending interpunction
+         local final = string.match(words, "[\.\!\?]$") != nil
+
+         -- add optional context relating to death type
+         local context = LastWordContext[ply.death_type] or ""
+
+         local text = "(LAST WORDS) " .. ply:Nick() .. "\t" .. words .. (final and "" or "--") .. context
          PrintMessage(HUD_PRINTTALK, text)
 
          local rag = ply.server_ragdoll

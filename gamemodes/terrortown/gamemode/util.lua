@@ -141,6 +141,10 @@ end
 -- Lua does not have bit twiddling, so gotta do something more clunky
 -- these are the numeric values for all DMG_ enum values
 -- thinking about it I could've just used the DMG_ names directly but oh well
+
+-- The reason we need this at all instead of using CTakeDamageInfo:IsDamageType
+-- is that we need it after sending the damage value over the network to the
+-- client, where we do not have the TakeDamageInfo available.
 local dmgenum = {
    536870912,
    268435456,

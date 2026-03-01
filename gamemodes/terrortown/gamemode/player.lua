@@ -131,9 +131,14 @@ local SpawnTypes = {"info_player_start", "info_player_deathmatch",
 local function GetSpawnEnts()
    local tbl = {}
    for k, classname in pairs(SpawnTypes) do
-      table.Add(tbl, ents.FindByClass(classname))
+      for _, e in pairs(ents.FindByClass(classname)) do
+         if ValidEntity(e) then
+            -- Insert them in a random-ish way so the same players do not spawn
+            -- in the same place all the time.
+            table.insert(tbl, math.random(1, #tbl + 1), e)
+         end
+      end
    end
-
    return tbl
 end
 
@@ -163,6 +168,8 @@ function GM:PlayerSelectSpawn(ply)
    if not IsTableOfEntitiesValid(self.SpawnPoints) then
       
       self.SpawnPoints = GetSpawnEnts()
+
+      MsgN("Re-acquired spawn entity list")
 
       -- One might think that we have to regenerate our spawnpoint
       -- cache. Otherwise, any rigged spawn entities would not get reused, and
@@ -710,9 +717,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    ply:StripAll()
 
    -- Tell the client to send their chat contents
-   -- Use a pseudo unique id to prevent people from abusing the concmd
-   ply.last_words_id = math.floor(CurTime() + math.random(100))
-   SendUserMessage("interrupt_chat", ply, ply.last_words_id)
+   ply:SendLastWords(dmginfo)
 
    PlayDeathSound(ply, dmginfo:GetDamageType())
 
@@ -858,8 +863,6 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
       -- headshot if it was dealt by a bullet
       ply.was_headshot = dmginfo:IsBulletDamage()
 
-      print("inflictor", dmginfo:GetInflictor())
-
       local wep = util.WeaponFromDamage(dmginfo)
       local cls = wep and wep:GetClass() or ""
       -- standard multiplier is three times the damage for headshots
@@ -960,7 +963,7 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
       end
    elseif ent:IsPlayer() then
       -- scale phys damage
-      if util.HasDamageBit(dmginfo:GetDamageType(), DMG_CRUSH) then
+      if dmginfo:IsDamageType(DMG_CRUSH) then
          dmginfo:ScaleDamage(0.25)
          if ValidEntity(infl) and ValidEntity(infl:GetOwner()) and infl:GetOwner():IsPlayer() then
             dmginfo:ScaleDamage(0)
@@ -968,7 +971,7 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
          end
       end
 
-      if ent.ignite_info and util.HasDamageBit(dmginfo:GetDamageType(), DMG_DIRECT) then
+      if ent.ignite_info and dmginfo:IsDamageType(DMG_DIRECT) then
          local datt = dmginfo:GetAttacker()
          if not ValidEntity(datt) or not datt:IsPlayer() then
             if ValidEntity(ent.ignite_info.att) and ValidEntity(ent.ignite_info.infl)then

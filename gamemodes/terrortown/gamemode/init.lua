@@ -218,7 +218,6 @@ function PrepareRound()
    CleanUp()
 
    GAMEMODE.MapWin = WIN_NONE
-
    GAMEMODE.AwardedCredits = false
 
    SCORE:Reset()

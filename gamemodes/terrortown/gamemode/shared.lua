@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "131109"
+GM.Version = "141109"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -39,8 +39,15 @@ AMMO_FLARE = 53
 AMMO_KNIFE = 54
 AMMO_M249 = 55
 AMMO_M16 = 56
+AMMO_DISCOMB = 57
 
 -- Keep gun ids within 1 byte range please, future me.
+
+-- Kill types discerned by last words
+KILL_NORMAL = 0
+KILL_SUICIDE = 1
+KILL_FALL = 2
+KILL_BURN = 3
 
 -- Traitor menu equipment
 EQUIP_NONE = 0
@@ -93,6 +100,7 @@ local e2w = {
    [AMMO_C4] = "bomb",
    [AMMO_KNIFE] = "knife",
    [AMMO_M249] = "H.U.G.E",
+   [AMMO_DISCOMB] = "discombobulator",
    [AMMO_M16] = "M16"
 };
 
@@ -114,6 +122,7 @@ local w2e = {
    ["ttt_knife_proj"]= AMMO_KNIFE,
    ["weapon_ttt_flaregun"]= AMMO_FLARE,
    ["weapon_zm_sledge"]= AMMO_M249,
+   ["weapon_ttt_confgrenade"] = AMMO_DISCOMB,
    ["weapon_ttt_m16"]= AMMO_M16
 };
 

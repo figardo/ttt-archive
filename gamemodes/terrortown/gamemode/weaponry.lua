@@ -254,3 +254,30 @@ function WeaponEquip(wep)
 end
 hook.Add("WeaponEquip", "TTTWeaponEquip", WeaponEquip)
 
+local function TestBullet(ply, cmd, args)
+   if server_settings.Bool("sv_cheats", false) and ValidEntity(ply) then
+      MsgN("pew")
+      local bullet = {}
+      bullet.Num 		= 1
+
+      if #args == 0 then
+         bullet.Src 		= ply:GetShootPos()
+         bullet.Dir 		= ply:GetAimVector()
+      else
+         bullet.Src 		= (ply:GetShootPos() - Vector(0, 0, 20)) + ply:GetAimVector() * 32
+         bullet.Dir 		= ply:GetAimVector() * -1
+      end
+
+      bullet.Spread 	= Vector( 0, 0, 0 )
+      bullet.Tracer	= 4
+      bullet.Force	    = 5
+      bullet.Damage	= 200
+      
+      if #args == 0 then
+         ply:FireBullets( bullet )
+      else
+         GetWorldEntity():FireBullets(bullet)
+      end
+   end
+end
+concommand.Add("ttt_debugbullet", TestBullet)

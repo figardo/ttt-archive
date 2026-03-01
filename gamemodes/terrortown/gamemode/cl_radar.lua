@@ -8,14 +8,18 @@ RADAR.endtime = 0
 RADAR.bombs = {}
 RADAR.repeating = true
 
-function RADAR:Clear()
+function RADAR:EndScan()
    self.enable = false
    self.endtime = CurTime()
+end
+
+function RADAR:Clear()
+   self:EndScan()
    self.bombs = {}
 end
 
 function RADAR:Timeout()
-   self:Clear()
+   self:EndScan()
 
    if self.repeating and LocalPlayer() and LocalPlayer():IsActiveTraitor() then
       RunConsoleCommand("ttt_radar_scan")

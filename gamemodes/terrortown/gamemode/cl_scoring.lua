@@ -211,26 +211,28 @@ function CLSCORE:BuildScorePanel(dpanel)
    local bonus = ScoreTeamBonus(scores)
 
    for id, s in pairs(scores) do
-      local was_traitor = s.was_traitor
-      local role = was_traitor and "Traitor" or ""
---      local surv = s.deaths > 0 and "DEAD" or ""
-      local surv = ""
-      if s.deaths > 0 then
-         surv = vgui.Create("DImage", dlist)
-         surv:SetMaterial(skull_icon)
-         surv:SetTooltip("Died")
-         surv:SetKeepAspect(true)
-         surv:SetSize(16,16)
-      end
+      if id != -1 then
+         local was_traitor = s.was_traitor
+         local role = was_traitor and "Traitor" or ""
+         --      local surv = s.deaths > 0 and "DEAD" or ""
+         local surv = ""
+         if s.deaths > 0 then
+            surv = vgui.Create("DImage", dlist)
+            surv:SetMaterial(skull_icon)
+            surv:SetTooltip("Died")
+            surv:SetKeepAspect(true)
+            surv:SetSize(16,16)
+         end
 
-      local points_own = KillsToPoints(s, was_traitor)
-      local points_team = (was_traitor and bonus.traitors or bonus.innos)
-      local points_total = points_own + points_team
+         local points_own = KillsToPoints(s, was_traitor)
+         local points_team = (was_traitor and bonus.traitors or bonus.innos)
+         local points_total = points_own + points_team
 
-      local l = dlist:AddLine(surv, nicks[id], role, s.innos, s.traitors, points_own, points_team, points_total)
+         local l = dlist:AddLine(surv, nicks[id], role, s.innos, s.traitors, points_own, points_team, points_total)
 
-      for k, col in pairs(l.Columns) do
-         col:SetContentAlignment(5)
+         for k, col in pairs(l.Columns) do
+            col:SetContentAlignment(5)
+         end
       end
    end
 
