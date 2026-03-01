@@ -52,8 +52,7 @@ function ENT:Think()
       if not success then
          -- prevent effect spam on Lua error
          self:Remove()
-         
-         print("ERROR CAUGHT: ttt_basegrenade_proj:", err)
+         ErrorNoHalt("ERROR CAUGHT: ttt_basegrenade_proj: " .. err .. "\n")
       end
    end
 end

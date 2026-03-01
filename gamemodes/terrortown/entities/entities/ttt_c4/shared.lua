@@ -212,7 +212,7 @@ function ENT:Think()
          -- prevent effect spam on Lua error
          self:Remove()
          
-         print("ERROR CAUGHT: ttt_c4:", err)
+         ErrorNoHalt("ERROR CAUGHT: ttt_c4: " .. err .. "\n")
       end
    elseif SERVER and self:GetArmed() and CurTime() > self.Beep then
       --self:EmitSound(beep, 100, 100)

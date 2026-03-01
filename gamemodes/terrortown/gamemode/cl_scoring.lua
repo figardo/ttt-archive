@@ -10,6 +10,7 @@ CLSCORE.Scores = {}
 CLSCORE.TraitorIDs = {}
 CLSCORE.Players = {}
 CLSCORE.StartTime = 0
+CLSCORE.Panel = nil
 
 local skull_icon = Material("HUD/killicons/default")
 local join_icon = Material("gui/silkicons/add")
@@ -54,6 +55,7 @@ function CLSCORE:TextForEvent(e)
       elseif util.HasDamageBit(dmg.t, DMG_BURN) then
          return string.format("%s was fried by %s", e.vic.ni, e.att.ni)
       elseif util.HasDamageBit(dmg.t, DMG_CLUB) then
+         return string.format("%s was beaten up by %s", e.vic.ni, e.att.ni)
       else
          return string.format("%s killed %s", e.att.ni, e.vic.ni)
       end
@@ -261,7 +263,7 @@ end
 
 -- double check that we have no nils
 local function ValidAward(a)
-   return a and a.nick and a.text and a.title
+   return a and a.nick and a.text and a.title and a.priority
 end
 
 function CLSCORE:BuildHilitePanel(dpanel)
@@ -328,25 +330,31 @@ function CLSCORE:BuildHilitePanel(dpanel)
    -- random, involve the round's duration too.
    math.randomseed(self.StartTime + endtime)
 
-   local max_awards = 5
-   local afns = table.Copy(AWARDS)
-   local awards = 0
-   while awards < max_awards and #afns > 0 do
-      local pick = math.random(1, #afns)
-      local afn = afns[pick]
-      local award = afn(self.Events, self.Scores, self.Players, self.TraitorIDs)
-
-      if ValidAward(award) then
-         self:AddAward(awards * 42, wa, award, awardp)
-         awards = awards + 1
---         print("Awarded", pick)
-      else
---         print("Failed to award", pick)
+   -- Attempt to generate every award, then sort the succeeded ones based on
+   -- priority/interestingness
+   local award_choices = {}
+   for k, afn in pairs(AWARDS) do
+      local a = afn(self.Events, self.Scores, self.Players, self.TraitorIDs)
+      if ValidAward(a) then
+         table.insert(award_choices, a)
       end
-
-      table.remove(afns, pick)
    end
 
+   local num_choices = table.Count(award_choices)
+   local max_awards = 5
+
+   -- sort descending by priority
+   table.SortByMember(award_choices, "priority")
+
+   PrintTable(award_choices)
+
+   -- put the N most interesting awards in the menu
+   for i=1,max_awards do
+      local a = award_choices[i]
+      if a then
+         self:AddAward(i * 42, wa, a, awardp)
+      end
+   end
 end
 
 function CLSCORE:ShowPanel()
@@ -360,6 +368,10 @@ function CLSCORE:ShowPanel()
    dpanel:SetVisible(true)
    dpanel:ShowCloseButton(true)
    dpanel:SetMouseInputEnabled(true)
+
+   -- keep it around so we can reopen easily
+   dpanel:SetDeleteOnClose(false)
+   self.Panel = dpanel
 
    local dbut = vgui.Create("DButton", dpanel)
    local bw, bh = 50, 25
@@ -399,14 +411,27 @@ function CLSCORE:ShowPanel()
    dtabsheet:AddSheet("Scores", dtabscores, "gui/silkicons/user", false, false, "Points scored by each player in this round alone")
 
    dpanel:MakePopup()
+
+   -- makepopup grabs keyboard, whereas we only need mouse
+   dpanel:SetKeyboardInputEnabled(false)
+end
+
+function CLSCORE:ClearPanel()
+
+   if self.Panel then
+      self.Panel:Remove()
+   end
 end
 
 function CLSCORE:Reset()
    self.Events = {}
+   self.StoredEvents = nil
    self.TraitorIDs = {}
    self.Scores = {}
    self.Players = {}
    self.RoundStarted = 0
+
+   self:ClearPanel()
 end
 
 function CLSCORE:Init(events)
@@ -446,8 +471,19 @@ end
 
 function CLSCORE:ReportEvents(events)
    self:Reset()
+
+--   if events != self.StoredEvents then
+--      self.StoredEvents = table.Copy(events)
+--   end
+
    self:Init(events)
    self:ShowPanel()
+end
+
+function CLSCORE:Reopen()
+   if self.Panel and self.Panel:IsValid() and not self.Panel:IsVisible() then
+      self.Panel:SetVisible(true)
+   end
 end
 
 local buff = ""

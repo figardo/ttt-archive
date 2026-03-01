@@ -74,7 +74,7 @@ local function round_state_hook(um)
    GAMEMODE.round_state = um:ReadChar()
 
    if GAMEMODE.round_state == ROUND_PREP then
-      ClearClientTraitorState()
+      ClearClientState()
    end
 
    -- whatever round state we get, clear out the voice flags
@@ -110,8 +110,11 @@ end
 usermessage.Hook("game_msg", game_msg_hook)
 
 -- Cleanup at start of new round
-function ClearClientTraitorState()
+function ClearClientState()
    cl_traitor_ids = {}
+
+   CLSCORE:ClearPanel()
+
    LocalPlayer().is_traitor = false
    LocalPlayer().cl_has_ordered = false
 end

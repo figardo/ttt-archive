@@ -42,19 +42,18 @@
 @SolidClass base(Trigger, Targetname) = ttt_traitor_check :
 	"A trigger volume that checks if there is a traitor inside."
 [
-
-	// Inputs
-//	input Toggle(void) : "Toggles intial active state"
-//	input Hide(void) : "Hides"
-//	input Unhide(void) : "Unhides"
-
 	input CheckForTraitor(void) : "Performs a traitor test and will fire TraitorsFound output"
 	
-	// Outputs
-//	output TraitorFound(void) : "Fires if there is a traitor in the volume. Else 'NotFound' will fire."
-//	output NotFound(void) : "Fires if there is NOT a traitor in the volume. Else 'TraitorFound' will fire."
+	output TraitorsFound(integer) : "Fires when CheckForTraitor input was received. Parameter will be the number of traitors in the volume."
+]
 
-	output TraitorsFound(void) : "Fires when CheckForTraitor input was received. Parameter will be the number of traitors in the volume."
+@SolidClass base(Trigger, Targetname) = ttt_weapon_check :
+	"A trigger volume that checks if a player with a certain weapon or weapon type is inside."
+[
+	input CheckForType(integer) : "Performs a weapon test and will fire WeaponsFound output. If parameter is 1: will check for any primary weapon. If parameter is 2: will check for secondary weapon. If parameter is 3: will check for traitor equipment. If parameter is 4: will check for grenades. If parameter is 5: will check for any weapon players do not spawn with."
+	input CheckForClass(string) : "Performs a weapon test and will fire WeaponsFound output. Parameter is a string: the entity name of the weapon to look for, eg. weapon_zm_shotgun. Only that weapon will be tested for."
+	
+	output WeaponsFound(integer) : "Fires when CheckForWeapons input was received. Parameter is 0 if no player with the requested weapon (type) is found, else it is 1."
 ]
 
 @PointClass base(PlayerClass, Angles) studio("models/editor/playerstart.mdl") = info_player_deathmatch :

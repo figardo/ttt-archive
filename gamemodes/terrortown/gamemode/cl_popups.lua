@@ -324,7 +324,12 @@ end
 concommand.Add("ttt_cl_traitorpopup", TraitorMenuPopup)
 
 local function OpenTraitorMenu()
-   if not LocalPlayer().is_traitor then return end
+   if GAMEMODE.round_state == ROUND_ACTIVE and not LocalPlayer().is_traitor then 
+      return
+   elseif GAMEMODE.round_state == ROUND_POST then
+      CLSCORE:Reopen()
+      return
+   end
 
    -- could call directly but this is a bit more futureproof
    RunConsoleCommand("ttt_cl_traitorpopup")

@@ -31,6 +31,10 @@ wep2type = {
 
 };
 
+function TypeForWeapon(class)
+   return wep2type[class]
+end
+
 -- Define what weapons are allowed given a set of carried weapons
 function CanCarryWeapon(wep, carried)
    local weptype = wep2type[wep]
