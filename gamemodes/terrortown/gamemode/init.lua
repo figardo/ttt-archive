@@ -265,8 +265,9 @@ function PrepareRound()
       return
    end
 
+   --GameMsg("CLEANING UP THE MAP FOR A NEW ROUND...")
+
    -- Cleanup
-   GameMsg("CLEANING UP THE MAP FOR A NEW ROUND...")
    CleanUp()
 
    GAMEMODE.MapWin = WIN_NONE

@@ -11,7 +11,7 @@ KARMA.cv.enabled = CreateConVar("ttt_karma", "0")
 KARMA.cv.starting = CreateConVar("ttt_karma_starting", "1000")
 KARMA.cv.max = CreateConVar("ttt_karma_max", "1000")
 KARMA.cv.ratio = CreateConVar("ttt_karma_ratio", "0.001")
-KARMA.cv.killpenalty = CreateConVar("ttt_karma_kill_penalty", "20")
+KARMA.cv.killpenalty = CreateConVar("ttt_karma_kill_penalty", "15")
 KARMA.cv.roundheal = CreateConVar("ttt_karma_round_increment", "5")
 KARMA.cv.clean = CreateConVar("ttt_karma_clean_bonus", "20")
 KARMA.cv.tbonus = CreateConVar("ttt_karma_traitorkill_bonus", "20")
@@ -160,6 +160,20 @@ function KARMA.ApplyKarmaAll()
    end
 end
 
+function KARMA.NotifyPlayers()
+   for _, ply in pairs(player.GetAll()) do
+      local text = ""
+      local df = ply:GetDamageFactor()
+      if df > 0.99 then
+         text = Format("YOUR KARMA IS %d, AS A RESULT YOU DEAL FULL DAMAGE THIS ROUND!", math.Round(ply:GetBaseKarma()))
+      else
+         text = Format("YOUR KARMA IS %d, AS A RESULT DAMAGE YOU DEAL IS REDUCED BY %d%%", math.Round(ply:GetBaseKarma()), math.ceil((1 - df) * 100))
+      end
+
+      PlayerMsg(ply, text, false)
+   end
+end
+
 -- These generic fns will be called at round end and start, so that stuff can
 -- easily be moved to a different phase
 function KARMA.RoundEnd()
@@ -177,6 +191,8 @@ function KARMA.RoundBegin()
 
    if KARMA.IsEnabled() then
       KARMA.ApplyKarmaAll()
+
+      KARMA.NotifyPlayers()
    end
 end
 

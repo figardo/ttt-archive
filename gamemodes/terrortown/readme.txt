@@ -110,6 +110,74 @@ ttt_dyingshot (def. 0):
 Experimental. Enables a feature that causes a player who is using his ironsights
 and is killed (by a gun, and not a headshot) to fire an inaccurate dying shot.
 
+**** Karma convars:
+ttt_karma (def. 0):
+Enables the karma system. Players start with a certain amount of karma, and lose
+it when they damage/kill "teammates" (ie. innocent if they're innocent, traitor
+if traitor). The amount you lose is dependent on the karma of the person you
+hurt or killed.
+
+Lowered karma results in a damage penalty. The loss is exponential-ish, so going
+from 1000->900 only reduces your damage by a percent or two, whereas a karma of
+600 or so will halve your damage.
+
+Besides the damage penalty, other players will have less incentive to hold their
+fire if you have terrible karma, because it will not cost them as much karma to
+kill you. The penalty is based on the victim's karma, after all. So kill a clean
+player and you will get penalised a lot, but kill an overly aggressive
+trigger-happy player or a griefer and your penalty will likely be much smaller.
+
+The damage penalty is computed at the start of the round. The karma at that time
+is the base karma, it's shown on the scoreboard and players have a karma status
+description like "Reputable" when you target them.
+
+During a round, as people kill each other, karma is adjusted as that happens,
+but players cannot see the "live" value (because it would betray who is
+innocent). The "live" karma is used in the penalty computations, so if you see a
+guy kill 5 others, you can kill him knowing he is either a traitor or his karma
+will be low.
+
+See the other karma convars for more details.
+
+
+ttt_karma_starting (def. 1000):
+Karma players start out with. If you want players to be able to "earn" a damage
+bonus, you could set this to 850 or so. Playing clean rounds will let them
+increase it to a 1000 and do a few percent more damage than a new player.
+
+ttt_karma_max (def. 1000):
+Maximum karma a player can have. Note that increasing it above 1000 does not
+mean players with 1100 karma will get a damage bonus. It would just give them a
+"buffer" before they get a damage penalty.
+
+ttt_karma_ratio (def. 0.001):
+The ratio of the damage that is used to compute how much of the victim's karma
+is subtracted from the attacker's. You can make penalties larger by slightly(!)
+increasing this, to eg. 0.0015, or smaller by reducing it.
+
+ttt_karma_kill_penalty (def. 15):
+All karma penalties are based on damage dealt. The kill penalty is just an extra
+amount of "damage" dealt when you kill someone. So if this was 100, and you
+headshot someone with a rifle, it would penalise you as if you dealt 200 damage.
+
+ttt_karma_round_increment (def. 5):
+The base amount by which everyone's karma is "healed" at the end of every round.
+
+ttt_karma_clean_bonus (def. 20):
+If a player has not hurt or killed a teammate this round, he will be "healed" an
+extra 20 karma (for a total of 25, under default settings). So if you have bad
+karma it is rewarding to lie low.
+
+ttt_karma_traitordmg_ratio (def. 0.00025):
+Like ttt_karma_ratio, but for the karma reward for damaging a traitor. By
+default damaging a traitor is rewarded 1/4th of the penalty you'd get if it were
+a full-karma innocent.
+
+ttt_karma_traitorkill_bonus (def. 20):
+Bonus karma for killing a traitor. Scaled by the traitordmg_ratio.
+
+ttt_karma_debugspam (def. 0):
+Enables debug output to console about karma changes.
 
 **** Map-related convars:
 
@@ -146,6 +214,9 @@ ttt_debug_preventwin (def. 0, ie. disabled):
 Prevents the round from ending, useful for testing on your own, but little 
 else.
 
+ttt_idle_limit (def. 180):
+Time in seconds a player is allowed to be idle after a round has started before
+he is moved to spectator.
 
 *** Concommands:
 

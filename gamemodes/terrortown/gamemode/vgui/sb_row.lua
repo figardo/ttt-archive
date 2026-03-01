@@ -143,7 +143,7 @@ function PANEL:LayoutColumns()
    end
 
    self.tag:SizeToContents()
-   self.tag:SetPos(self:GetWide() - (50 * 5) - self.tag:GetWide()/2, (SB_ROW_HEIGHT - self.tag:GetTall()) / 2)
+   self.tag:SetPos(self:GetWide() - (50 * 6) - self.tag:GetWide()/2, (SB_ROW_HEIGHT - self.tag:GetTall()) / 2)
 end
 
 function PANEL:PerformLayout()
