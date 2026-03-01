@@ -24,8 +24,8 @@ SWEP.Base				= "weapon_tttbase"
 
 SWEP.Primary.Ammo = "Buckshot"
 SWEP.Primary.Damage = 9
-SWEP.Primary.Cone = 0.1
-SWEP.Primary.Delay = 0.65
+SWEP.Primary.Cone = 0.09
+SWEP.Primary.Delay = 0.6
 SWEP.Primary.ClipSize = 8
 SWEP.Primary.ClipMax = 24
 SWEP.Primary.DefaultClip = 8

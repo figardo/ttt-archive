@@ -39,24 +39,14 @@ local function WepToEnum(wep)
       return AMMO_DEAGLE
    elseif cls == "weapon_zm_mac10" then
       return AMMO_MAC10
-   elseif clas == "weapon_zm_improvised" then
+   elseif cls == "weapon_zm_improvised" then
       return AMMO_CROWBAR
    end
 end
 
 local function CopyDmg(dmg)
-   local inf = dmg:GetInflictor()
-   local wep = nil
-   if ValidEntity(inf) then
-      if inf:IsWeapon() then
-         wep = inf
-      elseif inf:IsPlayer() then
-         wep = inf:GetActiveWeapon()
-         if not ValidEntity(wep) then
-            wep = nil
-         end
-      end
-   end
+
+   local wep = WeaponFromDamage(dmg)
 
    -- t = type, a = amount, g = gun, h = headshot
    local d = {}
@@ -86,7 +76,7 @@ function SCORE:HandleKill( victim, attacker, dmginfo )
       vic={ni=victim:Nick(), uid=victim:UniqueID(), tr=false}, 
       dmg=CopyDmg(dmginfo)};
 
-   if attacker:IsValid() and attacker:IsPlayer() then
+   if ValidEntity(attacker) and attacker:IsPlayer() then
       e.att.ni = attacker:Nick()
       e.att.uid = attacker:UniqueID()
       e.att.tr = attacker.is_traitor

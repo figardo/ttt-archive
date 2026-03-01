@@ -21,11 +21,11 @@ end
 
 SWEP.Base				= "weapon_tttbase"
 
-SWEP.Primary.Delay			= 1.1
+SWEP.Primary.Delay			= 1.15
 SWEP.Primary.Recoil			= 8
 SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "357"
-SWEP.Primary.Damage = 50 -- not an accurate reflection of in-game damage, sadly
+SWEP.Primary.Damage = 35 -- not an accurate reflection of in-game damage, sadly
 SWEP.Primary.Cone = 0.005
 SWEP.Primary.ClipSize = 10
 SWEP.Primary.ClipMax = 20

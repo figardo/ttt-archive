@@ -1,6 +1,9 @@
 
 ---- Player spawning/dying
 
+CreateConVar("ttt_server_ragdoll_test", "1")
+
+
 -- The team the player spawns on depends on the round state
 local function SelectTeam()
    local r = GetRoundState()
@@ -168,6 +171,43 @@ local function CreateDeathEffect(ent, marked)
    end
 end
 
+-- Creates client or server ragdoll depending on settings
+function MakeRagdoll(ply)
+   if not GetConVar("ttt_server_ragdoll_test"):GetBool() then
+      ply:CreateRagdoll()
+      return nil -- signifies we should spectate GetRagdollEntity
+   else
+      local rag = ents.Create("prop_ragdoll")
+      rag:SetPos(ply:GetPos())
+      rag:SetModel(ply:GetModel())
+      rag:SetAngles(ply:GetAngles())
+
+      rag:Spawn()
+      rag:Activate()
+
+      -- nonsolid to players, but can be picked up and shot
+      rag:SetCollisionGroup(COLLISION_GROUP_WEAPON)
+      
+      local num = rag:GetPhysicsObjectCount()-1
+      local v = ply:GetVelocity() / (num / 2)
+      for i=0, num do
+         local bone = rag:GetPhysicsObjectNum(i)
+         if ValidEntity(bone) then
+            local bp, ba = ply:GetBonePosition(rag:TranslatePhysBoneToBone(i))
+            bone:SetPos(bp)
+            bone:SetAngle(ba)
+            -- not sure if this will work:
+            bone:SetVelocity(v)
+
+            -- increase their weight
+--            bone:SetMass( 40 )
+         end
+      end
+
+      return rag -- we'll be speccing this
+   end
+end
+
 function GM:DoPlayerDeath(ply, attacker, dmginfo)
    if ply:Team() == TEAM_SPEC then
       return
@@ -179,8 +219,9 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    end
 
    -- Create ragdoll and hook up marking effects
-   ply:CreateRagdoll()
-
+   local rag = MakeRagdoll(ply)
+   ply.server_ragdoll = rag -- nil if clientside
+   
    CreateDeathEffect(ply, true)
 
    -- Score only when there is a round active.
@@ -200,7 +241,9 @@ function GM:PlayerDeath( victim, infl, attacker)
    victim.spec_ragdoll_start = CurTime()
 --   victim:Spectate(OBS_MODE_NOCLIP)
    victim:Spectate(OBS_MODE_CHASE)
-   victim:SpectateEntity(victim:GetRagdollEntity())
+
+   local rag_ent = victim.server_ragdoll or victim:GetRagdollEntity()
+   victim:SpectateEntity(rag_ent)
 
    victim:Flashlight(false)
 
@@ -239,7 +282,20 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
 
    -- actual damage scaling
    if hitgroup == HITGROUP_HEAD then
-      dmginfo:ScaleDamage(4)
+      local wep = WeaponFromDamage(dmginfo)
+      local cls = wep:GetClass()
+      local s = 3
+
+      if cls == "weapon_zm_mac10" or cls == "weapon_zm_shotgun" then
+         -- these weapons have large spreads with high bullet counts and
+         -- therefore random headshots, which should not do as much damage
+         s = 2
+      elseif cls == "weapon_zm_rifle" or cls == "weapon_zm_revolver" then
+         -- these weapons have instakill headshots
+         s = 4 
+      end
+
+      dmginfo:ScaleDamage(s)
    end
    
    if (hitgroup == HITGROUP_LEFTARM or
@@ -251,11 +307,38 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
       dmginfo:ScaleDamage(0.2)
    end
 
---   Msg("Hitgroup: " .. hitgroup .. ", d: " .. dmginfo:GetDamage() .. " bd: " .. dmginfo:GetBaseDamage() .. "\n")
+--   Msg("Hitgroup: " .. hitgroup .. ", d: " .. dmginfo:GetDamage() .. "\n")
 end
 
+-- The GetFallDamage hook does not get called until around 600 speed, which is a
+-- rather high drop already. Hence we do our own fall damage handling in
+-- OnPlayerHitGround.
 function GM:GetFallDamage(ply, speed)
-   return 100
+   return 1
+end
+
+function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
+   if in_water or speed < 340 or not ValidEntity(ply) then return end
+
+   -- Everything over a threshold hurts you, rising exponentially with speed
+   local damage = math.pow(0.05 * (speed - 340), 1.75)
+
+   -- I don't know exactly when on_floater is true, but it's probably when
+   -- landing on something that is in water.
+   if on_floater then damage = damage / 2 end
+
+   if math.floor(damage) > 0 then
+      local dmg = DamageInfo()
+      dmg:SetDamageType(DMG_FALL)
+      dmg:SetAttacker(GetWorldEntity())
+      dmg:SetInflictor(GetWorldEntity())
+      dmg:SetDamageForce(Vector(0,0,1))
+
+      dmg:SetDamage(damage)
+
+--      print("Dealing fall damage:", damage, "for speed", speed)
+      ply:TakeDamageInfo(dmg)
+   end
 end
 
 -- No damage during prep, etc

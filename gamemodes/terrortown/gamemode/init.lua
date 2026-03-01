@@ -12,8 +12,11 @@ AddCSLuaFile("cl_scoring.lua")
 AddCSLuaFile("cl_popups.lua")
 AddCSLuaFile("cl_help.lua")
 AddCSLuaFile("cl_help_text.lua")
+AddCSLuaFile("scoring_shd.lua")
 
 include("shared.lua")
+include("scoring_shd.lua")
+include("util.lua")
 include("traitor_state.lua")
 include("weaponry.lua")
 include("gamemsg.lua")
@@ -21,7 +24,7 @@ include("ent_replace.lua")
 include("scoring.lua")
 include("player.lua")
 
-CreateConVar("ttt_roundtime_minutes", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+CreateConVar("ttt_roundtime_minutes", "20", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 --CreateConVar("ttt_latejoin_seconds", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
@@ -32,6 +35,9 @@ CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 CreateConVar("ttt_ammo_removed_pct", "0.0", FCVAR_ARCHIVE)
 CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
+
+CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 -- debuggery
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
@@ -47,6 +53,10 @@ function GameInit()
 --   GAMEMODE.traitors = nil
    GAMEMODE.round_start = -1
    GAMEMODE.round_end = -1
+
+   GAMEMODE.rounds_played = 0
+
+   GAMEMODE.map_start = CurTime()
 
    math.randomseed(os.time())
 
@@ -140,12 +150,6 @@ end
 function StopWinChecks()
    timer.Stop("winchecker")
 end
-
-function Tick()
-   -- all moved into timers
-end
--- Hook into Tick instead
---hook.Add("Tick", "TTTTick", Tick)
 
 local function CleanUp()
    game.CleanUpMap()
@@ -297,8 +301,40 @@ function EndRound(type)
       GameMsg("SOMETHING HAPPENED! THE ROUND IS OVER!")
    end
 
+   -- first handle round end
+   SetRoundState(ROUND_POST)
+
+   local ptime = GetConVar("ttt_posttime_seconds"):GetInt()
+   GameMsg("WELL THAT WAS SOMETHING, LET'S HAVE A BREATHER FOR " .. ptime .. " SECONDS AND SHOOT EVERYONE.")
+   timer.Create("end2prep", ptime, 1, PrepareRound)
+
    -- Stop checking for wins
    StopWinChecks()
+
+   -- Check for mapswitch
+   GAMEMODE.rounds_played = GAMEMODE.rounds_played + 1
+
+   local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - GAMEMODE.rounds_played)
+   local time_left = math.max(0, (GetConVar("ttt_time_limit_minutes"):GetInt() * 60) - (CurTime() - GAMEMODE.map_start))
+   local switchmap = false
+   local nextmap = string.upper(game.GetMapNext())
+   if rounds_left <= 0 then
+      GameMsg("ROUND LIMIT REACHED. ".. nextmap .." LOADING SOON.")
+      switchmap = true
+   elseif time_left <= 0 then
+      GameMsg("TIME LIMIT REACHED. ".. nextmap .. " LOADING SOON.")
+      switchmap = true
+   end
+
+
+   if switchmap then
+      timer.Simple(3, game.LoadNextMap)
+   else
+      local rtext = rounds_left > 1 and "ROUNDS" or "ROUND"
+      GameMsg(rounds_left .. " " .. rtext .. " OR " .. math.ceil(time_left / 60) .. " MINUTES REMAINING BEFORE MAP CHANGES TO " .. nextmap)
+   end
+
+   -- now handle potentially error prone scoring stuff
 
    -- register an end of round event
    SCORE:RoundComplete(type)
@@ -306,14 +342,9 @@ function EndRound(type)
    -- update player scores
    SCORE:ApplyEventLogScores()
 
-   local ptime = GetConVar("ttt_posttime_seconds"):GetInt()
-   GameMsg("WELL THAT WAS SOMETHING, LET'S HAVE A BREATHER FOR " .. ptime .. " SECONDS AND SHOOT EVERYONE.")
-   timer.Create("end2prep", ptime, 1, PrepareRound)
-
    -- send the clients the round log, players will be shown the report
    SCORE:StreamToClients()
 
-   SetRoundState(ROUND_POST)
 end
 
 -- The most basic win check is whether both sides have one dude alive

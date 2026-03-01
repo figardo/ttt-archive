@@ -3,41 +3,41 @@
 ---- Loosely based on "Super Gravity Gun" SWEP by LuaPineapple
 
 if (SERVER) then
-	AddCSLuaFile("shared.lua")
-	SWEP.HoldType			= "pistol"
+    AddCSLuaFile("shared.lua")
+    SWEP.HoldType           = "pistol"
 end
 
 if (CLIENT) then
-   SWEP.PrintName	    = "Magneto-stick"
+   SWEP.PrintName       = "Magneto-stick"
    SWEP.Instructions = "Pick things up with this."
-   SWEP.Slot			= 4
-   SWEP.SlotPos			= 1
-   SWEP.IconLetter		= "k"
+   SWEP.Slot            = 4
+   SWEP.SlotPos         = 1
+   SWEP.IconLetter      = "k"
    
    --SWEP.ViewModelFOV = 54
 end
 
 SWEP.Base = "weapon_tttbase"
-SWEP.Spawnable			= true
-SWEP.AdminSpawnable		= true
-SWEP.ViewModel			= "models/weapons/v_stunbaton.mdl"
-SWEP.WorldModel			= "models/weapons/w_stunbaton.mdl"
-SWEP.Weight			= 50
-SWEP.AutoSwitchTo		= false
-SWEP.AutoSwitchFrom		= false
-SWEP.DrawCrosshair		= false
-SWEP.ViewModelFlip		= false
-SWEP.Primary.ClipSize		= -1
-SWEP.Primary.DefaultClip	= -1
-SWEP.Primary.Automatic		= true
-SWEP.Primary.Ammo		= "none"
+SWEP.Spawnable          = true
+SWEP.AdminSpawnable     = true
+SWEP.ViewModel          = "models/weapons/v_stunbaton.mdl"
+SWEP.WorldModel         = "models/weapons/w_stunbaton.mdl"
+SWEP.Weight         = 50
+SWEP.AutoSwitchTo       = false
+SWEP.AutoSwitchFrom     = false
+SWEP.DrawCrosshair      = false
+SWEP.ViewModelFlip      = false
+SWEP.Primary.ClipSize       = -1
+SWEP.Primary.DefaultClip    = -1
+SWEP.Primary.Automatic      = true
+SWEP.Primary.Ammo       = "none"
 SWEP.Primary.Delay = 0.25
 
-SWEP.Secondary.ClipSize		= -1
-SWEP.Secondary.DefaultClip	= -1
-SWEP.Secondary.Automatic	= true
-SWEP.Secondary.Ammo		= "none"
-SWEP.Secondary.Delay = 0.25
+SWEP.Secondary.ClipSize     = -1
+SWEP.Secondary.DefaultClip  = -1
+SWEP.Secondary.Automatic    = true
+SWEP.Secondary.Ammo     = "none"
+SWEP.Secondary.Delay = 0.1
 
 SWEP.AllowDelete = false
 
@@ -99,21 +99,27 @@ function SWEP:DoAttack(pickup)
    local trace = self.Owner:GetEyeTrace()
    if ValidEntity(trace.Entity) then
       if not ValidEntity(trace.Entity:GetPhysicsObject()) then
-         self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
-		 return
+         return
       end
 
       if pickup then
          if (self.Owner:EyePos() - trace.HitPos):Length() < 100 then
 
-            if trace.Entity:GetPhysicsObject():GetMass() < 45 then
+            if trace.Entity:GetPhysicsObject():GetMass() < 45 and trace.Entity:GetClass() != "prop_ragdoll" then
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                return
             else
+               local is_ragdoll = trace.Entity:GetClass() == "prop_ragdoll"
+            
                -- pull heavy stuff
                local ent = trace.Entity
                local phys = ent:GetPhysicsObject()
+
+               if is_ragdoll then
+                  phys = ent:GetPhysicsObjectNum(trace.PhysicsBone)
+               end
+
                if ValidEntity(phys) then
                   local pdir = (trace.StartPos - ent:GetPos()):GetNormalized()
                   local speed = phys:GetVelocity():Length()
@@ -121,6 +127,11 @@ function SWEP:DoAttack(pickup)
                   -- remap speed from 0 -> 125 to force 1 -> 4000
                   local maxforce = 5000
                   local force = maxforce + (1 - maxforce) * (speed / 125)
+                  
+                  if is_ragdoll then
+                     force = force * 4
+                  end
+                  
                   pdir = pdir * force
                   
                   local mass = phys:GetMass()
@@ -144,7 +155,7 @@ function SWEP:DoAttack(pickup)
       end
    end
 
-   self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
+   --self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
 end
 
 -- Perform a pickup
@@ -232,13 +243,13 @@ end
 
 
 function SWEP:ShouldDropOnDie()
-	return false
+    return false
 end
 
 function SWEP:OnDrop()
-	self:Remove()
+    self:Remove()
 end
 
 function SWEP:GetClass()
-	return "weapon_zm_carry"
+    return "weapon_zm_carry"
 end
