@@ -98,7 +98,6 @@ function GM:PlayerSpawn(ply)
 
    SCORE:HandleSpawn(ply)   
 end
-hook.Add("PlayerSpawn", "TTTPlayerSpawn", PlayerSpawn)
 
 function GM:IsSpawnpointSuitable(ply, spwn, force, rigged)
    if not ValidEntity(ply) or not ply:IsTerror() then return true end
@@ -273,36 +272,109 @@ function GM:PlayerLoadout( ply )
       end
    end
 end
--- Don't bother to hook or we'll get a stunstick and shit, just override
---hook.Add("PlayerLoadout", "TTTPlayerLoadout", PlayerLoadout)
 
 -- Only active players can use kill cmd
-local function CanSuicide(ply)
+function GM:CanPlayerSuicide(ply)
    return ply:IsTerror()
 end
-hook.Add("CanPlayerSuicide", "TTTCanSuicide", CanSuicide)
 
-local function CanFlashlight(ply, on)
+function GM:PlayerSwitchFlashlight(ply, on)
    if not ValidEntity(ply) then return false end
 
    -- always allow turning off
    return (on == false) or ply:IsTerror()
 end
-hook.Add("PlayerSwitchFlashlight", "TTTFlashlight", CanFlashlight)
 
-local function PlayerSpray(ply)
+function GM:PlayerSpray(ply)
    if not ValidEntity(ply) or not ply:IsTerror() then
       return true -- block
    end
 end
-hook.Add("PlayerSpray", "TTTPlayerSpray", PlayerSpray)
 
-local function CanUse(ply, ent)
+function GM:PlayerUse(ply, ent)
    return ply:IsTerror()
 end
-hook.Add("PlayerUse", "TTTPlayerUse", CanUse)
 
-local function UseKeyRelease(ply, key)
+local function SendTraitorVoiceState(speaker, state)
+   -- send umsg to living traitors that this is traitor-only talk
+   local rf = GetTraitorFilter(true)
+   
+   -- tiny umsg in the hope of it arriving asap
+   umsg.Start("tvo", rf)
+   umsg.Short(speaker:EntIndex())
+   umsg.Bool(state)
+   umsg.End()
+end
+
+
+function GM:KeyPress(ply, key)
+   if not ValidEntity(ply) then return end
+
+   -- Spectator keys
+   if ply:IsSpec() and not ply:GetRagdollSpec() then
+      if key == IN_ATTACK then
+         -- snap to random guy
+         ply:Spectate(OBS_MODE_ROAMING)
+         ply:SpectateEntity(nil)
+
+         local alive = util.GetAlivePlayers()
+
+         if #alive < 1 then return end
+
+         local target = table.Random(alive)
+         if ValidEntity(target) then
+            ply:SetPos(target:EyePos())
+         end
+      elseif key == IN_ATTACK2 then
+         -- spectate either the next guy or a random guy in chase
+         local target = util.GetNextAlivePlayer(ply:GetObserverTarget())
+
+         if ValidEntity(target) then
+            ply:Spectate(ply.spec_mode or OBS_MODE_CHASE)
+            ply:SpectateEntity(target)
+         end
+      elseif key == IN_DUCK then
+         local pos = ply:GetPos()
+         local ang = ply:EyeAngles()
+
+         local target = ply:GetObserverTarget()
+         if ValidEntity(target) then
+            pos = target:EyePos()
+            ang = target:EyeAngles()
+         end
+
+         -- reset
+         ply:Spectate(OBS_MODE_ROAMING)
+         ply:SpectateEntity(nil)
+
+         ply:SetPos(pos)
+         ply:SetEyeAngles(ang)
+         return true
+      elseif key == IN_JUMP then
+         -- unfuck if you're on a ladder etc
+         if not (ply:GetMoveType() == MOVETYPE_NOCLIP) then
+            ply:SetMoveType(MOVETYPE_NOCLIP)
+         end
+      elseif key == IN_RELOAD then
+         if not ply.spec_mode or ply.spec_mode == OBS_MODE_CHASE then
+            ply.spec_mode = OBS_MODE_IN_EYE
+         elseif ply.spec_mode == OBS_MODE_IN_EYE then
+            ply.spec_mode = OBS_MODE_CHASE
+         end
+         -- roam stays roam
+
+         ply:Spectate(ply.spec_mode)
+      end
+   end
+
+   if key == IN_SPEED and ply:IsActiveTraitor() then
+      SendTraitorVoiceState(ply, true)
+      return true
+   end
+end
+
+
+function GM:KeyRelease(ply, key)
    if key == IN_USE and ValidEntity(ply) and ply:IsTerror() then
       -- see if we need to do some custom usekey overriding
       local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 84, ply)
@@ -322,8 +394,12 @@ local function UseKeyRelease(ply, key)
          end
       end
    end
+
+   if key == IN_SPEED and ply:IsActiveTraitor() then
+      SendTraitorVoiceState(ply, false)
+      return true
+   end
 end
-hook.Add("KeyRelease", "TTTUseKeyRelease", UseKeyRelease)
 
 -- Normally all dead players are blocked from IN_USE on the server, meaning we
 -- can't let them search bodies. This sucks because searching bodies is
@@ -344,14 +420,13 @@ local function SpecUseKey(ply, cmd, arg)
 end
 concommand.Add("ttt_spec_use", SpecUseKey)
 
-local function PlayerDisconnect(ply)
+function GM:PlayerDisconnected(ply)
    -- Keep traitor entindices in sync on traitor clients
    SendTraitorList(GetTraitorFilter(false), nil)
 
    -- Same for confirmed traitors on innocent clients
    SendConfirmedTraitors(GetInnocentFilter(false))
 end
-hook.Add("PlayerDisconnected", "TTTPlayerDisconnect", PlayerDisconnect)
 
 ---- Death affairs
 
@@ -817,96 +892,6 @@ function GM:PlayerDeathThink(ply)
    end
 end
 
-function SpectatorKeys(ply, key)
-   if not ValidEntity(ply) or not ply:IsSpec() or ply:GetRagdollSpec() then return end
-
-   if key == IN_ATTACK then
-      -- snap to random guy
-      ply:Spectate(OBS_MODE_ROAMING)
-      ply:SpectateEntity(nil)
-
-      local alive = util.GetAlivePlayers()
-
-      if #alive < 1 then return end
-
-      local target = table.Random(alive)
-      if ValidEntity(target) then
-         ply:SetPos(target:EyePos())
-      end
-   elseif key == IN_ATTACK2 then
-      -- spectate either the next guy or a random guy in chase
-      local target = util.GetNextAlivePlayer(ply:GetObserverTarget())
-
-      if ValidEntity(target) then
-         ply:Spectate(ply.spec_mode or OBS_MODE_CHASE)
-         ply:SpectateEntity(target)
-      end
-   elseif key == IN_DUCK then
-      local pos = ply:GetPos()
-      local ang = ply:EyeAngles()
-
-      local target = ply:GetObserverTarget()
-      if ValidEntity(target) then
-         pos = target:EyePos()
-         ang = target:EyeAngles()
-      end
-
-      -- reset
-      ply:Spectate(OBS_MODE_ROAMING)
-      ply:SpectateEntity(nil)
-
-      ply:SetPos(pos)
-      ply:SetEyeAngles(ang)
-      return true
-   elseif key == IN_JUMP then
-      -- unfuck if you're on a ladder etc
-      if not (ply:GetMoveType() == MOVETYPE_NOCLIP) then
-         ply:SetMoveType(MOVETYPE_NOCLIP)
-      end
-   elseif key == IN_RELOAD then
-      if not ply.spec_mode or ply.spec_mode == OBS_MODE_CHASE then
-         ply.spec_mode = OBS_MODE_IN_EYE
-      elseif ply.spec_mode == OBS_MODE_IN_EYE then
-         ply.spec_mode = OBS_MODE_CHASE
-      end
-      -- roam stays roam
-
-      ply:Spectate(ply.spec_mode)
-   end
-end
-hook.Add("KeyPress", "TTTSpecKeys", SpectatorKeys)
-
-local function SendTraitorVoiceState(speaker, state)
-   -- send umsg to living traitors that this is traitor-only talk
-   local rf = GetTraitorFilter(true)
-   
-   -- tiny umsg in the hope of it arriving asap
-   umsg.Start("tvo", rf)
-   umsg.Short(speaker:EntIndex())
-   umsg.Bool(state)
-   umsg.End()
-end
-
-function VoiceChatKeyPress(ply, key)
-   if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
-
-   if key == IN_SPEED then
-      SendTraitorVoiceState(ply, true)
-      return true
-   end
-end
-hook.Add("KeyPress", "TTTVoicePress", VoiceChatKeyPress)
-
-function VoiceChatKeyRelease(ply, key)
-   if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
-
-   if key == IN_SPEED then
-      SendTraitorVoiceState(ply, false)
-      return true
-   end
-end
-hook.Add("KeyRelease", "TTTVoiceRelease", VoiceChatKeyRelease)
-
 function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
    -- For unknown reasons, damage is doubled after we see it. Compensate for
    -- that here.
@@ -1008,7 +993,7 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
 end
 
 -- No damage during prep, etc
-local function TakeDamage(ent, infl, att, amount, dmginfo)
+function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
    if not ValidEntity(ent) then return end
 
    if GetRoundState() == ROUND_PREP then
@@ -1042,11 +1027,10 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
 
    --Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")
 end
-hook.Add("EntityTakeDamage", "TTTDamage", TakeDamage)
 
 -- Drowning and such
-function PlayerTick()
-   for _, ply in pairs(player.GetAll()) do
+function GM:Tick()
+   for _, ply in pairs(player.GetAll()) do -- ow
       if ply:IsTerror() and ply:Alive() then
          -- Drowning
          if ply:WaterLevel() == 3 then
@@ -1082,12 +1066,13 @@ function PlayerTick()
       end      
    end
 end
-hook.Add("Tick", "TTTPlayerTick", PlayerTick)
 
-
-local function ShowHelp(ply)
+function GM:ShowHelp(ply)
    if ValidEntity(ply) then
       ply:ConCommand("ttt_helpscreen")
    end
 end
-hook.Add("ShowHelp", "TTTHelp", ShowHelp)
+
+function GM:PlayerRequestTeam(ply, teamid)
+end
+

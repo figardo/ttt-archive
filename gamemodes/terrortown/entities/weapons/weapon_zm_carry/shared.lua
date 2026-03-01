@@ -47,6 +47,7 @@ SWEP.CarryHack = nil
 SWEP.Constr = nil
 
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "0")
+local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "8000")
 
 CARRY_WEIGHT_LIMIT = 45
 
@@ -160,7 +161,7 @@ function SWEP:DoAttack(pickup)
       local phys = trace.Entity:GetPhysicsObject()
 
       if not ValidEntity(phys) or not phys:IsMoveable() or phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
-         return
+         return -- includes CLIENT
       end
 
       if pickup then
@@ -172,7 +173,7 @@ function SWEP:DoAttack(pickup)
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                
                -- make the refire slower to avoid immediately dropping
-               self.Weapon:SetNextSecondaryFire(CurTime() + 0.3)
+               self.Weapon:SetNextSecondaryFire(CurTime() + 0.4)
                return
             else
                local is_ragdoll = trace.Entity:GetClass() == "prop_ragdoll"
@@ -268,7 +269,7 @@ function SWEP:Pickup()
          local bone = math.Clamp(trace.PhysicsBone, 0, 1)
 
          if ent:GetClass() == "prop_ragdoll" then
-            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, 7000, true)
+            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, rag_force:GetInt(), true)
             --self.Constr = constraint.Elastic(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, vector_origin, vector_origin, 10000, 1, 1, "cable/cable", 1, false)
 
          else

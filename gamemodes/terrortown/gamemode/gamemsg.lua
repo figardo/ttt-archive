@@ -67,8 +67,8 @@ local mumbles = {"mumble", "mm", "hmm", "hum", "mum", "mbm", "mble", "ham", "mam
 
 -- While a round is active, spectators can only talk among themselves. When they
 -- try to speak to all players they could divulge information about who killed
--- them. So we mumblify them.
-local function HandleChat(ply, text, to_all)
+-- them. So we mumblify them. In detective mode, we shut them up entirely.
+function GM:PlayerSay(ply, text, to_all)
    if not ValidEntity(ply) then return end
 
    if not to_all and ply:Team() != TEAM_SPEC and GetRoundState() == ROUND_ACTIVE then
@@ -110,8 +110,9 @@ local function HandleChat(ply, text, to_all)
       table.insert( filtered, 1, "[MUMBLED]")
       return table.concat(filtered, " ")
    end
+
+   return text
 end
-hook.Add("PlayerSay", "TTTPlayerSay", HandleChat)
 
 
 -- Of course voice has to be limited as well

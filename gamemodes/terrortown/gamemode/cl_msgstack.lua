@@ -106,14 +106,15 @@ end
 
 local msg_sound = Sound("Hud.Hint")
 
-function MSTACK:Draw()
+local bg_orig = msgcolors.background
+function MSTACK:Draw(client)
    if next(self.msgs) == nil then return end -- fast empty check
 
    local running_y = top_y
    for k, item in pairs(self.msgs) do
       if item.time < CurTime() then
          if item.sounded == false then
-            LocalPlayer():EmitSound(msg_sound, 80, 250)
+            client:EmitSound(msg_sound, 80, 250)
             item.sounded = true
          end
 
@@ -142,9 +143,7 @@ function MSTACK:Draw()
          local height = item.height
 
          -- Background box
-         local bg_col = table.Copy(msgcolors.background)
-         bg_col.a = math.Clamp(alpha, 0, bg_col.a)
-
+         local bg_col = Color(bg_orig.r, bg_orig.g, bg_orig.b, math.Clamp(alpha, 0, bg_orig.a))
          draw.RoundedBox(8, top_x, y, msg_width, height, bg_col)
 
          -- Text
@@ -165,7 +164,7 @@ function MSTACK:Draw()
             spec.pos={tx, ty}
 
             draw.Text(spec)
-            draw.TextShadow(spec, 2, alpha)
+            draw.TextShadow(spec, 1, alpha)
          end
 
          if alpha == 0 then 
@@ -176,3 +175,4 @@ function MSTACK:Draw()
       end
    end
 end
+

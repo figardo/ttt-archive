@@ -59,26 +59,24 @@ end
 local indicator = surface.GetTextureID("effects/select_ring")
 local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 
-local client = nil
-local function Radar()
-   client = LocalPlayer()
+function RADAR:Draw(client)
    if not client or not client:IsActiveTraitor() then return end
 
    surface.SetFont("HudSelectionText")
 
    -- C4 warnings
-   if #RADAR.bombs != 0 then
+   if #self.bombs != 0 then
       surface.SetTexture(c4warn)
       surface.SetTextColor(200, 55, 55, 220)
       surface.SetDrawColor(255, 255, 255, 200)
       
-      for k, bomb in pairs(RADAR.bombs) do
+      for k, bomb in pairs(self.bombs) do
          DrawTarget(bomb, 24)
       end
    end
 
    -- Player radar
-   if not RADAR.enable then return end
+   if not self.enable then return end
 
    surface.SetTexture(indicator)
 
@@ -108,7 +106,6 @@ local function Radar()
    surface.SetTextPos(36, ScrH() - 140 - h)
    surface.DrawText(text)
 end
-hook.Add("HUDPaint", "TTTRadar", Radar)
 
 local function ReceiveC4Warn(um)
    local idx = um:ReadShort()

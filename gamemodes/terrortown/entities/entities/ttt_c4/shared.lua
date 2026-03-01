@@ -19,6 +19,7 @@ AccessorFunc( ENT, "radius", "Radius", FORCE_NUMBER )
 AccessorFunc( ENT, "dmg", "Dmg", FORCE_NUMBER )
 
 AccessorFunc( ENT, "armcode", "Code" )
+AccessorFunc( ENT, "arm_time", "ArmTime", FORCE_NUMBER)
 
 AccessorFuncNW( ENT, "explode_time", "ExplodeTime", 0 )
 
@@ -143,7 +144,7 @@ function ENT:SphereDamage(center, radius)
    end
 end
 
-local c4boom = Sound("Weapon_C4.Explode")
+local c4boom = Sound("c4.explode")
 function ENT:Explode(tr)
    if SERVER then
       self.Entity:SetNoDraw(true)
@@ -200,6 +201,8 @@ function ENT:Explode(tr)
       timer.Simple(0.2, function(p) StartFires(pos, tr, 4, 5, true, p) end, self:GetThrower())
 
       self:SetDetonateExact(0)
+
+      SCORE:HandleC4Explosion(self:GetThrower(), self:GetArmTime(), CurTime())
 
       self:Remove()
    else
@@ -289,6 +292,7 @@ if SERVER then
             bomb:SetCode(code)
             bomb:SetArmed(true)
             bomb:WeldToGround(true)
+            bomb:SetArmTime(CurTime())
 
             bomb:SendWarn(true)
          end

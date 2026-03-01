@@ -147,7 +147,7 @@ if SERVER then
             local norm = self:GetAngles():Up() * -1         
             -- Add speed to ourselves
             local base = 100
-            local bonus = punchphys:GetMass()
+            local bonus = punchphys:GetMass() * 2
 
             local vel = math.max(base * 2, base + bonus)
 
@@ -157,6 +157,8 @@ if SERVER then
 --            end
 
             punchphys:AddVelocity(norm * vel)
+
+            util.BlastDamage(self, self:GetOwner(), self:GetPos(), 250, 50)
 
             local effect = EffectData()
             effect:SetStart(self:GetPos())

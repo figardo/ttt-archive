@@ -44,7 +44,7 @@ local function GetInnocentText()
    return text
 end
 
-local startshowtime = CreateConVar("ttt_startpopup_duration", "15", FCVAR_ARCHIVE)
+local startshowtime = CreateConVar("ttt_startpopup_duration", "17", FCVAR_ARCHIVE)
 -- shows info about goal and fellow traitors (if any)
 function RoundStartPopup()
    -- based on Derma_Message
@@ -54,20 +54,16 @@ function RoundStartPopup()
 
    if not LocalPlayer() then return end
 
-   local Window = vgui.Create( "DFrame" )
-   Window:SetTitle( "A New Round Begins!" )
-   Window:SetDraggable( false )
-   Window:ShowCloseButton( false )
-   Window:SetBackgroundBlur( false )
-   Window:SetDrawOnTop( true )
-   Window:SetMouseInputEnabled(false)
-   
-   local InnerPanel = vgui.Create( "DPanel", Window )
-   InnerPanel:SetPaintBackground(false)
+   local dframe = vgui.Create( "Panel" )
+   dframe:SetDrawOnTop( true )
+   dframe:SetMouseInputEnabled(false)
+   dframe:SetKeyboardInputEnabled(false)
 
-   local bg = vgui.Create("DColouredBox", InnerPanel)
-   bg:SetColor(Color(50, 50, 50, 255))
-   bg:SetPos(0,0)
+   local color = Color(0,0,0, 200)
+   dframe.Paint = function(s)
+                     draw.RoundedBox(8, 0, 0, s:GetWide(), s:GetTall(), color)
+                  end
+
 
    local text = nil
    if LocalPlayer().is_traitor then
@@ -76,29 +72,32 @@ function RoundStartPopup()
       text = GetInnocentText()
    end
 
-   local Text = vgui.Create( "DLabel", InnerPanel )
-   Text:SetText(text)
-   Text:SizeToContents()
-   Text:SetContentAlignment( 5 )
---   Text:SetTextColor( color_white )
+   local dtext = vgui.Create( "DLabel", dframe )
+   dtext:SetFont("TabLarge")
+   dtext:SetText(text)
+   dtext:SizeToContents()
+   dtext:SetContentAlignment( 5 )
+   dtext:SetTextColor( color_white )
      
-   local w, h = Text:GetSize()
-   
-   Window:SetSize( w + 50, h + 50 )
-   Window:Center()
-   
-   InnerPanel:StretchToParent( 5, 25, 5, 5 )
-   bg:StretchToParent(0,0,0,0)
-   
-   Text:StretchToParent( 5, 5, 5, 5 )	
-   
---   Window:MakePopup()
+   local w, h = dtext:GetSize()
+   local m = 10
 
-   Window:AlignBottom( 10 )
+   dtext:SetPos(m,m)
+
+   dframe:SetSize( w + m*2, h + m*2 )
+   dframe:Center()
+
+   --bg:StretchToParent(5,5,5,5)
+   
+   --dtext:StretchToParent(m, m, m, m )	
+   
+--   dframe:MakePopup()
+
+   dframe:AlignBottom( 10 )
 
 --   gui.EnableScreenClicker(false)
 
-   timer.Simple(startshowtime:GetInt(), function() Window:Close() end)
+   timer.Simple(startshowtime:GetInt(), function() dframe:Remove() end)
 end
 
 concommand.Add("ttt_cl_startpopup", RoundStartPopup)

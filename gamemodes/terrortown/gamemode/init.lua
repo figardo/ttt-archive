@@ -21,14 +21,17 @@ AddCSLuaFile("player_ext_shd.lua")
 AddCSLuaFile("cl_radar.lua")
 AddCSLuaFile("cl_disguise.lua")
 AddCSLuaFile("cl_search.lua")
+AddCSLuaFile("cl_targetid.lua")
 AddCSLuaFile("vgui/SimpleIcon.lua")
 AddCSLuaFile("vgui/sb_main.lua")
 AddCSLuaFile("vgui/sb_row.lua")
 AddCSLuaFile("vgui/sb_team.lua")
 
-include("resources.lua")
+AddCSLuaFile("fretta_enabler.lua")
 
+include("resources.lua")
 include("shared.lua")
+
 include("entity.lua")
 include("scoring_shd.lua")
 include("util.lua")
@@ -43,9 +46,9 @@ include("player_ext.lua")
 include("player.lua")
 
 
-CreateConVar("ttt_roundtime_minutes", "15", FCVAR_NOTIFY)
-CreateConVar("ttt_preptime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-CreateConVar("ttt_posttime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+CreateConVar("ttt_roundtime_minutes", (IsFretta() and "10" or "15"), FCVAR_NOTIFY)
+CreateConVar("ttt_preptime_seconds", "30", FCVAR_NOTIFY)
+CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
 --CreateConVar("ttt_latejoin_seconds", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
@@ -59,11 +62,11 @@ CreateConVar("ttt_credits_award_repeat", "0")
 
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
-CreateConVar("ttt_ammo_removed_pct", "0.0", FCVAR_ARCHIVE)
-CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
+CreateConVar("ttt_ammo_removed_pct", "0.0")
+CreateConVar("ttt_weapon_removed_pct", "0.0")
 
-CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
-CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
+CreateConVar("ttt_round_limit", "6", FCVAR_NOTIFY + FCVAR_REPLICATED)
+CreateConVar("ttt_time_limit_minutes", "60", FCVAR_NOTIFY + FCVAR_REPLICATED)
 
 local ttt_detective = CreateConVar("ttt_detective_mode", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
@@ -80,7 +83,7 @@ local player = player
 local timer = timer
 
 ---- Round mechanics
-function GameInit()
+function GM:Initialize()
    MsgN("Trouble In Terrorist Town gamemode initializing...")
    ShowVersion()
 
@@ -118,7 +121,6 @@ function GameInit()
 
    GameMsg("GAME HAS LOADED, WAITING FOR PLAYERS...")
 end
-hook.Add("Initialize", "TTTInit", GameInit)
 
 function SendRoundState(state, ply)
    if ply then
@@ -411,6 +413,11 @@ function EndRound(type)
    else
       local rtext = rounds_left > 1 and "ROUNDS" or "ROUND"
       GameMsg(rounds_left .. " " .. rtext .. " OR " .. math.ceil(time_left / 60) .. " MINUTES REMAINING BEFORE MAP CHANGES TO " .. nextmap)
+   end
+
+
+   if IsFretta() then
+      GameMsg("WANT TO SWITCH TO A DIFFERENT GAMEMODE OR MAP? PRESS F1!")
    end
 
    -- now handle potentially error prone scoring stuff

@@ -53,7 +53,7 @@ occurs in the form of the post- round phase.
 
 **** Round structure convars:
 
-ttt_roundtime_minutes (def. 20):
+ttt_roundtime_minutes (def. 15, or 10 if in Fretta mode):
 The time limit for each round, given in minutes.
 
 ttt_preptime_seconds (def. 30):
@@ -65,10 +65,10 @@ The length of time after a round has ended before the next cycle of begins.
 The round report is displayed at the start of this phase. During this phase,
 stats/points are no longer tracked. Specified in seconds again.
 
-ttt_round_limit (def. 10):
+ttt_round_limit (def. 6):
 The max number of rounds until the map is switched (needs a mapcycle.txt).
 
-ttt_time_limit_minutes (def. 90):
+ttt_time_limit_minutes (def. 60):
 The max number of minutes until the map is switched (needs mapcycle.txt)
 
 **** Gameplay convars:

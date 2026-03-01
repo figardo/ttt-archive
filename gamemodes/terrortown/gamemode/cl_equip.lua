@@ -1,7 +1,5 @@
 ---- Traitor equipment menu
 
-include("cl_disguise.lua")
-
 -- stick to around 35 chars per description line
 local equipicons = {
    -- body armor
@@ -67,7 +65,7 @@ local equipicons = {
       type="Active use item",
       model="models/props/cs_office/projector_remote.mdl",
       name="Disguiser",
-      desc="Hides your nametag while enabled.\nUse Disguise tab in this menu to toggle."
+      desc="Hides your ID info while enabled.\nUse Disguise tab in this menu to toggle."
    }
 };
 
@@ -321,7 +319,7 @@ end
 
 concommand.Add("ttt_cl_traitorpopup", TraitorMenuPopup)
 
-local function OpenTraitorMenu()
+function GM:OnContextMenuOpen()
    if GAMEMODE.round_state == ROUND_ACTIVE and not LocalPlayer().is_traitor then 
       return
    elseif GAMEMODE.round_state == ROUND_POST then
@@ -329,12 +327,8 @@ local function OpenTraitorMenu()
       return
    end
 
-   -- could call directly but this is a bit more futureproof
    RunConsoleCommand("ttt_cl_traitorpopup")
-
-   return true
 end
-hook.Add("OnContextMenuOpen", "TTTOpenTraitorMenu", OpenTraitorMenu)
 
 local function ReceiveEquipment(um)
    local ply = LocalPlayer()

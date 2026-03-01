@@ -28,8 +28,7 @@ function CreateDisguiseMenu(parent)
    return dform
 end
 
-local function DisguisePaint()
-   client = LocalPlayer()
+function DisguisePaint(client)
    if not client or not client:IsActiveTraitor() then return end
    if not client:GetNWBool("disguised", false) then return end
 
@@ -42,6 +41,6 @@ local function DisguisePaint()
    surface.SetTextPos(36, ScrH() - 160 - h)
    surface.DrawText(text)
 end
-hook.Add("HUDPaint", "TTTDisguise", DisguisePaint)
+
 
 

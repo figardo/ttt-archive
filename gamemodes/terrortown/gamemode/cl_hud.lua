@@ -168,18 +168,25 @@ local function SpecHUDPaint()
 end
 
 -- Paints player status HUD element in the bottom left
-local function HUDPaint()
+function GM:HUDPaint()
    local client = LocalPlayer()
+   
+   GAMEMODE:HUDDrawTargetID()
 
    -- Draw message stack, even when speccing
-   MSTACK:Draw()
-
-   WSWITCH:Draw()
+   MSTACK:Draw(client)
 
    if not client:Alive() or client:Team() == TEAM_SPEC then 
       SpecHUDPaint()
       return 
    end
+
+   RADAR:Draw(client)
+   WSWITCH:Draw(client)
+
+   DisguisePaint(client)
+
+   GAMEMODE:HUDDrawPickupHistory()
 
    -- Draw bottom left info panel (ought to move into a class/fn...)
 
@@ -239,12 +246,12 @@ local function HUDPaint()
    end
 end
 
-hook.Add("HUDPaint", "PaintTTTHUD", HUDPaint)
-
 -- Hide the standard HUD stuff
-local function HideHUD(name)
+function GM:HUDShouldDraw(name)
 	for k, v in pairs{"CHudHealth", "CHudBattery", "CHudAmmo", "CHudSecondaryAmmo"} do
-		if name == v then return false end
-	end
+       if name == v then return false end
+    end
+
+    return true
 end
-hook.Add("HUDShouldDraw", "Hidehud", HideHUD)
+

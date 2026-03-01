@@ -13,7 +13,7 @@ SCORE.Events = {}
 -- we need to send. It's a pain, but I'm not going to code my own compression,
 -- so doing it manually is the only way.
 
--- One great way to reduce data sent turned out to be rounding the time floats.
+-- One decent way to reduce data sent turned out to be rounding the time floats.
 -- We don't actually need to know about 10000ths of seconds after all.
 
 -- From gmod wiki
@@ -22,8 +22,8 @@ function math.AdvRound( val, d )
    return math.Round( val * (10 ^ d) ) / (10 ^ d);
 end
 
-function SCORE:AddEvent(entry)
-   entry["t"] = math.AdvRound(CurTime(), 2)
+function SCORE:AddEvent(entry, t_override)
+   entry["t"] = math.AdvRound(t_override or CurTime(), 2)
    table.insert(self.Events, entry)
 end
 
@@ -92,6 +92,11 @@ function SCORE:HandleBodyFound(finder, found)
    self:AddEvent({id=EVENT_BODYFOUND, ni=finder:Nick(), uid=finder:UniqueID(), b=found:Nick()})
 end
 
+function SCORE:HandleC4Explosion(planter, arm_time, exp_time)
+   self:AddEvent({id=EVENT_C4PLANT, ni=planter:Nick()}, arm_time)
+   self:AddEvent({id=EVENT_C4EXPLODE, ni=planter:Nick()}, exp_time)
+end
+
 function SCORE:ApplyEventLogScores()
    local scores = {}
    local traitors = {}
@@ -149,6 +154,12 @@ function SCORE:Reset()
 end
 
 local function CompressForStream(events)
+
+   table.sort(events, function(a,b)
+                         if not b or not a then return false end
+                         return a.t and b.t and a.t < b.t
+                      end)
+
    -- may want to filter out data later
    -- just serialize for now
 

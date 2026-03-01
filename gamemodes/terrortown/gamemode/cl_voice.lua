@@ -1,5 +1,88 @@
 
----- voicechat popup and radio commands
+---- voicechat popup, radio commands, text chat stuff
+
+
+
+function GM:ChatText(idx, name, text, type)
+   if idx == 0 and type == "none" then
+      if string.sub(text, 1, 9) == "(TRAITOR)" then
+         -- do some extra handling because of our weird chat features
+         -- based on base gamemode's playerchat
+         local tab = {}
+         
+         -- (TRAITOR) nickname<TAB>text 
+         local nick, text_only = string.match(text, "%(TRAITOR%) (.-)\t(.*)")
+         
+         table.insert( tab, Color( 255, 30, 40 ) )
+         table.insert( tab, "(TRAITOR) " )
+         
+         table.insert( tab, Color( 255, 200, 20) )
+         table.insert( tab, nick)
+
+         table.insert( tab, Color( 255, 255, 255 ) )
+         table.insert( tab, ": ".. text_only )
+         
+         chat.AddText( unpack(tab) )
+
+         return true
+      elseif string.sub(text, 1, 12) == "(LAST WORDS)" then
+         local tab = {}
+         
+         -- (LAST WORDS) nickname<TAB>text 
+         local nick, text_only = string.match(text, "%(LAST WORDS%) (.-)\t(.*)")
+         
+         table.insert( tab, Color( 150, 150, 150 ) )
+         table.insert( tab, "(LAST WORDS) " )
+         
+         table.insert( tab, Color( 0, 200, 0) )
+         table.insert( tab, nick)
+
+         table.insert( tab, Color( 255, 255, 255 ) )
+         table.insert( tab, ": ".. text_only )
+         
+         chat.AddText( unpack(tab) )
+
+         return true
+      end
+   end
+
+   return self.BaseClass:ChatText(idx, name, text, type)
+end
+
+local hintedmumble = false
+function GM:OnPlayerChat( ply, text, teamchat, dead )
+
+   -- Mumble hint
+   if not hintedmumble and not teamchat and ValidEntity(ply) and (dead or ply:Team() == TEAM_SPEC) then
+      if string.sub(text, 1, 8) == "[MUMBLED" then
+         chat.AddText(Color(200, 200, 0, 255), "NOTE: When spectating, use team chat to chat to fellow spectators without mumbling.")
+         hintedmumble = true
+      end
+   end
+
+   return self.BaseClass:OnPlayerChat(ply, text, teamchat, dead)
+end
+
+local last_chat = ""
+function GM:ChatTextChanged(text)
+   last_chat = text
+end
+
+function ChatInterrupt(um)
+   local id = um:ReadLong()
+
+   if last_chat != "" then
+      RunConsoleCommand("_deathsay", tostring(id), last_chat)
+   end
+
+   -- Piggyback last targetid
+   if LocalPlayer() and IsValid(LocalPlayer().last_id) then
+      RunConsoleCommand("_lastid", tostring(id), tostring(LocalPlayer().last_id:EntIndex()))
+   end
+end
+usermessage.Hook("interrupt_chat", ChatInterrupt)
+
+--- Radio
 
 RADIO = {}
 RADIO.Show = false
@@ -13,6 +96,7 @@ RADIO.Commands = {
    {cmd="help", text="Help!", format=false},
    {cmd="imwith", text="I'm with %s.", format=true},
    {cmd="see", text="I see %s.", format=true},
+   {cmd="suspect", text="%s acts suspicious.", format=true},
    {cmd="traitor", text="%s is the traitor!", format=true}
    -- watch commas when adding more
 };
@@ -106,48 +190,53 @@ function RADIO:SendCommand(slotidx)
    end
 end
 
+function RADIO:GetTargetNick()
+   if not ValidEntity(LocalPlayer()) then return end
+   local trace = LocalPlayer():GetEyeTraceNoCursor()
+  
+   if not trace or (not trace.Hit) or (not IsValid(trace.Entity)) then return end
+
+   local ent = trace.Entity
+
+   if ent:IsPlayer() then
+      if ent:GetNWBool("disguised", false) then
+         return "someone in disguise", false
+      else
+         return ent:Nick(), true
+      end
+   elseif ent:GetClass() == "prop_ragdoll" and ent:GetNWString("nick") != "" then
+
+      if DetectiveMode() and not ent:GetNWBool("found", false) then
+         return "an unidentified corpse", false
+      else
+         return ent:GetNWString("nick") .. "'s corpse", true
+      end
+   end
+end
+
 function RADIO:GetTarget()
    local client = LocalPlayer()
    if ValidEntity(client) then
 
-      local trace = client:GetEyeTraceNoCursor()
-      if trace.Hit and trace.HitNonWorld then
-         if ValidEntity(trace.Entity) and trace.Entity:IsPlayer() then
-            return trace.Entity:Nick()
-         end
-      end
+      local current, vague = self:GetTargetNick()
+      if current then return current, vague end
 
       local stored = self.StoredTarget
       if stored.nick != "" and stored.t > (CurTime() - 3) then
-         return stored.nick
+         return stored.nick, stored.vague
       end
    end
    return "nobody"
 end
 
-local function StoreTarget()
-   if not ValidEntity(LocalPlayer()) then return end
-   local trace = LocalPlayer():GetEyeTraceNoCursor()
-  
-   if not trace or (not trace.Hit) or (not trace.HitNonWorld) then return end
-
-   if trace.Entity:IsPlayer() then
-      RADIO.StoredTarget.nick = trace.Entity:Nick()
-   elseif trace.Entity:GetClass() == "prop_ragdoll" and trace.Entity:GetNWString("nick") != "" then
-
-      if DetectiveMode() and not trace.Entity:GetNWBool("found", false) then
-         RADIO.StoredTarget.nick = "an unidentified corpse"
-      else
-         RADIO.StoredTarget.nick = trace.Entity:GetNWString("nick") .. "'s corpse"
-      end
-   else
-      -- store nothing and leave time alone
-      return
+function RADIO:StoreTarget()
+   local current, vague = self:GetTargetNick()
+   if current then
+      self.StoredTarget.nick = current
+      self.StoredTarget.vague = vague
+      self.StoredTarget.t = CurTime()
    end
-
-   RADIO.StoredTarget.t = CurTime()
 end
-hook.Add("Tick", "TTTStoreTarget", StoreTarget)
 
 -- Radio commands are a console cmd instead of directly sent from RADIO, because
 -- this way players can bind keys to them
@@ -162,7 +251,7 @@ local function RadioCommand(ply, cmd, arg)
 
    local type = arg[1]
    local text = ""
-   local target = RADIO:GetTarget()
+   local target, vague = RADIO:GetTarget()
 
    if type == "yes" then
       text = "Yes."
@@ -175,8 +264,11 @@ local function RadioCommand(ply, cmd, arg)
    elseif type == "see" then
       text = "I see " .. target .. "."
    elseif type == "traitor" then
-      if target == "nobody" then target = "Nobody" end
+      if vague then target = util.Capitalize(target) end
       text = target .. " is the traitor!"
+   elseif type == "suspect" then
+      if vague then target = util.Capitalize(target) end
+      text = target .. " acts suspicious."
    else
       print("ttt_radio failed, argument not valid radiocommand")
       return
@@ -203,28 +295,34 @@ local MutedState = nil
 local PlayerVoicePanels = {}
 
 function GM:PlayerStartVoice( ply )
-    if (!IsValid( g_VoicePanelList ) ) then return end
-    
-    -- There'd be an exta one if voice_loopback is on, so remove it.
-    GAMEMODE:PlayerEndVoice( ply )
+   local client = LocalPlayer()
+   if (!IsValid( g_VoicePanelList ) ) or not IsValid(client) then return end
+   
+   -- There'd be an extra one if voice_loopback is on, so remove it.
+   GAMEMODE:PlayerEndVoice( ply )
 
-    local pnl = vgui.Create( "VoiceNotify" )
-    pnl:Setup( ply )
+   -- Tell server this is global
+   if client == ply and client:IsActiveTraitor() then
+      if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
+         client.traitor_gvoice = true
+         RunConsoleCommand("tvog", 1)
+      end
+   end
 
-    local client = LocalPlayer()
-    if not ValidEntity(client) then return end
+   local pnl = vgui.Create( "VoiceNotify" )
+   pnl:Setup( ply )
 
-    if client:IsActiveTraitor() then
-       if ply == client and not client.traitor_gvoice and client:IsActiveTraitor() then
-          pnl.Color = Color(210, 0, 0, 255)
-       elseif ply.traitorvoice then
-          pnl.Color = Color(200, 0, 0, 255)
-       end
-    end
-    
-    g_VoicePanelList:AddItem( pnl )
-    
-    PlayerVoicePanels[ ply ] = pnl
+   if client:IsActiveTraitor() then
+      if ply == client and not client.traitor_gvoice and client:IsActiveTraitor() then
+         pnl.Color = Color(210, 0, 0, 255)
+      elseif ply.traitorvoice then
+         pnl.Color = Color(200, 0, 0, 255)
+      end
+   end
+   
+   g_VoicePanelList:AddItem( pnl )
+   
+   PlayerVoicePanels[ ply ] = pnl
 end
 
 local function ReceiveVoiceState(um)
@@ -257,7 +355,14 @@ function GM:PlayerEndVoice( ply )
         g_VoicePanelList:RemoveItem( PlayerVoicePanels[ ply ] )
         PlayerVoicePanels[ ply ]:Remove()
         PlayerVoicePanels[ ply ] = nil
-    end
+     end
+
+   if client == ply and client:IsActiveTraitor() then
+      if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
+         client.traitor_gvoice = false
+         RunConsoleCommand("tvog", 0)
+      end
+   end
 end
 
 
@@ -266,12 +371,12 @@ local function CreateVoiceVGUI()
 
     g_VoicePanelList:ParentToHUD()
     
-    g_VoicePanelList:SetPos( ScrW() - 250, 100 )
+    g_VoicePanelList:SetPos( 25, 25 )
     g_VoicePanelList:SetSize( 200, ScrH() - 200 )
     
     g_VoicePanelList:SetDrawBackground( false )
     g_VoicePanelList:SetSpacing( 8 )
-    g_VoicePanelList:SetBottomUp( true )
+    g_VoicePanelList:SetBottomUp( false )
 
     MutedState = vgui.Create("DLabel")
     MutedState:SetPos(ScrW() - 200, ScrH() - 50)

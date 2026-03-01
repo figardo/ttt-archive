@@ -55,7 +55,7 @@ function CanCarryWeapon(wep, carried)
 end
 
 -- Prevent players from picking up multiple weapons of the same type etc
-function PlayerCanPickupWeapon(ply, wep)
+function GM:PlayerCanPickupWeapon(ply, wep)
    if not ValidEntity(wep) and not ValidEntity(ply) then return end
 
    local wepclass = wep:GetClass()
@@ -66,16 +66,6 @@ function PlayerCanPickupWeapon(ply, wep)
       return false
    end
 
-   -- Disallow pickup of equipment weapons if we already have equipment
-
-   -- REMOVED: it is now allowed to carry multiple equipment bits, as long as
-   -- they are not weapons, and the weapon protection is already done through
-   -- the slot limits
-
---   if wep.IsEquipment and ply:HasEquipment() then
---      return false
---   end
-
    local tr = util.TraceEntity({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID}, wep)
 --   local tr = util.TraceLine({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID})
    if tr.Fraction == 1.0 or tr.Entity == ply then
@@ -84,8 +74,6 @@ function PlayerCanPickupWeapon(ply, wep)
 
    return true
 end
-
-hook.Add("PlayerCanPickupWeapon", "TTTPlayerCanPickupWeapon", PlayerCanPickupWeapon)
 
 ---- Weapon switching
 function ForceWeaponSwitch(ply, cmd, args)
@@ -257,16 +245,14 @@ end
 concommand.Add("ttt_cheat_credits", CheatCredits)
 
 -- Protect against non-TTT weapons that may break the HUD
-function WeaponEquip(wep)
+function GM:WeaponEquip(wep)
    if ValidEntity(wep) then
       local cls = string.sub(wep:GetClass(), 8, 9)
       if cls != "zm" and cls != "tt" then
          wep:Remove()
-         return true
       end
    end
 end
-hook.Add("WeaponEquip", "TTTWeaponEquip", WeaponEquip)
 
 local function TestBullet(ply, cmd, args)
    if server_settings.Bool("sv_cheats", false) and ValidEntity(ply) then

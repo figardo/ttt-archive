@@ -60,6 +60,11 @@ function util.GetNextAlivePlayer(ply)
    return choice
 end
 
+-- Uppercases the first character only
+function util.Capitalize(str)
+   return string.upper(string.sub(str, 1, 1)) .. string.sub(str, 2)
+end
+
 if SERVER then
    function util.SendTable(umsgname, ply_or_filter, tbl, type)
       umsg.Start(umsgname, ply_or_filter)
@@ -135,7 +140,7 @@ function util.UnbridledHateForULX()
    local hooks = hook.GetTable()
    if hooks and hooks["PlayerSay"] and hooks["PlayerSay"]["ULXMeCheck"] then
       hook.Remove("PlayerSay", "ULXMeCheck")
-      Msg("TTT: Automatically removed ULX /me chat hook...")
+      MsgN("TTT: Automatically removed ULX /me chat hook...")
    end
 end
 

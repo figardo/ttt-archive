@@ -19,7 +19,7 @@ local skull_icon = Material("HUD/killicons/default")
 local join_icon = Material("gui/silkicons/add")
 local smile_icon = Material("gui/silkicons/emoticon_smile")
 local magnifier_icon = Material("gui/silkicons/magnifier")
---local bomb_icon = Material("gui/silkicons/bomb")
+local bomb_icon = Material("gui/silkicons/bomb")
 local wrong_icon = Material("gui/silkicons/check_off")
 local right_icon = Material("gui/silkicons/check_on")
 local shield_icon = Material("gui/silkicons/shield")
@@ -34,13 +34,13 @@ function CLSCORE:TextForEvent(e)
          return string.format("%s couldn't take the strain and killed himself", e.vic.ni)
       end
 
-      if e.att.uid == -1 then
-         return string.format("Something killed %s", e.vic.ni)
+      if e.att.ni == "" then
+         e.att.ni = "Something"
       end
 
       local dmg = e.dmg
       if util.HasDamageBit(dmg.t, DMG_FALL) then
-         if e.att.ni != "" then
+         if e.att.uid != -1 then
             return string.format("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
          else
             return string.format("%s fell to his death", e.vic.ni)
@@ -67,10 +67,15 @@ function CLSCORE:TextForEvent(e)
       else
          return string.format("%s killed %s", e.att.ni, e.vic.ni)
       end
+   elseif e.id == EVENT_SPAWN then
+      --return string.format("%s joined the fun", e.ni)
+      return nil -- do not show these
    elseif e.id == EVENT_BODYFOUND then
       return string.format("%s found the corpse of %s", e.ni, e.b)
-   elseif e.id == EVENT_SPAWN then
-      return string.format("%s joined the fun", e.ni)
+   elseif e.id == EVENT_C4PLANT then
+      return string.format("%s planted C4", e.ni)
+   elseif e.id == EVENT_C4EXPLODE then
+      return string.format("The C4 planted by %s exploded", e.ni)
    elseif e.id == EVENT_GAME then
       if e.state == ROUND_ACTIVE then
          return "The round began"
@@ -123,6 +128,10 @@ function CLSCORE:IconForEvent(e)
       end
    elseif e.id == EVENT_BODYFOUND then
       return magnifier_icon, "Body discovered"
+   elseif e.id == EVENT_C4PLANT then
+      return bomb_icon, "C4 planted"
+   elseif e.id == EVENT_C4EXPLODE then
+      return bomb_icon, "C4 exploded"
    end
 
    return nil

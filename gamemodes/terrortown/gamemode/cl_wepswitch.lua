@@ -102,12 +102,9 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
    end
 end
 
-function WSWITCH:Draw()
-   if not self.Show then
-      return
-   end
+function WSWITCH:Draw(client)
+   if not self.Show then return end
 
-   local ply = LocalPlayer()
    local weps = self.WeaponCache
 
    local x = ScrW() - width - margin*2
@@ -243,11 +240,10 @@ function WSWITCH:ConfirmSelection()
    end   
 end
 
-local function SwitchThink()
+function WSWITCH:Think()
    if WSWITCH.Show == false then return end
 
    if WSWITCH.NextSwitch < CurTime() - showtime then
       WSWITCH.Show = false
    end
 end
-hook.Add("Think", "TTTWSwitch", SwitchThink)

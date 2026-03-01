@@ -5,21 +5,14 @@ include("cl_help_text.lua")
 HELPSCRN = {}
 
 function HELPSCRN:Show()
+   local margin = 15
    
    local dframe = vgui.Create("DFrame")
-   local w, h = 600, 500
+   local w, h = 620, 470
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("TTT Help")
-   dframe:SetVisible(true)
+   dframe:SetTitle("Help and stuff")
    dframe:ShowCloseButton(true)
-   dframe:SetMouseInputEnabled(true)
-
-   local margin = 20
---   local bg = vgui.Create("DColouredBox", dframe)
---   bg:SetColor(Color(50, 50, 50, 255))
---   bg:SetPos(margin, margin)
---   bg:SetSize(w - margin*2, h - margin*2)
 
    local dbut = vgui.Create("DButton", dframe)
    local bw, bh = 50, 25
@@ -28,11 +21,88 @@ function HELPSCRN:Show()
    dbut:SetText("Close")
    dbut.DoClick = function() dframe:Close() end
 
+
+   local dtabs = vgui.Create("DPropertySheet", dframe)
+   dtabs:SetPos(margin, margin * 2)
+   dtabs:SetSize(w - margin*2, h - margin*3 - bh)
+
+   local padding = dtabs:GetPadding()
+
+   local dstart = vgui.Create("DPanel", dtabs)
+   dstart:StretchToParent(padding,padding,padding,padding)
+   dstart:SetPaintBackground(false)
+   
+   dtabs:AddSheet("Start", dstart, "gui/silkicons/page", false, false, "Pick what to do")
+
    local html = vgui.Create("HTML", dframe)
-   html:SetPos(margin, margin + 10)
-   html:SetSize(w - margin*2, h - margin*2 - 10 - bh)
+   padding = padding * 2
+   html:StretchToParent(padding,padding,padding,padding)
    html:SetHTML(HELPTEXT)
 
+   dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "How TTT works")
+
+
+   local dform_ttt = vgui.Create("DForm", dstart)
+   dform_ttt:StretchToParent(padding,padding,padding,padding)
+   dform_ttt:SetName("Trouble in Terrorist Town")
+
+   local dtohelp = vgui.Create("DButton", dform_ttt)
+   dtohelp:SetFont("Trebuchet22")
+   dtohelp:SetText("Show the Help for Trouble in Terrorist Town")
+   dtohelp:SizeToContents()
+   dtohelp:SetSize(dtohelp:GetWide() + margin * 2, dtohelp:GetTall() + margin * 2)
+   dtohelp:SetPos(margin, 100)
+   dtohelp:CenterHorizontal()
+
+   -- The derma button that wasn't, because it wanted a bigger font.
+   dtohelp.ApplySchemeSettings = function() end
+
+   -- aargh why doesn't AddSheet return a reference to the sheet
+   local helpsheet = nil
+   if dtabs.Items then
+      for k,v in pairs(dtabs.Items) do
+         if v.Panel == html then helpsheet = v.Tab end
+      end
+   end
+
+   if helpsheet then
+      dtohelp.DoClick = function(s) dtabs:SetActiveTab(helpsheet) end
+   else
+      dtohelp:SetEnabled(false)
+   end
+
+   dform_ttt:AddItem(dtohelp)
+
+   dform_ttt:PerformLayout()
+
+   local top = dform_ttt:GetTall() + padding * 2
+
+   local dform_fretta = vgui.Create("DForm", dstart)
+   dform_fretta:SetName("Fretta")
+   dform_fretta:StretchToParent(padding,padding,padding,padding)
+   dform_fretta:SetPos(padding, top)
+
+   local dmodevote = vgui.Create("DButton", dform_fretta)
+   dmodevote:SetFont("Trebuchet22")
+   dmodevote:SetText("Vote to change the Fretta gamemode")
+   dmodevote:SetToolTip("Vote for Change")
+   dmodevote:SizeToContents()
+   dmodevote:SetSize(dmodevote:GetWide() + margin * 2, dmodevote:GetTall() + margin*2)
+   dmodevote.ApplySchemeSettings = function() end
+
+   dmodevote.DoClick = function(s)
+                          RunConsoleCommand("voteforchange")
+                          dframe:Close()
+                       end
+
+
+   local voting = not IsFretta() or LocalPlayer():GetNWBool("WantsVote", false) or GetConVarNumber( "fretta_voting" ) == 0
+   dmodevote:SetDisabled(voting)
+
+   if not IsFretta() then dmodevote:SetEnabled(false) end
+
+   dform_fretta:AddItem(dmodevote)
+   
    dframe:MakePopup()
 end
 

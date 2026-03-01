@@ -4,7 +4,23 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "011209"
+GM.Version = "051209b"
+
+-- This is for Fretta but won't interfere with anything. Many of them will
+-- probably go unused due to overrides but I'm lazy.
+GM.Help = "Traitors must try to kill all Innocent Terrorists before their treachery is found out!"
+GM.TeamBased = false
+GM.AllowAutoTeam = false
+GM.AllowSpectating = true
+GM.SelectClass = false
+GM.NoPlayerDamage = false
+GM.NoPlayerSelfDamage = false
+GM.NoPlayerTeamDamage = true
+GM.NoPlayerPlayerDamage = false
+GM.NoNonPlayerPlayerDamage = false
+GM.TakeFragOnSuicide = true
+GM.SelectColor = false
+GM.NoAutomaticSpawning = true -- doing our own spawning, thanks
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -19,6 +35,8 @@ EVENT_GAME = 3
 EVENT_FINISH = 4
 EVENT_SELECTED = 5
 EVENT_BODYFOUND = 6
+EVENT_C4PLANT = 7
+EVENT_C4EXPLODE = 8
 
 WIN_NONE = 1
 WIN_TRAITOR = 2
@@ -63,6 +81,14 @@ EQUIP_RADAR = 2
 EQUIP_DISGUISE = 3
 EQUIP_MAX = 4 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
 
+-- Deal with Fretta-only include
+include("fretta_enabler.lua")
+function IsFretta() return FRETTA_ENABLED == true end
+
+if IsFretta() then
+   include("fretta_must_die.lua")
+end
+
 -- All servers run this at this point
 function DetectiveMode() return GetGlobalBool("ttt_detective", false) end
 
@@ -70,12 +96,13 @@ function DetectiveMode() return GetGlobalBool("ttt_detective", false) end
 TEAM_TERROR = 1
 TEAM_SPEC = TEAM_SPECTATOR
 
-team.SetUp(TEAM_TERROR, "Terrorists", Color(0, 200, 0, 255), false)
-team.SetUp(TEAM_SPEC, "Spectators", Color(200, 200, 0, 255), true)
+function GM:CreateTeams()
+   team.SetUp(TEAM_TERROR, "Terrorists", Color(0, 200, 0, 255), false)
+   team.SetUp(TEAM_SPEC, "Spectators", Color(200, 200, 0, 255), true)
 
--- Spawn in the same places
-team.SetSpawnPoint(TEAM_TERROR, "info_player_deathmatch")
-team.SetSpawnPoint(TEAM_SPEC, "info_player_deathmatch")
+   team.SetSpawnPoint(TEAM_TERROR, "info_player_deathmatch")
+   team.SetSpawnPoint(TEAM_SPEC, "info_player_deathmatch")
+end
 
 -- Everyone's model
 local ttt_playermodels = { 

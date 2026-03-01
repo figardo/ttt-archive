@@ -1,0 +1,159 @@
+
+local healthcolors = {
+   healthy= Color(0,255,0,255),
+   hurt= Color(170,230,10,255),
+   wounded= Color(230,215,10,255),
+   badwound= Color(255,140,0,255),
+   death=Color(255,0,0,255),
+   rag=Color(200,200,200,255)
+}
+
+local function HealthToString(health)
+   if health > 90 then
+      return "Healthy", healthcolors.healthy
+   elseif health > 70 then
+      return "Hurt", healthcolors.hurt
+   elseif health > 45 then
+      return "Wounded", healthcolors.wounded
+   elseif health > 20 then
+      return "Badly Wounded", healthcolors.badwound
+   else
+      return "Near Death", healthcolors.death
+   end
+end
+
+local ClassHint = {
+   prop_ragdoll = {name="Corpse", hint="USE to search. WALK + USE to search covertly."},
+   ttt_c4 = {name="C4", hint="USE to arm or disarm."}
+};
+
+
+local ring_tex = surface.GetTextureID("effects/select_ring")
+function GM:HUDDrawTargetID()
+   local client = LocalPlayer()
+--   local tr = utilx.GetPlayerTrace(client, client:GetCursorAimVector())
+--   local trace = util.TraceLine(tr)
+   local trace = client:GetEyeTraceNoCursor()
+  
+   if (not trace.Hit) or (not trace.HitNonWorld) then return end
+
+   local target_traitor = false
+   local text = nil
+   local ent = trace.Entity
+   local cls = ent:GetClass()
+   local hint = ClassHint[cls]
+
+   local color = COLOR_WHITE
+
+   if ent:IsPlayer() then
+      if ent:GetNWBool("disguised", false) then
+         client.last_id = nil
+
+         if client.is_traitor or client:IsSpec() then
+            text = ent:Nick() .. "(DISGUISED)"
+         else
+            -- Do not show anything
+            return
+         end
+
+         color = COLOR_RED
+      else
+         text = ent:Nick()
+         client.last_id = ent
+      end
+
+      if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
+         target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())
+      end
+   elseif cls == "prop_ragdoll" then
+      -- only show this if the ragdoll has a nick, else it could be a mattress
+      if ent:GetNWString("nick", false) == false then return end
+
+      if ent:GetNWBool("found", false) or not DetectiveMode() then
+         text = ent:GetNWString("nick", "A Terrorist")
+      else
+         text = "Unidentified body"
+         color = COLOR_YELLOW
+      end
+   elseif not hint then
+      -- Not something to ID and not something to hint about
+      return
+   end
+
+   local x_orig = ScrW() / 2.0
+   local x = x_orig
+   local y = ScrH() / 2.0
+
+   local w, h = 0,0 -- text width/height, reused several times
+
+   if target_traitor then
+      surface.SetTexture(ring_tex)
+      surface.SetDrawColor(255, 0, 0, 200)
+      surface.DrawTexturedRect(x-32, y-32, 64, 64)
+   end
+
+   y = y + 30
+   local font = "TargetID"
+   surface.SetFont( font )
+
+   -- Draw main title, ie. nickname
+   if text then
+      w, h = surface.GetTextSize( text )
+
+      x = x - w / 2
+   
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, color )
+	
+      y = y + h + 5
+   end
+   
+   -- Draw subtitle: health or type
+   local clr = healthcolors.rag
+   if ent:IsPlayer() then
+      text, clr = HealthToString(ent:Health())
+   elseif hint then
+      text = hint.name
+   else
+      return
+   end
+   font = "TargetIDSmall"
+	
+   surface.SetFont( font )
+   w, h = surface.GetTextSize( text )
+   x = x_orig - w / 2
+   
+   draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+   draw.SimpleText( text, font, x, y, clr )
+
+   -- Draw key hint
+   if hint then
+      text = hint.hint
+      w, h = surface.GetTextSize(text)
+      x = x_orig - w / 2
+      y = y + h + 5
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, COLOR_LGRAY )
+   end
+
+   -- Draw player hint
+   if target_traitor then
+      text = "FELLOW TRAITOR"
+      w, h = surface.GetTextSize( text )
+      x = x_orig - w / 2
+      y = y + h + 5
+
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, COLOR_RED )
+   elseif ent.sb_tag and ent.sb_tag.txt != nil then
+      text = ent.sb_tag.txt
+      w, h = surface.GetTextSize(text)
+
+      x = x_orig - w / 2
+      y = y + h + 5
+
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, ent.sb_tag.color )      
+   end
+end
+
