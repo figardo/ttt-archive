@@ -9,10 +9,6 @@ COLOR_YELLOW = Color(200, 200, 0, 255)
 COLOR_LGRAY = Color(200, 200, 200, 255)
 COLOR_BLUE = Color(0,0,255, 255)
 
--- Globals that will be set by umsgs in cl_init, used in cl_hud etc
-cl_traitor_ids = {}
-cl_kill_ids = {}
-
 include("scoring_shd.lua")
 include("util.lua")
 include("player_ext_shd.lua")
@@ -47,6 +43,8 @@ function GM:Initialize()
       timer.Create("idlecheck", 5, 0, CheckIdle)
    end
 
+   LocalPlayer().traitor_ids = {}
+
    self.BaseClass:Initialize()
 end
 
@@ -65,7 +63,7 @@ function RoundStateChange(o, n)
 
    -- whatever round state we get, clear out the voice flags
    for k,v in pairs(player.GetAll()) do
-      v.traitor_gvoice = true
+      v.traitor_gvoice = false
    end
 end
 
@@ -80,7 +78,7 @@ local function ReceiveTraitorState(um)
    -- Clean out any old traitor ids if we have any, to avoid scoreboard showing
    -- them
    if not state then
-      cl_traitor_ids = {}
+      LocalPlayer().traitor_ids = {}
    end
 end
 usermessage.Hook("traitor_state", ReceiveTraitorState)
@@ -114,7 +112,7 @@ local function ReceiveTraitorList(um)
       end
    end
 
-   cl_traitor_ids = traitors
+   LocalPlayer().traitor_ids = traitors
 end
 usermessage.Hook("traitor_list", ReceiveTraitorList)
 
@@ -143,14 +141,13 @@ usermessage.Hook("game_msg", ReceiveGameMsg)
 
 -- Cleanup at start of new round
 function ClearClientState()
-   -- TODO: ought to move these into LocalPlayer
-   cl_traitor_ids = {}
-   cl_kill_ids = {}
-
    CLSCORE:ClearPanel()
+
+   RADAR:Clear()
 
    local client = LocalPlayer()
    client.is_traitor = false
+   client.traitor_ids = {}
    client.cl_equipment_items = {}
    client.cl_credits = 0
    client.cl_bought = {}
@@ -161,13 +158,12 @@ function ClearClientState()
       if IsValid(p) then
          p.sb_tag = nil
          p.is_traitor = nil
+         p.search_result = nil
       end
    end
 
    CycleMuteState(MUTE_NONE)
-   RunConsoleCommand("ttt_mute_team_check", 0)
-
-   RADAR:Clear()
+   RunConsoleCommand("ttt_mute_team_check", "0")
 end
 
 function CleanUpMap()

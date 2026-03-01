@@ -1,8 +1,10 @@
--- Some popup windows
+-- Some popup window stuff
 
 ---- Round start
 
 local function GetTraitorText()
+   local cl_traitor_ids = LocalPlayer().traitor_ids
+
    local numtraitors = table.Count(cl_traitor_ids)
    local text = "You are a TRAITOR!"
 

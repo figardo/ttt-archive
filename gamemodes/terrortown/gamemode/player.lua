@@ -548,6 +548,9 @@ function ShowRagdollSearch(ply, rag, covert)
    local hshot = rag.was_headshot or false
    local dtime = rag.time or 0
 
+   local owner = player.GetByUniqueID(rag.uqid)
+   owner = IsValid(owner) and owner:EntIndex() or -1
+
    if nick == nil or eq == nil or traitor == nil then return end
 
    if DetectiveMode() and not covert then
@@ -598,6 +601,7 @@ function ShowRagdollSearch(ply, rag, covert)
    -- Send a message with basic info
    umsg.Start("ragsrch", ply)
    umsg.Short(rag:EntIndex()) -- 2 bytes
+   umsg.Short(owner)  -- 2 bytes
    umsg.String(nick)
    umsg.Char(#eq)     -- 1 byte
    for k,item in pairs(eq) do

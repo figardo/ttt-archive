@@ -202,6 +202,7 @@ terrortown\gamemode\vgui\ProgressBar.lua
 terrortown\gamemode\vgui\sb_main.lua
 terrortown\gamemode\vgui\sb_row.lua
 terrortown\gamemode\vgui\sb_team.lua
+terrortown\gamemode\vgui\sb_info.lua
 terrortown\gamemode\vgui\continuevote.lua
 weapons\weapon_base\cl_init.lua
 weapons\weapon_base\shared.lua

@@ -62,7 +62,14 @@ function KARMA.GiveReward(ply, reward)
 end
 
 function KARMA.ApplyKarma(ply)
-   local df = 1 + -0.0000025 * ((ply:GetBaseKarma() - 1000)^2)
+   local df = 1
+
+   -- any karma at 1000 or over guarantees a df of 1, only when it's lower do we
+   -- need the penalty curve
+   if ply:GetBaseKarma() < 1000 then
+      df = 1 + -0.0000025 * ((ply:GetBaseKarma() - 1000)^2)
+   end
+
    ply:SetDamageFactor(math.Clamp(df, 0.1, 1.0))
 
    if IsDebug() then
@@ -76,6 +83,7 @@ end
 function KARMA.Hurt(attacker, victim, dmg_amount)
    if not IsValid(attacker) or not IsValid(victim) then return end
    if attacker == victim then return end
+   if not attacker:IsPlayer() or not victim:IsPlayer() then return end
 
    -- Ignore excess damage
    local hurt_amount = math.min(victim:Health(), dmg_amount)
@@ -105,6 +113,7 @@ end
 function KARMA.Killed(attacker, victim)
    if not IsValid(attacker) or not IsValid(victim) then return end
    if attacker == victim then return end
+   if not attacker:IsPlayer() or not victim:IsPlayer() then return end
 
    if attacker:GetTraitor() == victim:GetTraitor() then
       local penalty = KARMA.GetKillPenalty(victim:GetLiveKarma())

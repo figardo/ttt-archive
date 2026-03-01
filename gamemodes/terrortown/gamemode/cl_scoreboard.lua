@@ -16,7 +16,7 @@ local namecolor = {
 
 include("vgui/sb_main.lua")
 
-local sboard_panel = nil
+sboard_panel = nil
 function GM:ScoreboardCreate()
    if sboard_panel then
       sboard_panel:Remove()
@@ -55,12 +55,5 @@ function GM:HUDDrawScoreBoard()
    -- replaced by panel version
 end
 
-
-local function ReceiveKill(um)
-   local idx = um:ReadShort()
-   
-   table.insert(cl_kill_ids, idx)
-end
-usermessage.Hook("record_kill", ReceiveKill)
 
 

@@ -1,30 +1,30 @@
 -- Body search popup
 
-local util = util
+local HasDamage = util.HasDamageBit
 
 
 
 -- "From his body you can tell XXX"
 local function DmgToText(d)
-   if util.HasDamageBit(d, DMG_CRUSH) then
+   if HasDamage(d, DMG_CRUSH) then
       return "the impact of a heavy object killed him"
-   elseif util.HasDamageBit(d, DMG_BULLET) then
+   elseif HasDamage(d, DMG_BULLET) then
       return "he was shot to death"
-   elseif util.HasDamageBit(d, DMG_FALL) then
+   elseif HasDamage(d, DMG_FALL) then
       return "he fell to his death"
-   elseif util.HasDamageBit(d, DMG_BLAST) then
+   elseif HasDamage(d, DMG_BLAST) then
       return "an explosion caused his end"
-   elseif util.HasDamageBit(d, DMG_CLUB) then
+   elseif HasDamage(d, DMG_CLUB) then
       return "he was clubbed to death like a baby seal"
-   elseif util.HasDamageBit(d, DMG_DROWN) then
+   elseif HasDamage(d, DMG_DROWN) then
       return "he drowned"
-   elseif util.HasDamageBit(d, DMG_SLASH) then
+   elseif HasDamage(d, DMG_SLASH) then
       return "he was stabbed"
-   elseif util.HasDamageBit(d, DMG_BURN) or util.HasDamageBit(d, DMG_DIRECT) then
+   elseif HasDamage(d, DMG_BURN) or HasDamage(d, DMG_DIRECT) then
       return "he burned to death"
---   elseif util.HasDamageBit(d, DMG_SHOCK) then
+--   elseif HasDamage(d, DMG_SHOCK) then
 --      return "he was electrocuted"
---   elseif util.HasDamageBit(d, DMG_VEHICLE) then
+--   elseif HasDamage(d, DMG_VEHICLE) then
 --      return "he was run over"
    else
       return "he was hurt, but not what killed him"
@@ -40,15 +40,15 @@ end
 -- as a function or a table.
 
 local function DmgToMat(d)
-   if util.HasDamageBit(d, DMG_BULLET) then
+   if HasDamage(d, DMG_BULLET) then
       return "bullet"
-   elseif util.HasDamageBit(d, DMG_CRUSH) then
+   elseif HasDamage(d, DMG_CRUSH) then
       return "rock"
-   elseif util.HasDamageBit(d, DMG_BLAST) then
+   elseif HasDamage(d, DMG_BLAST) then
       return "splode"
-   elseif util.HasDamageBit(d, DMG_FALL) then
+   elseif HasDamage(d, DMG_FALL) then
       return "fall"
-   elseif util.HasDamageBit(d, DMG_BURN) or util.HasDamageBit(d, DMG_DIRECT) then
+   elseif HasDamage(d, DMG_BURN) or HasDamage(d, DMG_DIRECT) then
       return "fire"
    else
       return "skull"
@@ -104,7 +104,7 @@ local function IconForInfoType(t, data)
    return base .. mat
 end
 
-local function PreprocSearch(raw)
+function PreprocSearch(raw)
    local search = {}
    for t, d in pairs(raw) do
       search[t] = {img=nil, text="", p=10}
@@ -143,15 +143,15 @@ local function PreprocSearch(raw)
          end
       elseif t == "code" then
          if d != "" then
-            search[t].text="In a pocket you find a note with the bomb code '".. d .. "' on it."
+            search[t].text="In a pocket you found a note with the bomb code '".. d .. "' on it."
          end
       elseif t == "dmg" then
-         search[t].text = "From his wounds you can tell " .. DmgToText(d) .. "."
+         search[t].text = "From his wounds you could tell " .. DmgToText(d) .. "."
          search[t].p = 12
       elseif t == "wep" then
          local wep = EnumToWep(d)
          if wep then
-            search[t].text = "It appears a " .. wep .. " was used to kill him."
+            search[t].text = "It appeared a " .. wep .. " was used to kill him."
          end
       elseif t == "head" then
          if d then
@@ -161,7 +161,7 @@ local function PreprocSearch(raw)
       elseif t == "dtime" then
          if d != 0 then
             local ftime = string.FormattedTime(d, "%02i:%02i")
-            search[t].text = "He died roughly " .. ftime .. " ago."
+            search[t].text = "He died roughly " .. ftime .. " before you conducted the search."
 
             search[t].text_icon = ftime
          end
@@ -170,10 +170,10 @@ local function PreprocSearch(raw)
          if num == 1 then
             local vic = Entity(d[1])
             if ValidEntity(vic) and vic:IsPlayer() then
-               search[t].text = "You find a list of kills that confirms the death of " .. vic:Nick() .. "."
+               search[t].text = "You found a list of kills that confirms the death of " .. vic:Nick() .. "."
             end
          elseif num > 1 then
-            local txt = "You find a list of kills that confirms the deaths of "
+            local txt = "You found a list of kills that confirms the deaths of "
 
             local nicks = {}
             for k, idx in pairs(d) do
@@ -194,13 +194,13 @@ local function PreprocSearch(raw)
          if d and d.idx != -1 then
             local ent = Entity(d.idx)
             if IsValid(ent) and ent:IsPlayer() then
-               search[t].text = "In the corpse's eyes you find the reflection of the last person he saw... " .. ent:Nick() .. "! The reflection will fade in " .. string.FormattedTime(d.t, "%02i:%02i").."."
+               search[t].text = "In the corpse's eyes you found the reflection of the last person he saw: " .. ent:Nick() .. ". The reflection will have faded in " .. string.FormattedTime(d.t, "%02i:%02i").."."
 
                search[t].ply = ent
             end
          end
-      elseif t == "eidx" or t == "has_words" then
-         -- Never display idx to players
+      elseif t == "eidx" or t == "has_words" or t == "owner" then
+         -- Never display this stuff to players
          search[t] = nil
       else
          -- Not matching a type, so don't display
@@ -349,12 +349,7 @@ function ShowSearchScreen(search_raw)
       -- Certain items need a special icon conveying additional information
       if t == "nick" then
          local name = info.nick
-         local avply = nil
-         for k, ply in pairs(player.GetAll()) do
-            if not avply and ValidEntity(ply) and ply:Nick() == name then
-               avply = ply
-            end
-         end
+         local avply = IsValid(search_raw.owner) and search_raw.owner or nil
 
          ic = vgui.Create("SimpleIconAvatar", dlist)
          ic:SetPlayer(avply)
@@ -391,6 +386,12 @@ local function ReceiveRagdollSearch(um)
 
    -- Basic info
    search.eidx = um:ReadShort()
+
+   search.owner = Entity(um:ReadShort())
+   if not (IsValid(search.owner) and search.owner:IsPlayer() and (not search.owner:Alive())) then
+      search.owner = nil
+   end
+
    search.nick = um:ReadString()
 
    -- Equipment
@@ -435,6 +436,12 @@ local function ReceiveRagdollSearch(um)
 
    if not search.has_words then
       ShowSearchScreen(search)
+
+      if search.owner then
+         search.owner.search_result = search
+      end
+
+      search = nil
    end
    
    -- if there's a last words msg coming up, don't show search yet
@@ -449,6 +456,12 @@ local function ReceiveRagdollWords(um)
       search.words = um:ReadString()
 
       ShowSearchScreen(search)
+
+      if search.owner then
+         search.owner.search_result = search
+      end
+
+      search = nil
    end
 end
 usermessage.Hook("ragsrch_lw", ReceiveRagdollWords)

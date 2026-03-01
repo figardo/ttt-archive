@@ -86,7 +86,7 @@ function RADAR:Draw(client)
 
    for k, tgt in pairs(RADAR.targets) do
 
-      if table.HasValue(cl_traitor_ids, tgt.idx) then
+      if table.HasValue(client.traitor_ids, tgt.idx) then
          surface.SetDrawColor(255, 0, 0, alpha)
          surface.SetTextColor(255, 0, 0, alpha)
       else

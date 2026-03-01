@@ -1,20 +1,18 @@
 
 ---- Scoreboard player score row, based on sandbox version
 
-SB_ROW_HEIGHT = 24 --16
+include("sb_info.lua")
 
-local tags = {
-   {txt=nil, color=nil},
-   {txt="FRIEND", color=COLOR_GREEN},
-   {txt="SUSPECT", color=COLOR_YELLOW},
-   {txt="AVOID", color=Color(255, 150, 0, 255)},
-   {txt="KILL", color=COLOR_RED},
-   {txt="MISSING", color=Color(130, 190, 130, 255)}
-}
+SB_ROW_HEIGHT = 24 --16
 
 local PANEL = {}
 
 function PANEL:Init()
+   -- cannot create info card until player state is known
+   self.info = nil
+
+   self.open = false
+
    self.cols = {}
    self.cols[1] = vgui.Create("Label", self)
    self.cols[1]:SetText("Ping")
@@ -73,7 +71,7 @@ function PANEL:Paint()
 --      color = Color( 236, 181, 113, 255 )	
 --   end
 
-   if table.HasValue(cl_traitor_ids, self.Player:EntIndex()) then
+   if table.HasValue(LocalPlayer().traitor_ids, self.Player:EntIndex()) then
       surface.SetDrawColor(255, 0, 0, 30)
       surface.DrawRect(0, 0, self:GetWide(), SB_ROW_HEIGHT)
    end
@@ -91,12 +89,28 @@ function PANEL:SetPlayer(ply)
    self.Player = ply
    self.avatar:SetPlayer(ply)
 
+   if not self.info then
+      local g = ScoreGroup(ply)
+      if g == GROUP_TERROR and ply != LocalPlayer() then
+         self.info = vgui.Create("TTTScorePlayerInfoTags", self)
+         self.info:SetPlayer(ply)
+
+         self:InvalidateLayout()
+      elseif g == GROUP_FOUND or g == GROUP_NOTFOUND then
+         self.info = vgui.Create("TTTScorePlayerInfoSearch", self)
+         self.info:SetPlayer(ply)
+         self:InvalidateLayout()
+      end
+   else
+      self.info:SetPlayer(ply)
+      
+      self:InvalidateLayout()
+   end
+
    self:UpdatePlayerData()
 end
 
 function PANEL:GetPlayer() return self.Player end
-
-
 
 function PANEL:UpdatePlayerData()
    if not IsValid(self.Player) then return end
@@ -115,11 +129,19 @@ function PANEL:UpdatePlayerData()
    self.nick:SetFGColor(ColorForPlayer(ply))
 
    local ptag = ply.sb_tag
+   if ScoreGroup(ply) != GROUP_TERROR then
+      ptag = nil
+   end
+
    self.tag:SetText(ptag and ptag.txt or "")
    self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)
-   
+
    -- cols are likely to need re-centering
    self:LayoutColumns()
+
+   if self.info then
+      self.info:UpdatePlayerData()
+   end
 end
 
 function PANEL:ApplySchemeSettings()
@@ -150,48 +172,51 @@ function PANEL:PerformLayout()
    self.avatar:SetPos(0,0)
    self.avatar:SetSize(SB_ROW_HEIGHT,SB_ROW_HEIGHT)
    
-   self:SetSize(self:GetWide(), SB_ROW_HEIGHT)
+   if not self.open then
+      self:SetSize(self:GetWide(), SB_ROW_HEIGHT)
+
+      if self.info then self.info:SetVisible(false) end
+   elseif self.info then
+      self:SetSize(self:GetWide(), 100 + SB_ROW_HEIGHT)
+
+      self.info:SetVisible(true)
+      self.info:SetPos(5, SB_ROW_HEIGHT + 5)
+      self.info:SetSize(self:GetWide(), 100)
+      self.info:PerformLayout()
+
+      self:SetSize(self:GetWide(), SB_ROW_HEIGHT + self.info:GetTall())
+   end
 
    self.nick:SizeToContents()
 
    self.nick:SetPos(SB_ROW_HEIGHT + 10, (SB_ROW_HEIGHT - self.nick:GetTall()) / 2)
 
    self:LayoutColumns()
-
 end
 
-function PANEL:DoClick()
-   self:Cycle()
+function PANEL:DoClick(x, y)
+   self:SetOpen(not self.open)
 end
 
-function PANEL:DoRightClick()
-   self:Cycle(true)
-end
-
-function PANEL:Cycle(backwards)
-   local ply = self.Player
-   if IsValid(ply) and ply != LocalPlayer() then
-
-      local idx_cur = ply.sb_tag and ply.sb_tag.idx or 1
-      local idx_nxt = (not backwards) and idx_cur + 1 or idx_cur - 1
-
-      -- Wrap index around if out of bounds
-      idx_nxt = (idx_nxt < 1) and #tags or (idx_nxt > #tags) and 1 or idx_nxt
-
-      local tag = tags[idx_nxt]
-      tag.idx = idx_nxt
-
-      -- Store on player so we can also show it on targetID
-      ply.sb_tag = tag
-
-      self.tag:SetText(tag and tag.txt or "")
-      self.tag:SetFGColor(tag and tag.color or COLOR_WHITE)
-
-      self:InvalidateLayout()
-
+function PANEL:SetOpen(o)
+   if self.open then
+      surface.PlaySound("ui/buttonclickrelease.wav")
+   else
       surface.PlaySound("ui/buttonclick.wav")
    end
+
+   self.open = o
+
+   self:PerformLayout()
+   self:GetParent():PerformLayout()
+   sboard_panel:PerformLayout()
+   -- sboard_panel:PerformLayout()
 end
+
+
+function PANEL:DoRightClick()
+end
+
 
 vgui.Register( "TTTScorePlayerRow", PANEL, "Button" )
 

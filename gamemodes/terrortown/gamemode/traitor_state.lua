@@ -191,7 +191,11 @@ function PrintReport(ply)
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
       for k, e in pairs(SCORE.Events) do
          if e.id == EVENT_KILL then
-            pr(e.att.ni .. (e.att.tr and " [TRAITOR]" or " [inno.]") .. " killed " .. e.vic.ni .. (e.vic.tr and " [TRAITOR]" or " [inno.]"))
+            if e.att.uid == -1 then
+               pr("<something> killed " .. e.vic.ni .. (e.vic.tr and " [TRAITOR]" or " [inno.]"))
+            else
+               pr(e.att.ni .. (e.att.tr and " [TRAITOR]" or " [inno.]") .. " killed " .. e.vic.ni .. (e.vic.tr and " [TRAITOR]" or " [inno.]"))
+            end
          end
       end
    else

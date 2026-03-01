@@ -4,6 +4,22 @@
 
 include("sb_row.lua")
 
+
+local function CompareScore(pa, pb)
+   if not ValidPanel(pa) then return false end
+   if not ValidPanel(pb) then return true end
+
+   local a = pa:GetPlayer()
+   local b = pb:GetPlayer()
+
+   if not IsValid(a) then return false end
+   if not IsValid(b) then return true end
+
+   if a:Frags() == b:Frags() then return a:Deaths() < b:Deaths() end
+
+   return a:Frags() > b:Frags()
+end
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -14,6 +30,8 @@ function PANEL:Init()
    self.rows = {}
    self.rowcount = 0
 
+   self.rows_sorted = {}
+   
    self.group = "spec"
 end
 
@@ -46,11 +64,14 @@ function PANEL:Paint()
    surface.DrawText(txt)
 
    -- Alternating row background
-   for i=1,self.rowcount do
+   local y = 24
+   for i, row in ipairs(self.rows_sorted) do
       if (i % 2) != 0 then
          surface.SetDrawColor(75,75,75, 100)
-         surface.DrawRect(0, (i-1) * SB_ROW_HEIGHT + (i-1) + 24, self:GetWide(), SB_ROW_HEIGHT)
+         surface.DrawRect(0, y, self:GetWide(), row:GetTall())
       end
+      
+      y = y + row:GetTall() + 1
    end
 
    -- Column darkening
@@ -82,6 +103,15 @@ function PANEL:HasRows()
    return self.rowcount > 0
 end
 
+function PANEL:UpdateSortCache()
+   self.rows_sorted = {}
+   for k,v in pairs(self.rows) do
+      table.insert(self.rows_sorted, v)
+   end
+
+   table.sort(self.rows_sorted, CompareScore)
+end
+
 function PANEL:UpdatePlayerData()
    local to_remove = {}
    for k,v in pairs(self.rows) do
@@ -108,23 +138,11 @@ function PANEL:UpdatePlayerData()
    end
    self.rowcount = table.Count(self.rows)
 
+   self:UpdateSortCache()
+
    self:InvalidateLayout()
 end
 
-local function CompareScore(pa, pb)
-   if not ValidPanel(pa) then return false end
-   if not ValidPanel(pb) then return true end
-
-   local a = pa:GetPlayer()
-   local b = pb:GetPlayer()
-
-   if not IsValid(a) then return false end
-   if not IsValid(b) then return true end
-
-   if a:Frags() == b:Frags() then return a:Deaths() < b:Deaths() end
-
-   return a:Frags() > b:Frags()
-end
 
 function PANEL:PerformLayout()
    if self.rowcount < 1 then
@@ -135,20 +153,17 @@ function PANEL:PerformLayout()
    self:SetSize(self:GetWide(), 30 + self.rowcount + self.rowcount * SB_ROW_HEIGHT)
 
    -- Sort and layout player rows
-   local srt = {}
-   for k,v in pairs(self.rows) do
-      table.insert(srt, v)
-   end
-
-   table.sort(srt, CompareScore)
+   self:UpdateSortCache()
 
    local y = 24
-   for k, v in ipairs(srt) do
+   for k, v in ipairs(self.rows_sorted) do
       v:SetPos(0, y)
       v:SetSize(self:GetWide(), v:GetTall())
 
       y = y + v:GetTall() + 1
    end
+
+   self:SetSize(self:GetWide(), 30 + (y - 24))
 end
 
 vgui.Register("TTTScoreGroup", PANEL, "Panel")

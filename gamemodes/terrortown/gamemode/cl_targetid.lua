@@ -87,7 +87,7 @@ function GM:HUDDrawTargetID()
       end
 
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
-         target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())
+         target_traitor = table.HasValue(client.traitor_ids, ent:EntIndex())
       end
    elseif cls == "prop_ragdoll" then
       -- only show this if the ragdoll has a nick, else it could be a mattress

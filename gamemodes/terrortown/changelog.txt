@@ -14,6 +14,32 @@ The changelogs are posted in a forum thread, and are pasted here unmodified, so
 if anything looks like it was supposed to be a link, it probably was one.
 
 --------
+v130110:
+
+- Fixed players with a karma over 1000 (only possible when server has raised the max) getting a small damage penalty instead of dealing full damage.
+
+- Fixed Lua error in karma code when a player kills or is killed by a non-player, such as an NPC.
+
+- Fixed ttt_print_adminreport showing deaths caused by non-player things in an ugly way.
+
+- Minor changes behind the scenes to prepare for future improvements, shouldn't be noticeable.
+---
+v100110:
+
+- Added Karma system to discourage teamkilling ("RDM"). Explanation here. A list of karma convars and what they do is available in the readme file (gamemodes/terrortown/readme.txt). The most important one is ttt_karma (default 0) which enables or disables the system. Disabled by default because it will inevitably need balancing.
+
+- AFK players are now killed before they are moved to the Spectator team. This allows other players to find their body and verify whether they were Traitor.
+
+- Added extra checks to AFK checking code to prevent false positives.
+
+- Possible fix for Traitor chat not activating properly when pressing sprint (cannot reproduce this myself, need feedback).
+
+- Made vehicle's driver now show on target ID when targeting the vehicle.
+
+- Fixed Last Words exploit.
+
+- Fixed ttt_print_* admin commands not showing output when using them in client console as superadmin (as opposed to rcon).
+---
 v050110:
 
 - Radio right click now sticks it on the surface you are looking at, like C4. Left click still drops it.

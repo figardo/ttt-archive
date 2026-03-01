@@ -152,23 +152,6 @@ end
 function PANEL:PerformLayout()
 --   print(CurTime(), "performing layout")
 
-   local h = y_logo_off + 110 + self.ply_frame:GetCanvas():GetTall()
-
-   -- if we will have to clamp our height, enable the mouse so player can scroll
-   local scrolling = h > ScrH() * 0.95
---   gui.EnableScreenClicker(scrolling)
-   self.ply_frame:SetScroll(scrolling)
-
-   h = math.Clamp(h, 110 + y_logo_off, ScrH() * 0.95)
-   
-   local w = math.max(ScrW() * 0.6, 640)
-
-   self:SetSize(w, h)
-   self:SetPos( (ScrW() - w) / 2, math.min(72, (ScrH() - h) / 4))
-
-   self.ply_frame:SetPos(8, y_logo_off + 109)
-   self.ply_frame:SetSize(self:GetWide() - 16, self:GetTall() - 109 - y_logo_off - 5)
-
    -- position groups and find their total size
    local gy = 0
    for k, group in ipairs(self.ply_groups) do
@@ -188,6 +171,23 @@ function PANEL:PerformLayout()
    end
 
    self.ply_frame:GetCanvas():SetSize(self.ply_frame:GetCanvas():GetWide(), gy)
+
+   local h = y_logo_off + 110 + self.ply_frame:GetCanvas():GetTall()
+
+   -- if we will have to clamp our height, enable the mouse so player can scroll
+   local scrolling = h > ScrH() * 0.95
+--   gui.EnableScreenClicker(scrolling)
+   self.ply_frame:SetScroll(scrolling)
+
+   h = math.Clamp(h, 110 + y_logo_off, ScrH() * 0.95)
+   
+   local w = math.max(ScrW() * 0.6, 640)
+
+   self:SetSize(w, h)
+   self:SetPos( (ScrW() - w) / 2, math.min(72, (ScrH() - h) / 4))
+
+   self.ply_frame:SetPos(8, y_logo_off + 109)
+   self.ply_frame:SetSize(self:GetWide() - 16, self:GetTall() - 109 - y_logo_off - 5)
 
    -- server stuff
    self.hostdesc:SizeToContents()
