@@ -177,11 +177,12 @@ function GM:HUDDrawTargetID()
       if client.is_traitor and GAMEMODE.round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())
       end
-   elseif ent:GetClass() == "prop_ragdoll" then
+   elseif ent:GetClass() == "prop_ragdoll" and ent:GetNWString("nick", nil) then
+      -- only show this if the ragdoll has a nick, else it could be a mattress
+
       if ent:GetNWBool("found", false) or not DetectiveMode() then
          text = ent:GetNWString("nick", "A Terrorist")
-      elseif ent:GetNWString("nick", nil) then
-         -- only show this if the ragdoll has a nick, else it could be a mattress
+      else
          text = "Unidentified body"
       end
    else
@@ -311,3 +312,17 @@ function ChatInterrupt(um)
 end
 usermessage.Hook("interrupt_chat", ChatInterrupt)
 
+--function TestConCom(size)
+--   local data = ""
+--
+--   for i=100,(99 + size) do
+--      data = data .. tostring(i) .. "\t" .. tostring(i + 100) .. "\n"
+--   end
+--
+--   data = string.sub(data, 1, -2)
+--
+--
+--   print("Sending string of size:", string.len(data))
+--
+--   RunConsoleCommand("__t", data)
+--end

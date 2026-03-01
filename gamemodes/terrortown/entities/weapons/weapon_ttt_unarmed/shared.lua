@@ -12,7 +12,8 @@ if ( CLIENT ) then
 	SWEP.Slot				= 5
 	SWEP.SlotPos			= 0
 	SWEP.IconLetter			= "u"
-	
+
+   SWEP.ViewModelFOV = 10
 end
 
 SWEP.Base				= "weapon_tttbase"
@@ -30,6 +31,8 @@ SWEP.Secondary.Ammo		= "none"
 
 SWEP.AllowDelete = false
 SWEP.AllowDrop = false
+
+local hidden = false
 
 function SWEP:GetClass()
    return "weapon_ttt_unarmed"
@@ -56,10 +59,8 @@ function SWEP:Draw()
 end
 
 function SWEP:Deploy()
-   if ValidEntity(self.Owner) and SERVER then
-      self.Owner:DrawViewModel(false)
-      self.Owner:DrawWorldModel(false)
-   end
+   hidden = false
+   return true
 end
 
 --function SWEP:Holster()
@@ -79,3 +80,13 @@ end
 
 function SWEP:DrawWorldModelTranslucent()
 end
+
+-- not able to do DrawModel stuff in Deploy, so here's a hack
+function SWEP:Think()
+   if SERVER and not hidden and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
+      self.Owner:DrawViewModel(false)
+      self.Owner:DrawWorldModel(false)
+      hidden = true
+   end
+end
+

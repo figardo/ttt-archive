@@ -119,6 +119,18 @@ function SCORE:ApplyEventLogScores()
          ply:AddFrags(ply.is_traitor and bonus.traitors or bonus.innos)
       end
    end
+
+   -- count deaths
+   for k, e in pairs(self.Events) do
+      if e.id == EVENT_KILL then
+         local victim = player.GetByUniqueID(e.vic.uid)
+         if ValidEntity(victim) then
+            victim:AddDeaths(1)
+         end
+      end
+   end
+
+
 end
 
 function SCORE:RoundStateChange(newstate)

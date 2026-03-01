@@ -32,11 +32,11 @@ include("player_ext.lua")
 include("player.lua")
 
 
-CreateConVar("ttt_roundtime_minutes", "20", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+CreateConVar("ttt_roundtime_minutes", "15", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 --CreateConVar("ttt_latejoin_seconds", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-CreateConVar("ttt_traitor_pct", "0.3", FCVAR_ARCHIVE)
+CreateConVar("ttt_traitor_pct", "0.24", FCVAR_NOTIFY)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
@@ -64,6 +64,8 @@ function GameInit()
 --   GAMEMODE.traitors = nil
    GAMEMODE.round_start = -1
    GAMEMODE.round_end = -1
+
+   GAMEMODE.MapWin = WIN_NONE
 
    SetGlobalBool("detective", ttt_detective:GetBool())
 
@@ -203,6 +205,8 @@ function PrepareRound()
    SetAmmoRemovalChance(GetConVar("ttt_ammo_removed_pct"):GetFloat())
    SetWeaponRemovalChance(GetConVar("ttt_weapon_removed_pct"):GetFloat())
    CleanUp()
+
+   GAMEMODE.MapWin = WIN_NONE
 
    SCORE:Reset()
 
@@ -403,9 +407,19 @@ function EndRound(type)
 
 end
 
+function GM:MapTriggeredEnd(wintype)
+   self.MapWin = wintype
+end
+
 -- The most basic win check is whether both sides have one dude alive
 function CheckForWin()
    if ttt_dbgwin:GetBool() then return WIN_NONE end
+
+   if GAMEMODE.MapWin == WIN_TRAITOR or GAMEMODE.MapWin == WIN_INNOCENT then
+      local mw = GAMEMODE.MapWin
+      GAMEMODE.MapWin = WIN_NONE
+      return mw
+   end
 
    local traitor_alive = false
    local innocent_alive = false
@@ -518,3 +532,19 @@ function AnnounceVersion()
       end
    end
 end
+
+
+--function TestConCom(ply, cmd, args)
+--   local data = args[1]
+--   print("Attempting to parse args")
+--   local n = 0
+--   for k,v in string.gmatch(data, "(%d+)\t(%d+)\n?") do
+--      print(k, v)
+--      n = n + 1
+--   end
+--   print(n)
+--end
+--concommand.Add("__t", TestConCom)
+
+
+

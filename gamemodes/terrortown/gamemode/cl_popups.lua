@@ -129,7 +129,7 @@ local equipicons = {
       type="Weapon",
       model="models/weapons/w_357.mdl",
       name="Flare gun",
-      desc="Can be used to burn corpses so that\nthey are never found. Three shots."
+      desc="Can be used to burn corpses so that\nthey are never found. Limited ammo."
    },
 
    -- knife

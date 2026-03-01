@@ -61,3 +61,13 @@
 	"info_player_deathmatch entities may be placed in a map."
 [
 ]
+
+@PointClass base(Targetname, Parentname, Origin, Angles) = ttt_win :
+	"Point ent allowing map to trigger a victory for traitors or innocent."
+[
+	input TraitorWin(void) : "Traitors win the round."
+	input InnocentWin(void) : "Innocent terrorists win the round."
+
+]
+
+

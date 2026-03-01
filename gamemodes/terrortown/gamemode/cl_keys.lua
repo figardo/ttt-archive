@@ -48,7 +48,7 @@ local function Pressed(ply, key)
    if not ValidEntity(ply) or ply != LocalPlayer() then return end
 
    if key == IN_SPEED and ply:IsActiveTraitor() then
-      timer.Simple(0.05, RunConsoleCommand, "+voicerecord")
+      timer.Simple(0.1, RunConsoleCommand, "+voicerecord")
    end
 end
 hook.Add("KeyPress", "TTTClientKeyPress", Pressed)

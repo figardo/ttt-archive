@@ -46,10 +46,15 @@ function SWEP:PrimaryAttack()
 
    self.Owner:LagCompensation(true)
 
-   local spos = self.Owner:GetShootPos() - Vector(0,0, 5)
-   local sdest = spos + (self.Owner:GetAimVector() * 55)
+   local spos = self.Owner:GetShootPos() - Vector(0,0, 3)
+   local sdest = spos + (self.Owner:GetAimVector() * 60)
 
-   local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
+   local kmins = Vector() * -10
+   local kmaxs = Vector() * 10
+
+   local tr = util.TraceHull({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL, mins=kmins, maxs=kmaxs})
+
+--   local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
 
    local hitEnt = tr.Entity
 
@@ -90,10 +95,23 @@ function SWEP:PrimaryAttack()
          dmg:SetDamagePosition(self.Owner:GetPos())
          dmg:SetDamageType(DMG_SLASH)
 
+         -- now that we use a hull trace, our hitpos is guaranteed to be
+         -- terrible, so try to make something of it with a separate trace and
+         -- hope our effect_fn trace has more luck
+
+         -- first a straight up line trace to see if we aimed nicely
+         local retr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
+
+         -- if that fails, just trace to worldcenter so we have SOMETHING
+         if not retr.Entity == hitEnt then
+            local center = hitEnt:LocalToWorld(hitEnt:OBBCenter())
+            retr = util.TraceLine({start=spos, endpos=center, filter=self.Owner, mask=MASK_SHOT_HULL})
+         end
+
 
          -- create knife effect creation fn
-         local bone = tr.PhysicsBone
-         local pos = tr.HitPos
+         local bone = retr.PhysicsBone
+         local pos = retr.HitPos
          local norm = tr.Normal
          local ang = Angle(-28,0,0) + norm:Angle()
          ang:RotateAroundAxis(ang:Right(), -90)
@@ -127,6 +145,7 @@ function SWEP:PrimaryAttack()
                             end
 
 
+         -- seems the spos and sdest are purely for effects/forces?
          hitEnt:DispatchTraceAttack(dmg, spos + (self.Owner:GetAimVector() * 3), sdest)
 
          -- hitEnt appears to die right there, so we could theoretically get to

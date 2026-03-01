@@ -426,7 +426,6 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    -- Score only when there is a round active.
    if GetRoundState() == ROUND_ACTIVE then
       SCORE:HandleKill(ply, attacker, dmginfo)
-      ply:AddDeaths(1)
    end
 
    -- Clear out any weapon or equipment we still have

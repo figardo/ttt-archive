@@ -95,7 +95,7 @@ if SERVER then
      local vel = self:GetVelocity()
      if vel == vector_origin then return end
 
-     local tr = util.TraceLine({start=self:GetPos(), endpos=self:GetPos() + vel:GetNormal() * 25, filter={self.Entity, self:GetOwner()}, mask=MASK_SHOT_HULL})
+     local tr = util.TraceLine({start=self:GetPos(), endpos=self:GetPos() + vel:GetNormal() * 20, filter={self.Entity, self:GetOwner()}, mask=MASK_SHOT_HULL})
 
      if tr.Hit and tr.HitNonWorld and ValidEntity(tr.Entity) then
         local other = tr.Entity
@@ -119,6 +119,11 @@ if SERVER then
       if not ValidEntity(other) and not other:IsWorld() then return end
 
       if other:IsPlayer() then
+         local tr = util.TraceLine({start=self:GetPos(), endpos=other:LocalToWorld(other:OBBCenter()), filter={self.Entity, self:GetOwner()}, mask=MASK_SHOT_HULL})
+         if tr.Hit and tr.Entity == other then
+            self:HitPlayer(other, tr)
+         end
+
          return true
       end
 
