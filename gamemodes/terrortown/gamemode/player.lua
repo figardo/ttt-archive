@@ -44,15 +44,16 @@ function GM:PlayerInitialSpawn( ply )
    ply.spec_ragdoll = false
    ply.force_spectate = false
 
+   local rstate = GetRoundState()
    -- We should update the traitor list, if we are not about to send it
-   if GetRoundState() <= ROUND_PREP then
+   if rstate <= ROUND_PREP then
       SendTraitorList()
    end
 
-   -- Make sure someone is around to fix us if we're a broken spec
---   if not timer.IsTimer("specfixer") then
---      timer.Create("specfixer", 3, 0, FixSpectators)
---   end
+   -- Game has started, tell this guy where the round is at
+   if rstate != ROUND_WAIT then
+      SendRoundState(rstate, ply)
+   end
 
 end
 

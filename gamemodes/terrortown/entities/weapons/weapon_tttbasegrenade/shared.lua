@@ -169,7 +169,7 @@ function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
    gren:SetAngles(ang)
 
 --   gren:SetVelocity(vel)
-   gren:SetOwner(self)
+   gren:SetOwner(ply)
    gren:SetThrower(ply)
 
    gren:SetGravity(0.4)
@@ -180,6 +180,8 @@ function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
    gren:SetDetonateExact(self:GetDetTime())
 
    gren:Spawn()
+
+   gren:PhysWake()
 
    local phys = gren:GetPhysicsObject()
    if ValidEntity(phys) then

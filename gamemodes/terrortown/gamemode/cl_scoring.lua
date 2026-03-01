@@ -264,6 +264,11 @@ function CLSCORE:AddAward(y, pw, award, dpanel)
    return y
 end
 
+-- double check that we have no nils
+local function ValidAward(a)
+   return a and a.nick and a.text and a.title
+end
+
 function CLSCORE:BuildHilitePanel(dpanel)
    local w, h = dpanel:GetSize()
 
@@ -336,7 +341,7 @@ function CLSCORE:BuildHilitePanel(dpanel)
       local afn = afns[pick]
       local award = afn(self.Events, self.Scores, self.Players, self.TraitorIDs)
 
-      if award then
+      if ValidAward(award) then
          self:AddAward(awards * 42, wa, award, awardp)
          awards = awards + 1
 --         print("Awarded", pick)

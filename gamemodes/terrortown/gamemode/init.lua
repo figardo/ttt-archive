@@ -72,6 +72,16 @@ function GameInit()
 end
 hook.Add("Initialize", "TTTInit", GameInit)
 
+function SendRoundState(state, ply)
+   if ply then
+      umsg.Start("round_state", ply)
+   else
+      umsg.Start("round_state")
+   end
+   umsg.Char(state)
+   umsg.End()
+end
+
 -- Round state is encapsulated by set/get so that it can easily be changed to
 -- eg. a networked var if this proves more convenient
 function SetRoundState(state)

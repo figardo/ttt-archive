@@ -35,6 +35,11 @@ local function traitor_state_hook(um)
 
    local client = LocalPlayer()
    client.is_traitor = state
+
+   -- Clean out any old traitor ids if we have any, to avoid scoreboard showing them
+   if not state then
+      cl_traitor_ids = {}
+   end
 end
 usermessage.Hook("traitor_state", traitor_state_hook)
 
@@ -45,7 +50,13 @@ local function traitor_list_hook(um)
    local traitors = {}
    for i=1, num_traitors do
       traitors[i] = um:ReadShort()
-      Msg("  Traitor: " .. player.GetByID(traitors[i]):Nick() .. "\n")
+
+      local ply = player.GetByID(traitors[i])
+      if ValidEntity(ply) then
+         Msg("  Traitor: " .. ply:Nick() .. "\n")
+      else
+         Msg("  Traitor: <no player found for id, disconnected?>\n")
+      end
    end
 
    cl_traitor_ids = traitors
@@ -55,6 +66,10 @@ usermessage.Hook("traitor_list", traitor_list_hook)
 -- Round state comm
 local function round_state_hook(um)
    hud_round_state = um:ReadChar()
+
+   if hud_round_state == ROUND_PREP then
+      ClearClientTraitorState()
+   end
 
    Msg("Round state: " .. FormatRoundState() .. "\n")
 end
@@ -82,6 +97,12 @@ local function game_msg_hook(um)
    MSTACK:AddMessage(text, special)
 end
 usermessage.Hook("game_msg", game_msg_hook)
+
+-- Cleanup at start of new round
+function ClearClientTraitorState()
+   cl_traitor_ids = {}
+   LocalPlayer().is_traitor = false
+end
 
 -- Overrides
 

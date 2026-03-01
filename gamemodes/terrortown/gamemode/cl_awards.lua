@@ -21,6 +21,8 @@ local function FirstSuicide(events, scores, players, traitors)
 
    if fs then
       local award = {nick=fs.att.ni}
+      if not award.nick then return nil end
+
       if fnum > 1 then
          award.title = "Suicide Cult Leader"
          award.text = "showed other suiciders how to do it by being the first to go."
@@ -75,6 +77,7 @@ local function FirstBlood(events, scores, players, traitors)
    for k, e in pairs(events) do
       if e.id == EVENT_KILL and e.att.uid != e.vic.uid then
          local award = {nick=e.att.ni}
+         if not award.nick then return nil end
 
          if e.att.tr and not e.vic.tr then -- traitor legit k
             award.title = "First Blood"
@@ -232,6 +235,8 @@ local function Headshots(events, scores, players, traitors)
    if not m_id then return nil end
 
    local nick = players[m_id]
+   if not nick then return nil end
+
    local award = {nick=nick}
    if m_num == 1 then
       award.title = "Putting On A Brainy Clinic"
@@ -494,6 +499,8 @@ local function Burner(events, scores, players, traitors)
    if not m_id then return nil end
 
    local nick = players[m_id]
+   if not nick then return nil end
+
    local award = {nick=nick}
    if m_num == 1 then
       award.title = "Up in Smoke"
