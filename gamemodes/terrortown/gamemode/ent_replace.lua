@@ -4,116 +4,75 @@ local table = table
 local math = math
 local pairs = pairs
 
--- Cache this value instead of constantly calling getcvar
-local ammo_removed = 0.0
-function SetAmmoRemovalChance(prob) ammo_removed = prob end
-
-local weapons_removed = 0.0
-function SetWeaponRemovalChance(prob) weapons_removed = prob end
-
-local function ChanceRemove(ent, remove_prob)
-   if remove_prob > 0 and math.Rand(0.0, 1.0) < remove_prob then
-      ent:Remove()
-      return true
-   end
-   return false
-end
+local hl2_ammo_replace = {
+   ["item_ammo_pistol"] = "item_ammo_pistol_ttt",
+   ["item_box_buckshot"] = "item_box_buckshot_ttt",
+   ["item_ammo_smg1"] = "item_ammo_smg1_ttt",
+   ["item_ammo_357"] = "item_ammo_357_ttt",
+   ["item_ammo_357_large"] = "item_ammo_357_ttt",
+   ["item_ammo_ar2"] = "item_ammo_pistol_ttt",
+   ["item_ammo_ar2_large"] = "item_ammo_smg1_ttt",
+   ["item_ammo_smg1_grenade"] = "weapon_zm_pistol",
+   ["item_battery"] = "item_ammo_357_ttt",
+   ["item_healthkit"] = "weapon_zm_shotgun",
+   ["item_suitcharger"] = "weapon_zm_mac10",
+   ["item_ammo_ar2_altfire"] = "weapon_zm_mac10",
+   ["item_rpg_round"] = "item_ammo_357_ttt",
+   ["item_ammo_crossbow"] = "item_box_buckshot_ttt",
+   ["item_healthvial"] = "weapon_zm_molotov",
+   ["item_healthcharger"] = "item_ammo_revolver_ttt",
+   ["item_ammo_crate"] = "weapon_ttt_confgrenade",
+   ["item_item_crate"] = "ttt_random_ammo"
+};
 
 -- Replace an ammo entity with the TTT version
 -- Optional cls param is the classname, if the caller already has it handy
 function ReplaceAmmoSingle(ent, cls)
    if cls == nil then cls = ent:GetClass() end
 
-   -- there are item_* entities that we always want to keep, eg. item crates
-   -- hence chanceremove is behind the conditions
-
-   -- this could be done in a much tidier way, but this is most likely faster
-   if cls == "item_ammo_pistol" then
-      -- fun with operators: if chanceremove returns false, runs replacesingle, else doesn't
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_pistol_ttt")
-   elseif cls == "item_box_buckshot" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_box_buckshot_ttt")
-   elseif cls == "item_ammo_smg1" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_smg1_ttt")
-   elseif cls == "item_ammo_357" or cls == "item_ammo_357_large" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
-   -- HL2DM ammo to ammo and ammo to weapon replacements
-   elseif cls == "item_ammo_ar2" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_pistol_ttt")
-   elseif cls == "item_ammo_ar2_large" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_smg1_ttt")
-   elseif cls == "item_ammo_smg1_grenade" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_pistol")
-   elseif cls == "item_battery" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
-   elseif cls == "item_healthkit" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_shotgun")
-   elseif cls == "item_suitcharger" then -- not sure if this will work
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_mac10")
-   elseif cls == "item_ammo_ar2_altfire" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_mac10")
-   elseif cls == "item_rpg_round" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
-   elseif cls == "item_ammo_crossbow" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_box_buckshot_ttt")
-   elseif cls == "item_healthvial" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_molotov")
-   elseif cls == "item_healthcharger" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_revolver_ttt")
-   elseif cls == "item_ammo_crate" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_ttt_confgrenade")
+   local rpl = hl2_ammo_replace[cls]
+   if rpl then
+      ReplaceSingle(ent, rpl)
    end
 end
 
 function ReplaceAmmo()
-   -- Could've searched on item_ammo but noooo shotgun has to have item_box instead
-   for k, ent in pairs(ents.FindByClass("item_*")) do
+   for _, ent in pairs(ents.FindByClass("item_*")) do
       ReplaceAmmoSingle(ent)
    end
 end
 
--- replace hl2dm weapon ents with TTT ones
-function ReplaceWeapons(ent, cls)
-   for k, ent in pairs(ents.FindByClass("weapon_*")) do
+function ReplaceWeapons()
+   for _, ent in pairs(ents.FindByClass("weapon_*")) do
       ReplaceWeaponSingle(ent)
    end
 end
 
--- All we do with weapons right now is seeing if we should kill them
+local hl2_weapon_replace = {
+   ["weapon_smg1"] = "weapon_zm_mac10",
+   ["weapon_shotgun"] = "weapon_zm_shotgun",
+   ["weapon_ar2"] = "weapon_ttt_m16",
+   ["weapon_357"] = "weapon_zm_rifle",
+   ["weapon_crossbow"] = "weapon_zm_pistol",
+   ["weapon_rpg"] = "weapon_zm_sledge",
+   ["weapon_slam"] = "item_ammo_pistol_ttt",
+   ["weapon_frag"] = "weapon_zm_revolver",
+   ["weapon_crowbar"] = "weapon_zm_molotov"
+};
+
 function ReplaceWeaponSingle(ent, cls)
    -- Loadout weapons immune
    -- we use a SWEP-set property because at this state all SWEPs identify as weapon_swep
    if ent.AllowDelete == false then
       return
    else
-      -- test for removal
-      local remove = ChanceRemove(ent, weapons_removed)
-
-      -- if not removed, then check for replacement
-      if not remove then
-         if cls == nil then cls = ent:GetClass() end
-
-         -- replace hl2dm stuff with TTT ents
-         if cls == "weapon_smg1" then
-            return ReplaceSingle(ent, "weapon_zm_mac10")
-         elseif cls == "weapon_shotgun" then
-            return ReplaceSingle(ent, "weapon_zm_shotgun")
-         elseif cls == "weapon_ar2" then
-            return ReplaceSingle(ent, "weapon_ttt_m16")
-         elseif cls == "weapon_357" then
-            return ReplaceSingle(ent, "weapon_zm_rifle")
-         elseif cls == "weapon_crossbow" then
-            return ReplaceSingle(ent, "weapon_zm_pistol")
-         elseif cls == "weapon_rpg" then
-            return ReplaceSingle(ent, "weapon_zm_sledge")
-         elseif cls == "weapon_slam" then
-            return ReplaceSingle(ent, "item_ammo_pistol_ttt")
-         elseif cls == "weapon_frag" then
-            return ReplaceSingle(ent, "weapon_zm_revolver")
-         elseif cls == "weapon_crowbar" then
-            return ReplaceSingle(ent, "weapon_zm_molotov")
-         end
+      if cls == nil then cls = ent:GetClass() end
+      
+      local rpl = hl2_weapon_replace[cls]
+      if rpl then
+         ReplaceSingle(ent, rpl)
       end
+      
    end
 end
 
@@ -121,8 +80,7 @@ end
 function RemoveRagdolls(player_only)
    for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
       if ValidEntity(ent) then
-         if string.find(ent:GetModel(), "zm_", 6, true) and not player_only then
-            Msg("Removing ragdoll: its model " .. ent:GetModel() .. " appears to be a Zombie Master model that won't work here!\n")
+         if not player_only and string.find(ent:GetModel(), "zm_", 6, true) then
             ent:Remove()
          elseif ent.player_ragdoll then
             -- cleanup ought to catch these but you know
@@ -132,7 +90,7 @@ function RemoveRagdolls(player_only)
    end
 end
 
--- People spawn with these
+-- People spawn with these, so remove any pickups (ZM maps have them)
 function RemoveCrowbars()
    for k, ent in pairs(ents.FindByClass("weapon_zm_improvised")) do
       ent:Remove()
@@ -140,12 +98,9 @@ function RemoveCrowbars()
 end
 
 function ReplaceEntities()
---   print("replacing ammo")
    ReplaceAmmo()
---   print("replacing weapons")
    ReplaceWeapons()
---   print("replacing misc")
-   RemoveRagdolls(false)
+   RemoveRagdolls()
    RemoveCrowbars()
 end
 
@@ -176,11 +131,11 @@ function ReplaceSingle(ent, newname)
    ent:Remove()
 end
 
-local cls = "" -- avoid creating new vars
+local cls = "" -- avoid allocating
 local sub = string.sub
-function GM:OnEntityCreated(ent)
+local function ReplaceOnCreated(s, ent)
    -- Invalid ents are of no use anyway
-   if not ent:IsValid() then return  end
+   if not ent:IsValid() then return end
 
    cls = ent:GetClass()
 
@@ -188,6 +143,20 @@ function GM:OnEntityCreated(ent)
       ReplaceAmmoSingle(ent, cls)
    elseif sub(cls, 1, 6) == "weapon" then
       ReplaceWeaponSingle(ent, cls)
+   end
+end
+
+local function noop()
+end
+
+GM.OnEntityCreated = ReplaceOnCreated
+
+-- Helper so we can easily turn off replacement stuff when we don't need it
+function SetReplaceChecking(state)
+   if state then
+      GAMEMODE.OnEntityCreated = ReplaceOnCreated
+   else
+      GAMEMODE.OnEntityCreated = noop
    end
 end
 
@@ -211,7 +180,7 @@ local dummify = {
    "team_control_point",
    "team_control_point_master",
    "team_control_point_round"
-}
+};
 
 for k, cls in pairs(dummify) do
    scripted_ents.Register({Type="point", IsWeaponDummy=true}, cls, false)
@@ -382,7 +351,26 @@ end
 
 ---- Weapon/ammo placement script importing
 
+function RemoveReplaceables()
+   -- This could be transformed into lots of FindByClass searches, one for every
+   -- key in the replace tables. Hopefully this is faster as more of the work is
+   -- done on the C side. Hard to measure.
+   for _, ent in pairs(ents.FindByClass("item_*")) do
+      if hl2_ammo_replace[ent:GetClass()] then
+         ent:Remove()
+      end
+   end
+
+   for _, ent in pairs(ents.FindByClass("weapon_*")) do
+      if hl2_weapon_replace[ent:GetClass()] then
+         ent:Remove()
+      end
+   end
+end
+
 function RemoveWeaponEntities()
+   RemoveReplaceables()
+
    for _, cls in pairs(GetSpawnableAmmo()) do
       for k, ent in pairs(ents.FindByClass(cls)) do
          ent:Remove()
@@ -405,12 +393,17 @@ function RemoveSpawnEntities()
    end
 end
 
-local function CreateImportedEnt(cls, pos, ang)
-   if not cls or not pos or not ang then return false end
+local function CreateImportedEnt(cls, pos, ang, kv)
+   if not cls or not pos or not ang or not kv then return false end
 
    local ent = ents.Create(cls)
    ent:SetPos(pos)
    ent:SetAngles(ang)
+
+   for k,v in pairs(kv) do
+      ent:SetKeyValue(k, v)
+   end
+
    ent:Spawn()
 
    ent:PhysWake()
@@ -419,7 +412,8 @@ local function CreateImportedEnt(cls, pos, ang)
 end
 
 function CanImportEntities(map)
-   if not tostring(map) then return end
+   if not tostring(map) then return false end
+   if not GetConVar("ttt_use_weapon_spawn_scripts"):GetBool() then return false end
 
    local fname = "../maps/" .. map .. "_ttt.txt"
 
@@ -503,7 +497,7 @@ function ImportEntities(map)
 
          local fail = true -- pessimism
 
-         if #data == 3 then 
+         if data[2] and data[3] then 
             local cls = data[1]
             local ang = nil
             local pos = nil
@@ -514,10 +508,22 @@ function ImportEntities(map)
             local angraw = string.Explode(" ", data[3])
             ang = Angle(tonumber(angraw[1]), tonumber(angraw[2]), tonumber(angraw[3]))
 
+            -- Random weapons have a useful keyval
+            local kv = {}
+            if data[4] then
+               local kvraw = string.Explode(" ", data[4])
+               local key = kvraw[1]
+               local val = tonumber(kvraw[2])
+
+               if key and val then
+                  kv[key] = val
+               end               
+            end
+
             -- Some dummy ents remap to different, real entity names
             cls = classremap[cls] or cls
 
-            fail = not CreateImportedEnt(cls, pos, ang)
+            fail = not CreateImportedEnt(cls, pos, ang, kv)
          end
 
          if fail then

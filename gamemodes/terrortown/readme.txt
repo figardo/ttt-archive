@@ -196,4 +196,13 @@ ttt_cheat_credits:
 Gives you equipment credits. Cheat.
 
 *** Credits:
-Bad King Urgrain made this in 2009
+Bad King Urgrain made this in 2009/2010
+
+Weapon/ammo/player spawn placement scripts included in TTT (such as those for
+the CS:S maps) were contributed by the following people:
+  Ajunk
+  Broadsword
+  JossiRossi
+  that guy
+  worbat
+

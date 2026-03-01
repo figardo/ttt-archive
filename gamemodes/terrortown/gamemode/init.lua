@@ -53,7 +53,7 @@ CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
-CreateConVar("ttt_traitor_max", "4", FCVAR_NOTIFY)
+CreateConVar("ttt_traitor_max", "5", FCVAR_NOTIFY)
 
 CreateConVar("ttt_credits_starting", "1")
 CreateConVar("ttt_credits_award_pct", "0.5")
@@ -61,9 +61,6 @@ CreateConVar("ttt_credits_award_size", "1")
 CreateConVar("ttt_credits_award_repeat", "0")
 
 CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
-
-CreateConVar("ttt_ammo_removed_pct", "0.0")
-CreateConVar("ttt_weapon_removed_pct", "0.0")
 
 CreateConVar("ttt_use_weapon_spawn_scripts", "1")
 
@@ -209,8 +206,11 @@ function StopWinChecks()
 end
 
 local function CleanUp()
+   -- if we are going to import entities, it's no use replacing HL2DM ones as
+   -- soon as they spawn, because they'll be removed anyway
+   SetReplaceChecking(not CanImportEntities(game.GetMap()))
+
    game.CleanUpMap()
---   ReplaceEntities()
 
    -- Strip players now, so that their weapons are not seen by ReplaceEntities
    for k,v in pairs(player.GetAll()) do
@@ -227,7 +227,7 @@ local function SpawnEntities()
    -- Spawn weapons from script if there is one
    local import = CanImportEntities(game.GetMap())
 
-   if import and GetConVar("ttt_use_weapon_spawn_scripts"):GetBool() then
+   if import then
       ProcessImportScript(game.GetMap())
    else
       -- Replace HL2DM/ZM ammo/weps with our own
@@ -261,9 +261,7 @@ function PrepareRound()
    end
 
    -- Cleanup
-   GameMsg("CLEANING UP THE MAP... TIME TO GET THIS SHOW ON THE ROAD!")
-   SetAmmoRemovalChance(GetConVar("ttt_ammo_removed_pct"):GetFloat())
-   SetWeaponRemovalChance(GetConVar("ttt_weapon_removed_pct"):GetFloat())
+   GameMsg("CLEANING UP THE MAP FOR A NEW ROUND...")
    CleanUp()
 
    GAMEMODE.MapWin = WIN_NONE
@@ -327,8 +325,9 @@ function SpawnWillingPlayers(dead_only)
               (not ply:IsSpec() and not ply:IsTerror()) or
               -- forced spectators
               (ply:IsSpec() and ply:GetForceSpec()) or
-              -- wrong alive status
-              (dead_only and ply:Alive())) then
+              -- wrong alive status and not a willing spec who unforced after
+              -- prep started (and will therefore be "alive")
+              (dead_only and ply:Alive() and not ply:IsSpec())) then
          
          if ply:Team() == TEAM_SPEC then
             ply:UnSpectate()

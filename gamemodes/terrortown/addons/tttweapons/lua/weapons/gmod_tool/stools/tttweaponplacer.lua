@@ -15,12 +15,30 @@ cleanup.Register("ttt_weapons")
 if CLIENT then
    language.Add( "Tool_tttweaponplacer_name", "TTT Weapon Placer" )
    language.Add( "Tool_tttweaponplacer_desc", "Spawn TTT weapon dummies and export their placement" )
-   language.Add( "Tool_tttweaponplacer_0", "Click to spawn your selected weapon dummy." )
-   language.Add( "Tool_tttweaponplacer_1", "Think hard about your life." )
-   language.Add("Cleanup_ttt_weapons", "TTT Dummy Weapons/ammo")
+   language.Add( "Tool_tttweaponplacer_0", "Left click to spawn entity. Right click for matching ammo." )
+   language.Add("Cleanup_ttt_weapons", "TTT Dummy Weapons/ammo/spawns")
 end
 
 local weps = {
+   weapon_zm_pistol = {name="Pistol", snd="item_ammo_pistol_ttt"},
+   weapon_zm_shotgun = {name="Shotgun", snd="item_box_buckshot_ttt"},
+   weapon_zm_mac10 = {name="MAC10", snd="item_ammo_smg1_ttt"},
+   weapon_zm_revolver = {name="Deagle", snd="item_ammo_revolver_ttt"},
+   weapon_zm_rifle = {name="Rifle", snd="item_ammo_357"},
+   weapon_zm_sledge = {name="HUGE249", snd=nil},
+   weapon_zm_molotov = {name="Fire nade", snd=nil},
+   
+   weapon_ttt_confgrenade = {name="Discombobulator", snd=nil},
+   weapon_ttt_smokegrenade = {name="Smoke nade", snd=nil},
+   weapon_ttt_m16 = {name="M16", snd="item_ammo_pistol_ttt"},
+
+   ttt_random_weapon = {name="Random weapon", snd=nil},
+   ttt_random_ammo = {name="Random ammo", snd=nil},
+
+   ttt_playerspawn = {name="Player spawn", snd=nil}
+}
+
+local mdls = {
    weapon_zm_pistol = "models/weapons/w_pist_fiveseven.mdl",
    weapon_zm_shotgun = "models/weapons/w_shot_xm1014.mdl",
    weapon_zm_mac10 = "models/weapons/w_smg_mac10.mdl",
@@ -70,7 +88,7 @@ local function DummyInit(s)
    end
 end
 
-for cls, mdl in pairs(weps) do
+for cls, mdl in pairs(mdls) do
    local tbl = {
       Type = "anim",
       Model = Model(mdl),
@@ -80,10 +98,8 @@ for cls, mdl in pairs(weps) do
    scripted_ents.Register(tbl, cls, false)
 end
 
-
-function TOOL:LeftClick( trace )
-   local cls = self:GetClientInfo("weapon")
-   local mdl = weps[cls]
+function TOOL:SpawnEntity(cls, trace)
+   local mdl = mdls[cls]
 
    if not cls or not mdl then return end
 
@@ -107,33 +123,140 @@ function TOOL:LeftClick( trace )
 
    self:GetOwner():AddCleanup("ttt_weapons", ent)
 end
+
+function TOOL:LeftClick( trace )
+   local cls = self:GetClientInfo("weapon")
+
+   self:SpawnEntity(cls, trace)
+end
  
 function TOOL:RightClick( trace )
-   RunConsoleCommand("say", "I smell.")
+   local cls = self:GetClientInfo("weapon")
+   local info = weps[cls]
+   if not info then return end
+
+   local ammo = info.snd
+   if not ammo then
+      self:GetOwner():ChatPrint("No matching ammo for this type!")
+      return
+   end
+
+   self:SpawnEntity(info.snd, trace)
 end
 
 function TOOL.BuildCPanel(panel) -- note that this is not a method, REAL NICE
    panel:AddControl( "Header", { Text = "#Tool_tttweaponplacer_name", Description = "#Tool_tttweaponplacer_desc"})
 
    local opts = {}
-   for w, mdl in pairs(weps) do
-      opts[w] = {tttweaponplacer_weapon = w}
+   for w, info in pairs(weps) do
+      opts[info.name] = {tttweaponplacer_weapon = w}
    end
 
    panel:AddControl("ListBox", { Label = "Weapons", Height = "200", Options = opts } )
+
+   panel:AddControl("Button", {Label="Report counts", Command="tttweaponplacer_count", Text="Count"})
 
    panel:AddControl("Label", {Text="Export", Description="Export weapon placements"})
    --panel:AddControl("CheckBox", {Label="Export frozen ents only", "Only export weapon dummies that have been frozen", "tttweaponplacer_frozen"})
 
    panel:AddControl("CheckBox", {Label="Replace existing player spawnpoints", Command="tttweaponplacer_replacespawns", Text="Replace spawns"})
 
-   panel:AddControl( "Button",  { Label	= "Export to file", Command = "tttweaponplacer_export", Text = "Export"})
+   panel:AddControl( "Button",  { Label	= "Export to file", Command = "tttweaponplacer_queryexport", Text = "Export"})
 
    panel:AddControl("Label", {Text="Import", Description="Import weapon placements"})
    --panel:AddControl("CheckBox", {Label="Auto-freeze imported ents", "Freeze entities after importing and creating them", "tttweaponplacer_freezeimports"})
 
-   panel:AddControl( "Button",  { Label	= "Import from file", Command = "tttweaponplacer_import", Text = "Import"})
+   panel:AddControl( "Button",  { Label	= "Import from file", Command = "tttweaponplacer_queryimport", Text = "Import"})
 end
+
+-- STOOLs not being loaded on client = headache bonanza
+if CLIENT then
+   function QueryFileExists()
+
+      local map = string.lower(game.GetMap())
+      if not map then return end
+
+      local fname = "ttt/maps/" .. map .. "_ttt.txt"
+
+      if file.Exists(fname) then
+         Derma_StringRequest("File exists", "The file \"" .. fname .. "\" already exists. Save under a different filename? Leave unchanged to overwrite.", 
+                             fname, 
+                             function(txt)
+                                RunConsoleCommand("tttweaponplacer_export", txt)
+                             end)
+      else
+         RunConsoleCommand("ttweaponplacer_export")
+      end
+   end
+
+   function QueryImportName()
+      local map = string.lower(game.GetMap())
+      if not map then return end
+
+      local fname = "ttt/maps/" .. map .. "_ttt.txt"
+
+      Derma_StringRequest("Import", "What file do you want to import? Note that files meant for other maps will result in crazy things happening.",
+                          fname,
+                          function(txt)
+                             RunConsoleCommand("tttweaponplacer_import", txt)
+                          end)
+      
+   end
+else
+   -- again, hilarious things happen when this shit is used in mp
+   concommand.Add("tttweaponplacer_queryexport", function() BroadcastLua("QueryFileExists()") end)
+   concommand.Add("tttweaponplacer_queryimport", function() BroadcastLua("QueryImportName()") end)
+end
+
+WEAPON_PISTOL = 1
+WEAPON_HEAVY = 2
+WEAPON_NADE = 3
+WEAPON_RANDOM = 4
+
+PLAYERSPAWN = 5
+
+local enttypes = {
+   ["weapon_zm_pistol"] = WEAPON_PISTOL,
+   ["weapon_zm_revolver"] = WEAPON_PISTOL,
+
+   ["weapon_zm_mac10"] = WEAPON_HEAVY,
+   ["weapon_zm_shotgun"] = WEAPON_HEAVY,
+   ["weapon_zm_rifle"] = WEAPON_HEAVY,
+   ["weapon_zm_sledge"] = WEAPON_HEAVY,
+   ["weapon_ttt_m16"] = WEAPON_HEAVY,
+
+   ["weapon_zm_molotov"] = WEAPON_NADE,
+   ["weapon_ttt_smokegrenade"] = WEAPON_NADE,
+   ["weapon_ttt_confgrenade"] = WEAPON_NADE,
+
+   ["ttt_random_weapon"] = WEAPON_RANDOM,
+
+   ["ttt_playerspawn"] = PLAYERSPAWN
+};
+
+local function PrintCount(ply)
+   local count = {
+      [WEAPON_PISTOL] = 0,
+      [WEAPON_HEAVY] = 0,
+      [WEAPON_NADE] = 0,
+      [WEAPON_RANDOM] = 0,
+      [PLAYERSPAWN] = 0
+   };
+
+   for cls, t in pairs(enttypes) do
+      for _, ent in pairs(ents.FindByClass(cls)) do
+         count[t] = count[t] + 1
+      end
+   end
+
+   ply:ChatPrint("Entity count (use report_entities in console for more detail):")
+   ply:ChatPrint("Primary weapons: " .. count[WEAPON_HEAVY])
+   ply:ChatPrint("Secondary weapons: " .. count[WEAPON_PISTOL])
+   ply:ChatPrint("Grenades: " .. count[WEAPON_NADE])
+   ply:ChatPrint("Random weapons: " .. count[WEAPON_RANDOM])
+   ply:ChatPrint("Player spawns: " .. count[PLAYERSPAWN])
+end
+concommand.Add("tttweaponplacer_count", PrintCount)
 
 -- This shit will break terribly in MP
 if SERVER or CLIENT then
@@ -159,7 +282,7 @@ if SERVER or CLIENT then
       buf = buf .. "setting:\treplacespawns " .. rspwns .. "\n"
 
       local num = 0
-      for cls, mdl in pairs(weps) do
+      for cls, mdl in pairs(mdls) do
          for _, ent in pairs(ents.FindByClass(cls)) do
             if IsValid(ent) then
                if not frozen_only or not ent:GetPhysicsObject():IsMoveable() then
@@ -171,6 +294,10 @@ if SERVER or CLIENT then
       end
 
       local fname = "ttt/maps/" .. map .. "_ttt.txt"
+
+      if args[1] then
+         fname = args[1]
+      end
       
       file.Write(fname, buf)
 
@@ -185,7 +312,7 @@ if SERVER or CLIENT then
    local function SpawnDummyEnt(cls, pos, ang)
       if not cls or not pos or not ang then return false end
 
-      local mdl = weps[cls]
+      local mdl = mdls[cls]
       if not mdl then return end
 
       local ent = ents.Create(cls)
@@ -207,6 +334,10 @@ if SERVER or CLIENT then
       if not map then return end
 
       local fname = "ttt/maps/" .. map .. "_ttt.txt"
+
+      if args[1] then
+         fname = args[1]
+      end
 
       if not file.Exists(fname) then
          ply:ChatPrint(fname .. " not found!")

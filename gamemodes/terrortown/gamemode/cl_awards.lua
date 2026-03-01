@@ -420,7 +420,7 @@ local function MAC10User(events, scores, players, traitors)
       award.text = "killed ".. kills .." people with the MAC10, but won't say how much ammo he needed."
    elseif kills >= 4 then
       award.title = "Mac and Cheese"
-      award.text = "wonders what would happen if he could wield two MAC10s. Presumably even more death than he just caused."
+      award.text = "wonders what would happen if he could wield two MAC10s. " .. kills .. " times two?"
    else
       return nil
    end

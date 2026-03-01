@@ -178,7 +178,6 @@ local function SpecHUDPaint(client)
 
       spec = {text="Move keys or jump: punch object. Crouch: leave object", font="TabLarge", pos={ScrW() / 2, y - height}, xalign=TEXT_ALIGN_CENTER}
       draw.Text(spec)
-      draw.TextShadow(spec, 2, 155)
 
       local bonus = client:GetNWInt("bonuspunches", 0)
       if bonus != 0 then
@@ -191,8 +190,11 @@ local function SpecHUDPaint(client)
          end
 
          draw.Text(spec)
-         draw.TextShadow(spec, 2, 155)
       end
+   else
+      local spec = {text="Click mousebuttons to spectate players, or press USE on a physics object to possess it", font="TabLarge", pos={ScrW() / 2, ScrH() - 25}, xalign=TEXT_ALIGN_CENTER, yalign=0}
+      draw.Text(spec)
+      draw.TextShadow(spec, 2, 155)
    end
 end
 

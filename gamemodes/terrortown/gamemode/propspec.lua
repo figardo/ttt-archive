@@ -125,7 +125,7 @@ function PropSpecKey(ply, key)
    return true
 end
 
-local propspec_retime = CreateConVar("ttt_spec_prop_rechargetime", "1.75")
+local propspec_retime = CreateConVar("ttt_spec_prop_rechargetime", "1.6")
 function PropSpecRecharge(ply)
    local pr = ply.propspec
    if pr.retime < CurTime() then

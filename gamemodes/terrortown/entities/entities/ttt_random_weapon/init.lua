@@ -27,7 +27,7 @@ function ENT:Initialize()
             for i=1, self.AutoAmmo do
                local ammo = ents.Create(ent.AmmoEnt)
                if IsValid(ammo) then
-                  pos.z = pos.z + 2 -- shift every box up a bit
+                  pos.z = pos.z + 3 -- shift every box up a bit
                   ammo:SetPos(pos)
                   ammo:SetAngles(VectorRand():Angle())
                   ammo:Spawn()
