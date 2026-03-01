@@ -26,7 +26,8 @@ SWEP.Primary.ClipMax = 60
 SWEP.Primary.DefaultClip	= 30
 SWEP.Primary.Automatic		= true
 SWEP.Primary.Ammo			= "smg1"
-
+SWEP.AutoSpawnable      = true
+SWEP.AmmoEnt = "item_ammo_smg1_ttt"
 SWEP.Primary.Recoil			= 2.1
 SWEP.Primary.Sound			= Sound( "Weapon_mac10.Single" )
 SWEP.ViewModel			= "models/weapons/v_smg_mac10.mdl"

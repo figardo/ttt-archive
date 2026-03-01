@@ -68,7 +68,7 @@ stats/points are no longer tracked. Specified in seconds again.
 ttt_round_limit (def. 6):
 The max number of rounds until the map is switched (needs a mapcycle.txt).
 
-ttt_time_limit_minutes (def. 60):
+ttt_time_limit_minutes (def. 75):
 The max number of minutes until the map is switched (needs mapcycle.txt)
 
 **** Gameplay convars:
@@ -84,13 +84,17 @@ Percentage of total players that will be a traitor. The number of players will
 be multiplied by this number, and then rounded down. If the result is less than
 1 or more than the player count, it is clamped to those values.
 
-ttt_traitor_max (def. 3):
+ttt_traitor_max (def. 4):
 Maximum number of traitors. Only increase for playercounts above 16 or so (which
 is what most TTT maps are made for).
 
 ttt_minimum_players (def. 2):
 Number of players that must be present before the round begins. This is checked
 before the preparation phase starts, and before the actual round begins.
+
+ttt_postround_dm (def. 0):
+Enables damage after a round has ended. Kills are not recorded for scoring
+purposes, so it's a free for all.
 
 ttt_dyingshot (def. 0):
 Experimental. Enables a feature that causes a player who is using his ironsights

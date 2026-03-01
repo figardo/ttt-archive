@@ -169,8 +169,8 @@ end
 function DrawPropSpecLabels(client)
    if not client:IsSpec() then return end
 
-   surface.SetFont("TargetIDSmall")
-   surface.SetTextColor(200,200,0,255)
+   surface.SetFont("TabLarge")
+   surface.SetTextColor(220,200,0,120)
 
    for _, ply in ipairs(player.GetAll()) do
       if ply:IsSpec() then
@@ -178,8 +178,10 @@ function DrawPropSpecLabels(client)
          if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then
             local scrpos = tgt:GetPos():ToScreen()
             if not IsOffScreen(scrpos) then
-               surface.SetTextPos(scrpos.x, scrpos.y)
-               surface.DrawText(ply:Nick())
+               local text = ply:Nick()
+               local w,h = surface.GetTextSize(text)
+               surface.SetTextPos(scrpos.x - w / 2, scrpos.y)
+               surface.DrawText(text)
             end
          end
       end

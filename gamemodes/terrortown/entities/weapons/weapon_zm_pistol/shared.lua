@@ -29,7 +29,8 @@ SWEP.Primary.Automatic = true
 SWEP.Primary.DefaultClip = 20
 SWEP.Primary.ClipMax = 60
 SWEP.Primary.Ammo = "Pistol"
-
+SWEP.AutoSpawnable      = true
+SWEP.AmmoEnt = "item_ammo_pistol_ttt"
 
 SWEP.ViewModel			= "models/weapons/v_pist_fiveseven.mdl"
 SWEP.WorldModel			= "models/weapons/w_pist_fiveseven.mdl"

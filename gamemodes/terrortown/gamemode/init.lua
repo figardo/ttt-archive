@@ -1,4 +1,4 @@
----- TTT
+---- Trouble in Terrorist Town
 
 AddCSLuaFile("cl_init.lua")
 AddCSLuaFile("shared.lua")
@@ -47,14 +47,13 @@ include("player_ext.lua")
 include("player.lua")
 
 
-CreateConVar("ttt_roundtime_minutes", (IsFretta() and "10" or "15"), FCVAR_NOTIFY)
+CreateConVar("ttt_roundtime_minutes", "10", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
---CreateConVar("ttt_latejoin_seconds", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
-CreateConVar("ttt_traitor_max", "3", FCVAR_NOTIFY)
+CreateConVar("ttt_traitor_max", "4", FCVAR_NOTIFY)
 
 CreateConVar("ttt_credits_starting", "1")
 CreateConVar("ttt_credits_award_pct", "0.5")
@@ -67,14 +66,13 @@ CreateConVar("ttt_ammo_removed_pct", "0.0")
 CreateConVar("ttt_weapon_removed_pct", "0.0")
 
 CreateConVar("ttt_round_limit", "6", FCVAR_NOTIFY + FCVAR_REPLICATED)
-CreateConVar("ttt_time_limit_minutes", "60", FCVAR_NOTIFY + FCVAR_REPLICATED)
+CreateConVar("ttt_time_limit_minutes", "75", FCVAR_NOTIFY + FCVAR_REPLICATED)
 
 local ttt_detective = CreateConVar("ttt_detective_mode", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 
 -- debuggery
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
---local ttt_dbgdumpwin = CreateConVar("ttt_debug_show_win_checks", "0")
 
 -- Localise stuff we use often. It's like Lua go-faster stripes.
 local math = math
@@ -213,12 +211,25 @@ local function CleanUp()
    game.CleanUpMap()
 --   ReplaceEntities()
 
+   -- Strip players now, so that their weapons are not seen by ReplaceEntities
+   for k,v in pairs(player.GetAll()) do
+      if IsValid(v) then
+         v:StripWeapons()
+      end
+   end
+
    -- a different kind of cleanup
    util.UnbridledHateForULX()
 end
 
 local function SpawnEntities()
+   -- Replace HL2DM/ZM ammo/weps with our own
    ReplaceEntities()
+
+   -- Populate CS:S/TF2 maps with extra guns
+   PlaceExtraWeapons()
+
+   -- Finally, get players in there
    SpawnWillingPlayers()
 end
 
@@ -228,6 +239,16 @@ function PrepareRound()
       GameMsg("NOT ENOUGH PLAYERS TO START A NEW ROUND...")
 --      SetRoundState(ROUND_WAIT)
       WaitForPlayers()
+      return
+   end
+
+   if IsFretta() and GetGlobalBool("InContinueVote", false) then
+      GAMEMODE:FinishContinueVote() -- may start a gamemode vote
+   end
+
+   if IsFretta() and GAMEMODE:InGamemodeVote() then
+      GameMsg("GAMEMODE VOTE IN PROGRESS, DELAYING NEW ROUND BY 30 SECONDS...")
+      timer.Create("delayedprep", 30, 1, PrepareRound)
       return
    end
 
@@ -418,7 +439,7 @@ function EndRound(type)
 
 
    if IsFretta() then
-      GameMsg("WANT TO SWITCH TO A DIFFERENT GAMEMODE OR MAP? PRESS F1!")
+      GAMEMODE:StartContinueVote()
    end
 
    -- now handle potentially error prone scoring stuff
@@ -519,7 +540,7 @@ function SelectTraitors()
       -- make this guy traitor if he was not a traitor last time, or if he makes
       -- a roll
       pply:MakeTraitor(not table.HasValue(prev_traitors, pply) or
-                       math.random(1, 2) != 2)
+                       math.random(1, 3) == 2)
 
       -- if he was picked, remove from choices table and count
       if pply:GetTraitor() then

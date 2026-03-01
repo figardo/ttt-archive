@@ -52,6 +52,24 @@ function GM:PlayerBindPress(ply, bind, pressed)
          ply:ChatPrint("HINT: As spectator, use team chat to talk during an active round!")
          return true
       end
+   elseif string.sub(bind, 1, 8) == "+gm_spec" and pressed then
+      if IsFretta() then
+         local want = nil
+         if bind == "+gm_special 1" then
+            want = false
+         elseif bind == "+gm_special 2" then
+            want = true
+         end
+
+         if want != nil then
+            GAMEMODE:ContinueVoted(want)
+            return true
+         end
+      end
+
+      if bind == "+gm_special 11" then
+         RunConsoleCommand("ttt_toggle_disguise")
+      end
    end
 end
 

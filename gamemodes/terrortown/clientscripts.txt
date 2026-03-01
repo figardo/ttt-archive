@@ -196,10 +196,12 @@ terrortown\gamemode\cl_voice.lua
 terrortown\gamemode\cl_targetid.lua
 terrortown\gamemode\cl_disguise.lua
 terrortown\gamemode\fretta_enabler.lua
+terrortown\gamemode\cl_fretta_must_die.lua
 terrortown\gamemode\vgui\SimpleIcon.lua
 terrortown\gamemode\vgui\sb_main.lua
 terrortown\gamemode\vgui\sb_row.lua
 terrortown\gamemode\vgui\sb_team.lua
+terrortown\gamemode\vgui\continuevote.lua
 weapons\weapon_base\cl_init.lua
 weapons\weapon_base\shared.lua
 weapons\flechette_gun\shared.lua

@@ -30,7 +30,8 @@ SWEP.Primary.ClipSize = 8
 SWEP.Primary.ClipMax = 36
 SWEP.Primary.DefaultClip = 8
 SWEP.Primary.Automatic = true
-
+SWEP.AutoSpawnable      = true
+SWEP.AmmoEnt = "item_ammo_revolver_ttt"
 SWEP.Primary.Sound			= Sound( "Weapon_Deagle.Single" )
 SWEP.ViewModel			= "models/weapons/v_pist_deagle.mdl"
 SWEP.WorldModel			= "models/weapons/w_pist_deagle.mdl"

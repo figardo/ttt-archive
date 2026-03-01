@@ -26,7 +26,7 @@ local shield_icon = Material("gui/silkicons/shield")
 local star_icon = Material("gui/silkicons/star")
 local app_icon = Material("gui/silkicons/application")
 
-surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge")
+surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 
 function CLSCORE:TextForEvent(e)
    if e.id == EVENT_KILL then
@@ -290,18 +290,21 @@ local function ValidAward(a)
    return a and a.nick and a.text and a.title and a.priority
 end
 
+local wintitle = {
+   [WIN_TRAITOR] = {txt = "THE TRAITORS WIN", c = Color(190, 5, 5, 255)},
+   [WIN_INNOCENT] = {txt = "THE INNOCENT WIN", c = Color(5, 190, 5, 255)}
+}
+
 function CLSCORE:BuildHilitePanel(dpanel)
    local w, h = dpanel:GetSize()
 
-   local wintext = "THE INNOCENT WIN"
+   local title = wintitle[WIN_INNOCENT]
    local endtime = self.StartTime
    for k, e in pairs(self.Events) do
       if e.id == EVENT_FINISH then
          endtime = e.t
 
-         if e.win == WIN_TRAITOR then
-            wintext = "THE TRAITORS WIN"
-         end
+         title = wintitle[e.win]
       end
    end
    local roundtime = endtime - self.StartTime
@@ -315,13 +318,18 @@ function CLSCORE:BuildHilitePanel(dpanel)
    bg:SetSize(w,h)
    bg:SetPos(0,0)
 
-   local winlbl = vgui.Create("Label", dpanel)
+   local winlbl = vgui.Create("DLabel", dpanel)
    winlbl:SetFont("WinHuge")
-   winlbl:SetText(wintext)
+   winlbl:SetText(title.txt)
+   winlbl:SetTextColor(COLOR_WHITE)
    winlbl:SizeToContents()
    local xwin = (w - winlbl:GetWide())/2
-   local ywin = 35
+   local ywin = 30
    winlbl:SetPos(xwin, ywin)
+
+   bg.PaintOver = function()
+                     draw.RoundedBox(8, xwin - 15, ywin - 5, winlbl:GetWide() + 30, winlbl:GetTall() + 10, title.c)
+                  end
 
    local ysubwin = ywin + winlbl:GetTall()
    local partlbl = vgui.Create("DLabel", dpanel)
@@ -331,12 +339,12 @@ function CLSCORE:BuildHilitePanel(dpanel)
 
    partlbl:SetText(plytxt)
    partlbl:SizeToContents()
-   partlbl:SetPos(xwin, ysubwin)
+   partlbl:SetPos(xwin, ysubwin + 8)
 
    local timelbl = vgui.Create("DLabel", dpanel)
    timelbl:SetText("The round lasted " .. string.FormattedTime(roundtime, "%02i:%02i") .. ".")
    timelbl:SizeToContents()
-   timelbl:SetPos(xwin + winlbl:GetWide() - timelbl:GetWide(), ysubwin)
+   timelbl:SetPos(xwin + winlbl:GetWide() - timelbl:GetWide(), ysubwin + 8)
 
    -- Awards
    local wa = math.Round(w * 0.9)

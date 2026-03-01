@@ -27,7 +27,7 @@ SWEP.Primary.ClipMax = 150
 SWEP.Primary.DefaultClip	= 150
 SWEP.Primary.Automatic		= true
 SWEP.Primary.Ammo			= "AirboatGun"
-
+SWEP.AutoSpawnable      = true
 SWEP.Primary.Recoil			= 4
 SWEP.Primary.Sound			= Sound("Weapon_m249.Single")
 SWEP.ViewModel			= "models/weapons/v_mach_m249para.mdl"

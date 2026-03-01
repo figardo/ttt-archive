@@ -4,12 +4,12 @@
 SB_ROW_HEIGHT = 24 --16
 
 local tags = {
+   {txt=nil, color=nil},
    {txt="FRIEND", color=COLOR_GREEN},
    {txt="SUSPECT", color=COLOR_YELLOW},
    {txt="AVOID", color=Color(255, 150, 0, 255)},
    {txt="KILL", color=COLOR_RED},
-   {txt="MISSING", color=Color(130, 190, 130, 255)},
-   {txt=nil, color=nil}
+   {txt="MISSING", color=Color(130, 190, 130, 255)}
 }
 
 local PANEL = {}
@@ -151,21 +151,26 @@ function PANEL:PerformLayout()
 
 end
 
-function PANEL:DoClick(x,y)
+function PANEL:DoClick()
+   self:Cycle()
+end
+
+function PANEL:DoRightClick()
+   self:Cycle(true)
+end
+
+function PANEL:Cycle(backwards)
    local ply = self.Player
    if IsValid(ply) and ply != LocalPlayer() then
-      -- Cycle through tags
-      local idx, tag = next(tags, ply.sb_tag and ply.sb_tag.idx)
 
-      -- Annoyingly, just doing this in a oneliner using an or makes Lua eat one
-      -- of the two return values. Why even support multiple return values if
-      -- you half-ass them like that?
-      if not tag then
-         idx, tag = next(tags)
-      end
+      local idx_cur = ply.sb_tag and ply.sb_tag.idx or 1
+      local idx_nxt = (not backwards) and idx_cur + 1 or idx_cur - 1
 
-      -- Store what index we need to cycle from next click
-      tag.idx = idx
+      -- Wrap index around if out of bounds
+      idx_nxt = (idx_nxt < 1) and #tags or (idx_nxt > #tags) and 1 or idx_nxt
+
+      local tag = tags[idx_nxt]
+      tag.idx = idx_nxt
 
       -- Store on player so we can also show it on targetID
       ply.sb_tag = tag

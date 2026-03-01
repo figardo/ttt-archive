@@ -1,7 +1,5 @@
 ---- Replace old and boring ents with new and shiny SENTs
 
-
-
 -- Cache this value instead of constantly calling getcvar
 local ammo_removed = 0.0
 function SetAmmoRemovalChance(prob)
@@ -41,7 +39,7 @@ function ReplaceAmmoSingle(ent, cls)
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_357_ttt")
    -- HL2DM ammo to ammo and ammo to weapon replacements
    elseif cls == "item_ammo_ar2" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_revolver_ttt")
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_pistol_ttt")
    elseif cls == "item_ammo_ar2_large" then
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_smg1_ttt")
    elseif cls == "item_ammo_smg1_grenade" then
@@ -61,7 +59,7 @@ function ReplaceAmmoSingle(ent, cls)
    elseif cls == "item_healthvial" then
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_zm_molotov")
    elseif cls == "item_healthcharger" then
-      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_pistol_ttt")
+      return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "item_ammo_revolver_ttt")
    elseif cls == "item_ammo_crate" then
       return ChanceRemove(ent, ammo_removed) or ReplaceSingle(ent, "weapon_ttt_confgrenade")
    end
@@ -137,13 +135,7 @@ end
 -- People spawn with these
 function RemoveCrowbars()
    for k, ent in pairs(ents.FindByClass("weapon_zm_improvised")) do
-      -- temporary measure: spawn new weapons in place of these
-      local p = math.Rand(0, 1)
-      if p < 0.25 then
-         ReplaceSingle(ent, "weapon_ttt_confgrenade")
-      else
-         ent:Remove()
-      end
+      ent:Remove()
    end
 end
 
@@ -191,6 +183,7 @@ function GM:OnEntityCreated(ent)
    if not ent:IsValid() then return  end
 
    cls = ent:GetClass()
+
    if sub(cls, 1, 4) == "item" then
       ReplaceAmmoSingle(ent, cls)
    elseif sub(cls, 1, 6) == "weapon" then
@@ -199,4 +192,175 @@ function GM:OnEntityCreated(ent)
 end
 
 
+-- CS:S and TF2 maps have a bunch of ents we'd like to abuse for weapon spawns,
+-- but to do that we need to register a SENT with their class name, else they
+-- will just error out and we can't do anything with them.
+local dummify = {
+   -- CS:S
+   "hostage_entity",
+   -- TF2
+   "item_ammopack_full",
+   "item_ammopack_medium",
+   "item_ammopack_small",
+   "item_healthkit_full",
+   "item_healthkit_medium",
+   "item_healthkit_small",
+   "item_teamflag",
+   "game_intro_viewpoint",
+   "info_observer_point",
+   "team_control_point",
+   "team_control_point_master",
+   "team_control_point_round"
+}
+
+for k, cls in ipairs(dummify) do
+   scripted_ents.Register({Type="point", IsWeaponDummy=true}, cls, false)
+end
+
+local function GetSpawnableSWEPS()
+   local tbl = {}
+   for k,v in pairs(weapons.GetList()) do
+      if v and not v.IsEquipment and v.AutoSpawnable then
+         table.insert(tbl, v)
+      end
+   end
+   return tbl
+end
+
+local function PlaceWeapon(swep, pos, ang)
+   local cls = swep and swep.Classname
+   if not cls then return end
+
+   -- Create the weapon, somewhat in the air in case the spot hugs the ground.
+   local ent = ents.Create(cls)
+   pos.z = pos.z + 3
+   ent:SetPos(pos)
+   ent:SetAngles(VectorRand():Angle())
+   ent:Spawn()
+
+   -- Create some associated ammo (if any)
+   if ent.AmmoEnt then
+      for i=1, math.random(0,3) do
+         local ammo = ents.Create(ent.AmmoEnt)
+         
+         if IsValid(ammo) then
+            pos.z = pos.z + 2
+            ammo:SetPos(pos)
+            ammo:SetAngles(VectorRand():Angle())
+            ammo:Spawn()
+            ammo:PhysWake()
+         end
+      end
+   end
+
+   return ent
+end
+
+-- Spawns a bunch of guns (scaling with playercount) at randomly selected
+-- entities of the classes given the table
+local function PlaceWeaponsAtEnts(spots_classes)
+   local spots = {}
+   for _, s in ipairs(spots_classes) do
+      for _, e in pairs(ents.FindByClass(s)) do
+         table.insert(spots, e)
+      end
+   end
+
+   local spawnables = GetSpawnableSWEPS()
+
+   local max = #player.GetAll()
+   max = max + math.max(3, 0.33 * max)
+
+   local num = 0
+   local w = nil
+   for k, v in RandomPairs(spots) do
+      w = table.Random(spawnables)
+      if w and IsValid(v) and util.IsInWorld(v:GetPos()) then
+         local spawned = PlaceWeapon(w, v:GetPos(), v:GetAngles())
+
+         num = num + 1
+
+         -- People with only a grenade are sad pandas. To get IsGrenade here,
+         -- we need the spawned ent that has inherited the goods from the
+         -- basegrenade swep.
+         if spawned and spawned.IsGrenade then
+            w = table.Random(spawnables)
+            if w then
+               PlaceWeapon(w, v:GetPos(), v:GetAngles())
+            end
+         end
+      end
+
+      if num > max then
+         return
+      end
+   end
+end
+
+local function PlaceExtraWeaponsForCSS()
+   MsgN("Weaponless CS:S-like map detected. Placing extra guns.")
+   
+   local spots_classes = {
+      "info_player_terrorist",
+      "info_player_counterterrorist",
+      "hostage_entity"
+   };
+
+   PlaceWeaponsAtEnts(spots_classes)
+end
+
+-- TF2 actually has ammo ents and such, but unlike HL2DM there are not enough
+-- different entities to do replacement.
+local function PlaceExtraWeaponsForTF2()
+   MsgN("Weaponless TF2-like map detected. Placing extra guns.")
+
+   local spots_classes = {
+      "info_player_teamspawn",
+      "team_control_point",
+      "team_control_point_master",
+      "team_control_point_round",
+      "item_ammopack_full",
+      "item_ammopack_medium",
+      "item_ammopack_small",
+      "item_healthkit_full",
+      "item_healthkit_medium",
+      "item_healthkit_small",
+      "item_teamflag",
+      "game_intro_viewpoint",
+      "info_observer_point"
+   };
+
+   PlaceWeaponsAtEnts(spots_classes)
+end
+
+-- If there are no guns on the map, see if this looks like a TF2/CS:S map and
+-- act appropriately
+function PlaceExtraWeapons()
+   -- If ents.FindByClass is constructed lazily or is an iterator, doing a
+   -- single loop should be faster than checking the table size.
+
+   -- Get out of here if there exists any weapon at all
+   for k,v in pairs(ents.FindByClass("weapon_*")) do
+      -- See if it's the kind of thing we would spawn, to avoid the carry weapon
+      -- and such. Owned weapons are leftovers on players that will go away.
+      if IsValid(v) and v.AutoSpawnable and not IsValid(v:GetOwner()) then
+         return
+      end
+   end
+
+   -- All current TTT mappers use these, so if we find one we're good
+   for k,v in pairs(ents.FindByClass("info_player_deathmatch")) do return end
+
+   -- CT spawns on the other hand are unlikely to be seen outside CS:S maps
+   for k,v in pairs(ents.FindByClass("info_player_counterterrorist")) do
+      PlaceExtraWeaponsForCSS()
+      return
+   end
+
+   -- And same for TF2 team spawns
+   for k,v in pairs(ents.FindByClass("info_player_teamspawn")) do
+      PlaceExtraWeaponsForTF2()
+      return
+   end
+end
 

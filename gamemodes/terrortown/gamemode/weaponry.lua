@@ -161,6 +161,10 @@ function OrderEquipment(ply, cmd, args)
          if not ply:HasEquipmentItem(id) then
             ply:GiveEquipmentItem(id)
             received = true
+
+            if EQUIP_RADAR then
+               ply:ConCommand("ttt_radar_scan")
+            end
          else
             TraitorMsg(ply, "YOU ALREADY OWN THIS EQUIPMENT ITEM!")
          end

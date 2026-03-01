@@ -31,7 +31,8 @@ SWEP.Primary.ClipMax = 24
 SWEP.Primary.DefaultClip = 8
 SWEP.Primary.Automatic = true
 SWEP.Primary.NumShots = 8
-
+SWEP.AutoSpawnable      = true
+SWEP.AmmoEnt = "item_box_buckshot_ttt"
 SWEP.ViewModel			= "models/weapons/v_shot_xm1014.mdl"
 SWEP.WorldModel			= "models/weapons/w_shot_xm1014.mdl"
 SWEP.Primary.Sound			= Sound( "Weapon_XM1014.Single" )

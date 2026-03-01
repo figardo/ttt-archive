@@ -18,6 +18,7 @@ end
 SWEP.Base = "weapon_tttbase"
 SWEP.Spawnable          = true
 SWEP.AdminSpawnable     = true
+SWEP.AutoSpawnable      = false
 SWEP.ViewModel          = "models/weapons/v_stunbaton.mdl"
 SWEP.WorldModel         = "models/weapons/w_stunbaton.mdl"
 SWEP.Weight         = 5

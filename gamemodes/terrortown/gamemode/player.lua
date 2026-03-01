@@ -120,10 +120,10 @@ function GM:IsSpawnpointSuitable(ply, spwn, force, rigged)
    return true
 end
 
-local SpawnTypes = {"info_player_start", "info_player_deathmatch",
-"info_player_combine", "info_player_rebel", "info_player_counterterrorist",
-"info_player_terrorist", "info_player_axis", "info_player_allies",
-"gmod_player_start", "info_player_teamspawn"}
+local SpawnTypes = {"info_player_deathmatch", "info_player_combine",
+"info_player_rebel", "info_player_counterterrorist", "info_player_terrorist",
+"info_player_axis", "info_player_allies", "gmod_player_start",
+"info_player_teamspawn"}
 
 local function GetSpawnEnts()
    local tbl = {}
@@ -133,6 +133,17 @@ local function GetSpawnEnts()
             table.insert(tbl, e)
          end
       end
+   end
+
+   -- Don't use info_player_start unless absolutely necessary, because eg. TF2
+   -- uses it for observer starts that are in places where players cannot really
+   -- spawn well. At all.
+   if #tbl == 0 then
+      for _, e in pairs(ents.FindByClass("info_player_start")) do
+         if ValidEntity(e) then
+            table.insert(tbl, e)
+         end
+      end      
    end
 
    -- give it a good shuffling
@@ -168,7 +179,7 @@ function GM:PlayerSelectSpawn(ply)
       
       self.SpawnPoints = GetSpawnEnts()
 
-      MsgN("Re-acquired spawn entity list")
+      --MsgN("Re-acquired playerspawn entity list")
 
       -- One might think that we have to regenerate our spawnpoint
       -- cache. Otherwise, any rigged spawn entities would not get reused, and
@@ -830,9 +841,9 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       if ValidEntity(attacker) and attacker:IsPlayer() then
          attacker:RecordKill(ply)
 
-         ServerLog("KILL:\t" .. attacker:Nick() .. " killed " .. ply:Nick() .. "\n")
+         ServerLog(string.format("KILL:\t %s [%s] killed %s [%s]\n", attacker:Nick(), (attacker:GetTraitor() and "TRAITOR" or "innocent"), ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
       else
-         ServerLog("KILL:\t<something> killed " .. ply:Nick() .. "\n")
+         ServerLog(string.format("KILL:\t <something/world> killed %s [%s]\n", ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
       end
    end
 
@@ -993,19 +1004,23 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
    end
 end
 
+local ttt_postdm = CreateConVar("ttt_postround_dm", "0", FCVAR_NOTIFY)
+
 -- No damage during prep, etc
 function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
    if not ValidEntity(ent) then return end
 
-   if GetRoundState() == ROUND_PREP then
+   local rs = GetRoundState()
+
+   if rs == ROUND_PREP or (rs == ROUND_POST and not ttt_postdm:GetBool()) then
       -- if player vs player damage, or if damage versus a prop, then zero
       if (ent:IsExplosive() or (ent:IsPlayer() and ValidEntity(att) and att:IsPlayer())) then
          dmginfo:ScaleDamage(0)
          dmginfo:SetDamage(0)
       end
    elseif ent:IsPlayer() then
-      if IsValid(att) and att:IsPlayer() and GetRoundState() == ROUND_ACTIVE then
-         ServerLog("DMG:\t" .. att:Nick() .. " damaged " .. ent:Nick() .. " for " .. dmginfo:GetDamage() .. "\n")
+      if IsValid(att) and ent != att and att:IsPlayer() and rs == ROUND_ACTIVE then
+         ServerLog(string.format("DMG:\t %s [%s] damaged %s [%s] for %d dmg\n", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
       end
 
       -- scale phys damage

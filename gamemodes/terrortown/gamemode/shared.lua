@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "111209"
+GM.Version = "141209"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -86,7 +86,11 @@ include("fretta_enabler.lua")
 function IsFretta() return FRETTA_ENABLED == true end
 
 if IsFretta() then
-   include("fretta_must_die.lua")
+   if SERVER then
+      include("fretta_must_die.lua")
+   elseif CLIENT then
+      include("cl_fretta_must_die.lua")
+   end
 end
 
 -- All servers run this at this point

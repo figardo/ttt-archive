@@ -10,6 +10,9 @@ SWEP.Category			= "TTT"
 SWEP.Spawnable			= true
 SWEP.AdminSpawnable		= true
 
+SWEP.AutoSpawnable      = false
+SWEP.IsGrenade = false
+
 SWEP.Weight				= 5
 SWEP.AutoSwitchTo		= false
 SWEP.AutoSwitchFrom		= false

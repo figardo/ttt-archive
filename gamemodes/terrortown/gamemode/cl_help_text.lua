@@ -155,7 +155,8 @@ HELPTEXT = [[<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
       <tr><td>Sprint</td><td>Shift</td><td>Voicechat sent only to traitors (works only when traitor)</td></tr>
       <tr><td>Suit Zoom</td><td>(none)</td><td>Shows quickchat/radio commands (see below)</td></tr>
       <tr><td>Walk</td><td>Alt</td><td>Mute voice of living players (works only when spectator)</td></tr>
-      <tr><td>Show Help</td><td>F1</td><td>Shows special TTT help</td></tr>
+      <tr><td>Numpad Enter</td><td>Numpad Enter</td><td>Toggle Disguiser (works only if you have a Disguiser)</td></tr>
+      <tr><td>Show Help</td><td>F1</td><td>Shows special TTT help and settings menu</td></tr>
     </table>
     
     <h3>Quickchat/radiocommand keys</h3>

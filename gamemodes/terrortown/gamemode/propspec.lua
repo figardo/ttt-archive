@@ -55,6 +55,10 @@ function PropSpecEnd(ply)
    ply:SpectateEntity(nil)
    ply:Spectate(OBS_MODE_ROAMING)
    ply:ResetViewRoll()
+
+   timer.Simple(0.1, function()
+                        if IsValid(ply) then ply:ResetViewRoll() end
+                     end)
 end
 
 local propspec_force = CreateConVar("ttt_spec_prop_force", "100")

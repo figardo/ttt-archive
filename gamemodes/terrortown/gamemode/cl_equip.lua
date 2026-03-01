@@ -65,7 +65,7 @@ local equipicons = {
       type="Active use item",
       model="models/props/cs_office/projector_remote.mdl",
       name="Disguiser",
-      desc="Hides your ID info while enabled.\nUse Disguise tab in this menu to toggle."
+      desc="Hides your ID info while on. Toggle in\nDisguise tab or press Numpad Enter."
    }
 };
 
@@ -101,7 +101,7 @@ local function PreqLabels(form)
    tbl.bought:SetToolTip("You can only buy one of each item per round.")
    tbl.bought.Check = function(s, sel)
                          local bought = LocalPlayer().cl_bought or {}
-                         if table.HasValue(bought, sel.id) then
+                         if table.HasValue(bought, tostring(sel.id)) then
                             return false, "You have already bought this item this round."
                          else
                             return true, "You have not bought this item yet this round."
@@ -220,6 +220,8 @@ function TraitorMenuPopup()
    dinfo:SetName("Item specifications")
    dinfo:SetPos(0,0)
    dinfo:SetSize(diw, 100)
+   dinfo:SetPadding(9)
+   dinfo:SetSpacing(3)
 
    local di_name = vgui.Create("DLabel", dinfo)
    di_name:SetText("Name:")
@@ -250,6 +252,7 @@ function TraitorMenuPopup()
    dhelp:SetPos(0, ih + m)
    dhelp:SetSize(diw, dih - ih - m*2)
    dhelp:SetSpacing(0)
+   dinfo:SetPadding(8)
 
    local update_preqs = PreqLabels(dhelp)
 

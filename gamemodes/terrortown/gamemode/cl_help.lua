@@ -109,7 +109,6 @@ function HELPSCRN:Show()
    local dmodevote = vgui.Create("DButton", dform_fretta)
    dmodevote:SetFont("Trebuchet22")
    dmodevote:SetText("Vote to change the Fretta gamemode")
-   dmodevote:SetToolTip("Vote for Change")
    dmodevote:SizeToContents()
    dmodevote:SetSize(dmodevote:GetWide() + margin * 2, dmodevote:GetTall() + margin*2)
    dmodevote.ApplySchemeSettings = function() end

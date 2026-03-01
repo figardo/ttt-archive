@@ -28,7 +28,8 @@ SWEP.Primary.Cone = 0.005
 SWEP.Primary.ClipSize = 10
 SWEP.Primary.ClipMax = 20 -- keep mirrored to ammo
 SWEP.Primary.DefaultClip = 10
-
+SWEP.AutoSpawnable      = true
+SWEP.AmmoEnt = "item_ammo_357_ttt"
 SWEP.ViewModel          = "models/weapons/v_snip_scout.mdl"
 SWEP.WorldModel         = "models/weapons/w_snip_scout.mdl"
 

@@ -30,7 +30,8 @@ SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 20
 SWEP.Primary.ClipMax = 60
 SWEP.Primary.DefaultClip = 20
-
+SWEP.AutoSpawnable      = true
+SWEP.AmmoEnt = "item_ammo_pistol_ttt"
 SWEP.ViewModel			= "models/weapons/v_rif_m4a1.mdl"
 SWEP.WorldModel			= "models/weapons/w_rif_m4a1.mdl"
 

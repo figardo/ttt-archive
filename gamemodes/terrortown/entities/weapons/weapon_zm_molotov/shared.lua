@@ -18,7 +18,7 @@ SWEP.Base				= "weapon_tttbasegrenade"
 SWEP.ViewModel			= "models/weapons/v_eq_flashbang.mdl"
 SWEP.WorldModel			= "models/weapons/w_eq_flashbang.mdl"
 SWEP.Weight			= 5
-
+SWEP.AutoSpawnable      = true
 -- really the only difference between grenade weapons: the model and the thrown
 -- ent.
 

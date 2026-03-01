@@ -34,6 +34,8 @@ SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
 SWEP.Secondary.Delay = 5
 
+SWEP.AutoSpawnable = false
+
 SWEP.AllowDelete = false -- never removed for weapon reduction
 SWEP.AllowDrop = false
 
