@@ -193,3 +193,15 @@ function DestroyEquipment(ply, cmd, args)
    TraitorMsg(ply, "YOUR SPECIAL EQUIPMENT HAS BEEN DESTROYED.")
 end
 concommand.Add("ttt_destroy_equipment", DestroyEquipment)
+
+
+function WeaponEquip(wep)
+   if ValidEntity(wep) then
+      local cls = string.sub(wep:GetClass(), 8, 9)
+      if cls != "zm" and cls != "tt" then
+         wep:Remove()
+         return true
+      end
+   end
+end
+hook.Add("WeaponEquip", "TTTWeaponEquip", WeaponEquip)

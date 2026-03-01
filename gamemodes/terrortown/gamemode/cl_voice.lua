@@ -134,7 +134,12 @@ local function StoreTarget()
    if trace.Entity:IsPlayer() then
       RADIO.StoredTarget.nick = trace.Entity:Nick()
    elseif trace.Entity:GetClass() == "prop_ragdoll" and trace.Entity:GetNWString("nick") != "" then
-      RADIO.StoredTarget.nick = trace.Entity:GetNWString("nick") .. "'s corpse"
+
+      if DetectiveMode() and not trace.Entity:GetNWBool("found", false) then
+         RADIO.StoredTarget.nick = "an unidentified corpse"
+      else
+         RADIO.StoredTarget.nick = trace.Entity:GetNWString("nick") .. "'s corpse"
+      end
    else
       -- store nothing and leave time alone
       return

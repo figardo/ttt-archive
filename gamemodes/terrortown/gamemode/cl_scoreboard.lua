@@ -114,68 +114,70 @@ function HUDDrawScoreBoard()
    y = y + txHeight + 4
 
    local yPosition = y
-   for team,info in pairs(ScoreboardInfo) do
-      
-      local teamText = info.TeamName .. "  (" .. #info.Players .. " Players)"
-      
-      surface.SetFont( "ScoreboardText" )
-      surface.SetTextColor( 0, 0, 0, 255 )
-      
-      -- Team name
-      txWidth, txHeight = surface.GetTextSize( teamText )
-      surface.SetDrawColor( info.Color.r, info.Color.g, info.Color.b, 100 )
-      surface.DrawRect( xOffset+1, yPosition, boardWidth-2, txHeight + 4)
-      yPosition = yPosition + 2
-      surface.SetTextPos( xOffset + boardWidth/2 - txWidth/2, yPosition )
-      surface.SetTextColor( 255, 255, 255, 200 )
-      surface.DrawText( teamText )
-      yPosition = yPosition + 2
-      
+   for team,info in ipairs(ScoreboardInfo) do
+      if #info.Players != 0 then
 
-      
-      yPosition = yPosition + txHeight + 2
-      
-      for index,plinfo in pairs(info.Players) do
+         local teamText = info.TeamName .. "  (" .. #info.Players .. " Players)"
          
-         -- Player name
          surface.SetFont( "ScoreboardText" )
-         surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, 100 )
-         surface.SetTextPos( xOffset + 16, yPosition )
-         txWidth, txHeight = surface.GetTextSize( plinfo.Name )
+         surface.SetTextColor( 0, 0, 0, 255 )
          
-         -- Mark self
-         if (plinfo.PlayerObj == LocalPlayer()) then
-            surface.SetDrawColor( info.Color.r, info.Color.g, info.Color.b, am_traitor and 10 or 30 )
-            surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
-            surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, 255 )
+         -- Team name
+         txWidth, txHeight = surface.GetTextSize( teamText )
+         surface.SetDrawColor( info.Color.r, info.Color.g, info.Color.b, 100 )
+         surface.DrawRect( xOffset+1, yPosition, boardWidth-2, txHeight + 4)
+         yPosition = yPosition + 2
+         surface.SetTextPos( xOffset + boardWidth/2 - txWidth/2, yPosition )
+         surface.SetTextColor( 255, 255, 255, 200 )
+         surface.DrawText( teamText )
+         yPosition = yPosition + 2
+         
+
+         
+         yPosition = yPosition + txHeight + 2
+         
+         for index,plinfo in pairs(info.Players) do
+            
+            -- Player name
+            surface.SetFont( "ScoreboardText" )
+            surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, 100 )
+            surface.SetTextPos( xOffset + 16, yPosition )
+            txWidth, txHeight = surface.GetTextSize( plinfo.Name )
+            
+            -- Mark self
+            if (plinfo.PlayerObj == LocalPlayer()) then
+               surface.SetDrawColor( info.Color.r, info.Color.g, info.Color.b, am_traitor and 10 or 30 )
+               surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
+               surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, 255 )
+            end
+
+            -- Mark traitors
+            if table.HasValue(cl_traitor_ids, plinfo.PlayerObj:EntIndex()) then
+               surface.SetDrawColor( 255, 0, 0, 30 )
+               surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
+            end
+            
+            
+            -- Fill out columns
+            local px, py = xOffset + 16, yPosition
+            surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, alpha )
+
+            surface.DrawText( plinfo.Name )
+            
+            px = xOffset + boardWidth - (colWidth*3) + 8			
+            surface.SetTextPos(px, py)
+            surface.DrawText( plinfo.Frags )
+            
+            px = xOffset + boardWidth - (colWidth*2) + 8			
+            surface.SetTextPos(px, py)
+            surface.DrawText( plinfo.Deaths )
+            
+            px = xOffset + boardWidth - (colWidth*1) + 8			
+            surface.SetTextPos(px, py)
+            surface.DrawText( plinfo.Ping )
+
+            yPosition = yPosition + txHeight + 3
          end
-
-         -- Mark traitors
-         if table.HasValue(cl_traitor_ids, plinfo.PlayerObj:EntIndex()) then
-            surface.SetDrawColor( 255, 0, 0, 30 )
-            surface.DrawRect( xOffset+1, yPosition, boardWidth - 2, txHeight + 2)
-         end
-         
-         
-         -- Fill out columns
-         local px, py = xOffset + 16, yPosition
-         surface.SetTextColor( info.Color.r, info.Color.g, info.Color.b, alpha )
-
-         surface.DrawText( plinfo.Name )
-         
-         px = xOffset + boardWidth - (colWidth*3) + 8			
-         surface.SetTextPos(px, py)
-         surface.DrawText( plinfo.Frags )
-         
-         px = xOffset + boardWidth - (colWidth*2) + 8			
-         surface.SetTextPos(px, py)
-         surface.DrawText( plinfo.Deaths )
-         
-         px = xOffset + boardWidth - (colWidth*1) + 8			
-         surface.SetTextPos(px, py)
-         surface.DrawText( plinfo.Ping )
-
-         yPosition = yPosition + txHeight + 3
       end
    end
    
@@ -238,12 +240,34 @@ function CustomTeamColor(t)
    end
 end
 
-local t2i = {
-   [TEAM_TERROR] = 1,
-   [FAKETEAM_DEAD_FOUND] = 2,
-   [FAKETEAM_DEAD_NOTFOUND] = 3,
-   [TEAM_SPEC] = 4
-};
+--local t2i = {
+--   [TEAM_TERROR] = 1,
+--   [FAKETEAM_DEAD_FOUND] = 2,
+--   [FAKETEAM_DEAD_NOTFOUND] = 3,
+--   [TEAM_SPEC] = 4
+--};
+
+function t2i(t)
+   if t == TEAM_TERROR then
+      return 1
+   elseif t == TEAM_SPEC then
+      return 4
+   elseif t == FAKETEAM_DEAD_FOUND then
+      return 2
+   elseif t == FAKETEAM_DEAD_NOTFOUND then
+      return 3
+   else
+      return 4
+   end
+end
+
+function InitTeam(tbl, _team)
+   local t = t2i(_team)
+   tbl[t] = {}
+   tbl[t].TeamName = CustomTeamName(_team)
+   tbl[t].Color = CustomTeamColor(_team)
+   tbl[t].Players = {}
+end
 
 function TeamScoreInfo()
    local TeamInfo = {}
@@ -251,6 +275,11 @@ function TeamScoreInfo()
    if not ValidEntity(client) then return end
 
    local ractive = GAMEMODE.round_state == ROUND_ACTIVE
+
+   InitTeam(TeamInfo, TEAM_TERROR)
+   InitTeam(TeamInfo, FAKETEAM_DEAD_FOUND)
+   InitTeam(TeamInfo, FAKETEAM_DEAD_NOTFOUND)
+   InitTeam(TeamInfo, TEAM_SPEC)
 
    for id,pl in pairs( player.GetAll() ) do
       
@@ -276,15 +305,7 @@ function TeamScoreInfo()
          end
       end
 
-      local _idx = t2i[_team]
-
-      if (not TeamInfo[_idx]) then
-         TeamInfo[_idx] = {}
-         TeamInfo[_idx].TeamName = CustomTeamName(_team)
-         TeamInfo[_idx].Color = CustomTeamColor(_team)
-         TeamInfo[_idx].Players = {}
-
-      end
+      local _idx = t2i(_team)
       
       local PlayerInfo = {}
       PlayerInfo.Frags = _frags

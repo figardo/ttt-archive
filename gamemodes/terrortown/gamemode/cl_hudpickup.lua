@@ -14,9 +14,12 @@ function GM:HUDWeaponPickedUp( wep )
 
 	if (!LocalPlayer():Alive()) then return end
 		
+
+    local name = wep.GetPrintName and wep:GetPrintName() or "MASSIVE PHASER ARRAY"
+
 	local pickup = {}
 	pickup.time 		= CurTime()
-	pickup.name 		= string.upper(wep:GetPrintName())
+	pickup.name 		= string.upper(name)
 	pickup.holdtime 	= 5
 	pickup.font 		= "DefaultBold"
 	pickup.fadein		= 0.04
