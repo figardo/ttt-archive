@@ -22,10 +22,10 @@ local function DmgToText(d)
       return "he was stabbed"
    elseif HasDamage(d, DMG_BURN) or HasDamage(d, DMG_DIRECT) then
       return "he burned to death"
---   elseif HasDamage(d, DMG_SHOCK) then
---      return "he was electrocuted"
---   elseif HasDamage(d, DMG_VEHICLE) then
---      return "he was run over"
+   elseif HasDamage(d, DMG_SONIC) then
+      return "he was telefragged"
+   elseif HasDamage(d, DMG_VEHICLE) then
+      return "he was run over"
    else
       return "he was hurt, but not what killed him"
    end

@@ -206,14 +206,21 @@ function DrawPropSpecLabels(client)
    surface.SetFont("TabLarge")
    surface.SetTextColor(220,200,0,120)
 
-   for _, ply in ipairs(player.GetAll()) do
-      if ply:IsSpec() then
-         local tgt = ply:GetObserverTarget()
+   local tgt = nil
+   local scrpos = nil
+   local text = nil
+   local w = 0
+   for _, ply in pairs(player.GetAll()) do
+      if ply:IsSpec() or GetRoundState() == ROUND_POST then
+         tgt = ply:GetObserverTarget()
+
          if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then
-            local scrpos = tgt:GetPos():ToScreen()
+
+            scrpos = tgt:GetPos():ToScreen()
             if not IsOffScreen(scrpos) then
-               local text = ply:Nick()
-               local w,h = surface.GetTextSize(text)
+               text = ply:Nick()
+               w, _ = surface.GetTextSize(text)
+
                surface.SetTextPos(scrpos.x - w / 2, scrpos.y)
                surface.DrawText(text)
             end

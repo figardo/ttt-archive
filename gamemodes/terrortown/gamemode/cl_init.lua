@@ -38,8 +38,15 @@ function GM:Initialize()
 
    GAMEMODE.round_state = ROUND_WAIT
 
-   -- sync our spec setting
-   timer.Simple(0.1, RunConsoleCommand, "ttt_spectate", GetConVar("ttt_spectator_mode"):GetInt())
+   -- sync some cvars setting
+   timer.Simple(1, function ()
+                      RunConsoleCommand("ttt_spectate", GetConVar("ttt_spectator_mode"):GetInt())
+                        
+                      if GetConVar("myinfo_bytes"):GetInt() < 1000 then
+                         MsgN("Increasing net buffer size...")
+                         RunConsoleCommand("myinfo_bytes", "1024")
+                      end
+                   end)
 
    if not SinglePlayer() then
       timer.Create("idlecheck", 5, 0, CheckIdle)

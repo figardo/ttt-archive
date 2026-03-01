@@ -30,15 +30,19 @@ local app_icon = Material("gui/silkicons/application")
 
 surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 
+local fmt = string.format
+local dmgbit = util.HasDamageBit
 function CLSCORE:TextForEvent(e)
    if e.id == EVENT_KILL then
       local dmg = e.dmg
 
       if e.att.uid == e.vic.uid then
-         if util.HasDamageBit(dmg.t, DMG_BLAST) then
-            return string.format("%s got himself blown up", e.vic.ni)
+         if dmgbit(dmg.t, DMG_BLAST) then
+            return fmt("%s got himself blown up", e.vic.ni)
+         elseif dmgbit(dmg.t, DMG_SONIC) then
+            return fmt("%s telefragged himself", e.vic.ni)
          else
-            return string.format("%s couldn't take the strain and killed himself", e.vic.ni)
+            return fmt("%s couldn't take the strain and killed himself", e.vic.ni)
          end
       end
 
@@ -46,43 +50,45 @@ function CLSCORE:TextForEvent(e)
          e.att.ni = "Something"
       end
 
-      if util.HasDamageBit(dmg.t, DMG_FALL) then
+      if dmgbit(dmg.t, DMG_FALL) then
          if e.att.uid != -1 then
-            return string.format("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
+            return fmt("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
          else
-            return string.format("%s fell to his death", e.vic.ni)
+            return fmt("%s fell to his death", e.vic.ni)
          end
-      elseif util.HasDamageBit(dmg.t, DMG_BULLET) then
+      elseif dmgbit(dmg.t, DMG_BULLET) then
          local gun = EnumToWep(dmg.g)
          if gun then
-            return string.format("%s was killed by %s using a %s", e.vic.ni, e.att.ni, gun)
+            return fmt("%s was killed by %s using a %s", e.vic.ni, e.att.ni, gun)
          else
-            return string.format("%s was killed by %s", e.vic.ni, e.att.ni)
+            return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
          end
-      elseif util.HasDamageBit(dmg.t, DMG_DROWN) then
-         return string.format("%s drowned", e.vic.ni)
-      elseif util.HasDamageBit(dmg.t, DMG_BLAST) then
-         return string.format("%s was exploded by %s", e.vic.ni, e.att.ni)
-      elseif util.HasDamageBit(dmg.t, DMG_BURN) then
-         return string.format("%s was fried by %s", e.vic.ni, e.att.ni)
-      elseif util.HasDamageBit(dmg.t, DMG_DIRECT) then
-         return string.format("%s was slowly burned by %s", e.vic.ni, e.att.ni)
-      elseif util.HasDamageBit(dmg.t, DMG_CLUB) then
-         return string.format("%s was beaten up by %s", e.vic.ni, e.att.ni)
-      elseif util.HasDamageBit(dmg.t, DMG_SLASH) then
-         return string.format("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
+      elseif dmgbit(dmg.t, DMG_DROWN) then
+         return fmt("%s drowned", e.vic.ni)
+      elseif dmgbit(dmg.t, DMG_BLAST) then
+         return fmt("%s was exploded by %s", e.vic.ni, e.att.ni)
+      elseif dmgbit(dmg.t, DMG_BURN) then
+         return fmt("%s was fried by %s", e.vic.ni, e.att.ni)
+      elseif dmgbit(dmg.t, DMG_DIRECT) then
+         return fmt("%s was slowly burned by %s", e.vic.ni, e.att.ni)
+      elseif dmgbit(dmg.t, DMG_CLUB) then
+         return fmt("%s was beaten up by %s", e.vic.ni, e.att.ni)
+      elseif dmgbit(dmg.t, DMG_SLASH) then
+         return fmt("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
+      elseif dmgbit(dmg.t, DMG_SONIC) then
+         return fmt("%s was telefragged by %s", e.vic.ni, e.att.ni)
       else
-         return string.format("%s was killed by %s", e.vic.ni, e.att.ni)
+         return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
       end
    elseif e.id == EVENT_SPAWN then
-      --return string.format("%s joined the fun", e.ni)
+      --return fmt("%s joined the fun", e.ni)
       return nil -- do not show these
    elseif e.id == EVENT_BODYFOUND then
-      return string.format("%s found the corpse of %s", e.ni, e.b)
+      return fmt("%s found the corpse of %s", e.ni, e.b)
    elseif e.id == EVENT_C4PLANT then
-      return string.format("%s planted C4", e.ni)
+      return fmt("%s planted C4", e.ni)
    elseif e.id == EVENT_C4EXPLODE then
-      return string.format("The C4 planted by %s exploded", e.ni)
+      return fmt("The C4 planted by %s exploded", e.ni)
    elseif e.id == EVENT_GAME then
       if e.state == ROUND_ACTIVE then
          return "The round began"

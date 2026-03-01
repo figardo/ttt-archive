@@ -36,6 +36,8 @@ SWEP.Primary.Recoil			= 7
 SWEP.IronSightsPos = Vector( 5.14, -5, 2.14 )
 SWEP.IronSightsAng = Vector(0, 0.8, 0)
 
+SWEP.reloadtimer = 0
+
 function SWEP:SetupDataTables()
    self:DTVar("Bool", 0, "reloading")
 end

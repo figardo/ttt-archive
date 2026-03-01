@@ -5,6 +5,7 @@ if not util then return end
 local math = math
 local string = string
 local table = table
+local pairs = pairs
 
 -- attempts to get the weapon used from a DamageInfo instance
 -- needed because the GetAmmoType value is useless
@@ -89,8 +90,8 @@ if SERVER then
 end
 
 function util.PaintDown(start, effname, ignore)
-   local btrace = {start=start, endpos=(start + Vector(0,0,-256)), filter=ignore}
-   
+   local btrace = {start=start, endpos=(start + Vector(0,0,-256)), filter=ignore, mask=MASK_SOLID}
+
    local btr = util.TraceLine(btrace)
    util.Decal(effname, btr.HitPos+btr.HitNormal, btr.HitPos-btr.HitNormal)
 end
@@ -210,13 +211,14 @@ function util.HasDamageBit(dmg, bit)
    end
 end
 
--- Nice Fisher-Yates implementation, from wikipedia
+-- Nice Fisher-Yates implementation, from Wikipedia
+local rand = math.random
 function table.Shuffle(t)
   local n = #t
  
   while n > 2 do
     -- n is now the last pertinent index
-    local k = math.random(n) -- 1 <= k <= n
+    local k = rand(n) -- 1 <= k <= n
     -- Quick swap
     t[n], t[k] = t[k], t[n]
     n = n - 1

@@ -68,6 +68,14 @@ local equipicons = {
       desc="Hides your ID info while on. Toggle in\nDisguise tab or press Numpad Enter."
    },
 
+   -- Teleport
+   {  id="weapon_ttt_teleport",
+      type="Weapon",
+      model="models/props_lab/miniteleport.mdl",
+      name="Teleporter",
+      desc="Teleport to a previously marked spot.\nLimited use."
+   },
+
    -- Distraction radio
    {  id="weapon_ttt_radio",
       type="Weapon + Active use item",

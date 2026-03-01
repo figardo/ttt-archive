@@ -152,6 +152,8 @@ function plymeta:ResetRoundFlags()
 
    -- karma
    self:SetCleanRound(true)
+
+   self:Freeze(false)
 end
 
 -- Given an equipment id, returns if player owns this. Given nil, returns if

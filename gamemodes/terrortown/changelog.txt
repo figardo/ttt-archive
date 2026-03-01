@@ -14,6 +14,22 @@ The changelogs are posted in a forum thread, and are pasted here unmodified, so
 if anything looks like it was supposed to be a link, it probably was one.
 
 --------
+v130110c:
+
+- Fixed another Lua error, improved things here and there so this particular kind of error won't happen in the future.
+
+- Added Gmod's datastream script to the ScriptEnforcer manifest of allowed files. TTT does not use datastream, but ULX does, which caused a minor error.
+
+---
+v130110b:
+
+- Fixed bugs caused by behind the scenes changes of v130110, that somehow didn't show up earlier.
+
+- Scoreboard now shows info panel when clicking a player name.
+  * If the player is dead, it shows the results of the body search, if you have searched it yourself. This should help collate evidence from multiple corpses.
+  * If the player is in the Terrorist section, this will show a tag selection area, which replaces the tag cycling method.
+
+---
 v130110:
 
 - Fixed players with a karma over 1000 (only possible when server has raised the max) getting a small damage penalty instead of dealing full damage.

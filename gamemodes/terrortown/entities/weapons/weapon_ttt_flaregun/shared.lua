@@ -61,6 +61,9 @@ function IgniteTarget(att, path, dmginfo)
       end
 
       if ent:GetClass() == "prop_ragdoll" then
+         local mid = ent:LocalToWorld(ent:OBBCenter())
+         mid.z = mid.z + 25
+         util.PaintDown(mid, "Scorch", ent)
          SafeRemoveEntityDelayed(ent, 5)
       end
    end
