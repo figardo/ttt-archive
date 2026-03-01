@@ -132,7 +132,7 @@ function GM:HUDDrawTargetID()
    if trace.Entity:IsPlayer() then
       text = trace.Entity:Nick()
 
-      if client.is_traitor then
+      if client.is_traitor and hud_round_state == ROUND_ACTIVE then
          target_traitor = table.HasValue(cl_traitor_ids, trace.Entity:EntIndex())
       end
    else

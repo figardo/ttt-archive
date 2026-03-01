@@ -55,6 +55,14 @@ function SWEP:reset()
       self.Constr:Remove()
    end
 
+   if ValidEntity(self.EntHolding) then
+      self.EntHolding:SetOwner(nil)
+
+      if ValidEntity(self.EntHolding:GetPhysicsObject()) then
+         self.EntHolding:GetPhysicsObject():ClearGameFlag(FVPHYSICS_PLAYER_HELD)
+      end
+   end
+
    self.EntHolding = nil
    self.CarryHack = nil
    self.Constr = nil
@@ -75,6 +83,8 @@ function SWEP:Think()
 
       self.CarryHack:SetPos(self.Owner:EyePos() + self.Owner:GetAimVector() * 70)
       self.CarryHack:SetAngles(self.Owner:GetAngles())
+
+      self.EntHolding:PhysWake()
       --      self.CarryHack:PointAtEntity(self.Owner)
    end
 end
@@ -162,7 +172,7 @@ function SWEP:DoAttack(pickup)
          end
       else
          local trace = self.Owner:GetEyeTrace()
-         if ValidEntity(trace.Entity) then
+         if ValidEntity(trace.Entity) and (self.Owner:EyePos() - trace.HitPos):Length() < 100 then
             local phys = trace.Entity:GetPhysicsObject()
             if ValidEntity(phys) then
                if ValidEntity(phys) then
@@ -186,9 +196,11 @@ function SWEP:Pickup()
 
    local ply = self.Owner
    local trace = ply:GetEyeTrace()
-   self.EntHolding = trace.Entity
+   local ent = trace.Entity
+   self.EntHolding = ent
+   local entphys = ent:GetPhysicsObject()
 
-   if ValidEntity(self.EntHolding) then
+   if ValidEntity(ent) and ValidEntity(entphys) then
 
       --      local entphys = self.EntHolding:GetPhysicsObject()
       --      if ValidEntity(entphys) then
@@ -212,9 +224,13 @@ function SWEP:Pickup()
 
          local phys = self.CarryHack:GetPhysicsObject()
          if ValidEntity(phys) then
-            phys:SetMass(9999)
+            --phys:SetMass(entphys:GetMass())
+            phys:SetMass(200)
             phys:SetDamping(0, 1000)
+            phys:AddGameFlag(FVPHYSICS_PLAYER_HELD)
          end
+
+         entphys:AddGameFlag(FVPHYSICS_PLAYER_HELD)
 
          local bone = math.Clamp(trace.PhysicsBone, 0, 1)
          self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
@@ -240,6 +256,9 @@ function SWEP:Drop()
          phys:EnableMotion(true)
          phys:Wake()
          phys:ApplyForceCenter(self.Owner:GetAimVector() * 500)
+
+         phys:ClearGameFlag(FVPHYSICS_PLAYER_HELD)
+         --phys:SetMass(self.OldMass)
       end
 
       self.EntHolding:SetOwner(nil)

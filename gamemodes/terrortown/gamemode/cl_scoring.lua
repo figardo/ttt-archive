@@ -47,7 +47,11 @@ function CLSCORE:TextForEvent(e)
 
       local dmg = e.dmg
       if dmg.t == DMG_FALL then
-         return string.format("%s fell to his death", e.vic.ni)
+         if e.att.ni != "" then
+            return string.format("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
+         else
+            return string.format("%s fell to his death", e.vic.ni)
+         end
       elseif dmg.t == DMG_BULLET then
          local gun = AmmoToGun(dmg.g)
          if gun != nil then

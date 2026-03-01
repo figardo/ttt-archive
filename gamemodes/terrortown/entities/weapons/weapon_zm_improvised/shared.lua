@@ -37,6 +37,7 @@ SWEP.Secondary.ClipSize		= -1
 SWEP.Secondary.DefaultClip	= -1
 SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
+SWEP.Secondary.Delay = 5
 
 SWEP.AllowDelete = false -- never removed for weapon reduction
 SWEP.AllowDrop = false
@@ -46,6 +47,8 @@ local sound_open = Sound("DoorHandles.Unlocked3")
 
 if SERVER then
    CreateConVar("ttt_crowbar_unlocks", "1", FCVAR_ARCHIVE)
+
+   CreateConVar("ttt_crowbar_player_pushforce", "375", FCVAR_ARCHIVE)
 end
 
 OPEN_NO = 0
@@ -115,14 +118,38 @@ function SWEP:PrimaryAttack()
 
    self.Weapon:EmitSound(sound_single)
 
-   if CLIENT then
-      if (hitEnt and hitEnt:IsValid()) or tr_main.HitWorld then
-         self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
-         self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=20})
-      else
-         self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
-      end
+   if ValidEntity(hitEnt) or tr_main.HitWorld then
+      self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
 
+      local edata = EffectData()
+      edata:SetStart(spos)
+      edata:SetOrigin(tr_main.HitPos)
+      edata:SetNormal(tr_main.Normal)
+
+      edata:SetSurfaceProp(tr_main.MatType)
+      --edata:SetDamageType(DMG_CLUB)
+      edata:SetEntity(hitEnt)
+
+      if hitEnt:IsPlayer() or hitEnt:GetClass() == "prop_ragdoll" then
+         util.Effect("BloodImpact", edata)
+
+         -- does not work on players rah
+         --util.Decal("Blood", tr_main.HitPos + tr_main.HitNormal, tr_main.HitPos - tr_main.HitNormal)
+
+         -- OH GOD NOT AGAIN but blood decals on players just won't work
+         -- otherwise, and at least with players we can be very certain it won't
+         -- randomly pass through etc
+         self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=0})
+      else
+         util.Effect("Impact", edata)
+      end
+   else
+      self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
+   end
+
+
+   if CLIENT then
+      -- used to be some shit here
    else -- SERVER
 
       -- Do another trace that sees nodraw stuff like func_button
@@ -137,24 +164,27 @@ function SWEP:PrimaryAttack()
             self:OpenEnt(tr_all.Entity)
          end
 
-         self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )         
+         local dmg = DamageInfo()
+         dmg:SetDamage(25)
+         dmg:SetAttacker(self.Owner)
+         dmg:SetInflictor(self.Weapon)
+         dmg:SetDamageForce(self.Owner:GetAimVector() * 1500)
+         dmg:SetDamagePosition(self.Owner:GetPos())
+         dmg:SetDamageType(DMG_CLUB)
 
---         local dmg = DamageInfo()
---         dmg:SetDamage(20)
---         dmg:SetAttacker(self.Owner)
---         dmg:SetInflictor(self.Weapon)
---         dmg:SetDamageForce(Vector(1,1,1))
---         dmg:SetDamagePosition(self.Owner:GetPos())
---         dmg:SetDamageType(DMG_CLUB)
---         self.Owner:DispatchTraceAttack(dmg, spos + (self.Owner:GetAimVector() * 3), sdest)
-         self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=20})
+         hitEnt:DispatchTraceAttack(dmg, spos + (self.Owner:GetAimVector() * 3), sdest)
+
+--         self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )         
+
+--         self.Owner:TraceHullAttack(spos, sdest, Vector(-16,-16,-16), Vector(16,16,16), 30, DMG_CLUB, 11, true)
+--         self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=20})
       
       else
-         if tr_main.HitWorld then
-            self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
-         else
-            self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
-         end
+--         if tr_main.HitWorld then
+--            self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
+--         else
+--            self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
+--         end
 
          -- See if our nodraw trace got the goods
          if tr_all.Entity and tr_all.Entity:IsValid() then
@@ -164,6 +194,26 @@ function SWEP:PrimaryAttack()
    end
 end
 
+function SWEP:SecondaryAttack()
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
+
+   local tr = self.Owner:GetEyeTrace()
+
+   if tr.Hit and ValidEntity(tr.Entity) and tr.Entity:IsPlayer() and (self.Owner:EyePos() - tr.HitPos):Length() < 100 then
+      local ply = tr.Entity
+
+      if SERVER then
+         ply:SetVelocity(ply:GetVelocity() + (tr.Normal * GetConVar("ttt_crowbar_player_pushforce"):GetFloat()))
+         self.Owner:SetAnimation( PLAYER_ATTACK1 )
+
+         ply.was_pushed = {att=self.Owner, t=CurTime()}
+      end
+
+      self.Weapon:EmitSound(sound_single)      
+      self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
+   end
+end
 
 function SWEP:GetClass()
 	return "weapon_zm_improvised"

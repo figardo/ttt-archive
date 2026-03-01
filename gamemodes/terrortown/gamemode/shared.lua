@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "theGreenBunny"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "zombiemaster.org"
-GM.Version = "190909"
+GM.Version = "200909"
 
 -- Round status consts
 ROUND_WAIT = 1
@@ -46,5 +46,21 @@ team.SetSpawnPoint(TEAM_TERROR, "info_player_deathmatch")
 team.SetSpawnPoint(TEAM_SPEC, "info_player_deathmatch")
 
 -- Everyone's model
-ttt_playermodel = Model("models/player/phoenix.mdl")
+local ttt_playermodels = { 
+   Model("models/player/phoenix.mdl"),
+   Model("models/player/arctic.mdl"),
+   Model("models/player/guerilla.mdl"),
+   Model("models/player/leet.mdl")
+};
 
+function GetRandomPlayerModel()
+   return table.Random(ttt_playermodels)
+end
+
+-- Kill footsteps on player and client
+function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
+   if ValidEntity(ply) and ply:Crouching() then
+      -- do not play anything, just prevent normal sounds from playing
+      return true
+   end
+end

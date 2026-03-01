@@ -59,6 +59,8 @@ function GameInit()
 
    GAMEMODE.rounds_played = 0
 
+   GAMEMODE.playermodel = GetRandomPlayerModel()
+
    GAMEMODE.map_start = CurTime()
 
    math.randomseed(os.time())
@@ -185,6 +187,9 @@ function PrepareRound()
    CleanUp()
 
    SCORE:Reset()
+
+   -- New look
+   GAMEMODE.playermodel = GetRandomPlayerModel()
 
    -- Spawn in players
    SpawnWillingPlayers()

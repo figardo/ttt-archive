@@ -83,7 +83,7 @@ end
 hook.Add("PlayerSpawn", "TTTPlayerSpawn", PlayerSpawn)
 
 function GM:PlayerSetModel(ply)
-   ply:SetModel(ttt_playermodel)
+   ply:SetModel(GAMEMODE.playermodel or "models/player/phoenix.mdl")
 end
 
 local function LateLoadout(id)
@@ -344,11 +344,18 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
       dmg:SetAttacker(GetWorldEntity())
       dmg:SetInflictor(GetWorldEntity())
       dmg:SetDamageForce(Vector(0,0,1))
-
       dmg:SetDamage(damage)
+
+      if ply.was_pushed and ValidEntity(ply.was_pushed.att) then
+         -- was pushed recently
+         if ply.was_pushed.t and ply.was_pushed.t > CurTime() - 5 then
+            dmg:SetAttacker(ply.was_pushed.att)
+         end
+      end
 
 --      print("Dealing fall damage:", damage, "for speed", speed)
       ply:TakeDamageInfo(dmg)
+
    end
 end
 

@@ -83,7 +83,7 @@ function SCORE:HandleKill( victim, attacker, dmginfo )
       e.att.tr = attacker.is_traitor
    end
 
-   if victim:IsValid() and victim:IsPlayer() then
+   if victim:IsPlayer() then
 --      Msg("Kill headshot val: " .. tostring(victim.was_headshot) .. "\n")
       e.dmg.h = victim.was_headshot
    end
