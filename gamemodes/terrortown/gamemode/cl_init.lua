@@ -18,6 +18,7 @@ include("util.lua")
 include("player_ext_shd.lua")
 
 include("vgui/SimpleIcon.lua")
+include("vgui/ProgressBar.lua")
 
 include("cl_disguise.lua")
 include("cl_targetid.lua")
@@ -40,6 +41,10 @@ function GM:Initialize()
 
    -- sync our spec setting
    timer.Simple(0.1, RunConsoleCommand, "ttt_spectate", GetConVar("ttt_spectator_mode"):GetInt())
+
+   if not SinglePlayer() then
+      timer.Create("idlecheck", 5, 0, CheckIdle)
+   end
 
    self.BaseClass:Initialize()
 end
@@ -156,6 +161,7 @@ function ClearClientState()
    end
 
    CycleMuteState(MUTE_NONE)
+   RunConsoleCommand("ttt_mute_team_check", 0)
 
    RADAR:Clear()
 end
@@ -180,5 +186,42 @@ function GM:ShouldDrawLocalPlayer(ply) return false end
 function GM:Tick()
    WSWITCH:Think()
    RADIO:StoreTarget()
+end
+
+
+-- Simple client-based idle checking
+local idle = {ang = nil, mx = 0, my = 0, t = 0}
+function CheckIdle()
+   local client = LocalPlayer()
+   if IsValid(client) and GetRoundState() == ROUND_ACTIVE and client:IsTerror() and client:Alive() then
+      local idle_limit = GetGlobalInt("idle_limit", 60)
+
+      if client:GetAngles() != idle.ang then
+         -- Normal players will move their viewing angles all the time
+         idle.ang = client:GetAngles()
+         idle.t = CurTime()
+      elseif gui.MouseX() != idle.mx or gui.MouseY() != idle.my then
+         -- Players in eg. the Help will move their mouse occasionally
+         idle.mx = gui.MouseX()
+         idle.my = gui.MouseY()
+         idle.t = CurTime()
+      elseif CurTime() > (idle.t + idle_limit) then
+         RunConsoleCommand("say", "AUTOMATED MESSAGE: I have been moved to the Spectator team because I was idle/AFK.")
+         RunConsoleCommand("ttt_spectator_mode", 1)
+         Derma_Query("You were idle for " .. idle_limit .. " seconds and were moved into Spectator-only mode as a result. While you are in this mode, you will not spawn when a new round starts.\nYou can toggle Spectator-only mode at any time by pressing F1 and (un)checking the box in the Settings tab. You can also choose to disable it right now.",
+                     "Idle",
+                     "OK, do nothing", function()
+                                          gui.EnableScreenClicker(false)
+                                       end,
+                     "OK, disable Spectator-only mode for me now", function()
+                                                                 RunConsoleCommand("ttt_spectator_mode", "0")
+                                                                 gui.EnableScreenClicker(false)
+                                                              end)
+         gui.EnableScreenClicker(true)
+      elseif CurTime() > (idle.t + (idle_limit / 2)) then
+         -- will repeat
+         MSTACK:AddMessage("WARNING: YOU APPEAR TO BE IDLE/AFK, AND WILL BE MADE TO SPECTATE UNLESS YOU SHOW ACTIVITY!")
+      end
+   end
 end
 

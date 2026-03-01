@@ -2,6 +2,10 @@
 
 --include("cl_help_text.lua")
 
+CreateConVar("ttt_spectator_mode", "0")
+CreateConVar("ttt_mute_team_check", "0")
+
+
 local help = {}
 
 help.main = file.Read("../help/ttt/full.txt")
@@ -37,12 +41,6 @@ function HELPSCRN:Show()
 
    local padding = dtabs:GetPadding()
 
-   local dstart = vgui.Create("DPanel", dtabs)
-   dstart:StretchToParent(padding,padding,padding,padding)
-   dstart:SetPaintBackground(false)
-   
-   dtabs:AddSheet("Start", dstart, "gui/silkicons/page", false, false, "Pick what to do")
-
    padding = padding * 2
 
    local tutparent = vgui.Create("DPanel", dtabs)
@@ -58,6 +56,13 @@ function HELPSCRN:Show()
    html:SetHTML(help.main or "Help not found")
 
    dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "Full help")
+
+
+   local dfretta = vgui.Create("DPanel", dtabs)
+   dfretta:StretchToParent(padding,padding,padding,padding)
+   dfretta:SetPaintBackground(false)
+   
+   dtabs:AddSheet("Fretta", dfretta, "gui/silkicons/page", false, false, "Pick what to do")
 
    local dsettings = vgui.Create("Panel", dtabs)
    dsettings:StretchToParent(0,0,padding,0)   
@@ -79,50 +84,19 @@ function HELPSCRN:Show()
    dplay:SetName("Gameplay settings")
 
    dplay:CheckBox("Spectate-only mode (always stay spectator)", "ttt_spectator_mode")
+
+   -- For some reason this one defaulted to on, unlike other checkboxes, so
+   -- force it to the actual value of the cvar (which defaults to off)
+   local mute = dplay:CheckBox("Mute Innocent players", "ttt_mute_team_check")
+   mute:SetValue(GetConVar("ttt_mute_team_check"):GetBool())
    
    dplay:CopyWidth(dgui)
 
    dtabs:AddSheet("Settings", dsettings, "gui/silkicons/wrench", false, false, "Client-side settings")
 
-   local dform_ttt = vgui.Create("DForm", dstart)
-   dform_ttt:StretchToParent(padding,padding,padding,padding)
-   dform_ttt:SetName("Trouble in Terrorist Town")
-
-   local dtohelp = vgui.Create("DButton", dform_ttt)
-   dtohelp:SetFont("Trebuchet22")
-   dtohelp:SetText("Show the quick guide")
-   dtohelp:SizeToContents()
-   dtohelp:SetSize(dtohelp:GetWide() + margin * 2, dtohelp:GetTall() + margin * 2)
-   dtohelp:SetPos(margin, 100)
-   dtohelp:CenterHorizontal()
-
-   -- The derma button that wasn't, because it wanted a bigger font.
-   dtohelp.ApplySchemeSettings = function() end
-
-   -- aargh why doesn't AddSheet return a reference to the sheet
-   local helpsheet = nil
-   if dtabs.Items then
-      for k,v in pairs(dtabs.Items) do
-         if v.Panel == tutparent then helpsheet = v.Tab end
-      end
-   end
-
-   if helpsheet then
-      dtohelp.DoClick = function(s) dtabs:SetActiveTab(helpsheet) end
-   else
-      dtohelp:SetEnabled(false)
-   end
-
-   dform_ttt:AddItem(dtohelp)
-
-   dform_ttt:PerformLayout()
-
-   local top = dform_ttt:GetTall() + padding * 2
-
-   local dform_fretta = vgui.Create("DForm", dstart)
+   local dform_fretta = vgui.Create("DForm", dfretta)
    dform_fretta:SetName("Fretta")
-   dform_fretta:StretchToParent(padding,padding,padding,padding)
-   dform_fretta:SetPos(padding, top)
+   dform_fretta:StretchToParent(padding*2,padding,padding,padding)
 
    local dmodevote = vgui.Create("DButton", dform_fretta)
    dmodevote:SetFont("Trebuchet22")
@@ -156,7 +130,6 @@ end
 concommand.Add("ttt_helpscreen", ShowTTTHelp)
 
 -- Some spectator mode bookkeeping
-CreateConVar("ttt_spectator_mode", "0")
 
 local function SpectateCallback(cv, old, new)
    local num = tonumber(new)
@@ -166,9 +139,15 @@ local function SpectateCallback(cv, old, new)
 end
 cvars.AddChangeCallback("ttt_spectator_mode", SpectateCallback)
 
+local function MuteTeamCallback(cv, old, new)
+   local num = tonumber(new)
+   if num and (num == 0 or num == 1) then
+      RunConsoleCommand("ttt_mute_team", num)
+   end   
+end
+cvars.AddChangeCallback("ttt_mute_team_check", MuteTeamCallback)
 
 --- Tutorial
-include("menu/ProgressBar.lua")
 
 function CreateTutorial(parent)
    local w, h = parent:GetSize()

@@ -144,9 +144,10 @@ if SERVER then
                phexp:Fire("Explode", "", 0)
             end
 
-            local norm = self:GetAngles():Up() * -1         
+            local norm = self:GetAngles():Up() * -1
+
             -- Add speed to ourselves
-            local base = 100
+            local base = 120
             local bonus = punchphys:GetMass() * 2
 
             local vel = math.max(base * 2, base + bonus)

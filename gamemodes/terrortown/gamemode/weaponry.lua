@@ -163,7 +163,12 @@ function OrderEquipment(ply, cmd, args)
             received = true
 
             if id == EQUIP_RADAR then
-               ply:ConCommand("ttt_radar_scan")
+               -- wait until the client knows we have a radar
+               timer.Simple(0.5, function()
+                                    if IsValid(ply) then
+                                       ply:ConCommand("ttt_radar_scan")
+                                    end
+                                 end)
             end
          else
             TraitorMsg(ply, "YOU ALREADY OWN THIS EQUIPMENT ITEM!")

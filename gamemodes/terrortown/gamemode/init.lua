@@ -23,6 +23,7 @@ AddCSLuaFile("cl_disguise.lua")
 AddCSLuaFile("cl_search.lua")
 AddCSLuaFile("cl_targetid.lua")
 AddCSLuaFile("vgui/SimpleIcon.lua")
+AddCSLuaFile("vgui/ProgressBar.lua")
 AddCSLuaFile("vgui/sb_main.lua")
 AddCSLuaFile("vgui/sb_row.lua")
 AddCSLuaFile("vgui/sb_team.lua")
@@ -53,7 +54,7 @@ CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
-CreateConVar("ttt_traitor_max", "5", FCVAR_NOTIFY)
+CreateConVar("ttt_traitor_max", "6", FCVAR_NOTIFY)
 
 CreateConVar("ttt_credits_starting", "1")
 CreateConVar("ttt_credits_award_pct", "0.5")
@@ -66,6 +67,8 @@ CreateConVar("ttt_use_weapon_spawn_scripts", "1")
 
 CreateConVar("ttt_round_limit", "6", FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "75", FCVAR_NOTIFY + FCVAR_REPLICATED)
+
+CreateConVar("ttt_idle_limit", "120", FCVAR_NOTIFY)
 
 local ttt_detective = CreateConVar("ttt_detective_mode", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
@@ -105,6 +108,7 @@ function GM:Initialize()
 
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
    SetGlobalInt("ttt_rounds_played", 0)
+   SetGlobalInt("idle_limit", GetConVar("ttt_idle_limit"):GetInt())
 
    GAMEMODE.playermodel = GetRandomPlayerModel()
 
@@ -281,6 +285,8 @@ function PrepareRound()
 
    -- Delay spawning until next frame to avoid ent overload
    timer.Simple(0.01, SpawnEntities)
+
+   hook.Call("TTTPrepareRound")
 end
 
 function SetRoundEnd(endtime)
@@ -398,6 +404,8 @@ function BeginRound()
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)
    GameMsg("THE ROUND HAS BEGUN!")
+
+   hook.Call("TTTBeginRound")
 end
 
 function EndRound(type)
@@ -465,6 +473,9 @@ function EndRound(type)
    -- send the clients the round log, players will be shown the report
    SCORE:StreamToClients()
 
+   -- server plugins might want to start a map vote here or something
+   -- these hooks are not used by TTT internally
+   hook.Call("TTTEndRound")
 end
 
 function GM:MapTriggeredEnd(wintype)

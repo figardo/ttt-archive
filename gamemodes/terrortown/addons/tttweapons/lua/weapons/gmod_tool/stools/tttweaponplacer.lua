@@ -24,7 +24,7 @@ local weps = {
    weapon_zm_shotgun = {name="Shotgun", snd="item_box_buckshot_ttt"},
    weapon_zm_mac10 = {name="MAC10", snd="item_ammo_smg1_ttt"},
    weapon_zm_revolver = {name="Deagle", snd="item_ammo_revolver_ttt"},
-   weapon_zm_rifle = {name="Rifle", snd="item_ammo_357"},
+   weapon_zm_rifle = {name="Rifle", snd="item_ammo_357_ttt"},
    weapon_zm_sledge = {name="HUGE249", snd=nil},
    weapon_zm_molotov = {name="Fire nade", snd=nil},
    
@@ -185,7 +185,7 @@ if CLIENT then
                                 RunConsoleCommand("tttweaponplacer_export", txt)
                              end)
       else
-         RunConsoleCommand("ttweaponplacer_export")
+         RunConsoleCommand("tttweaponplacer_export")
       end
    end
 

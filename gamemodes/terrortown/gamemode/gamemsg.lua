@@ -130,7 +130,7 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
    local limit = DetectiveMode() or GetConVar("ttt_limit_spectator_voice"):GetBool()
    if speaker:IsSpec() and not listener:IsSpec() and limit and GetRoundState() == ROUND_ACTIVE then
       return false
-   elseif listener:IsSpec() and listener.mute_team == speaker:Team() then
+   elseif listener.mute_team == speaker:Team() then
       return false
    end
 
@@ -162,12 +162,12 @@ local function TraitorGlobalVoice(ply, cmd, args)
    ply.traitor_gvoice = (state == 1)
 
    SendTraitorVoiceState(ply, ply.traitor_gvoice)
-   MsgN("V: Received tvog " .. tostring(ply.traitor_gvoice) .. " from " .. tostring(ply))
+   --MsgN("V: Received tvog " .. tostring(ply.traitor_gvoice) .. " from " .. tostring(ply))
 end
 concommand.Add("tvog", TraitorGlobalVoice)
 
 local function MuteTeam(ply, cmd, args)
-   if not ValidEntity(ply) or not ply:IsSpec() then return end
+   if not ValidEntity(ply) then return end
    if not #args == 1 and tonumber(args[1]) then return end
 
    ply.mute_team = tonumber(args[1])

@@ -26,6 +26,9 @@ function GM:PlayerBindPress(ply, bind, pressed)
          WSWITCH:ConfirmSelection()
          return true
       end
+   elseif bind == "+sprint" then
+      --RunConsoleCommand("tvog", "0") -- just to make sure
+      --return true
    elseif string.find(bind, "slot") and pressed then
       local idx = tonumber(string.sub(bind, 5, -1))
 
@@ -73,12 +76,13 @@ function GM:PlayerBindPress(ply, bind, pressed)
    end
 end
 
+-- Note that for some reason KeyPress and KeyRelease are called multiple times
+-- for the same key event in multiplayer.
 function GM:KeyPress(ply, key)
    if not ValidEntity(ply) or ply != LocalPlayer() then return end
 
    if key == IN_SPEED and ply:IsActiveTraitor() then
-      RunConsoleCommand("tvog", 0) -- just to make sure
-      timer.Simple(0.05, RunConsoleCommand, "+voicerecord")
+      RunConsoleCommand("+voicerecord")
    end
 end
 

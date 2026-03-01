@@ -334,14 +334,14 @@ function GM:PlayerStartVoice( ply )
    if client == ply and client:IsActiveTraitor() then
       if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
          client.traitor_gvoice = true
-         RunConsoleCommand("tvog", 1)
+         RunConsoleCommand("tvog", "1")
       else
          client.traitor_gvoice = false
-         RunConsoleCommand("tvog", 0)
+         RunConsoleCommand("tvog", "0")
       end
    end
 
-   MsgN("V: ".. tostring(ply) .. " started chat, gvoice: " .. tostring(client.traitor_gvoice))
+   --MsgN("V: ".. tostring(ply) .. " started chat, gvoice: " .. tostring(ply.traitor_gvoice))
 
 
    local pnl = vgui.Create("VoiceNotify")
@@ -377,11 +377,11 @@ local function ReceiveVoiceState(um)
    if ValidEntity(ply) then
       ply.traitor_gvoice = state
       
-      MsgN("V: Received tvo for ".. tostring(ply) .. ", gvoice now " .. tostring(state))
+      --MsgN("V: Received tvo for ".. tostring(ply) .. ", gvoice now " .. tostring(state))
 
       if IsValid(PlayerVoicePanels[ply]) then
          PlayerVoicePanels[ply].Color = state and Color(0,200,0) or Color(200, 0, 0)
-         MsgN("V: Colouring existing panel")
+         --MsgN("V: Colouring existing panel")
       end
    end
 end
@@ -411,7 +411,7 @@ function GM:PlayerEndVoice(ply, no_reset)
    if client == ply and client:IsActiveTraitor() then
       if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
          client.traitor_gvoice = false
-         RunConsoleCommand("tvog", 0)
+         RunConsoleCommand("tvog", "0")
       end
    end
 end
