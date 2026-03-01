@@ -121,6 +121,13 @@ function DropActiveWeapon(ply)
       return
    end
 
+   local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 32, ply)
+
+   if tr.HitWorld then
+      ply:ChatPrint("You have no room here to drop your weapon!")
+      return
+   end
+
    DropNotifiedWeapon(ply, wep)
 end
 

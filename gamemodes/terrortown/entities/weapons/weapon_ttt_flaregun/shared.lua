@@ -21,10 +21,10 @@ SWEP.Primary.Recoil	= 4
 SWEP.Primary.Damage = 5
 SWEP.Primary.Delay = 1.0
 SWEP.Primary.Cone = 0.01
-SWEP.Primary.ClipSize = 6
+SWEP.Primary.ClipSize = 4
 SWEP.Primary.Automatic = false
-SWEP.Primary.DefaultClip = 6
-SWEP.Primary.ClipMax = 6
+SWEP.Primary.DefaultClip = 4
+SWEP.Primary.ClipMax = 4
 
 -- if I run out of ammo types, this weapon is one I could move to a custom ammo
 -- handling strategy, because you never need to pick up ammo for it

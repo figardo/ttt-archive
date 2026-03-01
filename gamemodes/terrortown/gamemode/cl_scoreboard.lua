@@ -238,6 +238,12 @@ function CustomTeamColor(t)
    end
 end
 
+local t2i = {
+   [TEAM_TERROR] = 1,
+   [FAKETEAM_DEAD_FOUND] = 2,
+   [FAKETEAM_DEAD_NOTFOUND] = 3,
+   [TEAM_SPEC] = 4
+};
 
 function TeamScoreInfo()
    local TeamInfo = {}
@@ -270,12 +276,15 @@ function TeamScoreInfo()
          end
       end
 
-      if (not TeamInfo[_team]) then
-         TeamInfo[_team] = {}
-         TeamInfo[_team].TeamName = CustomTeamName(_team)
-         TeamInfo[_team].Color = CustomTeamColor(_team)
-         TeamInfo[_team].Players = {}
-      end		
+      local _idx = t2i[_team]
+
+      if (not TeamInfo[_idx]) then
+         TeamInfo[_idx] = {}
+         TeamInfo[_idx].TeamName = CustomTeamName(_team)
+         TeamInfo[_idx].Color = CustomTeamColor(_team)
+         TeamInfo[_idx].Players = {}
+
+      end
       
       local PlayerInfo = {}
       PlayerInfo.Frags = _frags
@@ -285,8 +294,8 @@ function TeamScoreInfo()
       PlayerInfo.Name = pl:Nick()
       PlayerInfo.PlayerObj = pl
 
-      local insertPos = #TeamInfo[_team].Players + 1
-      for idx,info in pairs(TeamInfo[_team].Players) do
+      local insertPos = #TeamInfo[_idx].Players + 1
+      for idx,info in pairs(TeamInfo[_idx].Players) do
          if (PlayerInfo.Frags > info.Frags) then
             insertPos = idx
             break
@@ -303,10 +312,10 @@ function TeamScoreInfo()
          end
       end
       
-      table.insert(TeamInfo[_team].Players, insertPos, PlayerInfo)
+      table.insert(TeamInfo[_idx].Players, insertPos, PlayerInfo)
    end
-   
+  
    return TeamInfo
 end
-hook.Add("GetTeamScoreInfo", "TTTScoreInfo", TeamScoreInfo)
+--hook.Add("GetTeamScoreInfo", "TTTScoreInfo", TeamScoreInfo)
 

@@ -211,8 +211,44 @@ hook.Add("PlayerDisconnected", "TTTPlayerDisconnect", PlayerDisconnect)
 
 -- If detective mode, announce when someone's body is found
 local bodyfound = CreateConVar("ttt_announce_body_found", "1")
--- If detective mode, announce if body was traitor's too
-local bodytraitor = CreateConVar("ttt_announce_body_traitorstate", "0")
+
+function IdentifyBody(ply, rag)
+   if not ply:IsTerror() then return end
+
+   local nick = rag:GetNWString("nick")
+   local traitor = rag.was_traitor
+
+   -- Announce body
+   if bodyfound:GetBool() and not rag:GetNWBool("found", false) then
+      local text = "THE BODY OF " .. nick .. " HAS BEEN FOUND."
+      if traitor then
+         text = text .. " HE WAS A TRAITOR!"
+      else
+         text = text .. " HE WAS INNOCENT."
+      end
+
+      GameMsg(text)
+   end
+
+   -- Register find
+   if not rag:GetNWBool("found", false) then
+      -- will return either false or a valid ply
+      local deadply = player.GetByUniqueID(rag.uqid)
+      if deadply then
+         deadply:SetNWBool("body_found", true)
+
+         if traitor then
+            umsg.Start("traitor_body")
+            umsg.Short(deadply:EntIndex())
+            umsg.End()
+         end
+
+         SCORE:HandleBodyFound(ply, deadply)
+      end
+
+      rag:SetNWBool("found", true)
+   end
+end
 
 -- Send a usermessage to client containing search results
 function ShowRagdollSearch(ply, rag)
@@ -226,41 +262,24 @@ function ShowRagdollSearch(ply, rag)
    local dmg = rag.dmgtype or DMG_GENERIC
    local wep = rag.dmgwep or -1
    local words = rag.last_words or ""
+   local hshot = rag.was_headshot or false
+   local dtime = rag.time or 0
 
    if nick == nil or eq == nil or traitor == nil then return end
 
-   -- Announce body
-   if DetectiveMode() and ply:IsTerror() and bodyfound:GetBool() and not rag:GetNWBool("found", false) then
-      local text = "THE BODY OF " .. nick .. " HAS BEEN FOUND."
-      if bodytraitor:GetBool() then
-         if traitor then
-            text = text .. " HE WAS A TRAITOR!"
-         else
-            text = text .. " HE WAS INNOCENT."
-         end
-      end
-
-      GameMsg(text)
+   if DetectiveMode() then
+      IdentifyBody(ply, rag)
    end
 
-   -- Register find
-   if DetectiveMode() and ply:IsTerror() and not ply:GetNWBool("found", false) then
-      -- will return either false or a valid ply
-      local deadply = player.GetByUniqueID(rag.uqid)
-      if deadply then
-         deadply:SetNWBool("body_found", true)
-
-         SCORE:HandleBodyFound(ply, deadply)
-      end
-
-      rag:SetNWBool("found", true)
+   if dtime != 0 then
+      dtime = CurTime() - dtime
    end
 
    -- umsgs only have 128 bytes of room, standard stuff takes at least 10 bytes,
    -- so if last words is really long we have to truncate
    local nickbytes = string.len(nick)
    local wordsbytes = string.len(words)
-   if (nickbytes + wordsbytes) > 115 then
+   if (nickbytes + wordsbytes) > 113 then
       words = string.sub(words, - (110 - nickbytes))
    end
 
@@ -272,6 +291,8 @@ function ShowRagdollSearch(ply, rag)
    umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
    umsg.Long(dmg)     -- 4 bytes, enum goes high
    umsg.Char(wep)     -- 1 byte
+   umsg.Bool(hshot)   -- 1 byte
+   umsg.Short(dtime)  -- 2 bytes
    umsg.End()
 end
 
@@ -329,6 +350,8 @@ local function MakeRagdoll(ply, dmginfo)
       rag.bomb_code = ply.bomb_code
       rag.dmgtype = dmginfo:GetDamageType()
       rag.dmgwep = WepToEnum(util.WeaponFromDamage(dmginfo))
+      rag.was_headshot = ply.was_headshot
+      rag.time = CurTime()
 
 
       -- position the bones

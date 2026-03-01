@@ -47,6 +47,8 @@ CreateConVar("ttt_weapon_removed_pct", "0.0", FCVAR_ARCHIVE)
 CreateConVar("ttt_round_limit", "10", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "90", FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 
+local ttt_detective = CreateConVar("ttt_detective_mode", "0", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+
 
 -- debuggery
 local ttt_dbgwin = CreateConVar("ttt_debug_preventwin", "0")
@@ -62,6 +64,8 @@ function GameInit()
 --   GAMEMODE.traitors = nil
    GAMEMODE.round_start = -1
    GAMEMODE.round_end = -1
+
+   SetGlobalBool("detective", ttt_detective:GetBool())
 
    -- can't stick networked vars onto GAMEMODE, so use a "global", where global
    -- means conveniently networked
@@ -294,6 +298,8 @@ local function StopRoundTimers()
 end
 
 function BeginRound()
+   SetGlobalBool("detective", ttt_detective:GetBool())
+
    -- Make sure we have the players to do a round, people can leave during prep
    if not EnoughPlayers() then
       GameMsg("NOT ENOUGH PLAYERS TO START A NEW ROUND...")

@@ -44,6 +44,7 @@ local function GetInnocentText()
    return text
 end
 
+local startshowtime = CreateConVar("ttt_startpopup_duration", "15", FCVAR_ARCHIVE)
 -- shows info about goal and fellow traitors (if any)
 function RoundStartPopup()
    -- based on Derma_Message
@@ -97,7 +98,7 @@ function RoundStartPopup()
 
 --   gui.EnableScreenClicker(false)
 
-   timer.Simple(15, function() Window:Close() end)
+   timer.Simple(startshowtime:GetInt(), function() Window:Close() end)
 end
 
 concommand.Add("ttt_cl_startpopup", RoundStartPopup)
@@ -151,7 +152,9 @@ local equipicons = {
 
 function TraitorMenuPopup()
    local ply = LocalPlayer()
-   if not ply or not ply.is_traitor then return end
+   if not ply or not ply.is_traitor or not GAMEMODE.round_state == ROUND_ACTIVE then
+      return 
+   end
 
    local has_ordered = ply.cl_has_ordered
 
@@ -411,12 +414,20 @@ function ShowSearchScreen(search)
       local wep = EnumToWep(search.wep)
       if wep then
          text = text .. " It appears a " .. wep .. " was used."
+
+         if search.head then
+            text = text .. " The fatal wound was a shot to the head."
+         end
       end
+   end
+
+   if search.dtime != 0 then
+      text = text .. " He died roughly " .. string.FormattedTime(search.dtime, "%02i:%02i") .. " ago."
    end
 
    local m = 8
    local bw, bh = 75, 25
-   local w, h = 400, 200
+   local w, h = 400, 220
 
    local dframe = vgui.Create("DFrame")
    dframe:SetSize(w, h)
@@ -464,6 +475,8 @@ local function ReceiveRagdollSearch(um)
    search.code = um:ReadString()
    search.dmg = um:ReadLong()
    search.wep = um:ReadChar()
+   search.head = um:ReadBool()
+   search.dtime = um:ReadShort()
 
    ShowSearchScreen(search)
    

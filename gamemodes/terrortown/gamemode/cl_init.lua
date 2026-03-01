@@ -69,6 +69,19 @@ local function traitor_list_hook(um)
 end
 usermessage.Hook("traitor_list", traitor_list_hook)
 
+-- found a traitor's body, add it to cl_traitor_ids if it wasn't already there
+-- so that he is highlighted on scoreboard
+local function traitor_body_hook(um)
+   local id = um:ReadShort()
+   local ply = player.GetByID(id)
+   if ValidEntity(ply) then
+      if not table.HasValue(cl_traitor_ids, id) then
+         table.insert(cl_traitor_ids, id)
+      end
+   end
+end
+usermessage.Hook("traitor_body", traitor_body_hook)
+
 -- Round state comm
 local function round_state_hook(um)
    GAMEMODE.round_state = um:ReadChar()
@@ -165,9 +178,10 @@ function GM:HUDDrawTargetID()
          target_traitor = table.HasValue(cl_traitor_ids, ent:EntIndex())
       end
    elseif ent:GetClass() == "prop_ragdoll" then
-      if ent:GetNWBool("found") or not DetectiveMode() then
+      if ent:GetNWBool("found", false) or not DetectiveMode() then
          text = ent:GetNWString("nick", "A Terrorist")
-      else
+      elseif ent:GetNWString("nick", nil) then
+         -- only show this if the ragdoll has a nick, else it could be a mattress
          text = "Unidentified body"
       end
    else
