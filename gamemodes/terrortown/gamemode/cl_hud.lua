@@ -139,6 +139,10 @@ local function SpecHUDPaint(client)
    local height = 32
    local width = 250
    local round_y = ScrH() - height - margin
+
+   -- move up a little on low resolutions to allow space for spectator hints
+   if ScrW() < 1000 then round_y = round_y - 15 end
+
    local time_x = x + 170
    local time_y = round_y + 4
 
@@ -193,6 +197,7 @@ local function SpecHUDPaint(client)
       end
    else
       local spec = {text="Click mousebuttons to spectate players, or press USE on a physics object to possess it", font="TabLarge", pos={ScrW() / 2, ScrH() - 25}, xalign=TEXT_ALIGN_CENTER, yalign=0}
+
       draw.Text(spec)
       draw.TextShadow(spec, 2, 155)
    end

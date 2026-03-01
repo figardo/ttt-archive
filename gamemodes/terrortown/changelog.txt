@@ -14,6 +14,32 @@ The changelogs are posted in a forum thread, and are pasted here unmodified, so
 if anything looks like it was supposed to be a link, it probably was one.
 
 --------
+v020110:
+
+- Added more radio sounds: burning body, C4 beeps, and footsteps.
+
+- Fixed burst fire flag on Radio sounds not having effect. Now the delay between "shot" sounds for the MAC10 and HUGE will be identical to the real weapons, as intended.
+
+- Fixed spectator hint text at the bottom of the screen overlapping the round timer at 800x600 and below.
+---
+v301209:
+
+- Added Traitor equipment: Radio
+  * When bought, appears as a "weapon" in your inventory. When you have it out, you will look like you are holstered to others.
+  * Click to place it somewhere. This will drop the radio in the world, you can carry it around with your magneto. Like C4 without the arming process. Press E on it to pick it up again.
+  * Weapon fire will destroy it.
+  * In your Traitor Menu, there will be a "Radio" tab with a soundboard.
+  * Press a button to make the radio play a sound. The Scream and Explosion ones play a single sound, the various gunshots play a semi-random number of shots that respect the firing rate of the various guns and have a bit of random delay between them to sound more natural. Automatic weapon buttons play them in continuous bursts.
+  * You can queue up up to 5 sounds at any one time (to avoid spam). They will play in the order you pressed the buttons in, so you can easily simulate a shotgun kill by first clicking "Shotgun shots" and then "Scream". You do not have to keep the menu open after telling the radio what sounds to play.
+
+- C4 indicator on Traitor HUD now updates if the explosion timer changes because innocents try to disarm it and get a code wrong.
+
+- If Traitor Ted dies because he was too close to the C4 planted by Traitor Todd when it exploded, then Traitor Todd no longer gets points deducted for a teamkill. Instead, it is considered a suicide by Traitor Ted (because he didn't pay attention to the C4 indicator).
+
+- Suiciding by explosion now has its own event log description.
+
+- Prevented switching to first person mode when spectating things that aren't players (props, ragdoll).
+---
 v281209b:
 
 - Fixed Lua file missing from autodownload and scriptenforcer manifest.

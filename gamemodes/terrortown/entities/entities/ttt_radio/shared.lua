@@ -92,6 +92,35 @@ local simplesounds = {
    }
 };
 
+local serialsounds = {
+   footsteps = {
+      sound = {
+         {Sound("player/footsteps/concrete1.wav"), Sound("player/footsteps/concrete2.wav")},
+         {Sound("player/footsteps/concrete3.wav"), Sound("player/footsteps/concrete4.wav")}
+      },
+      times = {8, 16},
+      delay = 0.35,
+      ampl = 80
+   },
+
+   burning = {
+      sound = {
+         Sound("General.BurningObject"),
+         Sound("General.StopBurning")
+      },
+      times = {2, 2},
+      delay = 4,
+   },
+
+
+   beeps = {
+      sound = { Sound("weapons/c4/c4_beep1.wav") },
+      delay = 0.75,
+      times = {8, 12},
+      ampl = 70
+   }
+};
+
 local gunsounds = {
    shotgun = {
       sound = Sound( "Weapon_XM1014.Single" ),
@@ -142,34 +171,54 @@ local gunsounds = {
       times = {6, 12},
       burst = true
    }
-}
+};
+
+
 
 function ENT:PlayDelayedSound(snd, ampl, last)
    -- maybe we can get destroyed while a timer is still up
    if IsValid(self.Entity) then
+      if type(snd) == "table" then
+         snd = table.Random(snd)
+      end
+      
       WorldSound(snd, self:GetPos(), ampl)
       self.Playing = not last
+
+      --print("Playing", snd, last)
    end
 end
 
 function ENT:PlaySound(snd)
    local pos = self:GetPos()
-   if snd == "scream" or snd == "explosion" then
+   if simplesounds[snd] then
       WorldSound(table.Random(simplesounds[snd]), pos)
-   else
+   elseif gunsounds[snd] then
       local gunsound = gunsounds[snd]
-      if gunsound then
-         local times = math.random(gunsound.times[1], gunsound.times[2])
-         local t = 0
-         for i=1, times do
-            timer.Simple(t, self.PlayDelayedSound, self, gunsound.sound, gunsound.ampl or 90, (i == times))
+      local times = math.random(gunsound.times[1], gunsound.times[2])
+      local t = 0
+      for i=1, times do
+         timer.Simple(t, self.PlayDelayedSound, self, gunsound.sound, gunsound.ampl or 90, (i == times))
 
-            if burst then
-               t = t + gunsound.delay
-            else
-               t = t + math.Rand(gunsound.delay, gunsound.delay * 2)
-            end
+         if gunsound.burst then
+            t = t + gunsound.delay
+         else
+            t = t + math.Rand(gunsound.delay, gunsound.delay * 2)
          end
+      end
+   elseif serialsounds[snd] then
+      local serialsound = serialsounds[snd]
+      local num = #serialsound.sound
+      local times = math.random(serialsound.times[1], serialsound.times[2])
+      local t = 0
+      local idx = 1
+      for i=1, times do
+         local sound = serialsound.sound[idx]
+         timer.Simple(t, self.PlayDelayedSound, self, sound, serialsound.ampl or 75, (i == times))
+
+         t = t + serialsound.delay
+         idx = idx + 1
+         if idx > num then idx = 1 end
       end
    end
 end
@@ -192,7 +241,8 @@ if SERVER then
    local soundtypes = {
       "scream", "shotgun", "explosion",
       "pistol", "mac10", "deagle",
-      "m16", "rifle", "huge"
+      "m16", "rifle", "huge",
+      "burning", "beeps", "footsteps"
    };
 
 
@@ -208,7 +258,10 @@ if SERVER then
       if not IsValid(radio) then return end
       if not radio:GetOwner() == ply then return end
 
-      if not table.HasValue(soundtypes, snd) then return end
+      if not table.HasValue(soundtypes, snd) then
+         print("Received radio sound not in table from", ply)
+         return
+      end
       
       radio:AddSound(snd)
    end

@@ -8,13 +8,16 @@ local sounds = {
    mac10="MAC10 burst",
    shotgun="Shotgun shots",
    rifle="Rifle shot",
-   huge="H.U.G.E burst"
+   huge="H.U.G.E burst",
+   beeps="C4 beeping",
+   burning="Burning",
+   footsteps="Footsteps"
 };
 
 local smatrix = {
-   {"scream", "shotgun", "explosion"},
-   {"pistol", "mac10", "deagle"},
-   {"m16", "rifle", "huge"}
+   {"scream", "burning", "explosion", "footsteps"},
+   {"pistol", "shotgun", "mac10", "deagle"},
+   {"m16", "rifle", "huge", "beeps"}
 };
 
 local function ButtonClickPlay(s) PlayRadioSound(s.snd) end
@@ -26,7 +29,9 @@ function CreateSoundBoard(parent)
 
    local bh, bw = 50, 100
    local m = 5
-   
+   local ver = #smatrix
+   local hor = #smatrix[1]
+
    local x, y = 0, 0
    for ri, row in ipairs(smatrix) do
       local rj = ri - 1 -- easier for computing x,y
@@ -44,7 +49,7 @@ function CreateSoundBoard(parent)
       end
    end
 
-   b:SetSize(bw * 3 + m * 2, bh * 3 + m * 2)
+   b:SetSize(bw * hor + m * (hor - 1), bh * ver + m * (ver - 1))
    b:SetPos(m, 25)
    b:CenterHorizontal()
 

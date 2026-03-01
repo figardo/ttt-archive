@@ -153,6 +153,7 @@ function ClearClientState()
    client.cl_credits = 0
    client.cl_bought = {}
    client.last_id = nil
+   client.radio = nil
 
    for _, p in pairs(player.GetAll()) do
       if IsValid(p) then
