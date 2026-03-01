@@ -81,13 +81,13 @@ local function FirstBlood(events, scores, players, traitors)
             award.text = "delivered the first innocent death at a traitor's hands."
          elseif e.att.tr and e.vic.tr then -- traitor tk
             award.title = "First Bloody Stupid Kill"
-            award.text = "scored the first kill by shooting a buddy. Good job."
+            award.text = "scored the first kill by shooting a fellow traitor. Good job."
          elseif not e.att.tr and not e.vic.tr then -- inno tk
             award.title = "First Blooper"
             award.text = "was the first to kill. Too bad it was an innocent comrade."
          else -- inno legit k
             award.title = "First Blow"
-            award.text = "gave the innocent terrorists the first strike by making the first death a traitor's."
+            award.text = "struck the first blow for the innocent terrorists by making the first death a traitor's."
          end
 
          return award
@@ -166,7 +166,7 @@ local function NumKills_Traitor(events, scores, players, traitors)
    end
 end
 
-function NumKills_Inno(events, scores, players, traitors)
+local function NumKills_Inno(events, scores, players, traitors)
    local ins = {}
    for id, s in pairs(scores) do
       if not table.HasValue(traitors, id) then
@@ -381,10 +381,10 @@ local function DeagleUser(events, scores, players, traitors)
       award.title = "Wrist watch"
       award.text = "killed one with the deagle, but broke his wrist in the process."
    elseif kills > 1 and kills < 4 then
-      award.text = "It's Like A Tiny Carbine"
-      award.title = "is getting the hang of the Desert Eagle, killing a few of people."
+      award.title = "It's Like A Tiny Carbine"
+      award.text = "is getting the hang of the Desert Eagle, killing a few of people."
    elseif kills >= 4 then
-      award.text = "Eagle Master"
+      award.title = "Eagle Master"
       award.text = "killed a lot of people with the deagle. That's it."
    end
 
@@ -404,10 +404,10 @@ local function MAC10User(events, scores, players, traitors)
       award.title = "Have At Thee"
       award.text = "beat a fellow gentleman in a fair joust using his MAC10."
    elseif kills > 1 and kills < 4 then
-      award.text = "Pray and Slay"
-      award.title = "killed a couple of people with the MAC10, but won't say how much ammo he needed."
+      award.title = "Pray and Slay"
+      award.text = "killed a couple of people with the MAC10, but won't say how much ammo he needed."
    elseif kills >= 4 then
-      award.text = "Mac and Cheese"
+      award.title = "Mac and Cheese"
       award.text = "wonders what would happen if he could wield two MAC10s. Presumably even more death than he just caused."
    end
 
@@ -418,6 +418,7 @@ local function TeamKiller(events, scores, players, traitors)
    local num_traitors = table.Count(traitors)
    local num_inno = table.Count(players) - num_traitors
 
+   print(num_traitors, num_inno)
 
    -- find biggest tker
    local tker = nil
@@ -439,7 +440,7 @@ local function TeamKiller(events, scores, players, traitors)
    -- no tks
    if pct == 0 or tker == nil then return nil end
 
-   local nick = players[id]
+   local nick = players[tker]
    if not nick then return nil end
 
    local was_traitor = table.HasValue(traitors, tker)
