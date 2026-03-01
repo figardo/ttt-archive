@@ -40,7 +40,7 @@ function ENT:StickTo(ent)
    local phys = ent:GetPhysicsObject()
    if not ValidEntity(phys) or not phys:IsMoveable() then return false end
 
-   local norm = self:GetAngles():Up()
+--   local norm = self:GetAngles():Up()
 
    self:SetParent(ent)
 
@@ -69,13 +69,15 @@ end
 function ENT:StartEffects()
    -- MAKE IT PRETTY
 
-   local ball = self:LookupAttachment("attach_ball")
-
    local sprite = ents.Create("env_sprite")
    if ValidEntity(sprite) then
-      local angpos = self:GetAttachment(ball)
-      sprite:SetPos(angpos.Pos)
-      sprite:SetAngles(angpos.Ang)
+--      local angpos = self:GetAttachment(ball)
+      -- For some reason attachments don't work (Lua-side) on dedicated servers,
+      -- so have to fudge it
+      local ang = self:GetAngles()
+      local pos = self:GetPos() + self:GetAngles():Up() * 6
+      sprite:SetPos(pos)
+      sprite:SetAngles(ang)
       sprite:SetParent(self.Entity)
 
       sprite:SetKeyValue("model", "sprites/combineball_glow_blue_1.vmt")
@@ -98,6 +100,7 @@ function ENT:StartEffects()
    util.Effect("ManhackSparks", effect, true, true)   
 
    if SERVER then
+      local ball = self:LookupAttachment("attach_ball")
       util.SpriteTrail(self.Entity, ball, Color(250, 250, 250), false, 30, 0, 1, 0.07, "trails/physbeam.vmt")
    end
 end
