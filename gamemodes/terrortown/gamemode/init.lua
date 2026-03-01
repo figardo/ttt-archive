@@ -67,7 +67,7 @@ CreateConVar("ttt_use_weapon_spawn_scripts", "1")
 CreateConVar("ttt_round_limit", "6", FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "75", FCVAR_NOTIFY + FCVAR_REPLICATED)
 
-CreateConVar("ttt_idle_limit", "120", FCVAR_NOTIFY)
+CreateConVar("ttt_idle_limit", "180", FCVAR_NOTIFY)
 
 local ttt_detective = CreateConVar("ttt_detective_mode", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
@@ -107,7 +107,9 @@ function GM:Initialize()
 
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
    SetGlobalInt("ttt_rounds_played", 0)
-   SetGlobalInt("idle_limit", GetConVar("ttt_idle_limit"):GetInt())
+   SetGlobalInt("ttt_idle_limit", GetConVar("ttt_idle_limit"):GetInt())
+
+   KARMA.InitState()
 
    GAMEMODE.playermodel = GetRandomPlayerModel()
 
@@ -272,6 +274,9 @@ function PrepareRound()
 
    SCORE:Reset()
 
+   -- Update damage scaling
+   KARMA.RoundBegin()
+
    -- New look. Random if no forced model set.
    GAMEMODE.playermodel = GAMEMODE.force_plymodel == "" and GetRandomPlayerModel() or GAMEMODE.force_plymodel
 
@@ -408,7 +413,7 @@ function BeginRound()
 end
 
 function EndRound(type)
-   Msg("Round is ending.\n")
+   MsgN("Round is ending.")
 
    if type == WIN_TIMELIMIT then
       GameMsg("TIME HAS RUN OUT. THE TRAITORS LOSE.")
@@ -455,11 +460,12 @@ function EndRound(type)
       GameMsg(rounds_left .. " " .. rtext .. " OR " .. math.ceil(time_left / 60) .. " MINUTES REMAINING BEFORE MAP CHANGES TO " .. nextmap)
    end
 
-
    if IsFretta() then
       -- Show unobtrusive vote window (only if fretta voting enabled)
       GAMEMODE:StartContinueVote()
    end
+
+   KARMA.RoundEnd()
 
    -- now handle potentially error prone scoring stuff
 
@@ -574,7 +580,7 @@ end
 
 function ForceRoundRestart(ply, command, args)
    -- ply is nil on dedicated server console
-   if ply == nil or ply:IsAdmin() or ply:IsSuperAdmin() or server_settings.Bool("sv_cheats", 0) then
+   if (not IsValid(ply)) or ply:IsAdmin() or ply:IsSuperAdmin() or server_settings.Bool("sv_cheats", 0) then
       GameMsg("THE ROUND HAS BEEN FORCED TO RESTART BY WAY OF THE CONSOLE.")
 
       StopRoundTimers()

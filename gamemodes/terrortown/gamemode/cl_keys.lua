@@ -82,7 +82,7 @@ function GM:KeyPress(ply, key)
    if not ValidEntity(ply) or ply != LocalPlayer() then return end
 
    if key == IN_SPEED and ply:IsActiveTraitor() then
-      RunConsoleCommand("+voicerecord")
+      timer.Simple(0.05, RunConsoleCommand, "+voicerecord")
    end
 end
 

@@ -100,6 +100,7 @@ function force_traitor(ply)
    end
 end
 
+-- ye olde testing commande
 function am_i_traitor(ply)
    if ply:Team() == TEAM_SPEC then
       ply:PrintMessage(HUD_PRINTCENTER, "You are not even alive!")
@@ -118,6 +119,7 @@ function force_spectate(ply, cmd, arg)
       if #arg == 1 and tonumber(arg[1]) == 0 then
          ply:SetForceSpec(false)
       else
+         ply:Kill()
          GAMEMODE:PlayerSpawnAsSpectator(ply)
          ply:SetTeam(TEAM_SPEC)
          ply:SetTraitor(false)
@@ -173,7 +175,7 @@ function PrintTraitors(ply)
 end
 concommand.Add("ttt_print_traitors", PrintTraitors)
 
-function PrintGroups()
+function PrintGroups(ply)
    local pr = GetPrintFn(ply)
 
    pr("User", "-", "Group")

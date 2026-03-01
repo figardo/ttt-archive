@@ -225,6 +225,12 @@ local function LastWords(ply, cmd, args)
          if rag then
             rag.last_words = words
          end
+      else
+         -- the only way we might get an invalid id is by a cunt trying to be
+         -- clever in abusing this feature, so we won't let him have another
+         -- go. Hey if you were thinking about trying that and you're reading
+         -- this trying to find SWEETT HAX: you are a pathetic loser.
+         ply.last_words_id = nil
       end
    end
 end

@@ -51,9 +51,8 @@ function GM:PlayerInitialSpawn( ply )
    -- Always spawn innocent initially, traitor will be selected later
    ply:ResetStatus()
 
-   -- Start off with clean karma
-   ply:ResetKarma()
-   -- TODO: reconnect handling
+   -- Start off with clean, full karma
+   ply:InitKarma()
 
    -- We never have weapons here, but this inits our equipment state
    ply:StripAll()
@@ -76,9 +75,24 @@ function GM:PlayerInitialSpawn( ply )
       ply:SetTeam(TEAM_SPEC)
       ply:SetForceSpec(true)
    end
+
+   GAMEMODE:CheckPlayerReconnected(ply)
 end
 
--- Override this to avoid the base gamemode messing with our spectators
+function GM:PlayerReconnected(ply)
+   if KARMA.IsEnabled() then
+      -- grab stored karma
+      local stored = KARMA.Recall(ply)
+      if tonumber(stored) then
+         local k = math.Clamp(stored, 0, KARMA.cv.max:GetFloat())
+         ply:SetBaseKarma(k)
+         ply:SetLiveKarma(k)
+         print(ply, "was remembered by the karma system, and gets a karma of", k)
+      end
+   end
+end
+
+
 function GM:PlayerSpawn(ply)
 
    -- Clear out stuff like whether we ordered guns or what bomb code we used
@@ -447,6 +461,13 @@ function GM:PlayerDisconnected(ply)
 
    -- Same for confirmed traitors on innocent clients
    SendConfirmedTraitors(GetInnocentFilter(false))
+
+   if KARMA.IsEnabled() then
+      KARMA.Remember(ply)
+   end
+   
+   -- let fretta maintain disconnected player table
+   self.BaseClass:PlayerDisconnected(ply)
 end
 
 ---- Death affairs
@@ -884,6 +905,7 @@ function GM:PlayerDeath( victim, infl, attacker)
       end
    end
 
+   KARMA.Killed(attacker, victim)
 end
 
 -- kill hl2 beep
@@ -1030,6 +1052,7 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          end
       end
 
+      -- handle fire attacker
       if ent.ignite_info and dmginfo:IsDamageType(DMG_DIRECT) then
          local datt = dmginfo:GetAttacker()
          if not ValidEntity(datt) or not datt:IsPlayer() then
@@ -1040,7 +1063,22 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          end
       end
 
+      -- start painting blood decals
       util.StartBleeding(ent, dmginfo:GetDamage(), 5)
+
+      -- do karma stuff with pvp damage
+      if ent != att and IsValid(att) and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
+         --print("Karma dmg pre", dmginfo:GetDamage(), att:GetDamageFactor())
+
+         -- scale everything to damage factor except the knife, because it
+         -- assumes a kill
+         if not dmginfo:IsDamageType(DMG_SLASH) then
+            dmginfo:ScaleDamage(att:GetDamageFactor())
+         end
+
+         --print("Karma dmg post", dmginfo:GetDamage())
+         KARMA.Hurt(att, ent, dmginfo:GetDamage())
+      end
    end
 
    --Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")
@@ -1105,4 +1143,19 @@ end
 
 function GM:PlayerRequestTeam(ply, teamid)
 end
+
+-- Implementing stuff that should already be in gmod, chpt. 389
+function GM:PlayerEnteredVehicle(ply, vehicle, role)
+   if IsValid(vehicle) then
+      vehicle:SetNWEntity("ttt_driver", ply)
+   end
+end
+
+function GM:PlayerLeaveVehicle(ply, vehicle)
+   if IsValid(vehicle) then
+      -- setting nil will not do anything, so bogusify
+      vehicle:SetNWEntity("ttt_driver", vehicle)
+   end
+end
+
 

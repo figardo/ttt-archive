@@ -50,6 +50,8 @@ function GM:Initialize()
    self.BaseClass:Initialize()
 end
 
+KARMA = {}
+function KARMA.IsEnabled() return GetGlobalBool("ttt_karma", false) end
 
 function GetRoundState() return GAMEMODE.round_state end
 
@@ -192,11 +194,24 @@ end
 
 
 -- Simple client-based idle checking
-local idle = {ang = nil, mx = 0, my = 0, t = 0}
+local idle = {ang = nil, pos = nil, mx = 0, my = 0, t = 0}
 function CheckIdle()
    local client = LocalPlayer()
-   if IsValid(client) and GetRoundState() == ROUND_ACTIVE and client:IsTerror() and client:Alive() then
-      local idle_limit = GetGlobalInt("idle_limit", 60)
+   if not IsValid(client) then return end
+
+   if not idle.ang or not idle.pos then
+      -- init things
+      idle.ang = client:GetAngles()
+      idle.pos = client:GetPos()
+      idle.mx = gui.MouseX()
+      idle.my = gui.MouseY()
+      idle.t = CurTime()
+
+      return
+   end
+
+   if GetRoundState() == ROUND_ACTIVE and client:IsTerror() and client:Alive() then
+      local idle_limit = GetGlobalInt("ttt_idle_limit", 300)
 
       if client:GetAngles() != idle.ang then
          -- Normal players will move their viewing angles all the time
@@ -206,6 +221,10 @@ function CheckIdle()
          -- Players in eg. the Help will move their mouse occasionally
          idle.mx = gui.MouseX()
          idle.my = gui.MouseY()
+         idle.t = CurTime()
+      elseif client:GetPos():Distance(idle.pos) > 10 then
+         -- Even if players don't move their mouse, they might still walk
+         idle.pos = client:GetPos()
          idle.t = CurTime()
       elseif CurTime() > (idle.t + idle_limit) then
          RunConsoleCommand("say", "AUTOMATED MESSAGE: I have been moved to the Spectator team because I was idle/AFK.")

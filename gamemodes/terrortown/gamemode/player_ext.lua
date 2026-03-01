@@ -35,7 +35,7 @@ AccessorFunc(plymeta, "dmg_factor", "DamageFactor", FORCE_NUMBER)
 -- and gets a bonus for it.
 AccessorFunc(plymeta, "clean_round", "CleanRound", FORCE_BOOL)
 
-function plymeta:ResetKarma()
+function plymeta:InitKarma()
    local k = KARMA.cv.starting:GetFloat()
    self:SetBaseKarma(k)
    self:SetLiveKarma(k)

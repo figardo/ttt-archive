@@ -113,8 +113,19 @@ function PANEL:Init()
    self.cols[3] = vgui.Create( "Label", self )
    self.cols[3]:SetText( "Score" )
 
+   if KARMA.IsEnabled() then
+      self.cols[4] = vgui.Create("Label", self)
+      self.cols[4]:SetText("Karma")
+   end
+
    self:UpdateScoreboard()
-   timer.Create( "ScoreboardUpdater", 0.3, 0, self.UpdateScoreboard, self )
+   self:StartUpdateTimer()
+end
+
+function PANEL:StartUpdateTimer()
+   if not timer.IsTimer("TTTScoreboardUpdater") then
+      timer.Create( "TTTScoreboardUpdater", 0.3, 0, self.UpdateScoreboard, self )
+   end
 end
 
 local colors = {

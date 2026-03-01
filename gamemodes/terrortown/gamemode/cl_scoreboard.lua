@@ -37,6 +37,8 @@ function GM:ScoreboardShow()
 
    sboard_panel:SetVisible(true)
    sboard_panel:UpdateScoreboard(true)
+
+   sboard_panel:StartUpdateTimer()
 end
 
 function GM:ScoreboardHide()

@@ -25,6 +25,11 @@ function PANEL:Init()
    self.cols[3] = vgui.Create("Label", self)
    self.cols[3]:SetText("Score")
 
+   if KARMA.IsEnabled() then
+      self.cols[4] = vgui.Create("Label", self)
+      self.cols[4]:SetText("Karma")
+   end
+
    for _, c in ipairs(self.cols) do
       c:SetMouseInputEnabled(false)
    end
@@ -100,6 +105,10 @@ function PANEL:UpdatePlayerData()
    self.cols[1]:SetText(ply:Ping())
    self.cols[2]:SetText(ply:Deaths())
    self.cols[3]:SetText(ply:Frags())
+
+   if self.cols[4] then
+      self.cols[4]:SetText(math.Round(ply:GetBaseKarma()))
+   end
 
    self.nick:SetText(ply:Nick())
 

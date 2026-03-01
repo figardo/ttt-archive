@@ -22,6 +22,20 @@ local function HealthToString(health)
    end
 end
 
+local function KarmaToString(karma)
+   if karma > 900 then
+      return "Reputable", healthcolors.healthy
+   elseif karma > 799 then
+      return "Shady", healthcolors.hurt
+   elseif karma > 650 then
+      return "Criminal", healthcolors.wounded
+   elseif karma > 500 then
+      return "Backstabber", healthcolors.badwound
+   else
+      return "Liability", healthcolors.death
+   end   
+end
+
 local ClassHint = {
    prop_ragdoll = {name="Corpse", hint="USE to search. WALK + USE to search covertly."},
    ttt_c4 = {name="C4", hint="USE to arm or disarm."}
@@ -41,7 +55,15 @@ function GM:HUDDrawTargetID()
 
    local target_traitor = false
    local text = nil
+
    local ent = trace.Entity
+   -- if a vehicle, we identify the driver instead
+   if IsValid(ent:GetNWEntity("ttt_driver", nil)) then
+      ent = ent:GetNWEntity("ttt_driver", nil)
+
+      if ent == client then return end
+   end
+
    local cls = ent:GetClass()
    local hint = ClassHint[cls]
 
@@ -135,6 +157,18 @@ function GM:HUDDrawTargetID()
    draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
    draw.SimpleText( text, font, x, y, clr )
 
+   -- Draw second subtitle: karma
+   if ent:IsPlayer() and KARMA.IsEnabled() then
+      text, clr = KarmaToString(ent:GetBaseKarma())
+
+      w, h = surface.GetTextSize( text )
+      y = y + h + 5
+      x = x_orig - w / 2
+      
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, clr )
+   end
+
    -- Draw key hint
    if hint then
       text = hint.hint
@@ -187,3 +221,6 @@ function DrawPropSpecLabels(client)
       end
    end
 end
+
+
+
