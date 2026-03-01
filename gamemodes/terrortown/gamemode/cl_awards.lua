@@ -1,0 +1,480 @@
+
+-- Award/highlight generator functions take the events and the scores as
+-- produced by SCORING/CLSCORING and return a string if successful, or nil if
+-- not and another one should be tried.
+
+-- some globals we'll use a lot
+local table = table
+local pairs = pairs
+
+local function FirstSuicide(events, scores, players, traitors)
+   local fs = nil
+   local fnum = 0
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and e.att.uid == e.vic.uid then
+         fnum = fnum + 1
+         if fs == nil then
+            fs = e
+         end
+      end
+   end
+
+   if fs then
+      local award = {nick=fs.att.ni}
+      if fnum > 1 then
+         award.title = "Suicide Cult Leader"
+         award.text = "showed other suiciders how to do it by being the first to go."
+      else
+         award.title = "Lonely and Depressed"
+         award.text = "was the only one who killed himself."
+      end
+
+      return award
+   else
+      return nil
+   end
+end
+
+local function ExplosiveGrant(events, scores, players, traitors)
+   local bombers = {}
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and e.dmg.t == DMG_BLAST then
+         bombers[e.att.uid] = (bombers[e.att.uid] or 0) + 1
+      end
+   end
+
+   local award = {title="Explosives Research Grant"}
+
+   if #bombers != 0 then
+      for uid, num in pairs(bombers) do
+         -- award goes to whoever reaches this first I guess
+         if num > 2 then
+            award.nick = players[uid]
+            if not award.nick then return nil end -- if player disconnected or something
+
+            award.text = "was recognized for his work in testing the human body's response to explosive force."
+            return award
+         end
+      end
+   end
+
+   return nil
+end
+
+local function ExplodedSelf(events, scores, players, traitors)
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and e.dmg.t == DMG_BLAST and e.att.uid == e.vic.uid then
+         return {title="Field Research", text="tested his own resistance to explosions. It was not high enough.", nick=e.vic.ni}
+      end
+   end
+
+   return nil
+end
+
+local function FirstBlood(events, scores, players, traitors)
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and e.att.uid != e.vic.uid then
+         local award = {nick=e.att.ni}
+
+         if e.att.tr and not e.vic.tr then -- traitor legit k
+            award.title = "First Blood"
+            award.text = "delivered the first innocent death at a traitor's hands."
+         elseif e.att.tr and e.vic.tr then -- traitor tk
+            award.title = "First Bloody Stupid Kill"
+            award.text = "scored the first kill by shooting a buddy. Good job."
+         elseif not e.att.tr and not e.vic.tr then -- inno tk
+            award.title = "First Blooper"
+            award.text = "was the first to kill. Too bad it was an innocent comrade."
+         else -- inno legit k
+            award.title = "First Blow"
+            award.text = "gave the innocent terrorists the first strike by making the first death a traitor's."
+         end
+
+         return award
+      end
+   end
+end
+
+local function AllKills(events, scores, players, traitors)
+   -- see if there is one killer responsible for all kills of either team
+
+   local tr_killers = {}
+   local in_killers = {}
+   for id, s in pairs(scores) do
+      if s.innos > 0 then
+         table.insert(in_killers, id)
+      elseif s.traitors > 0 then
+         table.insert(tr_killers, id)
+      end
+   end
+   
+   if table.Count(tr_killers) == 1 then
+      local id = tr_killers[1]
+      if not table.HasValue(traitors, id) then
+         local killer = players[id]
+         if not killer then return nil end
+         
+         return {nick=killer, title="Deadliest Among Equals", text="was responsible for every kill made by the innocents this round."}
+      end
+   end
+
+   if table.Count(in_killers) == 1 then
+      local id = in_killers[1]
+      if table.HasValue(traitors, id) then
+         local killer = players[id]
+         if not killer then return nil end
+
+         return {nick=killer, title="Lone Wolf", text="was responsible for every kill made by a traitor this round."}
+      end
+   end
+
+   return nil
+end
+
+local function NumKills_Traitor(events, scores, players, traitors)
+   local trs = {}
+   for id, s in pairs(scores) do
+      if table.HasValue(traitors, id) then
+         if s.innos > 0 then
+            table.insert(trs, id)
+         end
+      end
+   end
+
+   local choices = table.Count(trs)
+   if choices > 0 then
+      -- award a random killer
+      local pick = math.random(1, choices)
+      local uid = trs[pick]
+      local nick = players[uid]
+      if not nick then return nil end
+
+      local kills = scores[uid].innos
+      if kills == 1 then
+         return {title="I Got One, Boss!", nick=nick, text="managed to kill a single innocent. Sweet!"}
+      elseif kills == 2 then
+         return {title="A Bullet For Two", nick=nick, text="showed the first one was not a lucky shot by killing another."}
+      elseif kills == 3 then
+         return {title="Serial Traitor", nick=nick, text="ended three innocent lives of terrorism today."}
+      elseif kills >= 4 and kills < 7 then
+         return {title="Wolf Among More Sheep-Like Wolves", nick=nick, text="eats innocent terrorists for dinner. A dinner of ".. kills .. " courses."}
+      elseif kills >= 7 then
+         return {title="Anti-Terrorism Operative", nick=nick, text="gets paid per kill. Can now buy another luxury yacht."}
+      end
+   else
+      return nil
+   end
+end
+
+function NumKills_Inno(events, scores, players, traitors)
+   local ins = {}
+   for id, s in pairs(scores) do
+      if not table.HasValue(traitors, id) then
+         if s.traitors > 0 then
+            table.insert(ins, id)
+         end
+      end
+   end
+
+   local choices = table.Count(ins)
+   if table.Count(ins) > 0 then
+      -- award a random killer
+      local pick = math.random(1, choices)
+      local uid = ins[pick]
+      local nick = players[uid]
+      if not nick then return nil end
+
+      local kills = scores[uid].traitors
+      if kills == 1 then
+         return {title="Betray This", nick=nick, text="found a traitor. Shot a traitor. This game is easy."}
+      elseif kills == 2 then
+         return {title="Applied to the Justice Squad", nick=nick, text="escorted two traitors to the great beyond."}
+      elseif kills == 3 then
+         return {title="Do Traitors Dream Of Traitorous Sheep?", nick=nick, text="put three traitors to rest."}
+      elseif kills >= 4 then
+         return {title="Internal Affairs Employee", nick=nick, text="gets paid per kill. Can now order his fifth swimming pool."}
+      end
+   else
+      return nil
+   end
+end
+
+local function FallDeath(events, scores, players, traitors)
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and e.dmg.t == DMG_FALL then
+         return {title="Floored", nick=e.vic.ni, text="let his body hit the floor after falling from a significant altitude."}
+      end
+   end
+
+   return nil
+end
+
+local function Headshots(events, scores, players, traitors)
+   local hs = {}
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and e.dmg.h and e.dmg.t == DMG_BULLET then
+         hs[e.att.uid] = (hs[e.att.uid] or 0) + 1
+      end
+   end
+   
+   if table.Count(hs) == 0 then return nil end
+
+   -- find the one with the most shots
+   local m_num = 0
+   local m_id = nil
+   for id, shots in pairs(hs) do
+      if shots > m_num then
+         m_id = id
+         m_num = shots
+      end
+   end
+
+   if not m_id then return nil end
+
+   local nick = players[m_id]
+   local award = {nick=nick}
+   if m_num == 1 then
+      award.title = "Putting On A Brainy Clinic"
+      award.text = "got the only headshot of the round."
+   elseif m_num > 1 and m_num < 4 then
+      award.title = "Efficiency"
+      award.text = "discovered the joy of headshots and made a couple."
+   elseif m_num > 4 and m_num < 7 then
+      award.title = "Neurology"
+      award.text = "removed a significant number of brains from heads for a closer examination."
+   elseif m_num >= 7 then
+      award.title = "Videogames Made Me Do It"
+      award.text = "finds it impossible not to hit people in the head. Awkward in social situations."
+   else
+      return nil
+   end
+
+   return award
+end
+
+local function UsedAmmoMost(events, ammotype)
+   local user = {}
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and e.dmg.g == ammotype then
+         user[e.att.uid] = (user[e.att.uid] or 0) + 1
+      end
+   end
+
+   if table.Count(user) == 0 then return nil end
+
+   local m_num = 0
+   local m_id = nil
+   for id, shots in pairs(user) do
+      if shots > m_num then
+         m_id = id
+         m_num = shots
+      end
+   end
+
+   if not m_id then return nil end
+
+   return {uid=m_id, kills=m_num}
+end
+
+local function CrowbarUser(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_CROWBAR)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick}
+   local kills = most.kills
+   if kills == 1 then
+      award.title = "Opens Doors, Opens Heads"
+      award.text = "humiliated someone with the crowbar."
+   elseif kills > 1 and kills < 4 then
+      award.text = "Thunk Thunk Thunk"
+      award.title = "has a mean swing with the crowbar, as several victims found out."
+   elseif kills >= 4 then
+      award.text = "Freeman"
+      award.text = "covered his crowbar in the brains of no less than " .. kills .. " people."
+   end
+
+   return award
+end
+
+local function PistolUser(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_PISTOL)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick}
+   local kills = most.kills
+   if kills == 1 then
+      award.title = "Pew Pew"
+      award.text = "killed a guy with a pistol. Yes, that deserves an award."
+   elseif kills > 1 and kills < 4 then
+      award.text = "Persistent Little Bugger"
+      award.title = "scored multiple kills using the pistol. Then he went on to hug someone to death."
+   elseif kills >= 4 then
+      award.text = "Small Caliber Slaughter"
+      award.text = "killed a small army with the pistol. Presumably installed a tiny shotgun inside the barrel."
+   end
+
+   return award
+end
+
+local function ShotgunUser(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_SHOTGUN)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick}
+   local kills = most.kills
+   if kills == 1 then
+      award.title = "Kaboom"
+      award.text = "blew someone to pieces with the shotgun. Applause."
+   elseif kills > 1 and kills < 4 then
+      award.text = "Easy Mode"
+      award.title = "applies the pellets where they hurt, murdering several targets."
+   elseif kills >= 4 then
+      award.text = "A Thousand Little Pellets"
+      award.text = "didn't really like his buckshot, so he gave it all away. Recipients did not live to enjoy it."
+   end
+
+   return award
+end
+
+local function CarbineUser(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_RIFLE)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick}
+   local kills = most.kills
+   if kills == 1 then
+      award.title = "Wasn't This An Automatic?"
+      award.text = "killed one guy with the carbine, then got bored."
+   elseif kills > 1 and kills < 4 then
+      award.text = "Point and Click"
+      award.title = "shows all you need for some kills is a carbine and some high caliber ammo."
+   elseif kills >= 4 then
+      award.text = "I Can See Your Head From Here"
+      award.text = "knows his carbine. Now other people know his carbine too."
+   end
+
+   return award
+end
+
+local function DeagleUser(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_DEAGLE)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick}
+   local kills = most.kills
+   if kills == 1 then
+      award.title = "Wrist watch"
+      award.text = "killed one with the deagle, but broke his wrist in the process."
+   elseif kills > 1 and kills < 4 then
+      award.text = "It's Like A Tiny Carbine"
+      award.title = "is getting the hang of the Desert Eagle, killing a few of people."
+   elseif kills >= 4 then
+      award.text = "Eagle Master"
+      award.text = "killed a lot of people with the deagle. That's it."
+   end
+
+   return award
+end
+
+local function MAC10User(events, scores, players, traitors)
+   local most = UsedAmmoMost(events, AMMO_MAC10)
+   if not most then return nil end
+
+   local nick = players[most.uid]
+   if not nick then return nil end
+
+   local award = {nick=nick}
+   local kills = most.kills
+   if kills == 1 then
+      award.title = "Have At Thee"
+      award.text = "beat a fellow gentleman in a fair joust using his MAC10."
+   elseif kills > 1 and kills < 4 then
+      award.text = "Pray and Slay"
+      award.title = "killed a couple of people with the MAC10, but won't say how much ammo he needed."
+   elseif kills >= 4 then
+      award.text = "Mac and Cheese"
+      award.text = "wonders what would happen if he could wield two MAC10s. Presumably even more death than he just caused."
+   end
+
+   return award
+end
+
+local function TeamKiller(events, scores, players, traitors)
+   local num_traitors = table.Count(traitors)
+   local num_inno = table.Count(players) - num_traitors
+
+
+   -- find biggest tker
+   local tker = nil
+   local pct = 0
+   for id, s in pairs(scores) do
+      local kills = s.innos
+      local team = num_inno - 1
+      if table.HasValue(traitors, id) then
+         kills = s.traitors
+         team = num_traitors - 1
+      end
+      
+      if kills > 0 and (kills / team) > pct then
+         pct = kills / team
+         tker = id
+      end
+   end
+
+   -- no tks
+   if pct == 0 or tker == nil then return nil end
+
+   local nick = players[id]
+   if not nick then return nil end
+
+   local was_traitor = table.HasValue(traitors, tker)
+   local kills = was_traitor and scores[tker].traitors or scores[tker].innos
+   local award = {nick=nick}
+   if kills == 1 then
+      award.title = "Made An Oopsie"
+      award.text = "had his finger slip just when he was aiming at a buddy."
+   elseif kills == 2 then
+      award.title = "Double-Oops"
+      award.text = "thought he had the safety on the first time. The second time he was making sure it was off."
+   elseif kills == 3 then
+      award.title = "Karma-conscious"
+      award.text = "couldn't stop after killing two teammates. Three is a lucky number."
+   elseif pct >= 1.0 then
+      award.title = "Teamkiller"
+      award.text = "murdered the entirety of his team. BANBANBAN."
+   elseif pct >= 0.75 and not was_traitor then
+      award.title = "Roleplayer"
+      award.text = "was roleplaying a madman, honest. That's why he killed most of his team."
+   elseif pct > 0.5 then
+      award.title = "Moron"
+      award.text = "apparently couldn't figure out which side he was on, considering he killed over half of his comrades."
+   elseif pct >= 0.25 then
+      award.title = "Redneck"
+      award.text = "protected his turf real good by killing some teammates."
+   else
+      return nil
+   end
+   return award
+end
+
+local function TestAward(events, scores, players)
+   return {title="A bag full of testing", nick="A guy with a pretty long name", text="a sentence that is also pretty long in order to describe things well."}
+end
+
+-- new award functions must be added to this to be used by CLSCORE
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, CarbineUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller }

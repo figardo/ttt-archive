@@ -1,0 +1,102 @@
+
+---- Traitor state communication
+
+-- Send every player their traitor state
+function SendTraitorState()
+   -- Sort into RPs
+   local innocent_rp = RecipientFilter()
+   local traitor_rp = RecipientFilter()
+   local traitor_ids = {}
+   for k, v in pairs(player.GetAll()) do
+      if v.is_traitor then
+         traitor_rp:AddPlayer(v)
+         table.insert(traitor_ids, v:UniqueID())
+      else
+         innocent_rp:AddPlayer(v)
+      end
+   end
+
+   -- Tell innocents
+   umsg.Start("traitor_state", innocent_rp)
+   umsg.Bool(false)
+   umsg.End()
+
+   -- Tell traitors
+   umsg.Start("traitor_state", traitor_rp)
+   umsg.Bool(true)
+   umsg.End()
+end
+
+-- Tell traitors about other traitors
+
+-- Only way to identify players on client is by entidx, which is not unique. All
+-- we can do about this is re-send the list whenever a player connects or
+-- disconnects
+function SendTraitorList()
+   local traitor_rp = RecipientFilter()
+   local traitor_ids = {}
+   for k, v in pairs(player.GetAll()) do
+      if v.is_traitor then
+         traitor_rp:AddPlayer(v)
+         table.insert(traitor_ids, v:EntIndex())
+      end
+   end
+
+   umsg.Start("traitor_list", traitor_rp)
+   local num_traitors = #traitor_ids
+   umsg.Char(num_traitors)
+   for i=1, num_traitors do
+      umsg.Short(traitor_ids[i])
+   end
+   umsg.End()
+end
+
+---- Console commands
+
+function force_terror(ply)
+   if server_settings.Bool("sv_cheats", 0) then
+      ply.is_traitor = false
+      ply:UnSpectate()
+      ply:SetTeam(TEAM_TERROR)
+      ply:Spawn()
+      ply:PrintMessage(HUD_PRINTTALK, "You are now on the terrorist team.")
+
+      SendTraitorState()
+      SendTraitorList()
+   end
+end
+
+function force_traitor(ply)
+   if server_settings.Bool("sv_cheats", 0) then
+      ply.is_traitor = true
+      am_i_traitor(ply)
+
+      SendTraitorState()
+      SendTraitorList()
+   end
+end
+
+function am_i_traitor(ply)
+   if ply:Team() == TEAM_SPEC then
+      ply:PrintMessage(HUD_PRINTCENTER, "You are not even alive!")
+      return
+   end
+
+   if ply.is_traitor then
+      ply:PrintMessage(HUD_PRINTCENTER, "You are a traitor! Kill them all!")
+   else
+      ply:PrintMessage(HUD_PRINTCENTER, "You are innocent! Be on your guard!")
+   end
+end
+
+function force_spectate(ply)
+   GAMEMODE:PlayerSpawnAsSpectator(ply)
+   ply.force_spectate = true
+end
+
+concommand.Add("ttt_force_terror", force_terror)
+concommand.Add("ttt_force_traitor", force_traitor)
+
+concommand.Add("ttt_am_i_traitor", am_i_traitor)
+
+concommand.Add("ttt_spectate", force_spectate)

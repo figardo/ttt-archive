@@ -1,0 +1,157 @@
+include("shared.lua")
+
+COLOR_WHITE = Color(255,255,255,255)
+COLOR_BLACK = Color(0,0,0,255)
+COLOR_GREEN = Color(0,255,0,255)
+COLOR_RED = Color(255, 0, 0, 255)
+
+
+-- Color unpacking
+function clr(color) return color.r, color.g, color.b, color.a; end
+
+-- Globals that will be set by umsgs in cl_init, used in cl_hud
+hud_round_state = ROUND_WAIT
+hud_round_end = -1
+
+cl_traitor_ids = {}
+
+include("cl_hud.lua")
+include("cl_msgstack.lua")
+include("cl_hudpickup.lua")
+include("cl_keys.lua")
+include("cl_wepswitch.lua")
+include("cl_scoring.lua")
+
+-- Traitor state communication
+local function traitor_state_hook(um)
+   local state = um:ReadBool()
+
+   Msg(state and "You are a traitor.\n" or "You are NOT a traitor.\n")
+
+   client.is_traitor = state
+end
+usermessage.Hook("traitor_state", traitor_state_hook)
+
+local function traitor_list_hook(um)
+   local num_traitors = um:ReadChar()
+   Msg("Traitor count: " .. num_traitors .. "\n")
+
+   local traitors = {}
+   for i=1, num_traitors do
+      traitors[i] = um:ReadShort()
+      Msg("  Traitor: " .. player.GetByID(traitors[i]):Nick() .. "\n")
+   end
+
+   cl_traitor_ids = traitors
+end
+usermessage.Hook("traitor_list", traitor_list_hook)
+
+-- Round state comm
+local function round_state_hook(um)
+   hud_round_state = um:ReadChar()
+
+   Msg("Round state: " .. FormatRoundState() .. "\n")
+end
+usermessage.Hook("round_state", round_state_hook)
+
+local function round_end_hook(um)
+   local t = um:ReadLong()
+   
+   Msg("Round endtime is in " .. math.Round(t - CurTime()) .. " seconds\n")
+
+   hud_round_end = t
+end
+usermessage.Hook("round_end", round_end_hook)
+
+
+-- Game state message channel
+local function game_msg_hook(um)
+   local text = um:ReadString()
+   local special = um:ReadBool()
+
+--   Msg("Adding message to mstack: " .. text .. "\n")
+
+   Msg(text .."\n")
+
+   MSTACK:AddMessage(text, special)
+end
+usermessage.Hook("game_msg", game_msg_hook)
+
+-- Overrides
+
+local function HealthToString(health)
+   if health > 90 then
+      return "Healthy"
+   elseif health > 66 then
+      return "Hurt"
+   elseif health > 35 then
+      return "Wounded"
+   else
+      return "Near Death"
+   end
+end
+
+---- TargetID
+local ring_tex = surface.GetTextureID("effects/select_ring")
+function GM:HUDDrawTargetID()
+   local client = LocalPlayer()
+   local tr = utilx.GetPlayerTrace(client, client:GetCursorAimVector())
+   local trace = util.TraceLine(tr)
+  
+   if (not trace.Hit) or (not trace.HitNonWorld) then return end
+
+   local target_traitor = false
+   local text = "?"
+   if trace.Entity:IsPlayer() then
+      text = trace.Entity:Nick()
+
+      if client.is_traitor then
+         target_traitor = table.HasValue(cl_traitor_ids, trace.Entity:EntIndex())
+      end
+   else
+      return
+   end
+
+   local x_orig = ScrW() / 2.0
+   local x = x_orig
+   local y = ScrH() / 2.0
+
+   if target_traitor then
+      surface.SetTexture(ring_tex)
+      surface.SetDrawColor(0, 255, 0, 200)
+      surface.DrawTexturedRect(x-32, y-32, 64, 64)
+   end
+
+
+   local font = "TargetID"
+   surface.SetFont( font )
+   local w, h = surface.GetTextSize( text )
+
+   x = x - w / 2
+   y = y + 30
+   
+   draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+   draw.SimpleText( text, font, x, y, COLOR_WHITE )
+	
+   y = y + h + 5
+   
+   text = HealthToString(trace.Entity:Health())
+   font = "TargetIDSmall"
+	
+   surface.SetFont( font )
+   local w, h = surface.GetTextSize( text )
+   x = x_orig - w / 2
+   
+   draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+   draw.SimpleText( text, font, x, y, COLOR_WHITE )
+
+   if target_traitor then
+      local text = "Fellow traitor"
+      local w, h = surface.GetTextSize( text )
+      x = x_orig - w / 2
+      y = y + h + 5
+
+      draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
+      draw.SimpleText( text, font, x, y, COLOR_GREEN )      
+   end
+end

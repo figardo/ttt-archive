@@ -1,0 +1,59 @@
+---- Communicating game state to players
+
+-- Basic status message to everyone
+function GameMsg(msg)
+   --PrintMessage(HUD_PRINTTALK, msg)
+
+   umsg.Start("game_msg")
+   umsg.String(msg)
+   umsg.Bool(false)
+   umsg.End()
+end
+
+-- Basic status message to single player or a recipientfilter
+function PlayerMsg(ply_or_rfilter, msg, traitor_only)
+   umsg.Start("game_msg", ply_or_rfilter)
+   umsg.String(msg)
+   umsg.Bool(traitor_only)
+   umsg.End()
+end
+
+-- Traitor-specific message that will appear in a special color
+function TraitorMsg(ply_or_rfilter, msg)
+   PlayerMsg(ply_or_rfilter, msg, true)
+end
+
+
+
+---- Communication control
+CreateConVar("ttt_limit_spectator_chat", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+CreateConVar("ttt_limit_spectator_voice", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
+
+local mumbles = {"mumble", "mm", "hmm", "hum", "mum", "mbm", "mble", "ham", "mammaries", "political situation", "mrmm", "hrm", "uzbekistan", "mumu", "cheese export", "hmhm", "mmh", "mumble", "mphrrt", "mrh", "hmm", "mumble", "mbmm", "hmml", "mfrrm"}
+
+-- While a round is active, spectators can only talk among themselves. When they
+-- try to speak to all players they could divulge information about who killed
+-- them. So we mumblify them.
+local function Mumbler(ply, text, to_all)
+   if to_all and GetRoundState() == ROUND_ACTIVE and ply:Team() == TEAM_SPEC then
+      if not GetConVar("ttt_limit_spectator_chat"):GetBool() then
+         return
+      end
+
+      local filtered = {}
+      for k, v in pairs(string.Explode(" ", text)) do
+         filtered[k] = string.gsub(v, "%w+", mumbles[math.random(1, #mumbles)])
+      end
+
+      table.insert( filtered, 1, "[MUMBLED]")
+      return table.concat(filtered, " ")
+   end
+end
+hook.Add("PlayerSay", "TTTPlayerSay", Mumbler)
+
+-- Of course voice has to be limited as well
+function GM:CanHearPlayersVoice( pla, plb )
+   return (plb:Team() != TEAM_SPEC or GetRoundState() != ROUND_ACTIVE 
+           or pla:Team() == plb:Team() or not GetConVar("ttt_limit_spectator_voice"):GetBool())
+end
+

@@ -1,0 +1,240 @@
+-- HUD HUD HUD
+
+-- Fonts
+surface.CreateFont("Trebuchet24", 28, 1000, true, false, "TraitorState")
+surface.CreateFont("Trebuchet24", 24, 800, true, false, "TimeLeft")
+surface.CreateFont("Trebuchet24", 24, 750, true, false, "HealthAmmo")
+
+-- Color presets
+local bg_colors = {
+   background_main = Color(0, 0, 10, 200),
+   
+   noround = Color(100,100,100,200),
+   traitor = Color(200, 25, 25, 200),
+   innocent = Color(25, 200, 25, 200)
+};
+
+local health_colors = {
+   border = COLOR_WHITE,
+   background = Color(100, 25, 25, 222),
+   fill = Color(200, 50, 50, 250)
+};
+
+local ammo_colors = {
+   border = COLOR_WHITE,
+   background = Color(20, 20, 5, 222),
+   fill = Color(205, 155, 0, 255)
+};
+
+
+-- Modified RoundedBox
+local Tex_Corner8 = surface.GetTextureID( "gui/corner8" )
+local function RoundedMeter( bs, x, y, w, h, color)
+   surface.SetDrawColor(clr(color))
+   
+   surface.DrawRect( x+bs, y, w-bs*2, h )
+   surface.DrawRect( x, y+bs, bs, h-bs*2 )
+
+   surface.SetTexture( Tex_Corner8 )
+   surface.DrawTexturedRectRotated( x + bs/2 , y + bs/2, bs, bs, 0 ) 
+   surface.DrawTexturedRectRotated( x + bs/2 , y + h -bs/2, bs, bs, 90 )
+
+   if w > 14 then
+      surface.DrawRect( x+w-bs, y+bs, bs, h-bs*2 )
+      surface.DrawTexturedRectRotated( x + w - bs/2 , y + bs/2, bs, bs, 270 )
+      surface.DrawTexturedRectRotated( x + w - bs/2 , y + h - bs/2, bs, bs, 180 )
+   else
+      surface.DrawRect( x + math.max(w-bs, bs), y, bs/2, h )
+   end
+
+end
+
+---- The bar painting is loosely based on:
+---- http://wiki.garrysmod.com/?title=Creating_a_HUD
+
+-- Paints a graphical meter bar
+local function PaintBar(x, y, w, h, colors, value)
+   -- Background
+   -- slightly enlarged to make a subtle border
+   draw.RoundedBox(8, x-1, y-1, w+2, h+2, colors.background)
+
+   -- Fill
+   local width = w * math.Clamp(value, 0, 1)
+   
+   if width > 0 then
+      RoundedMeter(8, x, y, width, h, colors.fill)
+   end
+--   surface.DrawRect(x, y, width, h)
+
+   -- Border
+--   surface.SetDrawColor(clr(colors.border))
+--   surface.DrawOutlinedRect(x, y, w, h)
+end
+
+function FormatRoundState()
+   if hud_round_state == ROUND_ACTIVE then
+      return "In progress..."
+   elseif hud_round_state == ROUND_PREP then
+      return "Preparing..."
+   elseif hud_round_state == ROUND_POST then
+      return "Round over"
+   else
+      return "Waiting..."
+   end
+end
+
+-- Returns player's ammo information
+function GetAmmo(ply)
+   local weap = ply:GetActiveWeapon()
+   if not weap or not ply:Alive() then return -1 end
+
+   local ammo_inv = weap:Ammo1()
+   local ammo_clip = weap:Clip1()
+   local ammo_max = weap.Primary.ClipSize
+
+   return ammo_clip, ammo_max, ammo_inv
+end
+
+local function DrawBg(x, y, width, height, is_traitor)
+   -- Traitor area sizes
+   local th = 30
+   local tw = 150
+
+   -- Adjust for these
+   y = y - th
+   height = height + th
+
+   -- main bg area, invariant
+   -- encompasses entire area
+--   surface.SetDrawColor(clr(bg_colors.background_main))
+--   surface.DrawRect(x, y, width, height)
+   draw.RoundedBox(8, x, y, width, height, bg_colors.background_main)
+   
+   -- main border, traitor based
+   local traitor_col = is_traitor and bg_colors.traitor or bg_colors.innocent
+   if hud_round_state != ROUND_ACTIVE then
+      traitor_col = bg_colors.noround
+   end
+--   surface.SetDrawColor(clr(traitor_col))
+--   surface.DrawOutlinedRect(x, y, width, height)
+
+   -- traitor area bg
+   -- drawn on top of bg
+   --surface.SetDrawColor(clr(traitor_col)) -- color is same as border, atm
+--   surface.DrawRect(x, y, tw, th)
+
+   draw.RoundedBox(8, x, y, tw, th, traitor_col)
+end
+
+local function SpecHUDPaint()
+
+   -- Draw round state
+   local margin = 10
+   local x = margin
+   local height = 32
+   local width = 250
+   local round_y = ScrH() - height - margin
+   local time_x = x + 170
+   local time_y = round_y + 4
+
+   draw.RoundedBox(8, x, round_y, width, height, bg_colors.background_main)
+   draw.RoundedBox(8, x, round_y, time_x - x, height, bg_colors.noround)
+
+   local text = FormatRoundState()
+
+   local spec = {text=text, font="TraitorState", pos={x+margin, round_y}, xalign=TEXT_ALIGN_LEFT, yalign=0, color=COLOR_WHITE}
+   draw.Text(spec)
+   draw.TextShadow(spec, 2, 255)
+   
+   -- Draw round time
+   if hud_round_state == ROUND_ACTIVE then
+      local text = string.FormattedTime(hud_round_end - CurTime(), "%02i:%02i")
+      local spec = {text=text, font="TimeLeft", pos={time_x+margin, time_y}, xalign=0, yalign=0, color=COLOR_WHITE}
+      draw.Text(spec)
+      draw.TextShadow(spec, 2, 255)
+   end
+end
+
+-- Paints player status HUD element in the bottom left
+local function HUDPaint()
+   client = LocalPlayer()
+
+   -- Draw message stack, even when speccing
+   MSTACK:Draw()
+
+   -- TODO: toggle with invnext etc
+   WSWITCH:Draw()
+
+   if not client:Alive() or client:Team() == TEAM_SPEC then 
+      SpecHUDPaint()
+      return 
+   end
+
+   -- Draw bottom left info panel (ought to move into a class/fn...)
+
+   local margin = 10
+   local width = 250
+   local height = 90
+   
+   local x = margin
+   local y = ScrH() - margin - height
+   
+   DrawBg(x, y, width, height, client.is_traitor)
+
+   local bar_height = 25
+   local bar_width = width - (margin*2)
+   
+   -- Draw health
+   local health = client:Health()
+   local health_y = y + margin
+   PaintBar(x+margin, health_y, bar_width, bar_height, health_colors, health/100)
+   local text = string.format("%i", health)
+   local spec = {text=text, font="HealthAmmo", pos={bar_width, health_y}, xalign=TEXT_ALIGN_RIGHT, yalign=TEXT_ALIGN_RIGHT, color=COLOR_WHITE}
+   draw.Text(spec)
+   draw.TextShadow(spec, 2, 255)
+
+   -- Ammo
+   if client:GetActiveWeapon().Primary then
+      local ammo_clip, ammo_max, ammo_inv = GetAmmo(client)
+      if ammo_clip != -1 then
+         local ammo_y = health_y + bar_height + margin
+         PaintBar(x+margin, ammo_y, bar_width, bar_height, ammo_colors, ammo_clip/ammo_max)
+         local text = string.format("%i + %02i", ammo_clip, ammo_inv)
+         local spec = {text=text, font="HealthAmmo", pos={bar_width, ammo_y}, xalign=TEXT_ALIGN_RIGHT, yalign=TEXT_ALIGN_RIGHT, color=COLOR_WHITE}
+         draw.Text(spec)
+         draw.TextShadow(spec, 2, 255)
+      end
+   end
+
+
+   -- Draw traitor state
+   local traitor_y = y - 30
+   local text = "No Round"
+   if hud_round_state == ROUND_ACTIVE then
+      text = client.is_traitor and "TRAITOR" or "INNOCENT"
+   else
+      text = FormatRoundState()
+   end
+   local spec = {text=text, font="TraitorState", pos={x+margin+65, traitor_y}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=COLOR_WHITE}
+   draw.Text(spec)
+   draw.TextShadow(spec, 2, 255)
+   
+   -- Draw round time
+   if hud_round_state == ROUND_ACTIVE then
+      local text = string.FormattedTime(hud_round_end - CurTime(), "%02i:%02i")
+      local spec = {text=text, font="TimeLeft", pos={x+margin+165, traitor_y+3}, xalign=0, yalign=0, color=COLOR_WHITE}
+      draw.Text(spec)
+      draw.TextShadow(spec, 2, 255)
+   end
+end
+
+hook.Add("HUDPaint", "PaintTTTHUD", HUDPaint)
+
+-- Hide the standard HUD stuff
+local function HideHUD(name)
+	for k, v in pairs{"CHudHealth", "CHudBattery", "CHudAmmo", "CHudSecondaryAmmo"} do
+		if name == v then return false end
+	end
+end
+hook.Add("HUDShouldDraw", "Hidehud", HideHUD)
+
