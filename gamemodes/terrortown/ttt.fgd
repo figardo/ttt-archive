@@ -110,3 +110,22 @@
 	input SetPlayerModels(string) : "Sets playermodel to use to the given model path. Because entities are spawned before players, you can use this to set a random playermodel using logic entities."
 ]
 
+@PointClass base(Targetname, Origin, Angles) = ttt_logic_role :
+	"Point ent a bit like a combination of a filter and a logic ent (because it is currently not possible to write proper filters in Lua). Tests if !activator is a certain role (detective/traitor/innocent/any) and fires output OnPass if true, or OnFail if not."
+[
+	Role(choices) : "Player role to test for" : 1 : "Specifies what role the !activator of TestActivator should be for this entity to fire the OnPass output." =
+	[
+		0 : "Innocent"
+		1 : "Traitor"
+		2 : "Detective"
+		3 : "Any role"
+	] 
+
+	// Inputs
+	input TestActivator(void) : "Test the activator for the given Role (ie. if it's a traitor/detective/etc) and fires OnPass or OnFail output. If activator is not a valid player it will always fail."
+
+	// Outputs
+	output OnPass(void) : "Fired in response to TestActivator input if the activator player is of the role set in this ent."
+	output OnFail(void) : "Fired in response to TestActivator input if the activator player is NOT of the role set in this ent."
+]
+

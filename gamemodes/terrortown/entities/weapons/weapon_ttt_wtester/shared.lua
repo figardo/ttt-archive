@@ -36,15 +36,18 @@ SWEP.Secondary.Delay = 2
 SWEP.IsEquipment = true
 SWEP.AllowDrop = true
 
-SWEP.Range = 200
-SWEP.RangePlayer = 50
+SWEP.Range = 175
+SWEP.RangePlayer = 55
 
 SWEP.PlayerSamples = {}
 SWEP.ItemSamples = {}
-SWEP.Matches = {}
+--SWEP.Matches = {}
 
-SWEP.MaxPlayerSamples = 5
-SWEP.MaxItemSamples = 25
+local MAX_ITEM = 20
+local MAX_PLAYER = 5
+
+SWEP.MaxPlayerSamples = MAX_PLAYER
+SWEP.MaxItemSamples = MAX_ITEM
 
 SWEP.Scheduled = nil
 
@@ -76,6 +79,22 @@ function SWEP:PrimaryAttack()
             else
                self:Report("Collected DNA sample from " .. ent:Nick() .. ".")
             end
+
+         elseif ent:GetClass() == "prop_ragdoll" and ent.uqid then
+            local ply = player.GetByUniqueID(ent.uqid)
+            
+            if IsValid(ply) then
+               local added = self:AddPlayerSample(ply)
+               
+               if not added then
+                  self:Report("Storage limit for human samples reached. Remove old human samples to add new ones.")
+               else
+                  self:Report("Collected human DNA sample of " .. ply:Nick() .. " from his corpse.")
+               end 
+            else
+               self:Report("DNA has been damaged. (Disconnected player.)")
+            end
+
          elseif ent.fingerprints and #ent.fingerprints > 0 then
             if ent:GetClass() == "ttt_c4" and ent:GetArmed() then
                self:Report("This bomb is live! Disarm it first!")
@@ -85,7 +104,13 @@ function SWEP:PrimaryAttack()
                if collected == -1 then
                   self:Report("Storage limit for collected item samples reached. Remove old item samples to add new ones.")
                else
-                  self:Report("Collected " .. collected .. " DNA sample(s) from the object.")
+                  local txt = "Collected " .. collected .. " new DNA sample" .. (collected == 1 and "" or "s") .. " from the object."
+                  local old = #ent.fingerprints - collected
+                  if old > 0 then
+                     txt = txt .. " Ignored " .. old .. " sample".. (old == 1 and "" or "s") ..": already in memory, not new."
+                  end
+
+                  self:Report(txt)
                end
             end
          else
@@ -123,14 +148,16 @@ function SWEP:AddItemSample(ent)
 
       local new = 0
       for _, p in pairs(ent.fingerprints) do
-         local prnt = {source=ent, ply=p, id=source_id}
+         local prnt = {source=ent, ply=p, id=source_id, match=false}
+
+         if p == self.Owner then
+            prnt.match = true
+         end
+
          if not table.HasTable(self.ItemSamples, prnt) then
             table.insert(self.ItemSamples, prnt)
 
             new = new + 1
-            if p == self.Owner then
-               self.Matches[#self.ItemSamples] = self.Owner
-            end
          end
       end
       return new
@@ -150,8 +177,6 @@ function SWEP:RemoveItemSample(idx)
    if self.ItemSamples[idx] then
       table.remove(self.ItemSamples, idx)
       
-      self.Matches[idx] = nil
-
       self:SendPrints(false)
    end   
 end
@@ -177,13 +202,20 @@ if SERVER then
          umsg.Entity(v.ply)
       end
 
+      local matches = {}
+
       umsg.Char(#self.ItemSamples)
       for k,v in ipairs(self.ItemSamples) do
-         umsg.Char(v.id)
+         umsg.Entity(v.source)
+
+         -- cache which items have a match
+         if v.match then
+            matches[k] = v.ply
+         end
       end
 
-      umsg.Char(#self.Matches)
-      for k,v in pairs(self.Matches) do
+      umsg.Char(#matches)
+      for k,v in pairs(matches) do
          umsg.Char(k)   -- item idx
          umsg.Entity(v) -- matched to ply
       end
@@ -198,16 +230,23 @@ if SERVER then
       local matched = false
       if psample and isample then
          if psample.ply == isample.ply then
-            self.Matches[item_idx] = psample.ply
+            isample.match = true
             matched = true
          end
       end
 
       -- even if match failed, update matches
+      local matches = {}
+      for k,v in ipairs(self.ItemSamples) do
+         if v.match then
+            matches[k] = v.ply
+         end
+      end      
+
       umsg.Start("matchresult", self.Owner)
       umsg.Bool(matched)
-      umsg.Char(#self.Matches)
-      for k,v in pairs(self.Matches) do
+      umsg.Char(#matches)
+      for k,v in pairs(matches) do
          umsg.Char(k)   -- item idx
          umsg.Entity(v) -- matched to ply
       end   
@@ -255,18 +294,26 @@ if CLIENT then
 
       local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT})
 
-      local length = 15
+      local length = 20
       local gap = 5
+
+      local can_sample = false
 
       local ent = tr.Entity
       if IsValid(ent) then
-         if (tr.Entity:IsWeapon() or tr.Entity.CanHavePrints) or
-            (ent:IsPlayer() and ((tr.Fraction * self.Range) <= self.RangePlayer)) or
-            ent:GetNWBool("HasPrints", false) then
-            surface.SetDrawColor(100, 150, 255, 255)
+         -- weapon or dropped equipment
+         if ((tr.Entity:IsWeapon() or tr.Entity.CanHavePrints) or
+             -- player
+             (ent:IsPlayer() and ((tr.Fraction * self.Range) <= self.RangePlayer)) or
+             -- knife in corpse, or a ragdoll
+             ent:GetNWBool("HasPrints", false) or ent:GetNWString("nick", false)) then
+
+            surface.SetDrawColor(0, 255, 0, 255)
             gap = 0
+
+            can_sample = true
          else
-            surface.SetDrawColor(255, 150, 150, 255)
+            surface.SetDrawColor(255, 0, 0, 200)
             gap = 0
          end
       else
@@ -281,6 +328,15 @@ if CLIENT then
       surface.DrawLine( x + length, y, x + gap, y )
       surface.DrawLine( x, y - length, x, y - gap )
       surface.DrawLine( x, y + length, x, y + gap )
+
+      if ent and can_sample then
+         surface.SetFont("DefaultFixedDropShadow")
+         surface.SetTextColor(0, 255, 0, 255)
+         surface.SetTextPos( x + length*2, y - length*2 )
+         surface.DrawText("TYPE: " .. ((ent:IsPlayer() or ent.player_ragdoll) and "HUMAN" or "ITEM"))
+         surface.SetTextPos( x + length*2, y - length*2 + 15)
+         surface.DrawText("ID:   #" .. ent:EntIndex())
+      end
    end
 
    TEST_SELECT  = 1
@@ -382,7 +438,7 @@ if CLIENT then
       
       local delhlp = vgui.Create("DLabel", delwrap)
       delhlp:SetPos(bw + m, 0)
-      delhlp:SetText("These are the samples collected from living humans.\nMax. 5 human samples can be stored at one time.")
+      delhlp:SetText("These are the samples collected from living humans.\nMax. ".. MAX_PLAYER .. " human samples can be stored at one time.")
       delhlp:SizeToContents()
 
       df:AddItem(delwrap)
@@ -412,7 +468,7 @@ if CLIENT then
       iscroll:SetSize(363, 66)
       iscroll:SetOverlap(1)
 
-      iscroll.LoadFrom = function(s, tbl, layout)
+      iscroll.LoadFrom = function(s, tbl, match, layout)
                             ilist:Clear(true)
                             ilist.SelectedPanel = nil
 
@@ -428,13 +484,15 @@ if CLIENT then
                             for k, v in ipairs(tbl) do
                                local ic = vgui.Create("SimpleIconAvatar", ilist)
 
-                               local ply = matches[k]
+                               local wtype = WepToEnum(v)
+
+                               local ply = match[k]
                                ic:SetPlayer(ply)
                                ic:SetIconSize(64)
                                ic:SetAvatarSize(24)
-                               ic:SetIcon(basedir .. WeaponToIcon[v])
+                               ic:SetIcon(basedir .. WeaponToIcon[wtype])
 
-                               local tip = "DNA sample found on " .. EnumToWep(v) .. "."
+                               local tip = "DNA sample found on " .. EnumToWep(wtype) .. " (ID #" .. v:EntIndex() .. ")."
                                if IsValid(ply) and ply:IsPlayer() then
                                   tip = tip .. " Matched DNA of " .. ply:Nick() .. "."
                                end
@@ -454,7 +512,7 @@ if CLIENT then
                             iscroll:InvalidateLayout()
                          end
 
-      iscroll:LoadFrom(item_prints)
+      iscroll:LoadFrom(item_prints, matches)
 
       df:AddItem(ilist)
 
@@ -483,7 +541,7 @@ if CLIENT then
 
       delhlp = vgui.Create("DLabel", delwrap)
       delhlp:SetPos(bw + m, 0)
-      delhlp:SetText("These are the samples collected from items.\nMax. 25 item samples can be stored at one time.")
+      delhlp:SetText("These are the samples collected from items.\nMax. " .. MAX_ITEM .. " item samples can be stored at one time.")
       delhlp:SizeToContents()
 
       df:AddItem(delwrap)
@@ -611,7 +669,7 @@ if CLIENT then
                                   plist:LoadFrom(pls, true)
                                end
                                if IsValid(iscroll) then
-                                  iscroll:LoadFrom(its)
+                                  iscroll:LoadFrom(its, matches) -- need matches for tooltips
                                end
 
                                s.UpdateMatches(matches)
@@ -633,7 +691,8 @@ if CLIENT then
       num = um:ReadChar()
       local item_prints = {}
       for i=1, num do
-         table.insert(item_prints, um:ReadChar())
+         table.insert(item_prints, um:ReadEntity())
+         --table.insert(item_prints, um:ReadChar())
       end
 
       num = um:ReadChar()

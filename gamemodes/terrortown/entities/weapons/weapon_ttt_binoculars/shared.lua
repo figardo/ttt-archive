@@ -205,7 +205,7 @@ if CLIENT then
       surface.DrawLine( x, y + length, x, y + gap )
 
 
-      surface.SetFont("DefaultFixed")
+      surface.SetFont("DefaultFixedDropShadow")
       surface.SetTextColor(0, 255, 0, 200)
       surface.SetTextPos( x + length, y - length )
       surface.DrawText("LEVEL " .. self.dt.zoom)

@@ -83,8 +83,6 @@ function SpawnFire(pos, size, attack, fuel, owner, parent)
    return fire
 end
 
-
-
 -- greatly simplified version of SDK's game_shard/gamerules.cpp:RadiusDamage
 -- does no block checking, radius should be very small
 function RadiusDamage(dmginfo, pos, radius, inflictor)
@@ -95,8 +93,6 @@ function RadiusDamage(dmginfo, pos, radius, inflictor)
       if ValidEntity(vic) and inflictor:Visible(vic) then
          if vic:IsPlayer() and vic:Alive() and vic:Team() == TEAM_TERROR then
             vic:TakeDamageInfo(dmginfo)
---         elseif not vic:IsOnFire() and vic:Health() > 0 and vic:Team() != TEAM_TERROR not (vic:GetClass() == "ttt_flame" or vic:GetClass() == "env_fire" or vic:GetClass() == "_firesmoke") then
---            vic:Ignite(10, 0)
          end
       end
    end
@@ -127,7 +123,6 @@ function ENT:Explode()
 end
 
 function ENT:Think()
-
    if CLIENT then return end
 
    if self.dietime < CurTime() then

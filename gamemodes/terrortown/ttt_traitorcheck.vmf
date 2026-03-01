@@ -1,8 +1,8 @@
 versioninfo
 {
 	"editorversion" "400"
-	"editorbuild" "4703"
-	"mapversion" "2"
+	"editorbuild" "4715"
+	"mapversion" "4"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -20,12 +20,12 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "2"
+	"mapversion" "4"
 	"classname" "worldspawn"
-	"skyname" "sky_day01_01"
-	"maxpropscreenwidth" "-1"
-	"detailvbsp" "detail.vbsp"
 	"detailmaterial" "detail/detailsprites"
+	"detailvbsp" "detail.vbsp"
+	"maxpropscreenwidth" "-1"
+	"skyname" "sky_day01_01"
 	solid
 	{
 		"id" "23"
@@ -1090,7 +1090,7 @@ entity
 	"origin" "-272 496 272"
 	editor
 	{
-		"color" "0 216 121"
+		"color" "220 30 220"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[0 1000]"
@@ -1110,9 +1110,206 @@ entity
 		"logicalpos" "[0 1500]"
 	}
 }
+entity
+{
+	"id" "73"
+	"classname" "env_sprite"
+	"framerate" "10.0"
+	"GlowProxySize" "2.0"
+	"HDRColorScale" "1.0"
+	"model" "sprites/glow01.spr"
+	"renderamt" "255"
+	"rendercolor" "0 255 0"
+	"rendermode" "5"
+	"scale" "1"
+	"spawnflags" "1"
+	"targetname" "detlight"
+	"origin" "-95 -429 -220.521"
+	editor
+	{
+		"color" "20 140 20"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 0]"
+	}
+}
+entity
+{
+	"id" "109"
+	"classname" "ttt_logic_role"
+	"angles" "0 0 0"
+	"origin" "-96 -384 -224"
+	"Role" "2"
+	"targetname" "rolecheck"
+	connections
+	{
+		"OnPass" "detlight,Color,0 255 0,0,-1"
+		"OnFail" "detlight,Color,255 0 0,0,-1"
+	}
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 0]"
+	}
+}
+entity
+{
+	"id" "155"
+	"classname" "func_button"
+	"disablereceiveshadows" "0"
+	"health" "1"
+	"lip" "0"
+	"locked_sentence" "0"
+	"locked_sound" "2"
+	"movedir" "0 0 0"
+	"origin" "-96.36 -412 -217.5"
+	"renderamt" "255"
+	"rendercolor" "255 255 255"
+	"renderfx" "0"
+	"rendermode" "0"
+	"sounds" "2"
+	"spawnflags" "1025"
+	"speed" "5"
+	"targetname" "rolebutton"
+	"unlocked_sentence" "0"
+	"unlocked_sound" "0"
+	"wait" "2"
+	connections
+	{
+		"OnPressed" "roleprop,Skin,2,0,-1"
+		"OnPressed" "roleprop,Skin,0,1.9,-1"
+		"OnPressed" "rolecheck,TestActivator,,0,-1"
+	}
+	solid
+	{
+		"id" "156"
+		side
+		{
+			"id" "132"
+			"plane" "(-94.8594 -416 -211) (-96.8594 -416 -211) (-96.8594 -408 -211)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 38.9092] 0.11"
+			"vaxis" "[0 -1 0 -52.1152] 0.25"
+			"rotation" "0"
+			"lightmapscale" "16"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "131"
+			"plane" "(-94.8594 -408 -224) (-96.8594 -408 -224) (-96.8594 -416 -224)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 38.9092] 0.11"
+			"vaxis" "[0 -1 0 -0.113281] 0.25"
+			"rotation" "0"
+			"lightmapscale" "16"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "130"
+			"plane" "(-96.8594 -408 -224) (-94.8594 -408 -224) (-94.8594 -408 -211)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 53.8049] 0.11"
+			"vaxis" "[0 0 -1 15] 0.25"
+			"rotation" "0"
+			"lightmapscale" "16"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "129"
+			"plane" "(-94.8594 -416 -224) (-96.8594 -416 -224) (-96.8594 -416 -211)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 53.8049] 0.11"
+			"vaxis" "[0 0 -1 15] 0.25"
+			"rotation" "0"
+			"lightmapscale" "16"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "128"
+			"plane" "(-94.8594 -408 -224) (-94.8594 -416 -224) (-94.8594 -416 -211)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[0 1 0 38.9092] 0.11"
+			"vaxis" "[0 0 -1 15] 0.25"
+			"rotation" "0"
+			"lightmapscale" "16"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "127"
+			"plane" "(-96.8594 -416 -224) (-96.8594 -408 -224) (-96.8594 -408 -211)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[0 1 0 29.1038] 0.19"
+			"vaxis" "[0 0 -1 15.647] 0.17"
+			"rotation" "0"
+			"lightmapscale" "16"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "220 30 220"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 500]"
+	}
+}
+entity
+{
+	"id" "158"
+	"classname" "prop_dynamic"
+	"angles" "0 0 0"
+	"disableshadows" "1"
+	"ExplodeDamage" "0"
+	"ExplodeRadius" "0"
+	"fademaxdist" "0"
+	"fademindist" "-1"
+	"fadescale" "1"
+	"MaxAnimTime" "10"
+	"maxdxlevel" "0"
+	"MinAnimTime" "5"
+	"mindxlevel" "0"
+	"model" "models/props_lab/keypad.mdl"
+	"PerformanceMode" "0"
+	"pressuredelay" "0"
+	"RandomAnimation" "0"
+	"renderamt" "255"
+	"rendercolor" "255 255 255"
+	"SetBodyGroup" "0"
+	"skin" "0"
+	"solid" "6"
+	"spawnflags" "0"
+	"StartDisabled" "0"
+	"targetname" "roleprop"
+	"origin" "-96.8594 -412 -217.378"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 1000]"
+	}
+}
 cameras
 {
-	"activecamera" "-1"
+	"activecamera" "0"
+	camera
+	{
+		"position" "[226.315 -366.98 -201.87]"
+		"look" "[225.326 -367.119 -201.918]"
+	}
 }
 cordon
 {
