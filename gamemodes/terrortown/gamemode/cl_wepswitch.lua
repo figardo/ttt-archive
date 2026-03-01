@@ -160,7 +160,7 @@ function WSWITCH:SelectNext()
    self:Enable()
 
    local s = self.Selected + 1
-   if s > #LocalPlayer():GetWeapons() then
+   if s > table.Count(LocalPlayer():GetWeapons()) then
       s = 1
    end
    self:SetSelected(s)
@@ -174,7 +174,7 @@ function WSWITCH:SelectPrev()
 
    local s = self.Selected - 1
    if s < 1 then
-      s = #LocalPlayer():GetWeapons()
+      s = table.Count(LocalPlayer():GetWeapons())
    end
 
    self:SetSelected(s)
@@ -188,7 +188,8 @@ function WSWITCH:SelectSlot(slot)
 
    local ply = LocalPlayer()
 
-   local weps = ply:GetWeapons()
+   local weps = {}
+   CopyVals(ply:GetWeapons(), weps)
    table.sort(weps, SlotSort)
 
    slot = slot - 1

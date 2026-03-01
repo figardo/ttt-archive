@@ -1,8 +1,10 @@
 -- Random stuff
 
+if not util then return end
+
 -- attempts to get the weapon used from a DamageInfo instance
 -- needed because the GetAmmoType value is useless
-function WeaponFromDamage(dmg)
+function util.WeaponFromDamage(dmg)
    local inf = dmg:GetInflictor()
    local wep = nil
    if ValidEntity(inf) then
@@ -18,3 +20,4 @@ function WeaponFromDamage(dmg)
 
    return wep
 end
+

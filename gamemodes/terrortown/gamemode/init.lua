@@ -15,6 +15,7 @@ AddCSLuaFile("cl_help_text.lua")
 AddCSLuaFile("scoring_shd.lua")
 
 include("shared.lua")
+include("entity.lua")
 include("scoring_shd.lua")
 include("util.lua")
 include("traitor_state.lua")
@@ -23,6 +24,7 @@ include("gamemsg.lua")
 include("ent_replace.lua")
 include("scoring.lua")
 include("player.lua")
+
 
 CreateConVar("ttt_roundtime_minutes", "20", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_ARCHIVE + FCVAR_NOTIFY)
@@ -333,7 +335,8 @@ function EndRound(type)
 
 
    if switchmap then
-      timer.Simple(3, game.LoadNextMap)
+      timer.Stop("end2prep")
+      timer.Simple(15, game.LoadNextMap)
    else
       local rtext = rounds_left > 1 and "ROUNDS" or "ROUND"
       GameMsg(rounds_left .. " " .. rtext .. " OR " .. math.ceil(time_left / 60) .. " MINUTES REMAINING BEFORE MAP CHANGES TO " .. nextmap)

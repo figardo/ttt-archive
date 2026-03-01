@@ -121,14 +121,17 @@ function SWEP:DoAttack(pickup)
 
    local trace = self.Owner:GetEyeTrace()
    if ValidEntity(trace.Entity) then
-      if not ValidEntity(trace.Entity:GetPhysicsObject()) then
+      local ent = trace.Entity
+      local phys = trace.Entity:GetPhysicsObject()
+
+      if not ValidEntity(phys) or not phys:IsMoveable() then
          return
       end
 
       if pickup then
          if (self.Owner:EyePos() - trace.HitPos):Length() < 100 then
 
-            if trace.Entity:GetPhysicsObject():GetMass() < 45 and trace.Entity:GetClass() != "prop_ragdoll" then
+            if phys:GetMass() < 45 and trace.Entity:GetClass() != "prop_ragdoll" then
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                

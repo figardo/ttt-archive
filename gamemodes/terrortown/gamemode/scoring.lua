@@ -46,7 +46,7 @@ end
 
 local function CopyDmg(dmg)
 
-   local wep = WeaponFromDamage(dmg)
+   local wep = util.WeaponFromDamage(dmg)
 
    -- t = type, a = amount, g = gun, h = headshot
    local d = {}

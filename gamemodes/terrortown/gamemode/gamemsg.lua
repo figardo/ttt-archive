@@ -92,8 +92,16 @@ hook.Add("PlayerSay", "TTTPlayerSay", HandleChat)
 
 
 -- Of course voice has to be limited as well
-function GM:CanHearPlayersVoice( pla, plb )
-   return (plb:Team() != TEAM_SPEC or GetRoundState() != ROUND_ACTIVE 
-           or pla:Team() == plb:Team() or not GetConVar("ttt_limit_spectator_voice"):GetBool())
+function GM:CanHearPlayersVoice( listener, speaker )
+   local limit = GetConVar("ttt_limit_spectator_voice"):GetBool()
+   if not ValidEntity(speaker) or not ValidEntity(listener) then
+      return false
+   end
+
+   if speaker:Team() == TEAM_SPEC and listener:Team() != TEAM_SPEC and limit and GetRoundState() == ROUND_ACTIVE then
+      return false
+   end
+
+   return true
 end
 

@@ -282,7 +282,7 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
 
    -- actual damage scaling
    if hitgroup == HITGROUP_HEAD then
-      local wep = WeaponFromDamage(dmginfo)
+      local wep = util.WeaponFromDamage(dmginfo)
       local cls = wep:GetClass()
       local s = 3
 
@@ -346,11 +346,13 @@ local function TakeDamage(ent, infl, att, amount, dmginfo)
    if not ValidEntity(ent) then return end
 
    if GetRoundState() == ROUND_PREP then
-      if ent:IsPlayer() or (ent:Health() > 0 and ent:GetKeyValues()["ExplodeDamage"] and ent:GetKeyValues()["ExplodeDamage"] > 0) then
+      -- if player vs player damage, or if damage versus a prop, then zero
+      if (ent:IsExplosive() or (ent:IsPlayer() and ValidEntity(att) and att:IsPlayer())) then
          dmginfo:ScaleDamage(0)
          dmginfo:SetDamage(0)
       end
    elseif ent:IsPlayer() then
+      -- scale phys damage
       if dmginfo:GetDamageType() == DMG_CRUSH then
          dmginfo:ScaleDamage(0.25)
       end
