@@ -66,10 +66,6 @@ function GetEquipmentForRole(role)
       -- find buyable weapons to load info from
       for k, v in pairs(weapons.GetList()) do
          if v and v.CanBuy then
-            if not v.PrintName then
-               PrintTable(v)
-            end
-
             local data = v.EquipMenuData or {}
             local base = {
                id = v.Classname,
