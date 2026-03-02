@@ -9,10 +9,7 @@ SWEP.HoldType			= "slam"
 
 if CLIENT then
    SWEP.PrintName			= "C4 Explosive"
-   SWEP.Instructions		= "Boom."
    SWEP.Slot				= 6
-   SWEP.SlotPos			= 0
-   SWEP.IconLetter			= "u"
 
    SWEP.EquipMenuData = {
       type="Weapon",
@@ -30,13 +27,10 @@ SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
 SWEP.WeaponID = AMMO_C4
 
-SWEP.Spawnable          = true
-SWEP.AdminSpawnable     = false
 SWEP.ViewModel          = "models/weapons/v_c4.mdl"
 SWEP.WorldModel         = "models/weapons/w_c4.mdl" --w_c4_planted.mdl
 SWEP.Weight         = 50
-SWEP.AutoSwitchTo       = false
-SWEP.AutoSwitchFrom     = false
+
 SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
 SWEP.Primary.ClipSize       = -1
@@ -103,7 +97,6 @@ function SWEP:BombDrop()
          self:Remove()
 
          self.Planted = true
---         self.Weapon:SetNWInt("pushbomb", bomb:EntIndex())
 
       end
 
@@ -112,7 +105,6 @@ function SWEP:BombDrop()
 
    self.Weapon:EmitSound(throwsound)
    self.Weapon:SendWeaponAnim(ACT_VM_SECONDARYATTACK)
---   self:Remove()
 end
 
 -- again replicating slam, now its attach fn

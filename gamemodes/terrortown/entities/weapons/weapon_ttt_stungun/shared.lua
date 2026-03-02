@@ -28,7 +28,7 @@ SWEP.WeaponID = AMMO_STUN
 SWEP.CanBuy = {ROLE_DETECTIVE}
 SWEP.LimitedStock = true
 
-SWEP.Primary.Damage = 5
+SWEP.Primary.Damage = 6
 SWEP.Primary.Delay = 0.11
 SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 30
@@ -84,7 +84,7 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
                               if SERVER and ent:IsPlayer() then
                                  local eyeang = ent:EyeAngles()
 
-                                 local j = 6
+                                 local j = 10
                                  eyeang.pitch = math.Clamp(eyeang.pitch + math.Rand(-j, j), -90, 90)
                                  eyeang.yaw = math.Clamp(eyeang.yaw + math.Rand(-j, j), -90, 90)
                                  ent:SetEyeAngles(eyeang)

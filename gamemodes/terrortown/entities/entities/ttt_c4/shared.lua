@@ -49,7 +49,7 @@ end
 
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
-   
+
    if SERVER then
       self.Entity:PhysicsInit(SOLID_VPHYSICS)
    end
@@ -60,6 +60,8 @@ function ENT:Initialize()
    if SERVER then
       self.Entity:SetUseType(SIMPLE_USE)
    end
+
+   self.Beep = 0
 
    self:SetTimerLength(0)
    self:SetExplodeTime(0)
@@ -200,7 +202,7 @@ function ENT:Explode(tr)
       end
 
       effect:SetOrigin(pos)
-      util.Effect("Explosion", effect, true, true) 
+      util.Effect("Explosion", effect, true, true)
       util.Effect("HelicopterMegaBomb", effect, true, true)
 
       timer.Simple(0.1, function() WorldSound(c4boom, pos, 100, 100) end)
@@ -227,7 +229,7 @@ function ENT:Explode(tr)
    else
       local spos = self.Entity:GetPos()
       local trs = util.TraceLine({start=spos + Vector(0,0,64), endpos=spos + Vector(0,0,-128), filter=self})
-      util.Decal("Scorch", trs.HitPos + trs.HitNormal, trs.HitPos - trs.HitNormal)      
+      util.Decal("Scorch", trs.HitPos + trs.HitNormal, trs.HitPos - trs.HitNormal)
 
       self:SetExplodeTime(0)
    end
@@ -255,6 +257,10 @@ function ENT:IsDetectiveNear()
    return false
 end
 
+function ENT.WrongCodePenalty(t)
+   return math.max(1, 2 + (0.008 * (t ^ 1.5)))
+end
+
 --local beep = Sound("Buttons.snd17")
 local beep = Sound("weapons/c4/c4_beep1.wav")
 function ENT:Think()
@@ -269,7 +275,7 @@ function ENT:Think()
       if not success then
          -- prevent effect spam on Lua error
          self:Remove()
-         
+
          ErrorNoHalt("ERROR CAUGHT: ttt_c4: " .. err .. "\n")
       end
    elseif self:GetArmed() and CurTime() > self.Beep then
@@ -336,7 +342,7 @@ if SERVER then
       local idx = tonumber(args[1])
       local time = tonumber(args[2])
       local code = tostring(args[3])
-      
+
       if not idx or not time or not code then return end
 
       code = string.gsub(code, "[^%d]", "")
@@ -353,7 +359,7 @@ if SERVER then
             PlayerMsg(ply, string.upper("You have successfully armed the bomb."), false)
 
             ply.bomb_code = code
-            
+
             --print("C4 will explode in", time)
             bomb:SetDetonateTimer(time)
             bomb:SetCode(code)
@@ -364,7 +370,7 @@ if SERVER then
             bomb:SendWarn(true)
          end
       end
-      
+
    end
    concommand.Add("ttt_c4_config", ReceiveC4Config)
 
@@ -381,7 +387,7 @@ if SERVER then
       if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 2 then return end
       local idx = tonumber(args[1])
       local code = tostring(args[2])
-      
+
       if not idx or not code then return end
 
       code = string.gsub(code, "[^%d]", "")
@@ -414,13 +420,13 @@ if SERVER then
 
             -- penalise for wrong code if an innocent
             if not ply:GetTraitor() then
-               local penalty = math.min(1, bomb:GetTimerLength() / 10)
+               local penalty = bomb.WrongCodePenalty(bomb:GetTimerLength())
                bomb:SetExplodeTime(bomb:GetExplodeTime() - penalty)
 
                bomb:SendWarn(true)
             end
          end
-         
+
          SendDisarmResult(ply, idx, {false, false, false})
       end
    end
@@ -472,4 +478,3 @@ if CLIENT then
       end
    end
 end
-

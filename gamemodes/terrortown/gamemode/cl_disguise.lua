@@ -25,6 +25,8 @@ function DISGUISE.CreateMenu(parent)
                      end
    dform:AddItem(dcheck)
 
+   dform:Help("When your disguise is active, your name, health and karma do not show when someone looks at you. In addition, you will be hidden from a Detective's radar.")
+
    dform:Help("Press Numpad Enter to toggle the disguise without using the menu. You can also bind a different key to \"ttt_toggle_disguise\" using the console.")
 
    dform:SetVisible(true)

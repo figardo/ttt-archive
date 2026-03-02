@@ -12,7 +12,7 @@ local disarm_fail = Sound("buttons/button11.wav")
 -- Initial bomb arming
 function ShowC4Config(bomb)
    local dframe = vgui.Create("DFrame")
-   local w, h = 300, 320
+   local w, h = 300, 335
    dframe:SetSize(w, h)
    dframe:Center()
    dframe:SetTitle("Arm Bomb")
@@ -39,26 +39,46 @@ function ShowC4Config(bomb)
    dclock:SetText(string.FormattedTime(starttime, "%02i:%02i"))
    dclock:SizeToContents()
    dclock:SetPos(m*2, m*2)
-   dclock:CenterHorizontal()
 
    dformtime:AddItem(dclock)
 
    local ch, cw = dclock:GetSize()
 
+   local dpenal
+   local GetPenalty = bomb.WrongCodePenalty
+
    local dtime = vgui.Create("DNumSlider", dformtime)
 --   dtime:SetPos(m*3, m*2 + ch)
    dtime:SetWide(w - m*4)
-   dtime:SetText("Seconds until detonation")
+   dtime:SetText("Seconds until detonation:")
    dtime:SetMin(MINIMUM_TIME)
    dtime:SetMax(600)
    dtime:SetDecimals(0)
    dtime:SetValue(starttime)
 
    dtime.OnValueChanged = function(self, val)
+                             if not (IsValid(dclock) and IsValid(dpenal)) then return end
                              dclock:SetText(string.FormattedTime(val, "%02i:%02i"))
+
+                             dpenal:Update(val)
                           end
 
    dformtime:AddItem(dtime)
+
+   local dpdesc = vgui.Create("DLabel", dformtime)
+   dpdesc:SetText("Penalty for wrong disarm code:")
+   
+
+   dpenal = vgui.Create("DLabel", dformtime)
+   dpenal:SetFont("TargetID")
+   dpenal.Update = function(self, t)
+                      self:SetText(string.FormattedTime(math.Round(GetPenalty(t)), "%02i:%02i"))
+                   end
+
+   dpenal:Update(starttime)
+
+   dformtime:AddItem(dpdesc, dpenal)
+   --dformtime:AddItem(dpenal)
 
    dformtime:PerformLayout()
 
@@ -118,9 +138,11 @@ function ShowC4Config(bomb)
    local cw, ch = dformcode:GetSize()
 
    -- Buttons
+   local by = 270
+
    local bw, bh = 75, 25
    dconf = vgui.Create("DButton", bg)
-   dconf:SetPos(m*2, m + 250)
+   dconf:SetPos(m*2, m + by)
    dconf:SetSize(bw, bh)
    dconf:SetText("Arm")
    dconf:SetDisabled(true)
@@ -138,13 +160,13 @@ function ShowC4Config(bomb)
                    end   
 
    local dcancel = vgui.Create("DButton", bg)
-   dcancel:SetPos( w - m*4 - bw, m + 250)
+   dcancel:SetPos( w - m*4 - bw, m + by)
    dcancel:SetSize(bw, bh)
    dcancel:SetText("Cancel")
    dcancel.DoClick = function() dframe:Close() end
 
    local dgrab = vgui.Create("DButton", bg)
-   dgrab:SetPos(m*2 + bw + 22, m + 250)
+   dgrab:SetPos(m*2 + bw + 22, m + by)
    dgrab:SetSize(bw, bh)
    dgrab:SetText("Pick Up")
    dgrab:SetDisabled(false)

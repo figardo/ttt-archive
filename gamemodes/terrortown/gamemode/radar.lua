@@ -17,7 +17,9 @@ local function RadarScan(ply, cmd, args)
 
          local targets = {}
          for k, p in pairs(player.GetAll()) do
-            if ply != p and ValidEntity(p) and p:IsTerror() then
+            if ply != p and ValidEntity(p) and p:IsTerror() and
+               ((not p:GetNWBool("disguised", false)) or ply:IsTraitor())then
+
                local pos = p:LocalToWorld(p:OBBCenter())
 
                -- Round off, easier to send and inaccuracy does not matter

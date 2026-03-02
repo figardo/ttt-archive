@@ -173,3 +173,15 @@
 		2048: "Starts locked" : 0
 	]
 ]
+
+@PointClass base(Targetname, Origin) = ttt_damageowner :
+	"Used to specify that a player is responsible for the damage dealt and kills made by a given entity, like a trigger_hurt."
+[
+	damager(string) : "Target entity" : "" : "Name of the entity for which we will specify the damage owner and round report name"
+
+	killname(string) : "Target entity's name in round report" : "" : "Name of the target entity in the Round Report event log, ie. 'Bob was killed by Joe using <name>'. Should be short, like 'the gas trap' or 'a boulder'. This name takes effect the first time the SetActivatorAsDamageOwner input is fired."
+
+	input SetActivatorAsDamageOwner(void) : "The !activator of this input will be set as the damage owner for our target entity, meaning the damage the entity deals is attributed to that player (for points, karma, round report)."
+	input ClearDamageOwner(void) : "Clears out the damage owner for the target entity."
+]
+

@@ -579,7 +579,6 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
 
    if IsValid(ply.hat) then
       ply.hat:Drop()
-      ply.hat = nil
    end
 
    -- Create ragdoll and hook up marking effects
@@ -698,6 +697,11 @@ function GM:PlayerTraceAttack(ply, dmginfo, dir, trace)
    -- etc., so we work around it by logging the hitgroup here and then scaling
    -- damage in entitytakedamage
    ply.last_hitgroup = trace.HitGroup
+
+
+   if IsValid(ply.hat) and trace.HitGroup == HITGROUP_HEAD then
+      ply.hat:Drop()
+   end
 
    return false
 end
@@ -833,6 +837,20 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          dmginfo:SetDamage(0)
       end
    elseif ent:IsPlayer() then
+      -- Change damage attribution if necessary
+      if IsValid(infl) or IsValid(att) then
+         local dmgowner = att
+
+         if IsValid(infl) and IsValid(infl:GetDamageOwner()) then
+            dmgowner = infl:GetDamageOwner()
+         elseif IsValid(att) and IsValid(att:GetDamageOwner()) then
+            dmgowner = att:GetDamageOwner()
+         end
+
+         att = dmgowner
+         dmginfo:SetAttacker(dmgowner)
+      end
+
       -- Perform damage scaling
       GAMEMODE:ScalePlayerDamage(ent, ent.last_hitgroup or HITGROUP_GENERIC, dmginfo, true)
 

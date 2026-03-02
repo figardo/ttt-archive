@@ -37,18 +37,34 @@ function CLSCORE:TextForEvent(e)
    if e.id == EVENT_KILL then
       local dmg = e.dmg
 
+      local tool = dmg.n
+      if tool == "" then tool = nil end
+
+      local txt = ""
+
       if e.att.uid == e.vic.uid then
          if (dmg.t & DMG_BLAST == DMG_BLAST) then
-            return fmt("%s got himself blown up", e.vic.ni)
+            txt = fmt("%s got himself blown up", e.vic.ni)
+            if tool then
+               txt = txt .. " by " .. tool
+            end
+            return txt
          elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
             return fmt("%s telefragged himself", e.vic.ni)
          else
-            return fmt("%s couldn't take the strain and killed himself", e.vic.ni)
+            txt = fmt("%s couldn't take it and killed himself", e.vic.ni)
+            if tool then
+               txt = txt .. " using " .. tool
+            end
+            return txt
          end
       end
 
+      local ply_attacker = true
       if e.att.ni == "" then
-         e.att.ni = "Something"
+         ply_attacker = false
+
+         e.att.ni = tool or "something"
       end
 
       if (dmg.t & DMG_FALL == DMG_FALL) then
@@ -77,26 +93,32 @@ function CLSCORE:TextForEvent(e)
             return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
          end
       elseif (dmg.t & DMG_DROWN == DMG_DROWN) then
-         return fmt("%s drowned", e.vic.ni)
+         txt = fmt("%s drowned", e.vic.ni)
       elseif (dmg.t & DMG_BLAST == DMG_BLAST) then
-         return fmt("%s was exploded by %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was exploded by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_BURN == DMG_BURN) then
-         return fmt("%s was fried by %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was fried by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_DIRECT == DMG_DIRECT) then
-         return fmt("%s was slowly burned by %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was slowly burned by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_CLUB == DMG_CLUB) then
-         return fmt("%s was beaten up by %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was beaten up by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_SLASH == DMG_SLASH) then
-         return fmt("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
-         return fmt("%s was telefragged by %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was telefragged by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_PHYSGUN == DMG_PHYSGUN) then
-         return fmt("%s was crushed by the bulk of %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was crushed by the bulk of %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_CRUSH == DMG_CRUSH) then
-         return fmt("%s was crushed using the power of physics by %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was crushed by %s", e.vic.ni, e.att.ni)
       else
-         return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
+         txt = fmt("%s was killed by %s", e.vic.ni, e.att.ni)
       end
+
+      if ply_attacker and tool then
+         txt = txt .. " using " .. tool
+      end
+
+      return txt
    elseif e.id == EVENT_SPAWN then
       --return fmt("%s joined the fun", e.ni)
       return nil -- do not show these

@@ -88,7 +88,7 @@ local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
 local function PrintDamageLog(ply)
    local pr = GetPrintFn(ply)
 
-   if (not ValidEntity(ply)) or ply:IsSuperAdmin() then
+   if (not ValidEntity(ply)) or ply:IsSuperAdmin() or GetRoundState() == ROUND_POST then
       ServerLog(Format("%s used ttt_print_damagelog", ply and ply:Nick() or "console"))
       pr("*** Damage log:\n")
 
@@ -103,7 +103,7 @@ local function PrintDamageLog(ply)
       pr("*** Damage log end.")
    else
       if ValidEntity(ply) then
-         pr("You do not appear to be RCON or a superadmin!")
+         pr("You do not appear to be RCON or a superadmin, nor are we in the post-round phase!")
       end
    end
 end

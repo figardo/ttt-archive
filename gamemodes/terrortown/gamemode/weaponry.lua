@@ -119,23 +119,35 @@ local function GiveLoadoutItems(ply)
    end
 end
 
+-- Quick hack to limit hats to models that fit them well
+local Hattables = { "phoenix.mdl", "arctic.mdl", "Group01", "monk.mdl" }
+local function CanWearHat(ply)
+   local path = string.Explode("/", ply:GetModel())
+   if #path == 1 then path = string.Explode("\\", path) end
+
+   return table.HasValue(Hattables, path[3])
+end
+
 CreateConVar("ttt_detective_hats", "1")
 -- Just hats right now
 local function GiveLoadoutSpecial(ply)
    if ply:IsDetective() and GetConVar("ttt_detective_hats"):GetBool() then
-      local hat = ents.Create("ttt_hat_deerstalker")
-      if not IsValid(hat) then return end
 
-      hat:SetPos(ply:GetPos() + Vector(0,0,70))
-      hat:SetAngles(ply:GetAngles())
+      if CanWearHat(ply) then
+         local hat = ents.Create("ttt_hat_deerstalker")
+         if not IsValid(hat) then return end
 
-      hat:SetParent(ply)
+         hat:SetPos(ply:GetPos() + Vector(0,0,70))
+         hat:SetAngles(ply:GetAngles())
 
-      ply.hat = hat
+         hat:SetParent(ply)
 
-      hat:Spawn()
+         ply.hat = hat
 
-      hat:SetSolid(SOLID_NONE)
+         hat:Spawn()
+
+         hat:SetSolid(SOLID_NONE)
+      end
    else
       SafeRemoveEntity(ply.hat)
 

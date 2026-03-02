@@ -60,6 +60,7 @@ try moving the "cstrike" directory into the "orangebox" one, so you get
 
 You'll also want to turn off sv_alltalk if it's on. It will override TTT's
 voice handling, and let dead people talk to living players during a round (bad).
+So put sv_alltalk 0 in your server.cfg.
 
 Note that you should enable GMod's ScriptEnforcer functionality. Without it,
 cheating will be very easy. All you should need to do is set sv_scriptenforcer
@@ -250,7 +251,7 @@ Minimum number of players before detectives enter play. At lower playercounts it
 will be purely normal innocents vs traitors, at higher ones some innocents will
 be detective.
 
-ttt_detective_min_karma (def. 600):
+ttt_detective_karma_min (def. 600):
 If a player's Karma falls below this point, his chances of being selected as
 detective are reduced.
 

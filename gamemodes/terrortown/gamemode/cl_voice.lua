@@ -71,7 +71,6 @@ function GM:ChatText(idx, name, text, type)
    return self.BaseClass:ChatText(idx, name, text, type)
 end
 
-local hintedmumble = false
 function GM:OnPlayerChat( ply, text, teamchat, dead )
 
    -- Detectives have blue name
@@ -82,15 +81,6 @@ function GM:OnPlayerChat( ply, text, teamchat, dead )
                    ": " .. text)
       return true
    end
-
-   -- Mumble hint
-   if not hintedmumble and not teamchat and ValidEntity(ply) and (dead or ply:Team() == TEAM_SPEC) then
-      if string.sub(text, 1, 8) == "[MUMBLED" then
-         chat.AddText(Color(200, 200, 0, 255), "NOTE: When spectating, use team chat to chat to fellow spectators without mumbling.")
-         hintedmumble = true
-      end
-   end
-
    return self.BaseClass:OnPlayerChat(ply, text, teamchat, dead)
 end
 

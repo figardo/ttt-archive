@@ -1,15 +1,15 @@
+-- DNA Scanner
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
 end
 
    
-SWEP.HoldType			= "normal"
+SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName			= "DNA scanner"
-   SWEP.Instructions		= ""
-   SWEP.Slot				= 7
+   SWEP.PrintName = "DNA scanner"
+   SWEP.Slot = 7
 
    SWEP.ViewModelFOV = 10
 
@@ -21,25 +21,23 @@ if CLIENT then
    SWEP.Icon = "VGUI/ttt/icon_wtester"
 end
 
-SWEP.Base				= "weapon_tttbase"
-SWEP.Spawnable			= true
-SWEP.AdminSpawnable		= true
-SWEP.ViewModel			= "models/weapons/v_crowbar.mdl"
-SWEP.WorldModel			= "models/props_lab/huladoll.mdl"
-SWEP.Weight			= 5
-SWEP.AutoSwitchTo		= false
-SWEP.AutoSwitchFrom		= false
-SWEP.DrawCrosshair		= false
-SWEP.Primary.ClipSize		= -1
-SWEP.Primary.DefaultClip	= -1
-SWEP.Primary.Automatic		= false
-SWEP.Primary.Delay = 1
-SWEP.Primary.Ammo		= "none"
-SWEP.Secondary.ClipSize		= -1
-SWEP.Secondary.DefaultClip	= -1
-SWEP.Secondary.Automatic	= false
-SWEP.Secondary.Ammo		= "none"
-SWEP.Secondary.Delay = 2
+SWEP.Base = "weapon_tttbase"
+
+SWEP.ViewModel  = "models/weapons/v_crowbar.mdl"
+SWEP.WorldModel = "models/props_lab/huladoll.mdl"
+
+SWEP.DrawCrosshair       = false
+SWEP.Primary.ClipSize    = -1
+SWEP.Primary.DefaultClip = -1
+SWEP.Primary.Automatic   = false
+SWEP.Primary.Delay       = 1
+SWEP.Primary.Ammo        = "none"
+
+SWEP.Secondary.ClipSize    = -1
+SWEP.Secondary.DefaultClip = -1
+SWEP.Secondary.Automatic   = false
+SWEP.Secondary.Ammo        = "none"
+SWEP.Secondary.Delay       = 2
 
 SWEP.Kind = WEAPON_ROLE
 SWEP.CanBuy = nil -- no longer a buyable thing
