@@ -19,7 +19,7 @@ surface.CreateFont("Trebuchet24", 24, 750, true, false, "HealthAmmo")
 -- Color presets
 local bg_colors = {
    background_main = Color(0, 0, 10, 200),
-   
+
    noround = Color(100,100,100,200),
    traitor = Color(200, 25, 25, 200),
    innocent = Color(25, 200, 25, 200),
@@ -43,12 +43,12 @@ local ammo_colors = {
 local Tex_Corner8 = surface.GetTextureID( "gui/corner8" )
 local function RoundedMeter( bs, x, y, w, h, color)
    surface.SetDrawColor(clr(color))
-   
+
    surface.DrawRect( x+bs, y, w-bs*2, h )
    surface.DrawRect( x, y+bs, bs, h-bs*2 )
 
    surface.SetTexture( Tex_Corner8 )
-   surface.DrawTexturedRectRotated( x + bs/2 , y + bs/2, bs, bs, 0 ) 
+   surface.DrawTexturedRectRotated( x + bs/2 , y + bs/2, bs, bs, 0 )
    surface.DrawTexturedRectRotated( x + bs/2 , y + h -bs/2, bs, bs, 90 )
 
    if w > 14 then
@@ -72,7 +72,7 @@ local function PaintBar(x, y, w, h, colors, value)
 
    -- Fill
    local width = w * math.Clamp(value, 0, 1)
-   
+
    if width > 0 then
       RoundedMeter(8, x, y, width, h, colors.fill)
    end
@@ -109,7 +109,7 @@ local function DrawBg(x, y, width, height, client)
    -- main bg area, invariant
    -- encompasses entire area
    draw.RoundedBox(8, x, y, width, height, bg_colors.background_main)
-   
+
    -- main border, traitor based
    local col = bg_colors.innocent
    if GAMEMODE.round_state != ROUND_ACTIVE then
@@ -187,12 +187,10 @@ local function SpecHUDPaint(client)
 
    local text = L[ roundstate_string[GAMEMODE.round_state] ]
    ShadowedText(text, "TraitorState", x + margin, round_y, COLOR_WHITE)
-   
-   -- Draw round time
-   if GAMEMODE.round_state == ROUND_ACTIVE then
-      local text = string.FormattedTime(GetGlobalFloat("ttt_round_end", 0) - CurTime(), "%02i:%02i")
-      ShadowedText(text, "TimeLeft", time_x + margin, time_y, COLOR_WHITE)
-   end
+
+   -- Draw round/prep/post time remaining
+   local text = string.FormattedTime(math.max(0, GetGlobalFloat("ttt_round_end", 0) - CurTime()), "%02i:%02i")
+   ShadowedText(text, "TimeLeft", time_x + margin, time_y, COLOR_WHITE)
 
    local tgt = client:GetObserverTarget()
    if IsValid(tgt) and tgt:IsPlayer() then
@@ -212,15 +210,15 @@ local function InfoPaint(client)
 
    local width = 250
    local height = 90
-   
+
    local x = margin
    local y = ScrH() - margin - height
-   
+
    DrawBg(x, y, width, height, client)
 
    local bar_height = 25
    local bar_width = width - (margin*2)
-   
+
    -- Draw health
    local health = math.max(0, client:Health())
    local health_y = y + margin
@@ -258,7 +256,7 @@ local function InfoPaint(client)
    end
 
    ShadowedText(text, "TraitorState", x + margin + 73, traitor_y, COLOR_WHITE, TEXT_ALIGN_CENTER)
-   
+
    -- Draw round time
    local is_haste = HasteMode() and round_state == ROUND_ACTIVE
    local is_traitor = client:IsActiveTraitor()
@@ -314,15 +312,15 @@ end
 -- Paints player status HUD element in the bottom left
 function GM:HUDPaint()
    local client = LocalPlayer()
-   
+
    GAMEMODE:HUDDrawTargetID()
 
    MSTACK:Draw(client)
-   
-   if (not client:Alive()) or client:Team() == TEAM_SPEC then 
+
+   if (not client:Alive()) or client:Team() == TEAM_SPEC then
       SpecHUDPaint(client)
 
-      return 
+      return
    end
 
 

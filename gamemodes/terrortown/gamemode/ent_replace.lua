@@ -86,12 +86,12 @@ local function ReplaceWeaponSingle(ent, cls)
       return
    else
       if cls == nil then cls = ent:GetClass() end
-      
+
       local rpl = hl2_weapon_replace[cls]
       if rpl then
          ReplaceSingle(ent, rpl)
       end
-      
+
    end
 end
 
@@ -291,7 +291,7 @@ local function PlaceWeapon(swep, pos, ang)
    if ent.AmmoEnt then
       for i=1, math.random(0,3) do
          local ammo = ents.Create(ent.AmmoEnt)
-         
+
          if IsValid(ammo) then
             pos.z = pos.z + 2
             ammo:SetPos(pos)
@@ -348,7 +348,7 @@ end
 
 local function PlaceExtraWeaponsForCSS()
    MsgN("Weaponless CS:S-like map detected. Placing extra guns.")
-   
+
    local spots_classes = {
       "info_player_terrorist",
       "info_player_counterterrorist",
@@ -480,16 +480,16 @@ function ents.TTT.CanImportEntities(map)
    if not tostring(map) then return false end
    if not GetConVar("ttt_use_weapon_spawn_scripts"):GetBool() then return false end
 
-   local fname = "../maps/" .. map .. "_ttt.txt"
+   local fname = "maps/" .. map .. "_ttt.txt"
 
-   return file.Exists(fname)
+   return file.Exists(fname, true)
 end
 
 local function ImportSettings(map)
    if not ents.TTT.CanImportEntities(map) then return end
 
-   local fname = "../maps/" .. map .. "_ttt.txt"
-   local buf = file.Read(fname)
+   local fname = "maps/" .. map .. "_ttt.txt"
+   local buf = file.Read(fname, true)
 
    local settings = {}
 
@@ -499,7 +499,7 @@ local function ImportSettings(map)
          local key, val = string.match(line, "^setting:\t(%w*) ([0-9]*)$")
          val = tonumber(val)
 
-         if key and val then 
+         if key and val then
             settings[key] = val
          else
             ErrorNoHalt("Invalid line " .. k .. " in " .. fname .. "\n")
@@ -517,9 +517,9 @@ local classremap = {
 local function ImportEntities(map)
    if not ents.TTT.CanImportEntities(map) then return end
 
-   local fname = "../maps/" .. map .. "_ttt.txt"
+   local fname = "maps/" .. map .. "_ttt.txt"
 
-   local buf = file.Read(fname)
+   local buf = file.Read(fname, true)
    local lines = string.Explode("\n", buf)
    local num = 0
    for k, line in ipairs(lines) do
@@ -528,11 +528,11 @@ local function ImportEntities(map)
 
          local fail = true -- pessimism
 
-         if data[2] and data[3] then 
+         if data[2] and data[3] then
             local cls = data[1]
             local ang = nil
             local pos = nil
-            
+
             local posraw = string.Explode(" ", data[2])
             pos = Vector(tonumber(posraw[1]), tonumber(posraw[2]), tonumber(posraw[3]))
 
@@ -548,7 +548,7 @@ local function ImportEntities(map)
 
                if key and val then
                   kv[key] = val
-               end               
+               end
             end
 
             -- Some dummy ents remap to different, real entity names
@@ -564,7 +564,7 @@ local function ImportEntities(map)
          end
       end
    end
-   
+
    MsgN("Spawned " .. num .. " entities found in script.")
 
    return true

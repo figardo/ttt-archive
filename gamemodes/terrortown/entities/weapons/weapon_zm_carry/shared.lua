@@ -110,11 +110,15 @@ function SWEP:Reset(keep_velocity)
          self.EntHolding:SetOwner(self.PrevOwner)
       end
 
+      -- the below ought to be unified with self:Drop()
       local phys = self.EntHolding:GetPhysicsObject()
       if IsValid(phys) then
          phys:ClearGameFlag(FVPHYSICS_PLAYER_HELD)
          phys:AddGameFlag(FVPHYSICS_WAS_THROWN)
          phys:EnableCollisions(true)
+         phys:EnableGravity(true)
+         phys:EnableDrag(true)
+         phys:EnableMotion(true)
       end
 
       if (not keep_velocity) and (no_throw:GetBool() or self.EntHolding:GetClass() == "prop_ragdoll") then
@@ -131,19 +135,18 @@ end
 SWEP.reset = SWEP.Reset
 
 function SWEP:CheckValidity()
-   
+
    if (not IsValid(self.EntHolding)) or (not IsValid(self.CarryHack)) or (not IsValid(self.Constr)) then
 
       -- if one of them is not valid but another is non-nil...
       if (self.EntHolding or self.CarryHack or self.Constr) then
-         --print("checkvalidity found badness, Resetting...")
          self:Reset()
       end
 
       return false
    else
       return true
-   end   
+   end
 end
 
 local function PlayerStandsOn(ent)
@@ -175,12 +178,12 @@ function SWEP:Think()
          self:Reset()
          return
       end
-      
+
       ent_diff_time = CurTime() + 1
    end
 
    if CurTime() > stand_time then
-      
+
       if PlayerStandsOn(self.EntHolding) then
          self:Reset()
          return
@@ -209,22 +212,22 @@ end
 function SWEP:MoveObject(phys, pdir, maxforce, is_ragdoll)
    if not IsValid(phys) then return end
    local speed = phys:GetVelocity():Length()
-   
+
    -- remap speed from 0 -> 125 to force 1 -> 4000
    local force = maxforce + (1 - maxforce) * (speed / 125)
-   
+
    if is_ragdoll then
       force = force * 2
    end
-   
+
    pdir = pdir * force
-   
+
    local mass = phys:GetMass()
    -- scale more for light objects
    if mass < 50 then
       pdir = pdir * (mass + 0.5) * (1 / 50)
    end
-   
+
    phys:ApplyForceCenter(pdir)
 end
 
@@ -254,7 +257,7 @@ end
 function SWEP:DoAttack(pickup)
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
    self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
-   
+
    if IsValid(self.EntHolding) then
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
 
@@ -287,22 +290,20 @@ function SWEP:DoAttack(pickup)
       if CLIENT then return end
 
       if pickup then
-         --print("attempting pickup")
          if (ply:EyePos() - trace.HitPos):Length() < self:GetRange(ent) then
-            --print("target is in range")
 
             if self:AllowPickup(ent) then
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
-               
+
                -- make the refire slower to avoid immediately dropping
                local delay = (ent:GetClass() == "prop_ragdoll") and 0.8 or 0.5
-               
+
                self.Weapon:SetNextSecondaryFire(CurTime() + delay)
                return
             else
                local is_ragdoll = trace.Entity:GetClass() == "prop_ragdoll"
-               
+
                -- pull heavy stuff
                local ent = trace.Entity
                local phys = ent:GetPhysicsObject()
@@ -348,11 +349,8 @@ function SWEP:Pickup()
    self.EntHolding = ent
    local entphys = ent:GetPhysicsObject()
 
-   --print("picking up", ent)
 
    if IsValid(ent) and IsValid(entphys) then
-
-      --print("creating carry hack ent")
 
       self.CarryHack = ents.Create("prop_physics")
       if IsValid(self.CarryHack) then
@@ -423,15 +421,14 @@ end
 
 function SWEP:Drop()
    if not self:CheckValidity() then return end
-
    if not self:AllowEntityDrop() then return end
 
    if SERVER then
       self.Constr:Remove()
       self.CarryHack:Remove()
-      
+
       local ent = self.EntHolding
-      
+
       local phys = ent:GetPhysicsObject()
       if IsValid(phys) then
          phys:EnableCollisions(true)
@@ -550,7 +547,7 @@ function SWEP:Deploy()
 end
 
 function SWEP:Holster()
-   self:Drop()
+   self:Reset()
    return self.BaseClass:Holster()
 end
 

@@ -492,18 +492,15 @@ if SERVER then
 
       local bomb = ents.GetByIndex(idx)
       if ValidEntity(bomb) and bomb:GetArmed() then
-         if bomb.SafeWires[wire] or ply:IsTraitor() or ply == bomb:GetOwner() then
+         if bomb:GetPos():Distance(ply:GetPos()) > 256 then
+            return
+         elseif bomb.SafeWires[wire] or ply:IsTraitor() or ply == bomb:GetOwner() then
+            LANG.Msg(ply, "c4_disarmed")
 
-            if bomb:GetPos():Distance(ply:GetPos()) > 256 then
-               return
-            else
-               LANG.Msg(ply, "c4_disarmed")
+            bomb:Disarm(ply)
 
-               bomb:Disarm(ply)
-
-               -- only case with success umsg
-               SendDisarmResult(ply, idx, true)
-            end
+            -- only case with success umsg
+            SendDisarmResult(ply, idx, true)
          else
             SendDisarmResult(ply, idx, false)
 
