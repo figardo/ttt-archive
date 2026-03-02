@@ -70,8 +70,12 @@ function PANEL:SetIcon( icon )
    self.Icon:SetImage(icon)
 end
 
-function PANEL:GetIcon(icon)
+function PANEL:GetIcon()
    return self.Icon:GetImage()
+end
+
+function PANEL:SetIconColor(clr)
+   self.Icon:SetImageColor(clr)
 end
 
 function PANEL:Think()
@@ -92,7 +96,6 @@ function PANEL:PressedAnim( anim, delta, data )
    self.Icon:StretchToParent( border, border, border, border )
 
 end
-
 
 vgui.Register( "SimpleIcon", PANEL, "Panel" )
 

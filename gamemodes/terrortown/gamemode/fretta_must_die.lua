@@ -1,6 +1,7 @@
 -- This is a set of overrides and hook/concommand removals of things Fretta
 -- installs that are for whatever reason not wanted in TTT.
 
+MsgN("Loading FMD")
 
 -- Bring on the pain...
 DeriveGamemode( "fretta" )
@@ -38,8 +39,10 @@ end
 
 function GM:CheckPlayerDeathRoundEnd()
 end
-hook.Remove("PlayerDisconnect", "RoundCheck_PlayerDisconnect")
-hook.Remove("PostPlayerDeath", "RoundCheck_PostPlayerDeath")
+
+-- Not really necessary to remove these
+--hook.Remove("PlayerDisconnected", "RoundCheck_PlayerDisconnect")
+--hook.Remove("PostPlayerDeath", "RoundCheck_PostPlayerDeath")
 
 -- None of the other timer and round stuff should ever be started up because
 -- we override GM:Initialize

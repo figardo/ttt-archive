@@ -53,6 +53,10 @@ CreateConVar("ttt_roundtime_minutes", "10", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
 
+CreateConVar("ttt_haste", "0", FCVAR_NOTIFY)
+CreateConVar("ttt_haste_starting_minutes", "5", FCVAR_NOTIFY)
+CreateConVar("ttt_haste_minutes_per_death", "0.5", FCVAR_NOTIFY)
+
 CreateConVar("ttt_spawn_wave_interval", "0")
 
 CreateConVar("ttt_traitor_pct", "0.25", FCVAR_NOTIFY)
@@ -69,7 +73,6 @@ CreateConVar("ttt_credits_starting", "1")
 CreateConVar("ttt_credits_award_pct", "0.35")
 CreateConVar("ttt_credits_award_size", "1")
 CreateConVar("ttt_credits_award_repeat", "1")
-
 CreateConVar("ttt_credits_detectivekill", "1")
 
 
@@ -349,6 +352,10 @@ function SetRoundEnd(endtime)
    SetGlobalFloat("ttt_round_end", endtime)
 end
 
+function IncRoundEnd(incr)
+   SetRoundEnd(GetGlobalFloat("ttt_round_end", 0) + incr)
+end
+
 function TellTraitorsAboutTraitors()
    local traitornicks = {}
    for k,v in pairs(player.GetAll()) do
@@ -461,7 +468,12 @@ function BeginRound()
 
    -- Init round values
    --GAMEMODE.round_start = CurTime()
-   SetRoundEnd(CurTime() + (GetConVar("ttt_roundtime_minutes"):GetInt() * 60))
+   local endtime = CurTime() + (GetConVar("ttt_roundtime_minutes"):GetInt() * 60)
+   if GetConVar("ttt_haste"):GetBool() then
+      endtime = CurTime() + (GetConVar("ttt_haste_starting_minutes"):GetInt() * 60)
+   end
+
+   SetRoundEnd(endtime)
 
    -- Respawn dumb people who died during prep
    SpawnWillingPlayers(true)
@@ -744,9 +756,8 @@ function ForceRoundRestart(ply, command, args)
 end
 concommand.Add("ttt_roundrestart", ForceRoundRestart)
 
-
 function ShowVersion(ply)
-   local text = "This is TTT version " .. GAMEMODE.Version .. "\n"
+   local text = Format("This is TTT version %s (%s)\n", GAMEMODE.Version, GAMEMODE.VerboseVersion)
    if ValidEntity(ply) then
       ply:PrintMessage(HUD_PRINTNOTIFY, text)
    else
@@ -756,7 +767,7 @@ end
 concommand.Add("ttt_version", ShowVersion)
 
 function AnnounceVersion()
-   local text = "You are playing " .. GAMEMODE.Name .. ", version " .. GAMEMODE.Version .. "\n"
+   local text = Format("You are playing %s, version %s (%s).\n", GAMEMODE.Name, GAMEMODE.Version, GAMEMODE.VerboseVersion)
 
    -- announce to players
    for k, ply in pairs(player.GetAll()) do

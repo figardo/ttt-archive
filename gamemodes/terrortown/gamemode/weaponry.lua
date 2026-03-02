@@ -115,6 +115,42 @@ end
 
 concommand.Add("ttt_dropweapon", DropActiveWeapon)
 
+-- Give a weapon to a player. If the initial attempt fails due to heisenbugs in
+-- the map, keep trying until the player has moved to a better spot where it
+-- does work.
+local function GiveEquipmentWeapon(uid, cls)
+   -- Referring to players by UID because a player may disconnect while his
+   -- unique timer still runs, in which case we want to be able to stop it. For
+   -- that we need its name, and hence his uid.
+   local ply = player.GetByUniqueID(uid)
+   local tmr = "give_equipment" .. tostring(uid)
+
+   if (not ValidEntity(ply)) or (not ply:IsActiveSpecial()) then
+      timer.Destroy(tmr)
+      return
+   end
+
+   -- giving attempt, will fail if we're in a crazy spot in the map or perhaps
+   -- other glitchy cases
+   local w = ply:Give(cls)
+
+   if (not IsValid(w)) or (not ply:HasWeapon(cls)) then
+      if not timer.IsTimer(tmr) then
+         timer.Create(tmr, 1, 0, GiveEquipmentWeapon, uid, cls)
+      end
+
+      -- we will be retrying
+   else
+      -- can stop retrying, if we were
+      timer.Destroy(tmr)
+
+      if w.WasBought then
+         -- some weapons give extra ammo after being bought, etc
+         w:WasBought(ply)
+      end
+   end
+end
+
 -- List of equipment ids traitors are allowed to buy. Necessary to make sure
 -- they don't buy detective-only stuff and vice versa.
 -- Previously both items and weapons had to be in here. Now it's only items.
@@ -202,27 +238,9 @@ function OrderEquipment(ply, cmd, args)
       -- no longer restricted to only WEAPON_EQUIP weapons, just anything that
       -- is whitelisted and carryable
       if CanCarryWeapon(swep_table, ply:GetWeapons()) then
-         local w = ply:Give(id)
-
-         if not ValidEntity(w) then
-            -- Give failed for some reason, most likely Source being whiny
-            -- about the player's location, so try and spawn it manually.
-            w = ents.Create(id)
-            if ValidEntity(w) then
-               w:SetPos(ply:GetShootPos())
-               w:Spawn()
-            end
-         end
+         GiveEquipmentWeapon(ply:UniqueID(), id)
 
          received = true
-
-
-         -- extra ammo for silenced pistol
-         if id == "weapon_ttt_sipistol" then
-            ply:GiveAmmo( 16, "Pistol" )
-         elseif id == "weapon_ttt_beacon" and IsValid(w) then
-            w:SetClip1(w:Clip1() + 2)
-         end
       else
          TraitorMsg(ply, "YOU ARE ALREADY CARRYING A WEAPON OF THIS TYPE!")
       end

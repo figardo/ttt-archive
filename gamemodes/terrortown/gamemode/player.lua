@@ -919,6 +919,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       PlayDeathSound(ply)
    end
 
+
    CheckCreditAward(ply, attacker)
 
    -- Check for T killing D or vice versa
@@ -966,6 +967,10 @@ function GM:PlayerDeath( victim, infl, attacker)
    KARMA.Killed(attacker, victim)
 
    SendUserMessage("plydied", victim)
+
+   if GetConVar("ttt_haste"):GetBool() then
+      IncRoundEnd(GetConVar("ttt_haste_minutes_per_death"):GetFloat() * 60)
+   end
 end
 
 -- kill hl2 beep

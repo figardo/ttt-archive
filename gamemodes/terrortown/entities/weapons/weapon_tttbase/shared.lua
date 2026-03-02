@@ -344,6 +344,7 @@ function SWEP:DampenDrop()
    end
 end
 
+-- Picked up by player. Transfer of stored ammo and such.
 function SWEP:Equip(newowner)
    if SERVER then
       if self:IsOnFire() then
@@ -364,6 +365,11 @@ function SWEP:Equip(newowner)
       newowner:GiveAmmo( given, self.Primary.Ammo)
       self.StoredAmmo = 0
    end
+end
+
+-- We were bought as special equipment, some weapons will want to do something
+-- extra for their buyer
+function SWEP:WasBought(buyer)
 end
 
 function SWEP:Initialize()

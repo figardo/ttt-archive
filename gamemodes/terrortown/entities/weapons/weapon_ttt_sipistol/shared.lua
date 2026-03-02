@@ -52,3 +52,10 @@ function SWEP:Deploy()
    return true
 end
 
+-- We were bought as special equipment, and we have an extra to give
+function SWEP:WasBought(buyer)
+   if IsValid(buyer) then -- probably already self.Owner
+      buyer:GiveAmmo( 16, "Pistol" )
+   end
+end
+

@@ -157,6 +157,8 @@ local function PreqLabels(form)
           end
 end
 
+local color_darkened = Color(255,255,255, 80)
+
 local eqframe = nil
 function TraitorMenuPopup()
    local ply = LocalPlayer()
@@ -246,7 +248,7 @@ function TraitorMenuPopup()
           -- already bought the item before
           (item.limited and ply:HasBought(tostring(item.id)))) then
 
-         ic:SetAlpha(80)
+         ic:SetIconColor(color_darkened)
       end
 
       dlist:AddPanel(ic)
@@ -317,16 +319,14 @@ function TraitorMenuPopup()
    dsheet:AddSheet("Order Equipment", dequip, "gui/silkicons/bomb", false, false, "Traitor equipment menu")
 
    -- Item control
-   if owned_ids then
-      if table.HasValue(owned_ids, EQUIP_RADAR) then
-         local dradar = CreateRadarMenu(dsheet, dframe)
-         dsheet:AddSheet("Radar", dradar, "gui/silkicons/magnifier", false,false, "Radar control")
-      end
+   if ply:HasEquipmentItem(EQUIP_RADAR) then
+      local dradar = CreateRadarMenu(dsheet, dframe)
+      dsheet:AddSheet("Radar", dradar, "gui/silkicons/magnifier", false,false, "Radar control")
+   end
 
-      if table.HasValue(owned_ids, EQUIP_DISGUISE) then
-         local ddisguise = CreateDisguiseMenu(dsheet)
-         dsheet:AddSheet("Disguise", ddisguise, "gui/silkicons/user", false,false, "Disguise control")
-      end
+   if ply:HasEquipmentItem(EQUIP_DISGUISE) then
+      local ddisguise = CreateDisguiseMenu(dsheet)
+      dsheet:AddSheet("Disguise", ddisguise, "gui/silkicons/user", false,false, "Disguise control")
    end
    
    -- Weapon/item control

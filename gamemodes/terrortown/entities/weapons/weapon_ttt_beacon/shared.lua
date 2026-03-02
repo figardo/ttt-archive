@@ -180,6 +180,11 @@ function SWEP:PickupBeacon()
    end
 end
 
+-- Ammo hackery after getting bought
+function SWEP:WasBought(buyer)
+   self.Weapon:SetClip1(self.Weapon:Clip1() + 2)
+end
+
 function SWEP:Reload()
    return false
 end
