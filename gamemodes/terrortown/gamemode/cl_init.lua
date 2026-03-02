@@ -89,6 +89,12 @@ local function RoundStateChange(o, n)
       CycleMuteState(MUTE_NONE)
 
       CLSCORE:ClearPanel()
+
+      for _, p in pairs(player.GetAll()) do
+         if IsValid(p) then
+            p.search_result = nil
+         end
+      end
    elseif n == ROUND_POST then
       RunConsoleCommand("ttt_cl_traitorpopup_close")
    end

@@ -157,7 +157,9 @@ function PANEL:UpdatePlayerData()
    self.tag:SetText(ptag and ptag.txt or "")
    self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)
 
-   self.sresult:SetVisible(ply.search_result and true or false)
+   self.sresult:SetVisible(ply.search_result != nil)
+
+   -- more blue if a detective searched them
    if ply.search_result and (LocalPlayer():IsDetective() or (not ply.search_result.show)) then
       self.sresult:SetImageColor(Color(200, 200, 255))
    end

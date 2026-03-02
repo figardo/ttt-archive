@@ -42,6 +42,8 @@ SWEP.WorldModel         = "models/weapons/w_snip_scout.mdl"
 SWEP.Primary.Sound = Sound("weapons/scout/scout_fire-1.wav")
 --SWEP.Primary.Sound            = Sound( "Weapon_Scout.Single" )
 
+SWEP.Secondary.Sound = Sound("Default.Zoom")
+
 --SWEP.IronSightsPos        = Vector( 5, 0, 1 )
 SWEP.IronSightsPos      = Vector( 5, -15, -2 )
 SWEP.IronSightsAng      = Vector( 2.6, 1.37, 3.5 )
@@ -69,6 +71,8 @@ function SWEP:SecondaryAttack()
     
     if SERVER then
         self:SetZoom(bIronsights)
+     else
+        self:EmitSound(self.Secondary.Sound)
     end
     
     self.Weapon:SetNextSecondaryFire( CurTime() + 0.3)

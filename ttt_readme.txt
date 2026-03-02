@@ -177,7 +177,7 @@ ttt_time_limit_minutes (def. 75):
 The max number of minutes until the map is switched (needs mapcycle.txt, see
 above)
 
-ttt_haste (def. 0):
+ttt_haste (def. 1):
 Enables Haste Mode. In Haste Mode, the initial round time is short. Every death
 increases it by some amount. Puts pressure on traitors to keep things moving,
 which is more interesting for the innocent players. See below.
@@ -346,7 +346,7 @@ it were a full-karma innocent.
 ttt_karma_traitorkill_bonus (def. 40):
 Bonus karma for killing a traitor. Scaled by the traitordmg_ratio.
 
-ttt_karma_low_autokick (def. 0):
+ttt_karma_low_autokick (def. 1):
 Automatically kick players who get a low karma level at the end of a round.
 
 ttt_karma_low_amount (def. 400):

@@ -17,7 +17,7 @@ end
 
 -- Define what weapons are allowed given a set of carried weapons
 local function CanCarryWeapon(wep, carried)
-   if not wep then return false end
+   if (not wep) or (not wep.Kind) then return false end
 
    local weptype = wep.Kind
    for k, v in pairs(carried) do

@@ -246,8 +246,10 @@ end
 
 function plymeta:ResetViewRoll()
    local ang = self:EyeAngles()
-   ang.r = 0
-   self:SetEyeAngles(ang)
+   if ang.r != 0 then
+      ang.r = 0
+      self:SetEyeAngles(ang)
+   end
 end
 
 

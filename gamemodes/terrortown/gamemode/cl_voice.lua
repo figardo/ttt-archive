@@ -2,15 +2,6 @@
 
 -- special processing for certain special chat types
 function GM:ChatText(idx, name, text, type)
-   -- Detect and filter namechanges
-   if type == "namechange" then
-      if LocalPlayer():IsAdmin() then
-         chat.AddText(Color(255,0,0), text, Color(255,255,255), " [Filtered out for non-admin players]")
-      end
-      return true
-   elseif idx == 0 and string.find(text, "changed name to") then
-      return true
-   end
 
    if type == "joinleave" then
       if string.find(text, "Changed name during a round") then
@@ -448,9 +439,9 @@ end
 usermessage.Hook("tvo", ReceiveVoiceState)
 
 local function VoiceClean()
-   for k, v in pairs( PlayerVoicePanels ) do
-      if not IsValid(v) then
-         GAMEMODE:PlayerEndVoice(v)
+   for ply, pnl in pairs( PlayerVoicePanels ) do
+      if (not IsValid(pnl)) or (not IsValid(ply)) then
+         GAMEMODE:PlayerEndVoice(ply)
       end
    end
 end

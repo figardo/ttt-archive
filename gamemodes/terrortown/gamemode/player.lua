@@ -486,6 +486,7 @@ end
 
 -- See if we should award credits now
 local function CheckCreditAward(victim, attacker)
+   if GetRoundState() != ROUND_ACTIVE then return end
    if not IsValid(victim) then return end
 
    -- DETECTIVE AWARD

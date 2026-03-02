@@ -321,9 +321,9 @@ function SWEP:Pickup()
 
          self.CarryHack:SetModel("models/weapons/w_bugbait.mdl")
          --self.CarryHack:SetMaterial("models/props_combine/portalball001_sheet")
-         self.CarryHack:SetMaterial("models/Effects/comball_sphere")
+         --self.CarryHack:SetMaterial("models/Effects/comball_sphere")
          self.CarryHack:SetColor(50, 250, 50, 240)
-         --self.CarryHack:SetNoDraw(true)
+         self.CarryHack:SetNoDraw(true)
          self.CarryHack:DrawShadow(false)
 
          self.CarryHack:SetHealth(999)
