@@ -61,7 +61,7 @@ function SWEP:PrimaryAttack()
    bullet.Dir    = self.Owner:GetAimVector()
    bullet.Spread = Vector( cone, cone, 0 )
    bullet.Tracer = 1
-   bullet.Force  = 30
+   bullet.Force  = 50
    bullet.Damage = 1
    bullet.TracerName = "AirboatGunHeavyTracer"
    bullet.Callback = function(att, tr, dmginfo)

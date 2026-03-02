@@ -288,7 +288,7 @@ end
 function SWEP:DrawWeaponSelection() end
 
 function SWEP:SecondaryAttack()
-   if not self.IronSightsPos then return end
+   if self.NoSights or (not self.IronSightsPos) then return end
    --if self:GetNextSecondaryFire() > CurTime() then return end
    
    self:SetIronsights(not self:GetIronsights())

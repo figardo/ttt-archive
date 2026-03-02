@@ -45,6 +45,7 @@ SWEP.Secondary.Automatic	= false
 SWEP.Secondary.Ammo		= "none"
 
 SWEP.IsGrenade = true
+SWEP.NoSights = true
 
 SWEP.pin_pulled = false
 SWEP.throw_time = 0
