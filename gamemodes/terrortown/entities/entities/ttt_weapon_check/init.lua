@@ -106,6 +106,8 @@ function ENT:AcceptInput(name, activator, caller, data)
 
       local weapons = self:TestWeapons(weptype or wepname)
 
+      if not self.Outputs["WeaponsFound"] then return end
+
       for idx, op in pairs(self.Outputs["WeaponsFound"]) do
          op.param = weapons
       end

@@ -45,7 +45,7 @@ function GM:PlayerInitialSpawn( ply )
    -- We never have weapons here, but this inits our equipment state
    ply:StripAll()
 
-   local rstate = GetRoundState()
+   local rstate = GetRoundState() or ROUND_WAIT
    -- We should update the traitor list, if we are not about to send it
    if rstate <= ROUND_PREP then
       SendTraitorList(GetTraitorFilter())

@@ -140,6 +140,7 @@ function GM:Initialize()
    GAMEMODE.AwardedCredits = false
    GAMEMODE.AwardedCreditsDead = 0
 
+   GAMEMODE.round_state = ROUND_WAIT
    GAMEMODE.FirstRound = true
 
    GAMEMODE.DamageLog = {}

@@ -67,6 +67,8 @@ function ENT:RoundStateTrigger(r, data)
    elseif r == ROUND_ACTIVE then
       self:TriggerOutput("RoundStart", self)
    elseif r == ROUND_POST then
+      if not self.Outputs["RoundEnd"] then return end
+
       -- RoundEnd has the type of win condition as param
       for _, op in pairs(self.Outputs["RoundEnd"]) do
          op.param = tostring(data)

@@ -95,6 +95,8 @@ function SWEP:SetZoom(level)
    if SERVER then
       self.dt.zoom = level
       self.Owner:SetFOV(self.ZoomLevels[level], 0.3)
+
+      self.Owner:DrawViewModel(false)
    end
 end
 
