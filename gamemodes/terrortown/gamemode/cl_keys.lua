@@ -92,6 +92,9 @@ function GM:PlayerBindPress(ply, bind, pressed)
          RunConsoleCommand("ttt_equipswitch")
          return true
       end
+   elseif (bind == "gmod_undo" or bind == "undo") and pressed then
+      RunConsoleCommand("ttt_dropammo")
+      return true
    elseif string.sub(bind, 1, 8) == "+gm_spec" and pressed then
       local want = nil
       if bind == "+gm_special 1" then

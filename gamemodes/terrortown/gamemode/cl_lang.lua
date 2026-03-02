@@ -184,6 +184,11 @@ local function LanguageChanged(cv, old, new)
 end
 cvars.AddChangeCallback("ttt_language", LanguageChanged)
 
+local function ForceReload()
+   LANG.SetActiveLanguage("english")
+end
+concommand.Add("ttt_reloadlang", ForceReload)
+
 -- Get a copy of all available languages (keys in the Strings tbl)
 function LANG.GetLanguages()
    local langs = {}
@@ -206,13 +211,13 @@ local bgcolor = {
 LANG.Styles = {
    default = function(text)
                 MSTACK:AddMessage(text)
-                print("TTT:", text)
+                print("TTT:   " .. text)
              end,
 
    rolecolour = function(text)
                    MSTACK:AddColoredBgMessage(text,
                                               bgcolor[ LocalPlayer():GetRole() ])
-                   print("TTT:", text)
+                   print("TTT:   " .. text)
                 end,
 
    chat_warn  = function(text)

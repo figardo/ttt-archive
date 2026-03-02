@@ -99,7 +99,8 @@ end
 cvars.AddChangeCallback("ttt_highlight_admins", ApplyHighlightAdmins)
 
 
-local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
+local dmglog_console = CreateConVar("ttt_log_damage_for_console", "1")
+local dmglog_save    = CreateConVar("ttt_damagelog_save", "0")
 
 local function PrintDamageLog(ply)
    local pr = GetPrintFn(ply)
@@ -108,7 +109,7 @@ local function PrintDamageLog(ply)
       ServerLog(Format("%s used ttt_print_damagelog\n", IsValid(ply) and ply:Nick() or "console"))
       pr("*** Damage log:\n")
 
-      if not dmglog:GetBool() then
+      if not dmglog_console:GetBool() then
          pr("Damage logging for console disabled. Enable with ttt_log_damage_for_console 1.")
       end
 
@@ -125,14 +126,37 @@ local function PrintDamageLog(ply)
 end
 concommand.Add("ttt_print_damagelog", PrintDamageLog)
 
+
+local function SaveDamageLog()
+   if not dmglog_save:GetBool() then return end
+
+   local text = ""
+   if #GAMEMODE.DamageLog == 0 then
+      text = "Damage log is empty."
+   else
+      for k, txt in ipairs(GAMEMODE.DamageLog) do
+         text = text .. txt .. "\n"
+      end      
+   end
+
+   local fname = Format("ttt/logs/dmglog_%s_%d.txt",
+                        os.date("%d%b%Y_%H%M"),
+                        os.time())
+   file.Write(fname, text)
+end
+hook.Add("TTTEndRound", "ttt_damagelog_save_hook", SaveDamageLog)
+
 function DamageLog(txt)
-   txt = string.FormattedTime(CurTime(), "%02i:%02i - ") .. txt
+   local t = math.max(0, CurTime() - GAMEMODE.RoundStartTime)
+
+   txt = string.FormattedTime(t, "%02i:%02i - ") .. txt
    ServerLog(txt .. "\n")
 
-   if dmglog:GetBool() then
+   if dmglog_console:GetBool() or dmglog_save:GetBool() then
       table.insert(GAMEMODE.DamageLog, txt)
    end
 end
+
 
 local ttt_bantype = CreateConVar("ttt_ban_type", "autodetect")
 

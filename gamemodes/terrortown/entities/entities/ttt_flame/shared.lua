@@ -155,6 +155,10 @@ function ENT:Think()
          end
       end
 
+      if IsValid(self.firechild) then
+         self.firechild:Remove()
+      end
+
       self:Remove()
       return
    end

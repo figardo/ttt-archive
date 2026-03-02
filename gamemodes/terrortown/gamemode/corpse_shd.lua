@@ -14,12 +14,12 @@ CORPSE.dti = {
 local dti = CORPSE.dti
 --- networked data abstraction
 function CORPSE.GetFound(rag, default)
-   --return rag:GetNWBool("found", default)
-   return rag:GetDTBool(dti.BOOL_FOUND)
+   return rag and rag:GetDTBool(dti.BOOL_FOUND) or default
 end
 
 function CORPSE.GetPlayerNick(rag, default)
-   --return rag:GetNWString("nick", default)
+   if not IsValid(rag) then return default end
+
    local ply = rag:GetDTEntity(dti.ENT_PLAYER)
    if IsValid(ply) then
       return ply:Nick()
@@ -29,7 +29,7 @@ function CORPSE.GetPlayerNick(rag, default)
 end
 
 function CORPSE.GetCredits(rag, default)
-   --return rag:GetNWInt("credits", default)
+   if not IsValid(rag) then return default end
    return rag:GetDTInt(dti.INT_CREDITS)
 end
 

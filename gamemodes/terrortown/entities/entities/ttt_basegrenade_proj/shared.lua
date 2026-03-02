@@ -45,7 +45,6 @@ function ENT:Explode(tr)
 end
 
 function ENT:Think()
-
    local etime = self:GetExplodeTime() or 0
    if etime != 0 and etime < CurTime() then
       -- find the ground if it's near and pass it to the explosion

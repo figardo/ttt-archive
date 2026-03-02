@@ -109,8 +109,8 @@ function GM:PlayerSpawn(ply)
    ply:UnSpectate()
 
    -- ye olde hooks
-   self:PlayerLoadout(ply)
-   self:PlayerSetModel(ply)
+   hook.Call("PlayerLoadout", GAMEMODE, ply)
+   hook.Call("PlayerSetModel", GAMEMODE, ply)
 
    SCORE:HandleSpawn(ply)
 end
@@ -454,10 +454,8 @@ local function CreateDeathEffect(ent, marked)
 
    local jit = 35.0
 
---   for i=1,3 do
-      local jitter = Vector(math.Rand(-jit, jit), math.Rand(-jit, jit), 0)
-      util.PaintDown(pos + jitter, "Blood", ent)
---   end
+   local jitter = Vector(math.Rand(-jit, jit), math.Rand(-jit, jit), 0)
+   util.PaintDown(pos + jitter, "Blood", ent)
 
    if marked then
       util.PaintDown(pos, "Cross", ent)
@@ -660,7 +658,6 @@ function GM:PlayerDeath( victim, infl, attacker)
    victim:Freeze(false)
    victim:SetRagdollSpec(true)
    victim:Spectate(OBS_MODE_IN_EYE)
-   --victim:Spectate(OBS_MODE_CHASE)
 
    local rag_ent = victim.server_ragdoll or victim:GetRagdollEntity()
    victim:SpectateEntity(rag_ent)
@@ -679,7 +676,8 @@ end
 -- kill hl2 beep
 function GM:PlayerDeathSound() return true end
 
-function GM:PlayerDeathThink(ply)
+
+function GM:SpectatorThink(ply)
    if ply:GetRagdollSpec() then
       local to_switch, to_chase, to_roam = 2, 5, 8
       local elapsed = CurTime() - ply.spec_ragdoll_start
@@ -692,10 +690,19 @@ function GM:PlayerDeathThink(ply)
 
       local m = ply:GetObserverMode()
       if (m == OBS_MODE_CHASE and clicked) or elapsed > to_roam then
+         -- free roam mode
          ply:SetRagdollSpec(false)
          ply:Spectate(OBS_MODE_ROAMING)
 
+         -- move to spectator spawn if mapper defined any
+         local spec_spawns = ents.FindByClass("ttt_spectator_spawn")
+         if spec_spawns and #spec_spawns > 0 then
+            local spawn = table.Random(spec_spawns)
+            ply:SetPos(spawn:GetPos())
+            ply:SnapEyeAngles(spawn:GetAngles())
+         end
       elseif (m == OBS_MODE_IN_EYE and clicked and elapsed > to_switch) or elapsed > to_chase then
+         -- start following ragdoll
          ply:Spectate(OBS_MODE_CHASE)
       end
 
@@ -703,15 +710,20 @@ function GM:PlayerDeathThink(ply)
 
    elseif ply:GetMoveType() < MOVETYPE_NOCLIP and ply:GetMoveType() > 0 or ply:GetMoveType() == MOVETYPE_LADDER then
       ply:Spectate(OBS_MODE_ROAMING)
-   elseif ply:GetObserverMode() != OBS_MODE_ROAMING and (not ply.propspec) then
+   end
+
+
+   if ply:GetObserverMode() != OBS_MODE_ROAMING and (not ply.propspec) and (not ply:GetRagdollSpec()) then
       local tgt = ply:GetObserverTarget()
       -- stop speccing as soon as target dies
-      if IsValid(tgt) and tgt:IsPlayer() and (not tgt:IsTerror()) then
+      if IsValid(tgt) and tgt:IsPlayer() and ((not tgt:IsTerror()) or (not tgt:Alive())) then
          ply:Spectate(OBS_MODE_ROAMING)
          ply:SpectateEntity(nil)
       end
    end
 end
+
+GM.PlayerDeathThink = GM.SpectatorThink
 
 function GM:PlayerTraceAttack(ply, dmginfo, dir, trace)
    --if SERVER then
@@ -723,7 +735,7 @@ function GM:PlayerTraceAttack(ply, dmginfo, dir, trace)
    -- entitytakedamage
 
    if IsValid(ply.hat) and trace.HitGroup == HITGROUP_HEAD then
-      ply.hat:Drop()
+      ply.hat:Drop(dir)
    end
 
    ply.hit_trace = trace
@@ -758,10 +770,10 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
          dmginfo:ScaleDamage(s)
       end
    elseif (hitgroup == HITGROUP_LEFTARM or
-       hitgroup == HITGROUP_RIGHTARM or 
-       hitgroup == HITGROUP_LEFTLEG or
-       hitgroup == HITGROUP_LEFTLEG or
-       hitgroup == HITGROUP_GEAR ) then
+           hitgroup == HITGROUP_RIGHTARM or 
+           hitgroup == HITGROUP_LEFTLEG or
+           hitgroup == HITGROUP_RIGHTLEG or
+           hitgroup == HITGROUP_GEAR ) then
       
       dmginfo:ScaleDamage(0.55)
    end
@@ -769,7 +781,6 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
    -- Keep ignite-burn damage etc on old levels
    if (dmginfo:IsDamageType(DMG_DIRECT) or
        dmginfo:IsExplosionDamage() or
-       --dmginfo:IsDamageType(DMG_SLASH) or
        dmginfo:IsDamageType(DMG_FALL) or
        dmginfo:IsDamageType(DMG_PHYSGUN)) then
       dmginfo:ScaleDamage(2)
@@ -803,11 +814,29 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
    local ground = ply:GetGroundEntity()
    if IsValid(ground) and ground:IsPlayer() then
       if math.floor(damage) > 0 then
+         local att = ply
+
+         -- if the faller was pushed, that person should get attrib
+         local push = ply.was_pushed
+         if push then
+            -- TODO: move push time checking stuff into fn?
+            if math.max(push.t or 0, push.hurt or 0) > CurTime() - 4 then
+               att = push.att
+            end
+         end
+
          local dmg = DamageInfo()
-         -- hijack physgun damage as a marker of this type of kill
-         dmg:SetDamageType(DMG_CRUSH + DMG_PHYSGUN)
-         dmg:SetAttacker(ply)
-         dmg:SetInflictor(ply)
+
+         if att == ply then
+            -- hijack physgun damage as a marker of this type of kill
+            dmg:SetDamageType(DMG_CRUSH + DMG_PHYSGUN)
+         else
+            -- if attributing to pusher, show more generic crush msg for now
+            dmg:SetDamageType(DMG_CRUSH)
+         end
+
+         dmg:SetAttacker(att)
+         dmg:SetInflictor(att)
          dmg:SetDamageForce(Vector(0,0,-1))
          dmg:SetDamage(damage)
 
@@ -826,7 +855,6 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
       dmg:SetDamageForce(Vector(0,0,1))
       dmg:SetDamage(damage)
 
-      --print("Dealing fall damage:", damage, "for speed", speed)
       ply:TakeDamageInfo(dmg)
 
       -- play CS:S fall sound if we got somewhat significant damage
@@ -1004,7 +1032,7 @@ function GM:PlayerTakeDamage(ent, infl, att, amount, dmginfo)
    util.StartBleeding(ent, dmginfo:GetDamage(), 5)
 
    -- general actions for pvp damage
-   if ent != att and IsValid(att) and att:IsPlayer() and GetRoundState() == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
+   if ent != att and IsValid(att) and att:IsPlayer() and GetRoundState() == ROUND_ACTIVE and math.floor(dmginfo:GetDamage()) > 0 then
 
       -- scale everything to karma damage factor except the knife, because it
       -- assumes a kill
@@ -1075,11 +1103,19 @@ function GM:Tick()
          if IsValid(ply.scanner_weapon) and wep != ply.scanner_weapon then
             ply.scanner_weapon:Think()
          end
-      elseif tm == TEAM_SPEC and ply.propspec then
-         PROPSPEC.Recharge(ply)
+      elseif tm == TEAM_SPEC then
+         if ply.propspec then
+            PROPSPEC.Recharge(ply)
 
-         if IsValid(ply:GetObserverTarget()) then
-            ply:SetPos(ply:GetObserverTarget():GetPos())
+            if IsValid(ply:GetObserverTarget()) then
+               ply:SetPos(ply:GetObserverTarget():GetPos())
+            end
+         end
+
+         -- if spectators are alive, ie. they picked spectator mode, then
+         -- DeathThink doesn't run, so we have to SpecThink here
+         if ply:Alive() then
+            self:SpectatorThink(ply)
          end
       end
    end

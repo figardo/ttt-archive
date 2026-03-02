@@ -236,7 +236,7 @@ function SWEP:SecondaryAttack()
          ply:SetVelocity(ply:GetVelocity() + pushvel)
          self.Owner:SetAnimation( PLAYER_ATTACK1 )
 
-         ply.was_pushed = {att=self.Owner, t=CurTime()}
+         ply.was_pushed = {att=self.Owner, t=CurTime()} --, infl=self}
       end
 
       self.Weapon:EmitSound(sound_single)      

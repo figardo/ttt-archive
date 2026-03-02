@@ -24,48 +24,55 @@ end
 ENT.Type = "anim"
 ENT.Model = Model("models/props/cs_office/microwave.mdl")
 
-ENT.CanUseKey = true
+--ENT.CanUseKey = true
 ENT.CanHavePrints = true
 ENT.MaxHeal = 25
 ENT.MaxStored = 200
 ENT.RechargeRate = 1
 ENT.RechargeFreq = 2 -- in seconds
 
+ENT.NextHeal = 0
+ENT.HealRate = 1
+ENT.HealFreq = 0.2
+
 AccessorFuncDT(ENT, "StoredHealth", "StoredHealth")
+
+AccessorFunc(ENT, "Placer", "Placer")
 
 function ENT:SetupDataTables()
    self:DTVar("Int", 0, "StoredHealth")
 end
 
 function ENT:Initialize()
-   self.Entity:SetModel(self.Model)
+   self:SetModel(self.Model)
 
-   self.Entity:PhysicsInit(SOLID_VPHYSICS)
-   self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
-   self.Entity:SetSolid(SOLID_VPHYSICS)
-   self.Entity:SetCollisionGroup(COLLISION_GROUP_NONE)
+   self:PhysicsInit(SOLID_VPHYSICS)
+   self:SetMoveType(MOVETYPE_VPHYSICS)
+   self:SetSolid(SOLID_VPHYSICS)
+   self:SetCollisionGroup(COLLISION_GROUP_WEAPON)
    if SERVER then
-      self.Entity:SetMaxHealth(200)
+      self:SetMaxHealth(200)
 
-      local phys = self.Entity:GetPhysicsObject()
+      local phys = self:GetPhysicsObject()
       if IsValid(phys) then
          phys:SetMass(200)
       end
-   end
-   self.Entity:SetHealth(200)
 
-   self.Entity:SetColor(180, 180, 255, 255)
+      self:SetUseType(CONTINUOUS_USE)
+   end
+   self:SetHealth(200)
+
+   self:SetColor(180, 180, 255, 255)
 
    self:SetStoredHealth(200)
+
+   self:SetPlacer(nil)
+
+   self.NextHeal = 0
 
    self.fingerprints = {}
 end
 
-function ENT:UseOverride(activator)
-   if ValidEntity(activator) and activator:IsPlayer() and activator:IsActive() then
-      self:GiveHealth(activator)
-   end
-end
 
 function ENT:AddToStorage(amount)
    self:SetStoredHealth(math.min(self.MaxStored, self:GetStoredHealth() + amount))
@@ -80,33 +87,53 @@ end
 
 local healsound = Sound("items/medshot4.wav")
 local failsound = Sound("items/medshotno1.wav")
-function ENT:GiveHealth(ply)
+
+local last_sound_time = 0
+function ENT:GiveHealth(ply, max_heal)
    if self:GetStoredHealth() > 0 then
+      max_heal = max_heal or self.MaxHeal
       local dmg = ply:GetMaxHealth() - ply:Health()
       if dmg > 0 then
          -- constant clamping, no risks
-         local healed = self:TakeFromStorage(math.min(self.MaxHeal, dmg))
+         local healed = self:TakeFromStorage(math.min(max_heal, dmg))
          local new = math.min(ply:GetMaxHealth(), ply:Health() + healed)
          
          ply:SetHealth(new)
 
-         self:EmitSound(healsound)
+         if last_sound_time + 2 < CurTime() then
+            self:EmitSound(healsound)
+            last_sound_time = CurTime()
+         end
 
          if not table.HasValue(self.fingerprints, ply) then
             table.insert(self.fingerprints, ply)
          end
+
+         return true
       else
          self:EmitSound(failsound)
       end
    else
       self:EmitSound(failsound)
    end
+
+   return false
+end
+
+function ENT:Use(ply)
+   if IsValid(ply) and ply:IsPlayer() and ply:IsActive() then
+      local t = CurTime()
+      if t > self.NextHeal then
+         local healed = self:GiveHealth(ply, self.HealRate)
+
+         self.NextHeal = t + (self.HealFreq * (healed and 1 or 2))
+      end
+   end
 end
 
 -- traditional equipment destruction effects
-local zapsound = Sound("npc/assassin/ball_zap1.wav")
 function ENT:OnTakeDamage(dmginfo)
-   if dmginfo:GetAttacker() == self:GetOwner() then return end
+   if dmginfo:GetAttacker() == self:GetPlacer() then return end
 
    self:TakePhysicsDamage(dmginfo)
 
@@ -114,13 +141,10 @@ function ENT:OnTakeDamage(dmginfo)
    if self:Health() < 0 then
       self:Remove()
 
-      local effect = EffectData()
-      effect:SetOrigin(self:GetPos())
-      util.Effect("cball_explode", effect)
-      WorldSound(zapsound, self:GetPos())
+      util.EquipmentDestroyed(self:GetPos())
 
-      if IsValid(self:GetOwner()) then
-         LANG.Msg(self:GetOwner(), "hstation_broken")
+      if IsValid(self:GetPlacer()) then
+         LANG.Msg(self:GetPlacer(), "hstation_broken")
       end
    end
 end

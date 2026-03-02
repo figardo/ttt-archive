@@ -147,6 +147,14 @@ function util.StartBleeding(ent, dmg, t)
    timer.Create("bleed" .. ent:EntIndex(), delay, times, DoBleed, ent)
 end
 
+local zapsound = Sound("npc/assassin/ball_zap1.wav")
+function util.EquipmentDestroyed(pos)
+   local effect = EffectData()
+   effect:SetOrigin(pos)
+   util.Effect("cball_explode", effect)
+   WorldSound(zapsound, pos)
+end
+
 -- Useful default behaviour for semi-modal DFrames
 function util.BasicKeyHandler(pnl, kc)
    -- passthrough F5
@@ -281,6 +289,14 @@ function Dev(level, ...)
 
       Msg("\n")
    end
+end
+
+function IsPlayer(ent)
+   return ent and ent:IsValid() and ent:IsPlayer()
+end
+
+function IsRagdoll(ent)
+   return ent and ent.Classname == "prop_ragdoll"
 end
 
 if CLIENT then

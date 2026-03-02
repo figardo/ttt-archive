@@ -8,6 +8,7 @@ AddCSLuaFile("cl_hudpickup.lua")
 AddCSLuaFile("cl_keys.lua")
 AddCSLuaFile("cl_wepswitch.lua")
 AddCSLuaFile("cl_awards.lua")
+AddCSLuaFile("cl_scoring_events.lua")
 AddCSLuaFile("cl_scoring.lua")
 AddCSLuaFile("cl_popups.lua")
 AddCSLuaFile("cl_equip.lua")
@@ -149,6 +150,7 @@ function GM:Initialize()
 
    GAMEMODE.round_state = ROUND_WAIT
    GAMEMODE.FirstRound = true
+   GAMEMODE.RoundStartTime = 0
 
    GAMEMODE.DamageLog = {}
 
@@ -629,6 +631,8 @@ function BeginRound()
 
    StartNameChangeChecks()
 
+   GAMEMODE.RoundStartTime = CurTime()
+
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)
    LANG.Msg("round_started")
@@ -650,15 +654,15 @@ function EndRound(type)
 
    if type == WIN_TIMELIMIT then
       LANG.Msg("win_time")
-      ServerLog("Result: timelimit reached, traitors lose.")
+      ServerLog("Result: timelimit reached, traitors lose.\n")
    elseif type == WIN_TRAITOR then
       LANG.Msg("win_traitor")
-      ServerLog("Result: traitors win.")
+      ServerLog("Result: traitors win.\n")
    elseif type == WIN_INNOCENT then
       LANG.Msg("win_innocent")
-      ServerLog("Result: innocent win.")
+      ServerLog("Result: innocent win.\n")
    else
-      ServerLOG("Result: unknown victory condition!")
+      ServerLog("Result: unknown victory condition!\n")
    end
 
    -- first handle round end
@@ -854,7 +858,21 @@ function SelectRoles()
    -- traitor
    local ds = 0
    local min_karma = GetConVarNumber("ttt_detective_min_karma") or 0
-   while (ds < det_count) and (#choices > 1) do
+   while (ds < det_count) and (#choices >= 1) do
+      
+      -- sometimes we need all remaining choices to be detective to fill the
+      -- roles up, this happens more often with a lot of detective-deniers
+      if #choices <= (det_count - ds) then
+         for k, pply in pairs(choices) do
+            if IsValid(pply) then
+               pply:SetRole(ROLE_DETECTIVE)
+            end
+         end
+
+         break -- out of while
+      end
+
+
       local pick = math.random(1, #choices)
       local pply = choices[pick]
 
@@ -862,11 +880,17 @@ function SelectRoles()
       if (IsValid(pply) and
           ((pply:GetBaseKarma() > min_karma and
            table.HasValue(prev_roles[ROLE_INNOCENT], pply)) or
-           math.random(1,4) == 2)) then
-         pply:SetRole(ROLE_DETECTIVE)
+           math.random(1,3) == 2)) then
+
+         -- if a player has specified he does not want to be detective, we skip
+         -- him here (he might still get it if we don't have enough
+         -- alternatives)
+         if not pply:GetAvoidDetective() then
+            pply:SetRole(ROLE_DETECTIVE)
+            ds = ds + 1
+         end
 
          table.remove(choices, pick)
-         ds = ds + 1
       end
    end
 

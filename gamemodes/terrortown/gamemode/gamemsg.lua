@@ -297,3 +297,42 @@ local function LastWords(ply, cmd, args)
    end
 end
 concommand.Add("_deathrec", LastWords)
+
+
+local function RadioCommand(ply, cmd, args)
+   if IsValid(ply) and ply:IsTerror() and #args == 2 then
+      local msg_name = args[1]
+      local msg_target = args[2]
+
+      local name = ""
+      local rag_name = nil
+
+      if tonumber(msg_target) then
+         -- player or corpse ent idx
+         local ent = Entity(tonumber(msg_target))
+         if IsValid(ent) then
+            if ent:IsPlayer() then
+               name = ent:Nick()
+            elseif ent:GetClass() == "prop_ragdoll" then
+               name = LANG.NameParam("quick_corpse_id")
+               rag_name = CORPSE.GetPlayerNick(ent, "A Terrorist")
+            end
+         end
+      else
+         -- lang string
+         name = LANG.NameParam(msg_target)
+      end
+
+      umsg.Start("ttt_radio_msg")
+      umsg.Entity(ply)
+      umsg.String(msg_name)
+      umsg.String(name)
+
+      -- special case for id'd ragdolls, kind of ugly
+      if rag_name then
+         umsg.String(rag_name)
+      end
+      umsg.End()
+   end
+end
+concommand.Add("_ttt_radio_send", RadioCommand)

@@ -18,13 +18,13 @@ if CLIENT then
 end
 
 SWEP.Base = "weapon_tttbase"
-SWEP.Primary.Recoil	= 1.3
+SWEP.Primary.Recoil	= 1.35
 SWEP.Primary.Damage = 28
-SWEP.Primary.Delay = 0.35
+SWEP.Primary.Delay = 0.38
 SWEP.Primary.Cone = 0.02
-SWEP.Primary.ClipSize = 16
+SWEP.Primary.ClipSize = 20
 SWEP.Primary.Automatic = true
-SWEP.Primary.DefaultClip = 16
+SWEP.Primary.DefaultClip = 20
 SWEP.Primary.ClipMax = 80
 SWEP.Primary.Ammo = "Pistol"
 
@@ -56,7 +56,7 @@ end
 -- We were bought as special equipment, and we have an extra to give
 function SWEP:WasBought(buyer)
    if IsValid(buyer) then -- probably already self.Owner
-      buyer:GiveAmmo( 16, "Pistol" )
+      buyer:GiveAmmo( 20, "Pistol" )
    end
 end
 

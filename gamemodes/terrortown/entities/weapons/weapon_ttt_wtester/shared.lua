@@ -68,22 +68,29 @@ local SAMPLE_PLAYER = 1
 local SAMPLE_ITEM   = 2
 
 AccessorFuncDT(SWEP, "charge", "Charge")
-AccessorFuncDT(SWEP, "repeating", "Repeating")
 AccessorFuncDT(SWEP, "last_scanned", "LastScanned")
+
+if CLIENT then
+   CreateClientConVar("ttt_dna_scan_repeat", 1, true, true)
+else
+   function SWEP:GetRepeating()
+      local ply = self.Owner
+      return IsValid(ply) and ply:GetInfoNum("ttt_dna_scan_repeat", 1) == 1
+   end
+end
 
 SWEP.NextCharge = 0
 
 function SWEP:SetupDataTables()
    self:DTVar("Int", 0, "charge")
    self:DTVar("Int", 1, "last_scanned")
-   self:DTVar("Bool", 0, "repeating")
+   --self:DTVar("Bool", 0, "repeating")
 
    return self.BaseClass.SetupDataTables(self)
 end
 
 function SWEP:Initialize()
    self:SetCharge(MAX_CHARGE)
-   self:SetRepeating(true)
    self:SetLastScanned(-1)
 
    if CLIENT then
@@ -281,6 +288,24 @@ if SERVER then
       self:SendScan(nil)
    end
 
+   local function GetScanTarget(sample)
+      if not sample then return end
+
+      local target = sample.ply
+      if not IsValid(target) then return end
+
+      -- decoys always take priority, even after death
+      if IsValid(target.decoy) then
+         target = target.decoy
+      elseif not target:IsTerror() then
+         -- fall back to ragdoll, as long as it's not destroyed
+         target = target.server_ragdoll
+         if not IsValid(target) then return end
+      end
+
+      return target
+   end
+
    function SWEP:PerformScan(idx, repeated)
       if self:GetCharge() < MAX_CHARGE then return end
 
@@ -290,7 +315,7 @@ if SERVER then
          return
       end
 
-      local target = sample.ply
+      local target = GetScanTarget(sample)
       if not IsValid(target) then
          self:Report("dna_gone")
          self:SetCharge(self:GetCharge() - 50)
@@ -298,16 +323,6 @@ if SERVER then
          if repeated then self:ClearScanState() end
          return
       end
-
-      -- dead targets fall back to their corpse
-      if not target:IsTerror() then
-         if IsValid(target.server_ragdoll) then
-            target = target.server_ragdoll
-         end
-      end
-
-      -- redirect to decoys
-      target = IsValid(target.decoy) and target.decoy or target
 
       local pos = target:LocalToWorld(target:OBBCenter())
 
@@ -605,10 +620,9 @@ if CLIENT then
       dcheck:SetText(T("dna_menu_repeat"))
       dcheck:SetIndent(7)
       dcheck:SizeToContents()
-      dcheck:SetValue(tester and tester:GetRepeating())
-      dcheck.OnChange = function(s, val)
-                           RunConsoleCommand("ttt_wtester_repeat", tostring((val == true) and 1 or 0))
-                        end
+      dcheck:SetConVar("ttt_dna_scan_repeat")
+      --dcheck:SetValue(tester and tester:GetRepeating())
+
 
       local scanhlp = vgui.Create("DLabel", mwrap)
       scanhlp:SetPos(bw + m, 40)
@@ -749,19 +763,6 @@ else -- SERVER
    end
    concommand.Add("ttt_wtester_remove", RemoveSample)
 
-   local function RepeatedScanning(ply, cmd, args)
-      if #args != 1 then return end
-
-      local tester = GetTester(ply)
-      if IsValid(tester) then
-         local s = tobool(args[1])
-
-         tester:SetRepeating(s)
-
-         tester.NowRepeating = false
-      end
-   end
-   concommand.Add("ttt_wtester_repeat", RepeatedScanning)
 end
 
 function SWEP:OnRemove()

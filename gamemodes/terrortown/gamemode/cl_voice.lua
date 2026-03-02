@@ -69,14 +69,18 @@ function GM:ChatText(idx, name, text, type)
    return self.BaseClass:ChatText(idx, name, text, type)
 end
 
-function GM:OnPlayerChat( ply, text, teamchat, dead )
 
-   -- Detectives have blue name
+-- Detectives have a blue name, in both chat and radio messages
+local function AddDetectiveText(ply, text)
+   chat.AddText(Color(50, 200, 255),
+                ply:Nick(),
+                Color(255,255,255),
+                ": " .. text)
+end
+
+function GM:OnPlayerChat( ply, text, teamchat, dead )
    if IsValid(ply) and ply:IsActiveDetective() then
-      chat.AddText(Color(50, 200, 255),
-                   ply:Nick(),
-                   Color(255,255,255),
-                   ": " .. text)
+      AddDetectiveText(ply, text)
       return true
    end
    return self.BaseClass:OnPlayerChat(ply, text, teamchat, dead)
@@ -180,15 +184,15 @@ function RADIO:ShowRadioCommands(state)
             dlabel:SizeToContents()
 
             if command.format then
-               dlabel.nick = ""
+               dlabel.target = nil
                dlabel.id = id
                dlabel.txt = GetTranslation(command.text)
                dlabel.Think = function(s)
                                  local tgt, v = RADIO:GetTarget()
-                                 if s.nick != tgt then
-                                    s.nick = tgt
+                                 if s.target != tgt then
+                                    s.target = tgt
 
-                                    tgt = string.Interp(s.txt, {player = tgt})
+                                    tgt = string.Interp(s.txt, {player = RADIO.ToPrintable(tgt)})
                                     if v then
                                        tgt = util.Capitalize(tgt)
                                     end
@@ -228,9 +232,7 @@ function RADIO:SendCommand(slotidx)
    end
 end
 
--- Returns targeted nick, with second return value indicating whether it is
--- generic (ie. "nobody") and can therefore be capitalized
-function RADIO:GetTargetNick()
+function RADIO:GetTargetType()
    if not ValidEntity(LocalPlayer()) then return end
    local trace = LocalPlayer():GetEyeTrace(MASK_SHOT)
   
@@ -240,16 +242,29 @@ function RADIO:GetTargetNick()
 
    if ent:IsPlayer() then
       if ent:GetNWBool("disguised", false) then
-         return GetTranslation("quick_disg"), true
+         return "quick_disg", true
       else
-         return ent:Nick(), false
+         return ent, false
       end
    elseif ent:GetClass() == "prop_ragdoll" and CORPSE.GetPlayerNick(ent, "") != "" then
 
       if DetectiveMode() and not CORPSE.GetFound(ent, false) then
-         return GetTranslation("quick_corpse"), true
+         return "quick_corpse", true
       else
-         return GetPTranslation("quick_corpse_id", {player = CORPSE.GetPlayerNick(ent, "A Terrorist")}), false
+         return ent, false
+      end
+   end
+end
+
+
+function RADIO.ToPrintable(target)
+   if type(target) == "string" then
+      return GetTranslation(target)
+   elseif IsValid(target) then
+      if target:IsPlayer() then
+         return target:Nick()
+      elseif target:GetClass() == "prop_ragdoll" then
+         return GetPTranslation("quick_corpse_id", {player = CORPSE.GetPlayerNick(target, "A Terrorist")})
       end
    end
 end
@@ -258,21 +273,21 @@ function RADIO:GetTarget()
    local client = LocalPlayer()
    if ValidEntity(client) then
 
-      local current, vague = self:GetTargetNick()
+      local current, vague = self:GetTargetType()
       if current then return current, vague end
 
       local stored = self.StoredTarget
-      if stored.nick != "" and stored.t > (CurTime() - 3) then
-         return stored.nick, stored.vague
+      if stored.target and stored.t > (CurTime() - 3) then
+         return stored.target, stored.vague
       end
    end
-   return GetTranslation("quick_nobody"), true
+   return "quick_nobody", true
 end
 
 function RADIO:StoreTarget()
-   local current, vague = self:GetTargetNick()
+   local current, vague = self:GetTargetType()
    if current then
-      self.StoredTarget.nick = current
+      self.StoredTarget.target = current
       self.StoredTarget.vague = vague
       self.StoredTarget.t = CurTime()
    end
@@ -288,13 +303,20 @@ local function RadioCommand(ply, cmd, arg)
 
    if RADIO.LastRadio.t > (CurTime() - 0.5) then return end
 
-   local type = arg[1]
-   local text = nil
+   local msg_type = arg[1]
    local target, vague = RADIO:GetTarget()
+   local msg_name = nil
+
+   -- this will not be what is shown, but what is stored in case this message
+   -- has to be used as last words (which will always be english for now)
+   local text = nil
 
    for _, msg in pairs(RADIO.Commands) do
-      if msg.cmd == type then
-         text = msg.format and GetPTranslation(msg.text, {player=target}) or GetTranslation(msg.text)
+      if msg.cmd == msg_type then
+         local eng = LANG.GetTranslationFromLanguage(msg.text, "english")
+         text = msg.format and string.Interp(eng, {player = RADIO.ToPrintable(target)}) or eng
+
+         msg_name = msg.text
          break
       end
    end
@@ -311,7 +333,10 @@ local function RadioCommand(ply, cmd, arg)
    RADIO.LastRadio.t = CurTime()
    RADIO.LastRadio.msg = text
 
-   RunConsoleCommand("say", text)
+   -- target is either a lang string or an entity
+   target = type(target) == "string" and target or tostring(target:EntIndex())
+
+   RunConsoleCommand("_ttt_radio_send", msg_name, tostring(target))
 end
 
 local function RadioComplete(cmd, arg)
@@ -322,6 +347,41 @@ local function RadioComplete(cmd, arg)
    return c
 end
 concommand.Add("ttt_radio", RadioCommand, RadioComplete)
+
+
+local function RadioMsgRecv(um)
+   local sender = um:ReadEntity()
+   local msg    = um:ReadString()
+   local param  = um:ReadString()
+
+   -- if param is a language string, translate it
+   -- else it's a nickname
+   local lang_param = LANG.GetNameParam(param)
+   if lang_param then
+      if lang_param == "quick_corpse_id" then
+         -- special case where nested translation is needed
+         param = GetPTranslation(lang_param, {player = um:ReadString()})
+      else
+         param = GetTranslation(lang_param)
+      end
+   end
+
+   local text = GetPTranslation(msg, {player = param})
+
+   -- don't want to capitalize nicks, but everything else is fair game
+   if lang_param then
+      text = util.Capitalize(text)
+   end
+
+   if sender:IsDetective() then
+      AddDetectiveText(sender, text)
+   else
+      chat.AddText(sender,
+                   COLOR_WHITE,
+                   ": " .. text)
+   end
+end
+usermessage.Hook("ttt_radio_msg", RadioMsgRecv)
 
 --- voicechat stuff
 VOICE = {}
@@ -543,7 +603,7 @@ local function GetDrainRate()
    local ply = LocalPlayer()
    if (not IsValid(ply)) or ply:IsSpec() then return 0 end
 
-   if ply:IsAdmin() then
+   if ply:IsAdmin() or ply:IsDetective() then
       return GetGlobalFloat("ttt_voice_drain_admin", 0)
    else
       return GetGlobalFloat("ttt_voice_drain_normal", 0)

@@ -112,9 +112,9 @@ end
 CreateConVar("ttt_detective_hats", "0")
 -- Just hats right now
 local function GiveLoadoutSpecial(ply)
-   if ply:IsDetective() and GetConVar("ttt_detective_hats"):GetBool() then
+   if ply:IsDetective() and GetConVar("ttt_detective_hats"):GetBool() and CanWearHat(ply) then
 
-      if CanWearHat(ply) then
+      if not IsValid(ply.hat) then
          local hat = ents.Create("ttt_hat_deerstalker")
          if not IsValid(hat) then return end
 
@@ -126,8 +126,6 @@ local function GiveLoadoutSpecial(ply)
          ply.hat = hat
 
          hat:Spawn()
-
-         hat:SetSolid(SOLID_NONE)
       end
    else
       SafeRemoveEntity(ply.hat)
@@ -247,6 +245,51 @@ local function DropActiveWeapon(ply)
    WEPS.DropNotifiedWeapon(ply, wep)
 end
 concommand.Add("ttt_dropweapon", DropActiveWeapon)
+
+local function DropActiveAmmo(ply)
+   if not ValidEntity(ply) then return end
+
+   local wep = ply:GetActiveWeapon()
+   if not ValidEntity(wep) then return end
+
+   if not wep.AmmoEnt then return end
+
+   local amt = wep:Clip1()
+   if amt < 1 or amt < (wep.Primary.ClipSize * 0.25) then return end
+
+   local pos, ang = ply:GetShootPos(), ply:EyeAngles()
+   local dir = (ang:Forward() * 32) + (ang:Right() * 6) + (ang:Up() * -5)
+
+   local tr = util.QuickTrace(pos, dir, ply)
+   if tr.HitWorld then return end
+
+   wep:SetClip1(0)
+
+   local box = ents.Create(wep.AmmoEnt)
+   if not IsValid(box) then box:Remove() end
+
+   box:SetPos(pos + dir)
+   box:SetOwner(ply)
+   box:Spawn()
+
+   box:PhysWake()
+
+   local phys = box:GetPhysicsObject()
+   if IsValid(phys) then
+      phys:ApplyForceCenter(ang:Forward() * 1000)
+      phys:ApplyForceOffset(VectorRand(), vector_origin)
+   end
+
+   box.AmmoAmount = amt
+
+   timer.Simple(2, function()
+                      if IsValid(box) then
+                         box:SetOwner(nil)
+                      end
+                   end)
+end
+concommand.Add("ttt_dropammo", DropActiveAmmo)
+
 
 -- Give a weapon to a player. If the initial attempt fails due to heisenbugs in
 -- the map, keep trying until the player has moved to a better spot where it

@@ -34,6 +34,7 @@ include("cl_hudpickup.lua")
 include("cl_keys.lua")
 include("cl_wepswitch.lua")
 include("cl_scoring.lua")
+include("cl_scoring_events.lua")
 include("cl_popups.lua")
 include("cl_equip.lua")
 include("cl_voice.lua")
@@ -48,10 +49,13 @@ function GM:Initialize()
    self.BaseClass:Initialize()
 end
 
+CreateConVar("ttt_cl_disable_frettasplash", "0", FCVAR_ARCHIVE)
 function GM:InitPostEntity()
    MsgN("TTT Client post-init...")
 
-   GAMEMODE:ShowSplash()
+   if not GetConVar("ttt_cl_disable_frettasplash"):GetBool() then
+      GAMEMODE:ShowSplash()
+   end
 
    RunConsoleCommand("ttt_spectate", GetConVar("ttt_spectator_mode"):GetInt())
 
@@ -114,6 +118,9 @@ local function RoundStateChange(o, n)
          p.search_result = nil
       end
 
+      -- clear blood decals produced during prep
+      RunConsoleCommand("r_cleardecals")
+
       GAMEMODE.StartingPlayers = #util.GetAlivePlayers()
    elseif n == ROUND_POST then
       RunConsoleCommand("ttt_cl_traitorpopup_close")
@@ -141,7 +148,7 @@ end
 concommand.Add("ttt_print_playercount", function() print(GAMEMODE.StartingPlayers) end)
 
 --- optional sound cues on round start and end
-CreateConVar("ttt_cl_soundcues", "0")
+CreateConVar("ttt_cl_soundcues", "0", FCVAR_ARCHIVE)
 
 local cues = {
    Sound("ttt/thump01e.mp3"),

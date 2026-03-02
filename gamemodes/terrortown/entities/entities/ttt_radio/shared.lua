@@ -12,7 +12,7 @@ ENT.Type = "anim"
 ENT.Model = Model("models/props/cs_office/radio.mdl")
 
 ENT.CanUseKey = true
-ENT.CanHavePrints = true
+ENT.CanHavePrints = false
 ENT.SoundLimit = 5
 ENT.SoundDelay = 0.5
 

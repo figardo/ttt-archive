@@ -86,8 +86,6 @@ function SWEP:RadioDrop()
          radio:SetOwner(ply)
          radio:Spawn()
 
-         radio.fingerprints = self.fingerprints
-
          radio:PhysWake()
          local phys = radio:GetPhysicsObject()
          if ValidEntity(phys) then

@@ -197,7 +197,7 @@ function CORPSE.ShowSearch(ply, rag, covert, long_range)
 
       CORPSE.SetCredits(rag, 0)
 
-      ServerLog(ply:Nick() .. " took " .. credits .. " from the body of " .. nick .. "\n")
+      ServerLog(ply:Nick() .. " took " .. credits .. " credits from the body of " .. nick .. "\n")
       SCORE:HandleCreditFound(ply, nick, credits)
    end
 
@@ -405,7 +405,14 @@ function CORPSE.Create(ply, attacker, dmginfo)
 
       -- position the bones
       local num = rag:GetPhysicsObjectCount()-1
-      local v = ply:GetVelocity() / (num / 2)
+      local v = ply:GetVelocity()
+
+      -- bullets have a lot of force, which feels better when shooting props,
+      -- but makes bodies fly, so dampen that here
+      if dmginfo:IsDamageType(DMG_BULLET) or dmginfo:IsDamageType(DMG_SLASH) then
+         v = v / 5
+      end
+
       for i=0, num do
          local bone = rag:GetPhysicsObjectNum(i)
          if ValidEntity(bone) then

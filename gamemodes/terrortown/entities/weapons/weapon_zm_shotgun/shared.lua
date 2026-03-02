@@ -134,8 +134,7 @@ function SWEP:CanPrimaryAttack()
 end
 
 function SWEP:Think()
-   if self.dt.reloading then
-      
+   if self.dt.reloading and IsFirstTimePredicted() then
       if self.Owner:KeyDown(IN_ATTACK) then
          self:FinishReload()
          return

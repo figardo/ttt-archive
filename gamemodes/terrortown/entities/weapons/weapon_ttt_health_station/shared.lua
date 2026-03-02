@@ -82,8 +82,9 @@ function SWEP:HealthDrop()
       local health = ents.Create("ttt_health_station")
       if ValidEntity(health) then
          health:SetPos(vsrc + vang * 10)
-         health:SetOwner(ply)
          health:Spawn()
+
+         health:SetPlacer(ply)
 
          health:PhysWake()
          local phys = health:GetPhysicsObject()

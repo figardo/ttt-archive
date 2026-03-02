@@ -203,3 +203,9 @@
 	output OnSuccess(void) : "Fired in response to TakeCredits input if the activator player has successfully received or paid the credits."
 	output OnFail(void) : "Fired in response to TakeCredits input if the activator player did not have sufficient credits."
 ]
+
+@PointClass base(Targetname, Parentname, Origin, Angles) = ttt_spectator_spawn :
+	"Spectators will be moved here as soon as they stop viewing their ragdoll. If more than one of these exists, a random one is used. The angles of this entity determine the eye angles of the player, ie. where they are facing after being moved here."
+[
+
+]

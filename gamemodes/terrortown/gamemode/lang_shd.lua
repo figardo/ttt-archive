@@ -42,6 +42,10 @@ if SERVER then
    end
 
    function LANG.ProcessMsg(send_to, name, params)
+      -- don't want to send to null ents, but can't just IsValid send_to because
+      -- it may be a recipientfilter, so type check first
+      if type(send_to) == "Player" and (not IsValid(send_to)) then return end
+
       -- number of keyval param pairs to send
       local c = params and count(params) or 0
 

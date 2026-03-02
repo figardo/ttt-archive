@@ -6,6 +6,8 @@ local GetPTranslation = LANG.GetParamTranslation
 CreateConVar("ttt_spectator_mode", "0")
 CreateConVar("ttt_mute_team_check", "0")
 
+CreateClientConVar("ttt_avoid_detective", "0", true, true)
+
 HELPSCRN = {}
 
 function HELPSCRN:Show()
@@ -88,12 +90,17 @@ function HELPSCRN:Show()
 
    cb = dgui:CheckBox(GetTranslation("set_cues"), "ttt_cl_soundcues")
 
+   dgui:CheckBox(GetTranslation("set_splash"), "ttt_cl_disable_frettasplash")
+
    dsettings:AddItem(dgui)
 
    --- Gameplay area
 
    local dplay = vgui.Create("DForm", dsettings)
    dplay:SetName(GetTranslation("set_title_play"))
+
+   cb = dplay:CheckBox(GetTranslation("set_avoid_det"), "ttt_avoid_detective")
+   cb:SetTooltip(GetTranslation("set_avoid_det_tip"))
 
    cb = dplay:CheckBox(GetTranslation("set_specmode"), "ttt_spectator_mode")
    cb:SetTooltip(GetTranslation("set_specmode_tip"))

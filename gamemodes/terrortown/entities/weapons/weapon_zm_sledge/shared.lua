@@ -28,8 +28,8 @@ SWEP.WeaponID = AMMO_M249
 
 
 SWEP.Primary.Damage = 11
-SWEP.Primary.Delay = 0.055
-SWEP.Primary.Cone = 0.1 -- 0.067
+SWEP.Primary.Delay = 0.06
+SWEP.Primary.Cone = 0.09
 SWEP.Primary.ClipSize = 150
 SWEP.Primary.ClipMax = 150
 SWEP.Primary.DefaultClip	= 150

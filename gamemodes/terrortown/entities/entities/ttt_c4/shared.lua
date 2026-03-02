@@ -385,6 +385,57 @@ if SERVER then
       self:SetExplodeTime(CurTime() + 0.1)
    end
 
+   function ENT:Arm(ply, time)
+
+      -- Initialize armed state
+      self:SetDetonateTimer(time)
+      self:SetArmTime(CurTime())
+
+      self:SetArmed(true)
+      self:WeldToGround(true)
+      self.DisarmCausedExplosion = false
+
+      -- ply may be a different player than he who dropped us.
+      -- Arming player should be the damage owner = "thrower"
+      self:SetThrower(ply)
+      -- Owner determines who gets messages and can quick-disarm if traitor,
+      -- make that the armer as well for now. Theoretically the dropping player
+      -- should also be able to quick-disarm, but that's going to be rare.
+      self:SetOwner(ply)
+
+      -- Wire stuff:
+
+      self.SafeWires = {}
+
+      -- list of possible wires to make safe
+      local choices = {}
+      for i=1, C4_WIRE_COUNT do
+         table.insert(choices, i)
+      end
+
+      -- random selection process, lot like traitor selection
+      local safe_count = self.SafeWiresForTime(time)
+      local safes = {}
+      local picked = 0
+      while picked < safe_count do
+         local pick = math.random(1, #choices)
+         local w = choices[pick]
+
+         if not self.SafeWires[w] then
+            self.SafeWires[w] = true
+            table.remove(choices, pick)
+
+            -- owner will end up having the last safe wire on his corpse
+            ply.bomb_wire = w
+
+            picked = picked + 1
+         end
+      end
+
+      -- send indicator to traitors
+      self:SendWarn(true)
+   end
+
    function ENT:ShowC4Config(ply)
       -- show menu to player to configure or disarm us
       umsg.Start("c4_config", ply)
@@ -412,42 +463,7 @@ if SERVER then
          else
             LANG.Msg(ply, "c4_armed")
 
-            -- should move the below into a fn on ENT
-            bomb:SetDetonateTimer(time)
-            bomb:SetArmed(true)
-            bomb:WeldToGround(true)
-            bomb:SetArmTime(CurTime())
-
-            bomb.SafeWires = {}
-            bomb.DisarmCausedExplosion = false
-
-            -- list of possible wires to make safe
-            local choices = {}
-            for i=1, C4_WIRE_COUNT do
-               table.insert(choices, i)
-            end
-
-            -- random selection process, lot like traitor selection
-            local safe_count = bomb.SafeWiresForTime(time)
-            local safes = {}
-            local picked = 0
-            while picked < safe_count do
-               local pick = math.random(1, #choices)
-               local w = choices[pick]
-
-               if not bomb.SafeWires[w] then
-                  bomb.SafeWires[w] = true
-                  table.remove(choices, pick)
-
-                  -- owner will end up having the last safe wire on his corpse
-                  ply.bomb_wire = w
-
-                  picked = picked + 1
-               end
-            end
-
-            -- send indicator to traitors
-            bomb:SendWarn(true)
+            bomb:Arm(ply, time)
          end
       end
 
@@ -531,6 +547,9 @@ if SERVER then
       if ValidEntity(bomb) and (not bomb:GetArmed()) then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then return
          else
+            -- spark to show onlookers we destroyed this bomb
+            util.EquipmentDestroyed(bomb:GetPos())
+
             bomb:Remove()
          end
       end

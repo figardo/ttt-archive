@@ -100,59 +100,8 @@ take a look at some of the standard TTT weapons that you can find in:
 The script for weapon_tttbase has a bunch of documentation you might find
 useful. There is a guide available at http://ttt.badking.net/
 
-**** Hooks:
-TTT has a couple of hooks relating to its round structure:
-- TTTPrepareRound
-- TTTBeginRound
-- TTTEndRound
-- TTTDelayRoundStartForVote
-
-The first three are called on both server and client when the round changes as
-you'd expect. You could use them in a server plugin to play victory music or
-something with TTTEndRound, stuff like that. Use hook.Add as you would with a
-GMod hook, for example:
-
-  -- if you are hooking in a clientside script, you could do this
-  function MyClientHook()
-     LocalPlayer():ChatPrint("The round is over! I'm in a hook!")
-     surface.PlaySound(mysweetsound)
-  end
-  hook.Add("TTTEndRound", "MyUniqueClientHookName", MyClientHook)
-
-  -- if you are hooking in a serverside script, it's only server stuff
-  function MyServerHook()
-     GameMsg("I'm the server and I say it's the end of the round")   
-  end
-  hook.Add("TTTEndRound", "MyUniqueServerHookName", MyServerHook)
-
-
-The fourth hook, TTTDelayRoundStartForVote, can be used in a voting system. The
-game calls it when starting a new round, and delays that round by 30 seconds if
-the hook returns true. It is normally used for Fretta gamemode votes, but can be
-used for other voting on a TTT-only server.
-
-There's also a hook for scoreboard name colors:
-- TTTScoreboardColorForPlayer
-   
-It's clientside, and you could use it as follows. Put the below in a text file
-in \garrysmod\lua\autorun\ on the server, called scoreboardcolors.lua:
-
-   if SERVER then
-      -- when the server loads this script, tell it to send it to clients
-      AddCSLuaFile("scoreboardcolors.lua")
-   else
-      -- when a client runs it, add the hook
-      function MySBColors(ply)
-         if ply:SteamID() == "PUT A STEAMID HERE" then
-            return Color(255, 0, 255)
-         end
-      end
-      hook.Add("TTTScoreboardColorForPlayer", "MySBColors", MySBColors)
-   end
-
-Edit in a SteamID to test with, of course. Adding more players and changing
-colors should be easy from there.
-
+There are a number of hooks you can use as well. Again, the site is the place to
+find further information.
 
 *** Convars and concommands:
 The list of all convars used to be here in the readme, but has been moved to

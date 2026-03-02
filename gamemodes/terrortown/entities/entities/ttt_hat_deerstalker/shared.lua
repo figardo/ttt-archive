@@ -19,50 +19,18 @@ function ENT:Initialize()
 
    self:SetModel(self.Model)
 
-   self:SetNoDraw(true)
    self:DrawShadow(false)
 
-   self:PhysicsInit(SOLID_VPHYSICS)
-   self:SetMoveType(MOVETYPE_VPHYSICS)
-   self:SetSolid(SOLID_VPHYSICS)
+   -- don't physicsinit the ent here, because physicsing and then setting
+   -- movetype none is 1) a waste of memory, 2) broken
+
+   self:SetMoveType(MOVETYPE_NONE)
+   self:SetSolid(SOLID_NONE)
    self:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
 
    if SERVER then
-      local phys = self:GetPhysicsObject()
-      if IsValid(phys) then
-         phys:SetMass(10)
-      end
-   end
-
-   if CLIENT then
       self.Wearer = self:GetParent()
-
-      self.HatObj = ents.Create("prop_physics")
-      if not IsValid(self.HatObj) then return end
-      self.HatObj:SetModel(self.Model)
-      self.HatObj:SetParent(self:GetParent())
-      self.HatObj:Spawn()
-      
-      self.HatObj:AddEffects(EF_BONEMERGE | EF_BONEMERGE_FASTCULL | EF_PARENT_ANIMATES)
-
-   end
-end
-
-if CLIENT then
-   function ENT:Think()
-      if (not self:GetBeingWorn()) or (not IsValid(self.Wearer)) or (not self.Wearer:IsTerror()) then
-         if IsValid(self.HatObj) then
-            self.HatObj:Remove()
-
-            self.HatObj = nil
-         end
-      end
-   end
-
-   function ENT:OnRemove()
-      if IsValid(self.HatObj) then
-         self.HatObj:Remove()
-      end
+      self:AddEffects(EF_BONEMERGE | EF_BONEMERGE_FASTCULL | EF_PARENT_ANIMATES)
    end
 end
 
@@ -71,7 +39,7 @@ if SERVER then
       self:SetBeingWorn(false)
    end
    
-   function ENT:Drop()
+   function ENT:Drop(dir)
       local ply = self:GetParent()
 
       ply.hat = nil
@@ -79,8 +47,10 @@ if SERVER then
 
       self:SetBeingWorn(false)
 
-      self:SetNoDraw(false)
+      -- only now physics this entity
+      self:PhysicsInit(SOLID_VPHYSICS)
       self:SetSolid(SOLID_VPHYSICS)
+      self:SetMoveType(MOVETYPE_VPHYSICS)
 
       -- position at head
       if IsValid(ply) then
@@ -100,11 +70,20 @@ if SERVER then
       -- physics push
       local phys = self:GetPhysicsObject()
       if IsValid(phys) then
+         phys:SetMass(10)
+
          if IsValid(ply) then
             phys:SetVelocityInstantaneous(ply:GetVelocity())
          end
 
-         phys:ApplyForceCenter(Vector(0, 0, 1200))
+         if not dir then
+            phys:ApplyForceCenter(Vector(0, 0, 1200))
+         else
+            phys:ApplyForceCenter(Vector(0, 0, 700) + dir * 500)
+         end
+         
+         phys:AddAngleVelocity(VectorRand() * 200)
+
          phys:Wake()
       end
    end

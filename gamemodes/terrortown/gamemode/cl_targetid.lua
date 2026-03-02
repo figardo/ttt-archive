@@ -23,11 +23,76 @@ function GM:AddClassHint(cls, hint)
    ClassHint[cls] = table.Copy(hint)
 end
 
+
+---- "T" indicator above traitors
+
+local indicator_mat = Material("VGUI/ttt/sprite_traitor")
+local indicator_col = Color(255, 255, 255, 130)
+
+local client, plys, ply, pos, dir, tgt
+local GetPlayers = player.GetAll
+
+local scale_increase = Vector(1.05, 1.05, 1.05)
+local scale_normal = Vector(1,1,1)
+
+local propspec_outline = Material("models/props_combine/portalball001_sheet")
+
+-- using this hook instead of pre/postplayerdraw because playerdraw seems to
+-- happen before certain entities are drawn, which then clip over the sprite
+function GM:PostDrawTranslucentRenderables()
+   client = LocalPlayer()
+   plys = GetPlayers()
+
+   if client:GetTraitor() then
+
+      dir = client:GetForward() * -1
+
+      render.SetMaterial(indicator_mat)
+      
+      for i=1, #plys do
+         ply = plys[i]
+         if ply:IsActiveTraitor() and ply != client then
+            pos = ply:GetPos()
+            pos.z = pos.z + 74
+
+            render.DrawQuadEasy(pos, dir, 8, 8, indicator_col, 180)
+         end
+      end
+   end
+
+   if client:Team() == TEAM_SPEC then
+      cam.Start3D(EyePos(), EyeAngles())
+
+      for i=1, #plys do
+         ply = plys[i]
+         tgt = ply:GetObserverTarget()
+         if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then
+            SetMaterialOverride(propspec_outline)
+            render.SuppressEngineLighting(true)
+            render.SetColorModulation(1, 0.5, 0)
+
+            tgt:SetModelScale(scale_increase)
+            tgt:DrawModel()
+
+            render.SetColorModulation(1, 1, 1)
+            render.SuppressEngineLighting(false)
+            SetMaterialOverride(nil)
+
+            tgt:SetModelScale(scale_normal)
+            tgt:DrawModel()
+         end
+      end
+
+      cam.End3D()
+   end
+end
+
+---- Spectator labels
+
 local function DrawPropSpecLabels(client)
    if (not client:IsSpec()) and (GetRoundState() != ROUND_POST) then return end
 
    surface.SetFont("TabLarge")
-   surface.SetTextColor(220,200,0,120)
 
    local tgt = nil
    local scrpos = nil
@@ -35,22 +100,38 @@ local function DrawPropSpecLabels(client)
    local w = 0
    for _, ply in pairs(player.GetAll()) do
       if ply:IsSpec() then
+         surface.SetTextColor(220,200,0,120)
+
          tgt = ply:GetObserverTarget()
 
          if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then
 
             scrpos = tgt:GetPos():ToScreen()
-            if not IsOffScreen(scrpos) then
-               text = ply:Nick()
-               w, _ = surface.GetTextSize(text)
-
-               surface.SetTextPos(scrpos.x - w / 2, scrpos.y)
-               surface.DrawText(text)
-            end
+         else
+            scrpos = nil
          end
+      else
+         local _, healthcolor = util.HealthToString(ply:Health())
+         surface.SetTextColor(clr(healthcolor))
+
+         scrpos = ply:EyePos()
+         scrpos.z = scrpos.z + 20
+
+         scrpos = scrpos:ToScreen()
+      end
+
+      if scrpos and (not IsOffScreen(scrpos)) then
+         text = ply:Nick()
+         w, _ = surface.GetTextSize(text)
+
+         surface.SetTextPos(scrpos.x - w / 2, scrpos.y)
+         surface.DrawText(text)
       end
    end
 end
+
+
+---- Crosshair affairs
 
 surface.CreateFont("TargetID", 16, 1000, true, false, "TargetIDSmall2")
 

@@ -18,18 +18,9 @@ CLSCORE.Players = {}
 CLSCORE.StartTime = 0
 CLSCORE.Panel = nil
 
+CLSCORE.EventDisplay = {}
+
 local skull_icon = Material("HUD/killicons/default")
-local join_icon = Material("gui/silkicons/add")
-local smile_icon = Material("gui/silkicons/emoticon_smile")
-local magnifier_icon = Material("gui/silkicons/magnifier")
-local bomb_icon = Material("gui/silkicons/bomb")
-local wrong_icon = Material("gui/silkicons/check_off")
-local right_icon = Material("gui/silkicons/check_on")
-local shield_icon = Material("gui/silkicons/shield")
-local star_icon = Material("gui/silkicons/star")
-local app_icon = Material("gui/silkicons/application")
-local refresh_icon = Material("gui/silkicons/arrow_refresh")
-local wrench_icon = Material("gui/silkicons/wrench")
 
 surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 
@@ -37,161 +28,21 @@ surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 local T = LANG.GetTranslation
 local PT = LANG.GetParamTranslation
 
-local fmt = string.format
+function CLSCORE:GetDisplay(key, event)
+   local displayfns = self.EventDisplay[event.id]
+   if not displayfns then return end
+   local keyfn = displayfns[key]
+   if not keyfn then return end
+   
+   return keyfn(event)
+end
+
 function CLSCORE:TextForEvent(e)
-   if e.id == EVENT_KILL then
-      local dmg = e.dmg
-
-      local tool = dmg.n
-      if tool == "" then tool = nil end
-
-      local params = {victim = e.vic.ni, attacker = e.att.ni, trap = tool, tool = tool}
-
-      local txt = nil
-
-      if e.att.uid == e.vic.uid then
-         if (dmg.t & DMG_BLAST == DMG_BLAST) then
-            
-            txt = tool and "ev_blowup_trap" or "ev_blowup"
-
-         elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
-            txt = "ev_tele_self"
-         else
-            txt = tool and "ev_sui_using" or "ev_sui"
-         end
-      end
-
-      -- txt will be nonnil if it was a suicide, don't need to do any of the rest
-      if txt then
-         return PT(txt, params)
-      end
-
-      local ply_attacker = true
-      if e.att.ni == "" then
-         ply_attacker = false
-
-         e.att.ni = tool or T("something")
-      end
-
-      if (dmg.t & DMG_FALL == DMG_FALL) then
-         if e.att.uid != -1 then
-            txt = ply_attacker and "ev_fall_pushed_using" or "ev_fall_pushed"
-         else
-            txt = "ev_fall"
-         end
-      elseif (dmg.t & DMG_BULLET == DMG_BULLET) then
-         local gun = dmg.g
-         local wname = tool
-
-         -- Standard TTT weapons are sent as numeric IDs to save bandwidth
-         if tonumber(gun) then
-            wname = EnumToWep(gun)
-         elseif type(gun) == "string" then
-            -- Custom weapons or ones that are otherwise ID-less are sent as
-            -- string
-            local wep = util.WeaponForClass(gun)
-            wname = wep and wep.PrintName
-         end
-
-         params.weapon = LANG.TryTranslation(wname)
-         txt = wname and "ev_shot_using" or "ev_shot"
-
-      elseif (dmg.t & DMG_DROWN == DMG_DROWN) then
-         txt = "ev_drown"
-      elseif (dmg.t & DMG_BLAST == DMG_BLAST) then
-         txt = "ev_boom"
-      elseif (dmg.t & DMG_BURN == DMG_BURN) or (dmg.t & DMG_DIRECT == DMG_DIRECT) then
-         txt = "ev_burn"
-      elseif (dmg.t & DMG_CLUB == DMG_CLUB) then
-         txt = "ev_club"
-      elseif (dmg.t & DMG_SLASH == DMG_SLASH) then
-         txt = "ev_slash"
-      elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
-         txt = "ev_tele"
-      elseif (dmg.t & DMG_PHYSGUN == DMG_PHYSGUN) then
-         txt = "ev_goomba"
-         tool = nil
-      elseif (dmg.t & DMG_CRUSH == DMG_CRUSH) then
-         txt = "ev_crush"
-      else
-         txt = "ev_other"
-      end
-
-      if ply_attacker and tool and (not params.weapon) then
-         txt = txt .. "_using"
-      end
-
-      return PT(txt, params)
-
-   elseif e.id == EVENT_SPAWN then
-      --return fmt("%s joined the fun", e.ni)
-      return nil -- do not show these
-   elseif e.id == EVENT_BODYFOUND then
-      return PT("ev_body", {finder = e.ni, victim = e.b})
-   elseif e.id == EVENT_C4PLANT then
-      return PT("ev_c4_plant", {player = e.ni})
-   elseif e.id == EVENT_C4EXPLODE then
-      return PT("ev_c4_boom", {player = e.ni})
-   elseif e.id == EVENT_C4DISARM then
-      return PT(e.s and "ev_c4_disarm1" or "ev_c4_disarm2", 
-                {player = e.ni, owner = e.own or "aliens"})
-   elseif e.id == EVENT_CREDITFOUND then
-      return PT("ev_credit", {finder = e.ni, num = e.cr, player = e.b})
-   elseif e.id == EVENT_GAME then
-      if e.state == ROUND_ACTIVE then
-         return T("ev_start")
-      end
-   elseif e.id == EVENT_FINISH then
-      if e.win == WIN_TRAITOR then
-         return T("ev_win_traitor")
-      elseif e.win == WIN_INNOCENT then
-         return T("ev_win_inno")
-      elseif e.win == WIN_TIMELIMIT then
-         return T("ev_win_time")
-      end
-   end
-
-   return nil
+   return self:GetDisplay("text", e)
 end
 
 function CLSCORE:IconForEvent(e)
-   if e.id == EVENT_KILL then
-      if e.att.uid == e.vic.uid or e.att.uid == -1 then
-         return smile_icon, "Suicide"
-      end
-
-      if e.att.tr == e.vic.tr then
-         return wrong_icon, "Teamkill"
-      elseif e.att.tr then
-         return right_icon, "Traitor killed innocent"
-      else
-         return shield_icon, "Innocent killed traitor"
-      end
-   elseif e.id == EVENT_GAME then
-      return app_icon, "Game"
-   elseif e.id == EVENT_FINISH then
-      if e.win == WIN_TRAITOR then
-         return star_icon, "Traitors won"
-      elseif e.win == WIN_INNOCENT then
-         return star_icon, "Innocents won"
-      elseif e.win == WIN_TIMELIMIT then
-         return star_icon, "Innocents won by default"
-      else
-         return star_icon, "Innocents won"
-      end
-   elseif e.id == EVENT_BODYFOUND then
-      return magnifier_icon, "Body discovered"
-   elseif e.id == EVENT_C4PLANT then
-      return bomb_icon, "C4 planted"
-   elseif e.id == EVENT_C4EXPLODE then
-      return bomb_icon, "C4 exploded"
-   elseif e.id == EVENT_C4DISARM then
-      return wrench_icon, "C4 disarm"
-   elseif e.id == EVENT_CREDITFOUND then
-      return refresh_icon, "Credit found"
-   end
-
-   return nil
+   return self:GetDisplay("icon", e)
 end
 
 function CLSCORE:TimeForEvent(e)
@@ -201,6 +52,27 @@ function CLSCORE:TimeForEvent(e)
    else
       return "     "
    end
+end
+
+-- Tell CLSCORE how to display an event. See cl_scoring_events for examples.
+-- Pass an empty table to keep an event from showing up.
+function CLSCORE.DeclareEventDisplay(event_id, event_fns)
+   -- basic input vetting, can't check returned value types because the
+   -- functions may be impure
+   if not tonumber(event_id) then
+      Error("Event ??? display: invalid event id\n")
+   end
+   if (not event_fns) or type(event_fns) != "table" then
+      Error(Format("Event %d display: no display functions found.\n", event_id))
+   end
+   if not event_fns.text then
+      Error(Format("Event %d display: no text display function found.\n", event_id))
+   end
+   if not event_fns.icon then
+      Error(Format("Event %d display: no icon and tooltip display function found.\n", event_id))
+   end
+
+   CLSCORE.EventDisplay[event_id] = event_fns
 end
 
 function CLSCORE:FillDList(dlst)

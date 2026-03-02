@@ -50,6 +50,8 @@ SWEP.NoSights = true
 SWEP.pin_pulled = false
 SWEP.throw_time = 0
 
+SWEP.was_thrown = false
+
 SWEP.detonate_timer = 5
 
 SWEP.DeploySpeed = 1.5
@@ -129,6 +131,10 @@ function SWEP:BlowInFace()
    local ply = self.Owner
    if not ValidEntity(ply) then return end
 
+   if self.was_thrown then return end
+
+   self.was_thrown = true
+
    -- drop the grenade so it can immediately explode
 
    local ang = ply:GetAngles()
@@ -151,6 +157,10 @@ function SWEP:Throw()
    elseif SERVER then
       local ply = self.Owner
       if not ValidEntity(ply) then return end
+
+      if self.was_thrown then return end
+
+      self.was_thrown = true
 
       local ang = ply:EyeAngles()
 
@@ -262,6 +272,8 @@ function SWEP:Initialize()
    self:SetDetTime(0)
    self:SetThrowTime(0)
    self:SetPin(false)
+
+   self.was_thrown = false
 end
 
 function SWEP:OnRemove()

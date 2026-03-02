@@ -248,7 +248,7 @@ function WSWITCH:SelectSlot(slot)
       end
    end
 
-   self:SetSelected(toselect)
+   self:DoSelect(toselect)
 
    self.NextSwitch = CurTime() + delay
 end

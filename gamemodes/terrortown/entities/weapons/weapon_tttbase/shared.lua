@@ -31,16 +31,7 @@ if CLIENT then
    --     type = "Weapon",
    --
    ---- Desc is the description in the menu. Needs manual linebreaks (via \n).
-   --     desc = "Text.",
-   --
-   ---- Typically the menu uses SWEP.Icon for the equipment menu icon for this
-   ---- gun. If you don't have one (yet) you can set this to true in order to
-   ---- use the model specified below instead. Not really tested or recommended.
-   --     modelicon = false,
-   --
-   ---- Model specifies a model file to use as icon. Ignored if modelicon is not
-   ---- true.
-   --     model = "models/weapons/w_knife_t.mdl"
+   --     desc = "Text."
    -- };
 
    -- This sets the icon shown for the weapon in the DNA sampler, search window,
@@ -314,6 +305,7 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
    bullet.Dir    = self.Owner:GetAimVector()
    bullet.Spread = Vector( cone, cone, 0 )
    bullet.Tracer = 4
+   bullet.TracerName = self.Tracer or "Tracer"
    bullet.Force  = 10
    bullet.Damage = dmg
    if CLIENT and sparkle:GetBool() then

@@ -237,7 +237,7 @@ function plymeta:SendLastWords(dmginfo)
 
    self.death_type = dtype
 
-   umsg.Start("interrupt_chat", ply)
+   umsg.Start("interrupt_chat", self)
    umsg.Long(self.last_words_id)
    umsg.End()
 
@@ -298,29 +298,22 @@ end
 local oldSpectate = plymeta.Spectate
 function plymeta:Spectate(type)
    oldSpectate(self, type)
+
+   -- NPCs should never see spectators. A workaround for the fact that gmod NPCs
+   -- do not ignore them by default.
+   self:SetNoTarget(true)
+
    if type == OBS_MODE_ROAMING then
       self:SetMoveType(MOVETYPE_NOCLIP)
-
---      self:SetParent(nil)
    end
 end
 
---local oldSpectateEntity = plymeta.SpectateEntity
---function plymeta:SpectateEntity(ent, no_parenting)
---   oldSpectateEntity(self, ent)
---
---   if no_parenting then return end
---
---   self:SetParent(ent)
---
---   if IsValid(ent) then
---      self:SetPos(ent:GetPos())
---   end
---end
---
---local oldUnSpectate = plymeta.UnSpectate
---function plymeta:UnSpectate()
---   oldUnSpectate(self)
---   self:SetParent(nil)
---end
+local oldUnSpectate = plymeta.UnSpectate
+function plymeta:UnSpectate()
+   oldUnSpectate(self)
+   self:SetNoTarget(false)
+end
 
+function plymeta:GetAvoidDetective()
+   return self:GetInfoNum("ttt_avoid_detective", 0) > 0
+end
