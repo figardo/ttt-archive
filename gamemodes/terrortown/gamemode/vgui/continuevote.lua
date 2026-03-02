@@ -9,7 +9,7 @@ PANEL.Votes = {
    },
 
    {
-      txt = "Start a gamemode vote",
+      txt = "Start a vote",
       keytxt = "[NUMPAD 2]",
       want = true
    }     

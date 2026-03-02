@@ -211,7 +211,7 @@ function SWEP:SecondaryAttack()
       local ply = self.Owner
       if not ValidEntity(ply) then return end
 
-      local ang = ply:GetAngles()
+      local ang = ply:EyeAngles()
 
       if ang.p < 90 then
          ang.p = -10 + ang.p * ((90 + 10) / 90)
@@ -220,7 +220,7 @@ function SWEP:SecondaryAttack()
          ang.p = -10 + ang.p * -((90 + 10) / 90)
       end
 
-      local vel = math.min(500, (90 - ang.p) * 6)
+      local vel = math.Clamp((90 - ang.p) * 5.5, 550, 800)
 
       local vfw = ang:Forward()
       local vrt = ang:Right()

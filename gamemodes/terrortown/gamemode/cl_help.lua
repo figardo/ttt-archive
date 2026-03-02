@@ -39,7 +39,7 @@ function HELPSCRN:Show()
 
    self:CreateTutorial(tutparent)
 
-   dtabs:AddSheet("Tutorial", tutparent, "gui/silkicons/add", false, false, "How TTT works, in 5 steps")
+   dtabs:AddSheet("Tutorial", tutparent, "gui/silkicons/add", false, false, "How TTT works, in 6 steps")
 
    local dfretta = vgui.Create("DPanel", dtabs)
    dfretta:StretchToParent(padding,padding,padding,padding)
@@ -107,7 +107,7 @@ function HELPSCRN:Show()
 
    local dmodevote = vgui.Create("DButton", dform_fretta)
    dmodevote:SetFont("Trebuchet22")
-   dmodevote:SetText("Vote to change the Fretta gamemode")
+   dmodevote:SetText("Vote for change")
    dmodevote:SizeToContents()
    dmodevote:SetSize(dmodevote:GetWide() + margin * 2, dmodevote:GetTall() + margin*2)
    dmodevote.ApplySchemeSettings = function() end
@@ -122,6 +122,8 @@ function HELPSCRN:Show()
    dmodevote:SetDisabled(voting)
 
    dform_fretta:AddItem(dmodevote)
+
+   dform_fretta:Help("When sufficient people have voted for change, the server will either start a map vote or a gamemode vote, depending on its configuration.")
    
    dframe:MakePopup()
 end

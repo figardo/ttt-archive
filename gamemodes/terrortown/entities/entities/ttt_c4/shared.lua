@@ -1,5 +1,6 @@
 -- c4 explosive
 
+local math = math
 
 if SERVER then
    AddCSLuaFile("cl_init.lua")
@@ -83,11 +84,17 @@ end
 
 function ENT:UseOverride(activator)
    if ValidEntity(activator) and activator:IsPlayer() then
+      -- Traitors not allowed to disarm other traitor's C4 until he is dead
+      local owner = self:GetOwner()
+      if self:GetArmed() and owner != activator and activator:GetTraitor() and (IsValid(owner) and owner:Alive() and owner:GetTraitor()) then
+         TraitorMsg(activator, "YOU CANNOT DISARM ANOTHER TRAITOR'S C4 UNLESS HE IS DEAD.")
+         return
+      end
+
       self:ShowC4Config(activator)
    end
 end
 
-local math = math
 function ENT.SafeWiresForTime(t)
    local m = t / 60
 
@@ -475,7 +482,7 @@ if SERVER then
       if not idx then return end
 
       local bomb = ents.GetByIndex(idx)
-      if ValidEntity(bomb) and (not bomb:GetArmed()) then
+      if ValidEntity(bomb) and bomb.GetArmed and (not bomb:GetArmed()) then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to take it."), false)
          elseif not ply:CanCarryType(WEAPON_EQUIP1) then

@@ -152,7 +152,7 @@ function SWEP:Throw()
       local ply = self.Owner
       if not ValidEntity(ply) then return end
 
-      local ang = ply:GetAngles()
+      local ang = ply:EyeAngles()
 
       -- don't even know what this bit is for, but SDK has it
       -- probably to make it throw upward a bit
@@ -163,7 +163,7 @@ function SWEP:Throw()
          ang.p = -10 + ang.p * -((90 + 10) / 90)
       end
 
-      local vel = math.min(850, (90 - ang.p) * 6)
+      local vel = math.min(800, (90 - ang.p) * 6)
 
       local vfw = ang:Forward()
       local vrt = ang:Right()

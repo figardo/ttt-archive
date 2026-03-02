@@ -254,27 +254,60 @@ end
 local indicator_mat = Material("VGUI/ttt/sprite_traitor")
 local indicator_col = Color(255, 255, 255, 130)
 
-local client, plys, ply, pos, dir
+local client, plys, ply, pos, dir, tgt
 local GetPlayers = player.GetAll
+
+local scale_increase = Vector(1.05, 1.05, 1.05)
+local scale_normal = Vector(1,1,1)
+
+local propspec_outline = Material("models/props_combine/portalball001_sheet")
 
 -- using this hook instead of pre/postplayerdraw because playerdraw seems to
 -- happen before certain entities are drawn, which then clip over the sprite
 function GM:PostDrawTranslucentRenderables()
    client = LocalPlayer()
-   if not client:GetTraitor() then return end
-
-   dir = client:GetForward() * -1
-
-   render.SetMaterial(indicator_mat)
-   
    plys = GetPlayers()
-   for i=1, #plys do
-      ply = plys[i]
-      if ply:IsActiveTraitor() and ply != client then
-         pos = ply:GetPos()
-         pos.z = pos.z + 74
 
-         render.DrawQuadEasy(pos, dir, 8, 8, indicator_col, 180)
+   if client:GetTraitor() then
+
+      dir = client:GetForward() * -1
+
+      render.SetMaterial(indicator_mat)
+      
+      for i=1, #plys do
+         ply = plys[i]
+         if ply:IsActiveTraitor() and ply != client then
+            pos = ply:GetPos()
+            pos.z = pos.z + 74
+
+            render.DrawQuadEasy(pos, dir, 8, 8, indicator_col, 180)
+         end
       end
+   end
+
+   if client:Team() == TEAM_SPEC then
+      cam.Start3D(EyePos(), EyeAngles())
+
+      for i=1, #plys do
+         ply = plys[i]
+         tgt = ply:GetObserverTarget()
+         if IsValid(tgt) and (not tgt:IsPlayer()) then
+            SetMaterialOverride(propspec_outline)
+            render.SuppressEngineLighting(true)
+            render.SetColorModulation(1, 0.5, 0)
+
+            tgt:SetModelScale(scale_increase)
+            tgt:DrawModel()
+
+            render.SetColorModulation(1, 1, 1)
+            render.SuppressEngineLighting(false)
+            SetMaterialOverride(nil)
+
+            tgt:SetModelScale(scale_normal)
+            tgt:DrawModel()
+         end
+      end
+
+      cam.End3D()
    end
 end

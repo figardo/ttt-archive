@@ -31,6 +31,8 @@ SWEP.Primary.ClipMax = 6
 SWEP.Primary.Ammo = "Gravity"
 SWEP.Primary.Automatic = false
 
+SWEP.Secondary.Automatic = false
+
 
 SWEP.Kind = WEAPON_EQUIP2
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
@@ -43,7 +45,12 @@ SWEP.Primary.Sound = Sound( "weapons/airboat/airboat_gun_energy1.wav" )
 
 SWEP.NoSights = true
 
-local maxrange = 1000
+SWEP.IsCharging = false
+SWEP.NextCharge = 0
+
+AccessorFuncDT(SWEP, "charge", "Charge")
+
+local maxrange = 800
 
 local math = math
 
@@ -52,6 +59,10 @@ local math = math
 local function ValidTarget(ent)
    return ValidEntity(ent) and ent:GetMoveType() == MOVETYPE_VPHYSICS and ent:GetPhysicsObject() and (not ent:IsWeapon()) and (not ent:GetNWBool("punched", false)) and (not ent:IsPlayer())
    -- NOTE: cannot check for motion disabled on client
+end
+
+function SWEP:SetupDataTables()
+   self:DTVar("Float", 0, "charge")
 end
 
 local ghostmdl = Model("models/Items/combine_rifle_ammo01.mdl")
@@ -79,10 +90,16 @@ function SWEP:Initialize()
       end
    end
 
+   self.IsCharging = false
+   self:SetCharge(0)
+
    return self.BaseClass.Initialize(self)
 end
 
 function SWEP:PreDrop()
+   self.IsCharging = false
+   self:SetCharge(0)
+
    -- OnDrop does not happen on client
    self.Weapon:CallOnClient("HideGhost", "")
 end
@@ -98,6 +115,8 @@ function SWEP:PrimaryAttack()
    if not self:CanPrimaryAttack() then return end
 
    if SERVER then
+      if self.IsCharging then return end
+
       local ply = self.Owner
       if not ValidEntity(ply) then return end
 
@@ -105,22 +124,7 @@ function SWEP:PrimaryAttack()
       
       if tr.HitNonWorld and ValidTarget(tr.Entity) and tr.Entity:GetPhysicsObject():IsMoveable() then
 
-         local hammer = ents.Create("ttt_physhammer")
-         if ValidEntity(hammer) then
-            local ang = ply:GetAimVector():Angle()
-            ang:RotateAroundAxis(ang:Right(), 90)
-
-            hammer:SetPos(tr.HitPos)
-            hammer:SetAngles(ang)
-
-            hammer:Spawn()
-
-            hammer:SetOwner(ply)
-
-            local stuck = hammer:StickTo(tr.Entity)
-
-            if not stuck then hammer:Remove() end
-         end
+         self:CreateHammer(tr.Entity, tr.HitPos)
 
          self.Weapon:EmitSound(self.Primary.Sound)
 
@@ -132,13 +136,57 @@ function SWEP:PrimaryAttack()
 end
 
 function SWEP:SecondaryAttack()
+   if self.IsCharging then return end
+
    self.Weapon:SetNextSecondaryFire( CurTime() + 0.1 )
+
+   if not (self:CanPrimaryAttack() and (self:GetNextPrimaryFire() - CurTime()) <= 0) then return end
+
+   if SERVER then
+      local ply = self.Owner
+      if not ValidEntity(ply) then return end
+
+      local range = 30000
+
+      local tr = util.TraceLine({start=ply:GetShootPos(), endpos=ply:GetShootPos() + ply:GetAimVector() * range, filter={ply, self.Entity}, mask=MASK_SOLID})
+      
+      if tr.HitNonWorld and ValidTarget(tr.Entity) and tr.Entity:GetPhysicsObject():IsMoveable() then
+
+         if self.IsCharging and self:GetCharge() >= 1 then
+            return
+         elseif tr.Fraction * range > maxrange then
+            self.IsCharging = true
+         end
+      end
+   end
+end
+
+function SWEP:CreateHammer(tgt, pos)
+   local hammer = ents.Create("ttt_physhammer")
+   if ValidEntity(hammer) then
+      local ang = self.Owner:GetAimVector():Angle()
+      ang:RotateAroundAxis(ang:Right(), 90)
+
+      hammer:SetPos(pos)
+      hammer:SetAngles(ang)
+
+      hammer:Spawn()
+
+      hammer:SetOwner(self.Owner)
+
+      local stuck = hammer:StickTo(tgt)
+
+      if not stuck then hammer:Remove() end
+   end
 end
 
 function SWEP:OnRemove()
    if CLIENT and ValidEntity(self.Ghost) then
       self.Ghost:Remove()
    end
+
+   self.IsCharging = false
+   self:SetCharge(0)
 end
 
 function SWEP:Holster()
@@ -146,7 +194,56 @@ function SWEP:Holster()
       self.Ghost:SetNoDraw(true)
    end
 
+   self.IsCharging = false
+   self:SetCharge(0)
+
    return self.BaseClass.Holster(self)
+end
+
+
+if SERVER then
+
+   local CHARGE_AMOUNT = 0.015
+   local CHARGE_DELAY = 0.025
+
+   function SWEP:Think()
+      if not IsValid(self.Owner) then return end
+
+      if self.IsCharging and self.Owner:KeyDown(IN_ATTACK2) then
+         local tr = self.Owner:GetEyeTrace(MASK_SOLID)
+         if tr.HitNonWorld and ValidTarget(tr.Entity) then
+
+            if self:GetCharge() >= 1 then
+               self:CreateHammer(tr.Entity, tr.HitPos)
+
+               self.Weapon:EmitSound(self.Primary.Sound)
+
+               self:TakePrimaryAmmo(1)
+               
+               self.Weapon:SetNextPrimaryFire(CurTime() + self.Primary.Delay)
+
+               self.IsCharging = false
+               self:SetCharge(0)
+               return true
+            elseif self.NextCharge < CurTime() then
+               local d = tr.Entity:GetPos():Distance(self.Owner:GetPos())
+               local f = math.max(1, math.floor(d / maxrange))
+
+               self:SetCharge(math.min(1, self:GetCharge() + (CHARGE_AMOUNT / f)))
+
+               self.NextCharge = CurTime() + CHARGE_DELAY
+            end
+         else
+            self.IsCharging = false
+            self:SetCharge(0)
+         end
+
+      elseif self:GetCharge() > 0 then
+         -- owner let go of rmouse
+         self:SetCharge(0)
+         self.IsCharging = false
+      end
+   end
 end
 
 local function around( val )
@@ -154,6 +251,8 @@ local function around( val )
 end
 
 if CLIENT then
+   local surface = surface
+
    function SWEP:UpdateGhost(pos, c, a)
       if ValidEntity(self.Ghost) then
          if self.Ghost:GetPos() != pos then
@@ -213,6 +312,7 @@ if CLIENT then
       cang:RotateAroundAxis(cang:Forward(), 90)
       cang:RotateAroundAxis(cang:Right(), 90)
       cang:RotateAroundAxis(cang:Up(), 90)
+
       cam.Start3D2D(cpos, cang, 0.05)
 
       surface.SetDrawColor(255, 55, 55, 50)
@@ -247,4 +347,33 @@ if CLIENT then
 
    end
 
+   local draw = draw
+   function SWEP:DrawHUD()
+      local x = ScrW() / 2.0
+      local y = ScrH() / 2.0
+
+
+      local charge = self.dt.charge
+
+      if charge > 0 then
+         y = y + (y / 3)
+
+         local w, h = 100, 20
+
+         surface.DrawOutlinedRect(x - w/2, y - h, w, h)
+
+         if LocalPlayer():IsTraitor() then
+            surface.SetDrawColor(255, 0, 0, 155)
+         else
+            surface.SetDrawColor(0, 255, 0, 155)
+         end
+
+         surface.DrawRect(x - w/2, y - h, w * charge, h)
+
+         surface.SetFont("TabLarge")
+         surface.SetTextColor(255, 255, 255, 180)
+         surface.SetTextPos( (x - w / 2) + 3, y - h - 15)
+         surface.DrawText("CHARGE")
+      end
+   end
 end

@@ -65,6 +65,10 @@ function GM:ChatText(idx, name, text, type)
          chat.AddText( unpack(tab) )
 
          return true
+      elseif string.sub(text, 1, 6) == "(VOTE)" then
+         chat.AddText(Color(255, 180, 0), string.sub(text, 8))
+
+         return true
       end
    end
 

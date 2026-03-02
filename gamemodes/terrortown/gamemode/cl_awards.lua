@@ -724,10 +724,48 @@ local function CreditFound(events, scores, players, traitors)
    return award
 end
 
+local function TimeOfDeath(events, scores, players, traitors)
+   local near = 10
+   local time_near_start = CLSCORE.StartTime + near
+   local time_near_end   = nil
+
+   local traitor_win = nil
+
+   local e = nil
+   for i=#events, 1, -1 do
+      e = events[i]
+
+      if e.id == EVENT_FINISH then
+         time_near_end = e.t - near
+         traitor_win = (e.win == WIN_TRAITOR)
+
+      elseif e.id == EVENT_KILL and e.vic then
+
+         if time_near_end and
+            e.t > time_near_end and e.vic.tr == traitor_win then
+            return {
+               nick  = e.vic.ni,
+               title = "Pyrrhic Victory",
+               text  = "died only seconds before his team won the round.",
+               priority = (e.t - time_near_end) * 2
+            };
+
+         elseif e.t < time_near_start then
+            return {
+               nick  = e.vic.ni,
+               title = "I Hate This Game",
+               text  = "died right after the start of the round.",
+               priority = (time_near_start - e.t) * 2
+            };
+         end
+      end
+   end
+end
+
 
 local function TestAward(events, scores, players)
    return {title="A bag full of testing", nick="A guy with a pretty long name", text="a sentence that is also pretty long in order to describe things well.", priority=1}
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User, M16User, CreditFound, FallKill }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User, M16User, CreditFound, FallKill, TimeOfDeath }

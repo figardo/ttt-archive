@@ -690,7 +690,7 @@ function EndRound(type)
       if rounds_left <= 0 or time_left <= 0 then
          GameMsg("ROUND OR TIME LIMIT REACHED, VOTING TIME!")
 
-         GAMEMODE:StartGamemodeVote()
+         GAMEMODE:StartFrettaVote()
       end
    end
 

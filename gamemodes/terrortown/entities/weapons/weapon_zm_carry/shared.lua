@@ -47,7 +47,7 @@ SWEP.Constr = nil
 SWEP.PrevOwner = nil
 
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
-local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9000")
+--local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9000")
 
 local prop_force = CreateConVar("ttt_prop_carrying_force", "60000")
 
@@ -67,6 +67,31 @@ local SNAP_BONE = "ValveBiped.Bip01_Pelvis"
 local player = player
 local IsValid = IsValid
 local CurTime = CurTime
+
+
+local function SetSubPhysMotionEnabled(ent, enable)
+   if not IsValid(ent) then return end
+
+   for i=0, ent:GetPhysicsObjectCount()-1 do
+      local subphys = ent:GetPhysicsObjectNum(i)
+      if IsValid(subphys) then
+         subphys:EnableMotion(enable)
+         if enable then
+            subphys:Wake()
+         end
+      end
+   end
+end
+
+local function KillVelocity(rag)
+   rag:SetVelocity(vector_origin)
+
+   -- The only truly effective way to prevent all kinds of velocity and
+   -- inertia is motion disabling the entire ragdoll for a tick
+   SetSubPhysMotionEnabled(rag, false)
+
+   timer.Simple(0, SetSubPhysMotionEnabled, rag, true)
+end
 
 function SWEP:reset()
    -- debug
@@ -92,6 +117,10 @@ function SWEP:reset()
          phys:ClearGameFlag(FVPHYSICS_PLAYER_HELD)
          phys:AddGameFlag(FVPHYSICS_WAS_THROWN)
          phys:EnableCollisions(true)
+      end
+
+      if self.EntHolding:GetClass() == "prop_ragdoll" then
+         KillVelocity(self.EntHolding)
       end
    end
 
@@ -141,7 +170,7 @@ function SWEP:Think()
    -- second. This should be plenty to catch the rare glitcher.
    if CurTime() > ent_diff_time then
       ent_diff = self:GetPos() - self.EntHolding:GetPos()
-      if ent_diff:Dot(ent_diff) > 20000 then
+      if ent_diff:Dot(ent_diff) > 40000 then
          self:reset()
          return
       end
@@ -226,7 +255,6 @@ function SWEP:DoAttack(pickup)
    self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
    
    if IsValid(self.EntHolding) then
-      --print("attacking with held item; dropping")
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
       self:Drop()
       self.Weapon:SetNextSecondaryFire(CurTime() + 0.3)
@@ -239,23 +267,6 @@ function SWEP:DoAttack(pickup)
    if IsValid(trace.Entity) then
       local ent = trace.Entity
       local phys = trace.Entity:GetPhysicsObject()
-
-      if CLIENT and pickup and IsFirstTimePredicted() then
-         if ent:GetClass() == "prop_ragdoll" and (ply:EyePos() - trace.HitPos):Length() < self:GetRange(ent) then
-            local bone = ent:LookupBone(SNAP_BONE)
-            if bone then
-               local bonepos, boneang = ent:GetBonePosition(bone)
-
-               -- push up the snap pos a bit so we don't have the ragdoll push
-               -- into the ground, esp. when crouching
-               bonepos.z = bonepos.z + (ply:Crouching() and 10 or 5)
-
-               local snapang = (bonepos - ply:GetShootPos()):Angle()
-               ply:SetEyeAngles(snapang)
-            end
-         end
-      end
-
 
       if not IsValid(phys) or not phys:IsMoveable() or phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
          return
@@ -342,8 +353,7 @@ function SWEP:Pickup()
          self.CarryHack:SetPos(self.EntHolding:GetPos())
 
          self.CarryHack:SetModel("models/weapons/w_bugbait.mdl")
-         --self.CarryHack:SetMaterial("models/props_combine/portalball001_sheet")
-         --self.CarryHack:SetMaterial("models/Effects/comball_sphere")
+
          self.CarryHack:SetColor(50, 250, 50, 240)
          self.CarryHack:SetNoDraw(true)
          self.CarryHack:DrawShadow(false)
@@ -379,8 +389,9 @@ function SWEP:Pickup()
 
          if ent:GetClass() == "prop_ragdoll" then
             -- this bone seems to work best in practice, so just clamp to it
-            bone = ent:LookupBone(SNAP_BONE) or bone
-            max_force = rag_force:GetInt()
+            --bone = ent:LookupBone(SNAP_BONE) or bone
+            bone = trace.PhysicsBone
+            max_force = 0 --rag_force:GetInt()
          end
 
          self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, max_force, true)
@@ -433,21 +444,8 @@ function SWEP:Drop()
 
       -- Try to limit ragdoll slinging
       if self.EntHolding:GetClass() == "prop_ragdoll" then
-         for i=0, self.EntHolding:GetPhysicsObjectCount()-1 do
-            local subphys = self.EntHolding:GetPhysicsObjectNum(i)
-            if IsValid(subphys) then
-               subphys:SetVelocity(vector_origin)
-               subphys:SetVelocityInstantaneous(vector_origin)
-
-               subphys:AddAngleVelocity(-1 * subphys:GetAngleVelocity())
-            end
-         end
-
-         self.EntHolding:SetVelocity(vector_origin)
+         KillVelocity(self.EntHolding)
       end
-
-      -- this is already done in reset()
-      --self.EntHolding:SetOwner(nil)
 
       self.EntHolding:SetPhysicsAttacker(self.Owner)
    end

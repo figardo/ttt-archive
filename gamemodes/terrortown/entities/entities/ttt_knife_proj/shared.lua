@@ -16,7 +16,7 @@ ENT.Projectile = true
 
 ENT.Stuck = false
 ENT.Weaponised = false
-ENT.CanHavePrints = true
+ENT.CanHavePrints = false
 ENT.IsSilent = true
 ENT.CanPickup = false
 
@@ -40,6 +40,8 @@ function ENT:Initialize()
       self:SetFriction(1.0)
       self:SetElasticity(0.45)
 
+      self.StartPos = self:GetPos()
+
       self.Entity:NextThink(CurTime())
    end
 
@@ -49,11 +51,13 @@ end
 
 function ENT:HitPlayer(other, tr)
 
-   if other:Health() < self.Damage + 10 then
+   local range_dmg = math.max(self.Damage, self.StartPos:Distance(self:GetPos()) / 3)
+
+   if other:Health() < range_dmg + 5 then
       self:KillPlayer(other, tr)
    elseif SERVER then
       local dmg = DamageInfo()
-      dmg:SetDamage(self.Damage)
+      dmg:SetDamage(range_dmg)
       dmg:SetAttacker(self:GetOwner())
       dmg:SetInflictor(self.Entity)
       dmg:SetDamageForce(self:EyeAngles():Forward())

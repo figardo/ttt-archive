@@ -64,15 +64,6 @@ function SWEP:GetTeleportMark() return self.teleport end
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
-   if SERVER then
-      self:TeleportStore()
-   else
-      surface.PlaySound("ui/buttonrollover.wav")
-   end
-end
-function SWEP:SecondaryAttack()
-   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
-
    if self.Weapon:Clip1() <= 0 then
       self:DryFire(self.SetNextSecondaryFire)
       return
@@ -86,6 +77,15 @@ function SWEP:SecondaryAttack()
       self:TeleportRecall()
    else
       surface.PlaySound("buttons/combine_button7.wav")
+   end
+end
+function SWEP:SecondaryAttack()
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
+
+   if SERVER then
+      self:TeleportStore()
+   else
+      surface.PlaySound("ui/buttonrollover.wav")
    end
 end
 
@@ -293,22 +293,26 @@ function SWEP:TeleportRecall(ply)
    end
 end
 
+local function CanStoreTeleportPos(ply, pos)
+   local g = ply:GetGroundEntity()
+   if g != GetWorldEntity() or (IsValid(g) and g:GetMoveType() != MOVETYPE_NONE) then
+      return false, "Cannot mark a teleport location unless standing on solid ground!"
+   elseif ply:Crouching() then
+      return false, "Cannot mark a teleport location while crouched!"
+   end
+
+   return true, nil
+end
 
 function SWEP:TeleportStore()
    local ply = self.Owner
    if ValidEntity(ply) and ply:IsTerror() then
 
-      local g = ply:GetGroundEntity()
-      if g != GetWorldEntity() and not IsValid(g) then
-         ply:ChatPrint("Cannot mark a teleport location unless standing on solid ground!")
+      local allow, msg = CanStoreTeleportPos(ply, self:GetPos())
+      if not allow then
+         ply:ChatPrint(msg)
          return
       end
-
-      if ply:Crouching() then
-         ply:ChatPrint("Cannot mark a teleport location while crouched!")
-         return
-      end
-
 
       self:SetTeleportMark(ply:GetPos(), ply:EyeAngles())
 
@@ -325,8 +329,8 @@ end
 
 if CLIENT then
    local hudtxt = {
-      {text="Primary fire to mark current location.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT},
-      {text="Secondary fire to teleport.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
+      {text="Primary fire to teleport.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT},
+      {text="Secondary fire to mark current location.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
    };
    function SWEP:DrawHUD()
       local x = ScrW() - 80
@@ -347,11 +351,3 @@ function SWEP:Deploy()
 end
 
 function SWEP:ShootEffects() end
-
-if CLIENT then
---   function SWEP:DrawWorldModel()
---      if not IsValid(self.Owner) then
---         self:DrawModel()
---      end
---   end
-end

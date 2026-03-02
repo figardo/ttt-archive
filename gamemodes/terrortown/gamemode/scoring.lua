@@ -119,6 +119,7 @@ end
 
 function SCORE:HandleC4Disarm(disarmer, owner, success)
    if disarmer == owner then return end
+   if not IsValid(disarmer) then return end
 
    local ev = {
       id = EVENT_C4DISARM,

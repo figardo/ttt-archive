@@ -86,7 +86,7 @@ function GM:FinishContinueVote()
 
    local frac = GAMEMODE:GetFractionOfPlayersThatWantChange() -- jesus h.
    if frac > fretta_votesneeded:GetFloat() then
-      GAMEMODE:StartGamemodeVote()
+      GAMEMODE:StartFrettaVote()
    end
 end
 
@@ -104,4 +104,54 @@ local function VoteForChangeSilent(ply, cmd, args)
    end 
 end
 concommand.Add("votecontinue", VoteForChangeSilent)
+
+---- Direct map voting, skipping gamemode vote
+
+local ttt_mapvoting = CreateConVar("ttt_fretta_mapvoting", "0")
+
+-- Start either a gamemode or a map vote
+function GM:StartFrettaVote()
+   if ttt_mapvoting:GetBool() then
+      -- manually set what would be the result of a GM vote otherwise
+      GAMEMODE.WinningGamemode = "terrortown"
+      SetGlobalBool("InGamemodeVote", true)
+      GAMEMODE:ClearPlayerWants()
+      
+      GAMEMODE:StartMapVote()
+   else
+      GAMEMODE.BaseClass.StartGamemodeVote(GAMEMODE)
+   end
+end
+
+-- Override GM.StartGamemodeVote with StartFrettaVote so that standard fretta
+-- stuff like VoteForChange mechanics will transparently start the correct type
+-- of vote.
+GM.StartGamemodeVote = GM.StartFrettaVote
+
+
+-- When someone votes for change, the chat message says "voted to change
+-- gamemode". This is hardcoded, so we are forced to override and duplicate
+-- GM.VoteForChange just to change it.
+
+function GM:VoteForChange( ply )
+   if GetConVarNumber( "fretta_voting" ) == 0 then return end
+   if ply:GetNWBool( "WantsVote" ) then return end
+   
+   ply:SetNWBool( "WantsVote", true )
+   
+   local VotesNeeded = GAMEMODE:GetVotesNeededForChange()
+   local NeedTxt = ""
+   if VotesNeeded > 0 and CurTime() < GetConVarNumber("fretta_votegraceperiod") then
+      NeedTxt = " (need "..VotesNeeded.." more)"
+   end
+
+   local votetype = ttt_mapvoting:GetBool() and "map" or "gamemode"
+
+   PrintMessage(HUD_PRINTTALK, Format("(VOTE)\t%s voted to change the %s", ply:Nick(), votetype) .. NeedTxt)
+   
+   MsgN( ply:Nick() .. " voted to change the " .. votetype )
+   
+   timer.Simple( 5, function() GAMEMODE:CountVotesForChange() end )
+
+end
 

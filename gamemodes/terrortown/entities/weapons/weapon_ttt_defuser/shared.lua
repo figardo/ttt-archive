@@ -58,7 +58,7 @@ function SWEP:PrimaryAttack()
       local bomb = tr.Entity
       if bomb:GetArmed() then
          if SERVER then
-            bomb:Disarm()
+            bomb:Disarm(self.Owner)
             WorldSound(defuse, bomb:GetPos())
          end
 
