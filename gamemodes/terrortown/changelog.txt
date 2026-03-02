@@ -15,6 +15,15 @@ if anything looks like it was supposed to be a link, it probably was one.
 
 --------
 
+v13-06-10:
+
+- Fixed ragdolls sometimes becoming un-interactable (ie. couldn't be searched or picked up, didn't show on target ID).
+
+- Greatly reduced damage dealt by UMP.
+
+- Made DNA Scanner part of default loadout given to Detectives. Also made it easier to add (custom) weapons to the loadout (of everyone or specific roles only).
+
+---
 v10-06-10:
 
 - Ragdolls colliding with eachother is now disabled by default to prevent ragdoll-related physics glitching causing lagging servers. Can be re-enabled with ttt_ragdoll_collide (default 0).

@@ -37,7 +37,7 @@ function GM:PlayerCanPickupWeapon(ply, wep)
       return false
    elseif not CanCarryWeapon(wep, ply:GetWeapons()) then
       return false
-   elseif (wep.Kind == WEAPON_EQUIP) and wep.IsDropped and not ply:KeyDown(IN_USE) then
+   elseif (wep.Kind >= WEAPON_EQUIP) and wep.IsDropped and not ply:KeyDown(IN_USE) then
       return false
    end
 
@@ -48,6 +48,101 @@ function GM:PlayerCanPickupWeapon(ply, wep)
    end
 
    return true
+end
+
+-- Cache role -> default-weapons table
+local loadout_weapons = nil
+local function GetLoadoutWeapons(r)
+   if not loadout_weapons then
+      local tbl = {
+         [ROLE_INNOCENT] = {},
+         [ROLE_TRAITOR]  = {},
+         [ROLE_DETECTIVE]= {}
+      };
+
+      for k, w in pairs(weapons.GetList()) do
+         if w and type(w.InLoadoutFor) == "table" then
+            for _, wrole in pairs(w.InLoadoutFor) do
+               table.insert(tbl[wrole], w.Classname)
+            end
+         end
+      end
+
+      loadout_weapons = tbl
+   end
+
+   return loadout_weapons[r]
+end
+
+-- Give player loadout weapons he should have for his role that he does not have
+-- yet
+local function GiveLoadoutWeapons(ply)
+   local r = GetRoundState() == ROUND_PREP and ROLE_INNOCENT or ply:GetRole()
+   local weps = GetLoadoutWeapons(r)
+   if not weps then return end
+
+   for _, cls in pairs(weps) do
+      if not ply:HasWeapon(cls) then
+         ply:Give(cls)
+      end
+   end
+end
+
+local function HasLoadoutWeapons(ply)
+   if ply:IsSpec() then return true end
+
+   local r = GetRoundState() == ROUND_PREP and ROLE_INNOCENT or ply:GetRole()
+   local weps = GetLoadoutWeapons(r)
+   if not weps then return true end
+
+
+   for _, cls in pairs(weps) do
+      if not ply:HasWeapon(cls) then
+         return false
+      end
+   end
+
+   return true
+end
+
+-- Sometimes, in cramped map locations, giving players weapons fails. A timer
+-- calling this function is used to get them the weapons anyway as soon as
+-- possible.
+local function LateLoadout(id)
+   local ply = player.GetByID(id)
+   if not ValidEntity(ply) then 
+      timer.Destroy("lateloadout" .. id)
+      return 
+   end
+
+   if not HasLoadoutWeapons(ply) then
+      GiveLoadoutWeapons(ply)
+
+      if HasLoadoutWeapons(ply) then
+         timer.Destroy("lateloadout" .. id)
+      end
+   end
+end
+
+-- Note that this is called both when a player spawns and when a round starts
+function GM:PlayerLoadout( ply )
+   if not ply:IsSpec() then
+      -- clear out equipment flags
+      ply:ResetEquipment()
+
+      GiveLoadoutWeapons(ply)
+
+      if not HasLoadoutWeapons(ply) then
+         MsgN("Could not spawn all loadout weapons for " .. ply:Nick() .. ", will retry.")
+         timer.Create("lateloadout" .. ply:EntIndex(), 1, 0, LateLoadout, ply:EntIndex())
+      end
+   end
+end
+
+function GM:UpdatePlayerLoadouts()
+   for k, v in pairs(player.GetAll()) do
+      GAMEMODE:PlayerLoadout(v)
+   end
 end
 
 ---- Weapon switching

@@ -530,8 +530,9 @@ function BeginRound()
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)
    GameMsg("THE ROUND HAS BEGUN!")
-
    ServerLog("Round proper has begun...\n")
+
+   GAMEMODE:UpdatePlayerLoadouts() -- needs to happen when round_active
 
    hook.Call("TTTBeginRound")
 end

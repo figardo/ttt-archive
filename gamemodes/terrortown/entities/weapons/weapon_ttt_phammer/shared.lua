@@ -180,7 +180,7 @@ if CLIENT then
       local vm = client:GetViewModel()
       if not ValidEntity(vm) then return end
 
-      local plytr = client:GetEyeTraceNoCursor()
+      local plytr = client:GetEyeTrace(MASK_SHOT)
 
       local muzzle_angpos = vm:GetAttachment(1)
       local spos = muzzle_angpos.Pos + muzzle_angpos.Ang:Forward() * 10

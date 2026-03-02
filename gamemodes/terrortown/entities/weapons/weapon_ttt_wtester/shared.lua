@@ -9,7 +9,7 @@ SWEP.HoldType			= "normal"
 if CLIENT then
    SWEP.PrintName			= "DNA scanner"
    SWEP.Instructions		= ""
-   SWEP.Slot				= 6
+   SWEP.Slot				= 7
 
    SWEP.ViewModelFOV = 10
 
@@ -41,12 +41,15 @@ SWEP.Secondary.Automatic	= false
 SWEP.Secondary.Ammo		= "none"
 SWEP.Secondary.Delay = 2
 
-SWEP.Kind = WEAPON_EQUIP
-SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
+SWEP.Kind = WEAPON_ROLE
+SWEP.CanBuy = nil -- no longer a buyable thing
 SWEP.WeaponID = AMMO_WTESTER
-SWEP.LimitedStock = true
+--SWEP.LimitedStock = true
 
-SWEP.AllowDrop = true
+SWEP.InLoadoutFor = {ROLE_DETECTIVE}
+
+SWEP.AllowDrop = false
+SWEP.AutoSpawnable = false
 
 SWEP.NoSights = true
 

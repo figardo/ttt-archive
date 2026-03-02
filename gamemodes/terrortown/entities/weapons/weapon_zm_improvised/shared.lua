@@ -38,6 +38,8 @@ SWEP.Secondary.Delay = 5
 SWEP.Kind = WEAPON_MELEE
 SWEP.WeaponID = AMMO_CROWBAR
 
+SWEP.InLoadoutFor = {ROLE_INNOCENT, ROLE_TRAITOR, ROLE_DETECTIVE}
+
 SWEP.NoSights = true
 
 SWEP.AutoSpawnable = false
@@ -224,7 +226,7 @@ function SWEP:SecondaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
    self.Weapon:SetNextSecondaryFire( CurTime() + 0.1 )
 
-   local tr = self.Owner:GetEyeTrace()
+   local tr = self.Owner:GetEyeTrace(MASK_SHOT)
 
    if tr.Hit and ValidEntity(tr.Entity) and tr.Entity:IsPlayer() and (self.Owner:EyePos() - tr.HitPos):Length() < 100 then
       local ply = tr.Entity

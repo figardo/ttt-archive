@@ -5,7 +5,7 @@ end
 SWEP.HoldType = "ar2"
 
 if CLIENT then
-   SWEP.PrintName = "UMP Prototype"			
+   SWEP.PrintName = "UMP Prototype"
    SWEP.Author    = "TTT"
    SWEP.Slot      = 6
    SWEP.SlotPos   = 0
@@ -16,7 +16,7 @@ if CLIENT then
 
    SWEP.EquipMenuData = {
       type = "Weapon",
-      desc = "Experimental SMG that disorients\ntargets.\n\nUses standard SMG ammmo."
+      desc = "Experimental SMG that disorients\ntargets.\n\nUses standard SMG ammo."
    };
 end
 
@@ -28,7 +28,7 @@ SWEP.WeaponID = AMMO_STUN
 SWEP.CanBuy = {ROLE_DETECTIVE}
 SWEP.LimitedStock = true
 
-SWEP.Primary.Damage = 15
+SWEP.Primary.Damage = 2
 SWEP.Primary.Delay = 0.11
 SWEP.Primary.Cone = 0.025
 SWEP.Primary.ClipSize = 30

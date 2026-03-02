@@ -84,4 +84,20 @@ if CLIENT then
    end
 end
 
+-- Override GetEyeTrace for an optional trace mask param. Technically traces
+-- like GetEyeTraceNoCursor but who wants to type that all the time, and we
+-- never use cursor tracing anyway.
+function plymeta:GetEyeTrace(mask)
+   if self.LastPlayerTraceMask == mask and self.LastPlayerTrace == CurTime() then
+      return self.PlayerTrace
+   end
 
+   local tr = util.GetPlayerTrace(self)
+   tr.mask = mask
+
+   self.PlayerTrace = util.TraceLine(tr)
+   self.LastPlayerTrace = CurTime()
+   self.LastPlayerTraceMask = mask
+   
+   return self.PlayerTrace
+end

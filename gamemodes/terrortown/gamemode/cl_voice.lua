@@ -211,7 +211,7 @@ end
 -- generic (ie. "nobody") and can therefore be capitalized
 function RADIO:GetTargetNick()
    if not ValidEntity(LocalPlayer()) then return end
-   local trace = LocalPlayer():GetEyeTraceNoCursor()
+   local trace = LocalPlayer():GetEyeTrace(MASK_SHOT)
   
    if not trace or (not trace.Hit) or (not IsValid(trace.Entity)) then return end
 

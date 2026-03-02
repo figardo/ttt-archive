@@ -41,6 +41,8 @@ SWEP.Secondary.Delay = 0.1
 
 SWEP.Kind = WEAPON_CARRY
 
+SWEP.InLoadoutFor = {ROLE_INNOCENT, ROLE_TRAITOR, ROLE_DETECTIVE}
+
 SWEP.AllowDelete = false
 SWEP.AllowDrop = false
 
@@ -204,7 +206,7 @@ function SWEP:DoAttack(pickup)
 
    local ply = self.Owner
 
-   local trace = ply:GetEyeTrace()
+   local trace = ply:GetEyeTrace(MASK_SHOT)
    if ValidEntity(trace.Entity) then
       local ent = trace.Entity
       local phys = trace.Entity:GetPhysicsObject()
@@ -277,7 +279,7 @@ function SWEP:Pickup()
    if CLIENT or ValidEntity(self.EntHolding) then return end
 
    local ply = self.Owner
-   local trace = ply:GetEyeTrace()
+   local trace = ply:GetEyeTrace(MASK_SHOT)
    local ent = trace.Entity
    self.EntHolding = ent
    local entphys = ent:GetPhysicsObject()

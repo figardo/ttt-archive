@@ -28,6 +28,8 @@ SWEP.Secondary.Ammo		= "none"
 
 SWEP.Kind = WEAPON_UNARMED
 
+SWEP.InLoadoutFor = {ROLE_INNOCENT, ROLE_TRAITOR, ROLE_DETECTIVE}
+
 SWEP.AllowDelete = false
 SWEP.AllowDrop = false
 

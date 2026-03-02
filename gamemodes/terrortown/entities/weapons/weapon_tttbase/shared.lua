@@ -71,6 +71,10 @@ SWEP.AllowDrop = true
 -- Set to true if weapon kills silently (no death scream)
 SWEP.IsSilent = false
 
+-- If this weapon should be given to players upon spawning, set a table of the
+-- roles this should happen for here
+--SWEP.InLoadoutFor = { ROLE_TRAITOR, ROLE_DETECTIVE, ROLE_INNOCENT }
+
 -- DO NOT set SWEP.WeaponID. Only the standard TTT weapons can have it. Custom
 -- SWEPs do not need it for anything.
 --  SWEP.WeaponID = nil

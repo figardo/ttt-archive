@@ -76,12 +76,10 @@ local ring_tex = surface.GetTextureID("effects/select_ring")
 
 function GM:HUDDrawTargetID()
    local client = LocalPlayer()
---   local tr = utilx.GetPlayerTrace(client, client:GetCursorAimVector())
---   local trace = util.TraceLine(tr)
 
    DrawPropSpecLabels(client)
 
-   local trace = client:GetEyeTraceNoCursor()
+   local trace = client:GetEyeTrace(MASK_SHOT)
    if (not trace.Hit) or (not trace.HitNonWorld) then return end
 
    local target_traitor = false

@@ -263,48 +263,6 @@ function GM:PlayerSetModel(ply)
    ply:SetModel(mdl)
 end
 
-local function GiveBasicWeapons(ply)
-   ply:Give("weapon_zm_improvised")
-   ply:Give("weapon_zm_carry")
-   ply:Give("weapon_ttt_unarmed")
-end
-
--- Sometimes, in cramped map locations, giving players weapons fails. A timer
--- calling this function is used to get them the weapons anyway as soon as
--- possible.
-local function LateLoadout(id)
-   local ply = player.GetByID(id)
-   if not ValidEntity(ply) then 
-      timer.Destroy("lateloadout" .. id)
-      return 
-   end
-
-   local num = table.Count(ply:GetWeapons())
-   if num == 0 and ply:Team() != TEAM_SPEC then
-      GiveBasicWeapons(ply)
-
-      num = table.Count(ply:GetWeapons())
-      if num > 0 then
-         timer.Destroy("lateloadout" .. id)
-      end
-   end      
-end
-
-function GM:PlayerLoadout( ply )
-   if ply:Team() != TEAM_SPEC then
-      -- clear out equipment flags
-      ply:ResetEquipment()
-
-      GiveBasicWeapons(ply)
-
-      local num = table.Count(ply:GetWeapons())
-      if num == 0 then
-         Msg("Could not spawn weapons for " .. ply:Nick() .. ", will retry.\n")
-         timer.Create("lateloadout" .. ply:EntIndex(), 1, 0, LateLoadout, ply:EntIndex())
-      end
-   end
-end
-
 -- Only active players can use kill cmd
 function GM:CanPlayerSuicide(ply)
    return ply:IsTerror()
@@ -409,7 +367,13 @@ end
 function GM:KeyRelease(ply, key)
    if key == IN_USE and ValidEntity(ply) and ply:IsTerror() then
       -- see if we need to do some custom usekey overriding
-      local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 84, ply)
+      local tr = util.TraceLine({
+         start  = ply:GetShootPos(),
+         endpos = ply:GetShootPos() + ply:GetAimVector() * 84,
+         filter = ply,
+         mask   = MASK_SHOT
+      });
+
       if tr.Hit and ValidEntity(tr.Entity) then
          if tr.Entity.CanUseKey and tr.Entity.UseOverride then
             local phys = tr.Entity:GetPhysicsObject()

@@ -133,7 +133,7 @@ function SWEP:Reload()
 end
 
 function SWEP:IsTargetingCorpse()
-   local tr = self.Owner:GetEyeTraceNoCursor()
+   local tr = self.Owner:GetEyeTrace(MASK_SHOT)
    local ent = tr.Entity
 
    return (IsValid(ent) and ent:GetClass() == "prop_ragdoll" and
@@ -143,7 +143,7 @@ end
 local confirm = Sound("npc/turret_floor/click1.wav")
 function SWEP:IdentifyCorpse()
    if SERVER then
-      local tr = self.Owner:GetEyeTraceNoCursor()
+      local tr = self.Owner:GetEyeTrace(MASK_SHOT)
       ShowRagdollSearch(self.Owner, tr.Entity, false, true)
    elseif IsFirstTimePredicted() then
       LocalPlayer():EmitSound(confirm)
