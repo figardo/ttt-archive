@@ -767,7 +767,7 @@ end
 if CLIENT then
    function SWEP:DrawWorldModel()
       if not IsValid(self.Owner) then
-         self.Entity:DrawModel()
+         self:DrawModel()
       end
    end
 end

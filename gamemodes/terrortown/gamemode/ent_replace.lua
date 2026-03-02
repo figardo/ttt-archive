@@ -435,6 +435,7 @@ end
 
 local function RemoveSpawnEntities()
    for k, ent in pairs(GetSpawnEnts(false, true)) do
+      ent.BeingRemoved = true -- they're not gone til next tick
       ent:Remove()
    end
 end
@@ -582,6 +583,6 @@ function ents.TTT.ProcessImportScript(map)
    if result then
       MsgN("Weapon placement script import successful!")
    else
-      ErrorNoHalt("Weapon placement script import failed!")
+      ErrorNoHalt("Weapon placement script import failed!\n")
    end
 end

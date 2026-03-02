@@ -150,7 +150,7 @@ function GetSpawnEnts(shuffled, force_all)
    local tbl = {}
    for k, classname in pairs(SpawnTypes) do
       for _, e in pairs(ents.FindByClass(classname)) do
-         if ValidEntity(e) then
+         if ValidEntity(e) and (not e.BeingRemoved) then
             table.insert(tbl, e)
          end
       end
@@ -198,7 +198,7 @@ end
 
 function GM:PlayerSelectSpawn(ply)
    if not IsTableOfEntitiesValid(self.SpawnPoints) then
-      
+
       self.SpawnPoints = GetSpawnEnts(true, false)
 
       -- One might think that we have to regenerate our spawnpoint

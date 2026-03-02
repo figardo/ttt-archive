@@ -356,7 +356,7 @@ local function SpawnEntities()
    --et.MarkAreaPortalDoors()
 
    -- Finally, get players in there
-   SpawnWillingPlayers()
+   timer.Simple(0.01, SpawnWillingPlayers)
 end
 
 
