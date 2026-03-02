@@ -1,88 +1,74 @@
 
 local loopsound = Sound("ambient/levels/labs/teleport_mechanism_windup1.wav")
 
-local mat_rising = Material( "models/shadertest/shader4" )
+local mat_rising = Material( "models/props_combine/stasisshield_sheet")
 local mat_sparkle = Material("models/effects/comball_tape")
 local top = 80
 local mid = 32
 local final_height = top
 
 function EFFECT:Init(data)
-   self:SetPos(data:GetOrigin())
+   self.Owner = data:GetEntity()
+
    self:SetAngles(data:GetAngle())
 
-   self.StartPos = self:GetPos() + Vector(0,0, final_height / 2)
+   self.StartPos = data:GetOrigin() + Vector(0, 0, final_height)
 
-   self.Height = 1
+   self:SetPos(self.StartPos)
 
-   self.MidTime = CurTime() + data:GetMagnitude()
-   self.EndTime = self.MidTime + 1.1
+   self.DrawTop = true
 
-   WorldSound(loopsound, self:GetPos(), 70, 100)
+   self.StartTime = CurTime() + data:GetMagnitude()
+   self.EndTime = self.StartTime + data:GetRadius()
+
+   self.Active = false
+
+   WorldSound(loopsound, self:GetPos(), 50, 100)
 end
 
-
 function EFFECT:Think()
-   if self.EndTime < CurTime() then return end
+   if self.EndTime < CurTime() then
+      return
+   end
 
-   if self.MidTime > CurTime() then
-      if self.Height < final_height then
-         self.Height = self.Height + (45 * FrameTime())
-      end
-
-   else
-      if self.Height > 1 then
-         self.Height = self.Height - (75 * FrameTime())
-
-         local pos = self:GetPos()
-         pos.z = pos.z - (75 * FrameTime())
+   if self.StartTime < CurTime() then
+      local pos = self:GetPos()
+      if pos.z > self.StartPos.z - final_height then
+         pos.z = pos.z - (90 * FrameTime())
          self:SetPos(pos)
+      else
+         self.DrawTop = false
       end
 
+      self.Active = true
    end
 
    return true
 end
 
-function EFFECT:DrawBox(pos, ang, h, off)
-
-   -- sides
-   local w = off * 2
-   render.DrawQuadEasy(pos + ang:Forward() * off,
-                       ang:Forward(),
-                       w, h,
-                       COLOR_RED,
-                       0)
-
-   render.DrawQuadEasy(pos + ang:Right() * off,
-                       ang:Right(),
-                       w, h,
-                       COLOR_RED,
-                       0)
-
-   render.DrawQuadEasy(pos + ang:Right() * -off,
-                       -1 * ang:Right(),
-                       w, h,
-                       COLOR_RED,
-                       0)
-
-   render.DrawQuadEasy(pos + ang:Forward() * -off,
-                       -1 * ang:Forward(),
-                       w, h,
-                       COLOR_RED,
-                       0)
-end
-
+local vector_up = Vector(0,0,1)
 function EFFECT:Render()
-   local ang = self:GetAngles()
-   render.SetMaterial(mat_sparkle)
-   self:DrawBox(self.StartPos, ang, final_height, 17)
+   if not self.Active then return end
 
-   local h = self.Height
+   local norm = vector_up * -1
    local pos = self:GetPos()
-   pos.z = pos.z + final_height - (h / 2)
+   local dist = norm:Dot(pos)
 
-   render.SetMaterial(mat_rising)
-   self:DrawBox(pos, ang, h, 16)
+   SetMaterialOverride(mat_rising)
 
+   render.EnableClipping(true)
+   render.PushCustomClipPlane(norm, dist)
+   do
+      self.Owner:DrawModel()
+   end
+   render.PopCustomClipPlane()
+   render.EnableClipping(false)
+
+   SetMaterialOverride()
+
+   if self.DrawTop then
+      render.SetMaterial(mat_rising)
+
+      render.DrawQuadEasy(pos, vector_up, 30, 30, COLOR_RED, 0)
+   end
 end

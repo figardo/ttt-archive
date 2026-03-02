@@ -16,22 +16,34 @@ function GM:ChatText(idx, name, text, type)
 
    if idx == 0 and type == "none" then
       if string.sub(text, 1, 9) == "(TRAITOR)" then
-         -- do some extra handling because of our weird chat features
-         -- based on base gamemode's playerchat
-         local tab = {}
-         
          -- (TRAITOR) nickname<TAB>text 
          local nick, text_only = string.match(text, "%(TRAITOR%) (.-)\t(.*)")
-         
-         table.insert( tab, Color( 255, 30, 40 ) )
-         table.insert( tab, "(TRAITOR) " )
-         
-         table.insert( tab, Color( 255, 200, 20) )
-         table.insert( tab, nick)
 
-         table.insert( tab, Color( 255, 255, 255 ) )
-         table.insert( tab, ": ".. text_only )
+         local tab = {
+            Color( 255, 30, 40 ),
+            "(TRAITOR) ",
+            Color( 255, 200, 20),
+            nick,
+            Color( 255, 255, 200),
+            ": " .. text_only
+         };
+
+         chat.AddText( unpack(tab) )
+
+         return true
+      elseif string.sub(text, 1, 11) == "(DETECTIVE)" then
+         -- (DETECTIVE) nickname<TAB>text 
+         local nick, text_only = string.match(text, "%(DETECTIVE%) (.-)\t(.*)")
          
+         local tab = {
+            Color( 20, 100, 255 ),
+            "(DETECTIVE) ",
+            Color( 25, 250, 255),
+            nick,
+            Color( 200, 255, 255),
+            ": " .. text_only
+         };
+
          chat.AddText( unpack(tab) )
 
          return true
@@ -45,7 +57,7 @@ function GM:ChatText(idx, name, text, type)
          table.insert( tab, "(LAST WORDS) ")
          
          if role == "D" then
-            table.insert( tab, Color(50, 50, 255))
+            table.insert( tab, Color(50, 200, 255))
          else
             table.insert( tab, Color(0, 200, 0))
          end
@@ -68,7 +80,7 @@ function GM:OnPlayerChat( ply, text, teamchat, dead )
 
    -- Detectives have blue name
    if IsValid(ply) and ply:IsActiveDetective() then
-      chat.AddText(Color(50, 50, 255),
+      chat.AddText(Color(50, 200, 255),
                    ply:Nick(),
                    Color(255,255,255),
                    ": " .. text)

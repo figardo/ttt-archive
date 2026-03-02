@@ -55,7 +55,7 @@ CreateConVar("ttt_roundtime_minutes", "10", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
 
-local ttt_haste = CreateConVar("ttt_haste", "0", FCVAR_NOTIFY)
+local ttt_haste = CreateConVar("ttt_haste", "1", FCVAR_NOTIFY)
 CreateConVar("ttt_haste_starting_minutes", "5", FCVAR_NOTIFY)
 CreateConVar("ttt_haste_minutes_per_death", "0.5", FCVAR_NOTIFY)
 
@@ -814,7 +814,7 @@ concommand.Add("ttt_roundrestart", ForceRoundRestart)
 
 -- Version announce also used in Initialize
 function ShowVersion(ply)
-   local text = Format("This is TTT version %s (%s)\n", GAMEMODE.Version, GAMEMODE.VerboseVersion)
+   local text = Format("This is TTT version %s\n", GAMEMODE.Version)
    if ValidEntity(ply) then
       ply:PrintMessage(HUD_PRINTNOTIFY, text)
    else
@@ -824,7 +824,7 @@ end
 concommand.Add("ttt_version", ShowVersion)
 
 function AnnounceVersion()
-   local text = Format("You are playing %s, version %s (%s).\n", GAMEMODE.Name, GAMEMODE.Version, GAMEMODE.VerboseVersion)
+   local text = Format("You are playing %s, version %s.\n", GAMEMODE.Name, GAMEMODE.Version)
 
    -- announce to players
    for k, ply in pairs(player.GetAll()) do

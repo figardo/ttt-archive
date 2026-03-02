@@ -40,9 +40,9 @@ function TraitorMsg(ply_or_rfilter, msg)
 end
 
 -- Traitorchat
-function TraitorChatMsg(msg)
+local function RoleChatMsg(role, msg)
    for k, v in pairs(player.GetAll()) do
-      if ValidEntity(v) and v:IsTraitor() then
+      if ValidEntity(v) and v:IsRole(role) then
          v:ChatPrint(msg)
       end
    end
@@ -95,12 +95,14 @@ function GM:PlayerSay(ply, text, to_all)
    if not to_all and ply:Team() != TEAM_SPEC and GetRoundState() == ROUND_ACTIVE then
       if ply:IsTraitor() then
          -- traitor chat handling
-         TraitorChatMsg("(TRAITOR) ".. ply:Nick() .. "\t" .. text)
-         return "" -- don't show as normal chat
+         RoleChatMsg(ROLE_TRAITOR, "(TRAITOR) ".. ply:Nick() .. "\t" .. text)
+      elseif ply:IsDetective() then
+         RoleChatMsg(ROLE_DETECTIVE, "(DETECTIVE) ".. ply:Nick() .. "\t" .. text)
       else
          ply:PrintMessage(HUD_PRINTTALK, "When innocent, use global chat to communicate.")
-         return ""
       end
+
+      return ""
    end
 
    if to_all and GetRoundState() == ROUND_ACTIVE and ply:Team() == TEAM_SPEC then

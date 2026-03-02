@@ -21,7 +21,7 @@ local function CanCarryWeapon(wep, carried)
 
    local weptype = wep.Kind
    for k, v in pairs(carried) do
-      if v.Kind == weptype then
+      if v.Kind and v.Kind == weptype then
 --         Msg(v:GetClass() .. " is the same type as " .. wep .. "\n")
          return false
       end

@@ -25,7 +25,7 @@ end
 
 SWEP.Base = "weapon_tttbase"
 SWEP.Primary.Recoil	= 0.1
-SWEP.Primary.Delay = 20.0
+SWEP.Primary.Delay = 12.0
 SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 6
 SWEP.Primary.DefaultClip = 6
@@ -45,7 +45,7 @@ SWEP.Primary.Sound = Sound( "weapons/airboat/airboat_gun_energy1.wav" )
 
 SWEP.NoSights = true
 
-local maxrange = 650
+local maxrange = 1000
 
 local math = math
 

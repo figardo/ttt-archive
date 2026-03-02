@@ -254,7 +254,7 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
    bullet.Dir    = self.Owner:GetAimVector()
    bullet.Spread = Vector( cone, cone, 0 )
    bullet.Tracer = 4
-   bullet.Force  = 5
+   bullet.Force  = 10
    bullet.Damage = dmg
    if CLIENT and sparkle:GetBool() then
       bullet.Callback = Sparklies

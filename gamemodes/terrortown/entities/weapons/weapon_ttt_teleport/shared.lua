@@ -35,12 +35,12 @@ SWEP.AutoSwitchTo       = false
 SWEP.AutoSwitchFrom     = false
 SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
-SWEP.Primary.ClipSize       = 8
-SWEP.Primary.DefaultClip    = 8
-SWEP.Primary.ClipMax = 8
+SWEP.Primary.ClipSize       = 16
+SWEP.Primary.DefaultClip    = 16
+SWEP.Primary.ClipMax = 16
 SWEP.Primary.Automatic      = false
 SWEP.Primary.Ammo       = "GaussEnergy"
-SWEP.Primary.Delay = 1.0
+SWEP.Primary.Delay = 0.5
 
 SWEP.Secondary.Automatic    = false
 SWEP.Secondary.Ammo     = "none"
@@ -56,6 +56,9 @@ SWEP.WeaponID = AMMO_TELEPORT
 SWEP.AllowDrop = true
 
 SWEP.NoSights = true
+
+local delay_beamup = 1
+local delay_beamdown = 1
 
 function SWEP:SetTeleportMark(pos, ang)
    self.teleport = {pos = pos, ang = ang}
@@ -112,6 +115,7 @@ local function ShouldCollide(ent)
    local g = ent:GetCollisionGroup()
    return (g != COLLISION_GROUP_WEAPON and
            g != COLLISION_GROUP_DEBRIS and
+           g != COLLISION_GROUP_DEBRIS_TRIGGER and
            g != COLLISION_GROUP_INTERACTIVE_DEBRIS)
 end
 
@@ -126,10 +130,11 @@ local function DoTeleport(ply, teleport)
       -- perform teleport
       ply:SetPos(pos)
       ply:SetEyeAngles(teleport.ang)
-      ply:Freeze(false)
 
-      WorldSound(zap, oldpos, 75, 100)
-      WorldSound(unzap, pos, 65, 100)
+      timer.Simple(delay_beamdown, ply.Freeze, ply, false)
+
+      WorldSound(zap, oldpos, 65, 100)
+      WorldSound(unzap, pos, 55, 100)
 
       -- print decal on source now that we're gone, because else it will refuse
       -- to draw for some reason
@@ -154,6 +159,7 @@ local function DoTeleport(ply, teleport)
             collide = true
          elseif IsValid(tr.Entity) then
             if ShouldCollide(tr.Entity) then
+               print(tr.Entity, tr.Entity:GetCollisionGroup())
                collide = true
             else
                table.insert(tres.filter, tr.Entity)
@@ -193,15 +199,13 @@ local function StartTeleport(ply, teleport)
    if (not IsValid(ply)) or (not ply:IsTerror()) or (not teleport) then
       return end
 
-   local delay = 3
-
-   timer.Simple(delay, DoTeleport, ply, teleport)
+   timer.Simple(delay_beamup, DoTeleport, ply, teleport)
 
    local edata_up = EffectData()
    edata_up:SetOrigin(ply:GetPos())
    edata_up:SetAngle(ply:GetAngles())
    edata_up:SetEntity(ply)
-   edata_up:SetMagnitude(delay)
+   edata_up:SetMagnitude(delay_beamup)
 
    util.Effect("teleport_beamup", edata_up)
 
@@ -211,7 +215,8 @@ local function StartTeleport(ply, teleport)
    ang = Angle(0, ang.y, ang.r) -- deep copy
    edata_up:SetAngle(ang)
    edata_up:SetEntity(ply)
-   edata_up:SetMagnitude(delay)
+   edata_up:SetMagnitude(delay_beamup)
+   edata_up:SetRadius(delay_beamdown)
 
    util.Effect("teleport_beamdown", edata_dn)
 end
@@ -236,7 +241,7 @@ function SWEP:TeleportRecall(ply)
 
          self:TakePrimaryAmmo(1)
 
-         timer.Simple(0.5, StartTeleport, ply, self:GetTeleportMark())
+         timer.Simple(0.2, StartTeleport, ply, self:GetTeleportMark())
       else
          TraitorMsg(ply, "NO LOCATION MARKED. MARK A DESTINATION BEFORE TELEPORTING.")
       end
