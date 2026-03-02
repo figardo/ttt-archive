@@ -2,8 +2,6 @@
 DISGUISE = {}
 
 function DISGUISE.CreateMenu(parent)
-   local w, h = parent:GetSize()
-
    local dform = vgui.Create("DForm", parent)
    dform:SetName("Disguise control")
    dform:StretchToParent(0,0,0,0)

@@ -64,7 +64,7 @@ local TypeToMat = {
    eq_disg="disguise",
    --eq_foot="foot",
    role={[ROLE_TRAITOR]="traitor", [ROLE_DETECTIVE]="det", [ROLE_INNOCENT]="inno"},
-   code="code",
+   c4="code",
    dmg=DmgToMat,
    wep=WeaponToIcon,
    head="head",
@@ -140,9 +140,9 @@ function PreprocSearch(raw)
 
             search[t].p = 19
          end
-      elseif t == "code" then
-         if d != "" then
-            search[t].text="In a pocket you found a note with the bomb code '".. d .. "' on it."
+      elseif t == "c4" then
+         if d > 0 then
+            search[t].text="In a pocket you found a note. It states that cutting wire ".. d .. " will safely disarm the bomb."
          end
       elseif t == "dmg" then
          search[t].text = "From his wounds you could tell " .. DmgToText(d) .. "."
@@ -279,7 +279,7 @@ local function ShowSearchScreen(search_raw)
    local dframe = vgui.Create("DFrame")
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Body Search Results")
+   dframe:SetTitle("Body Search Results: " .. search_raw.nick or "???")
    dframe:SetVisible(true)
    dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
@@ -436,7 +436,7 @@ local function ReceiveRagdollSearch(um)
 
    -- Traitor things
    search.role = um:ReadChar()
-   search.code = um:ReadString()
+   search.c4 = um:ReadChar()
 
    -- Kill info
    search.dmg = um:ReadLong()

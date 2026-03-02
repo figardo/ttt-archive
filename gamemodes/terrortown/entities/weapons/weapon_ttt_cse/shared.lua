@@ -46,6 +46,7 @@ SWEP.LimitedStock = true -- only buyable once
 SWEP.NoSights = true
 SWEP.AllowDrop = false
 
+SWEP.DeathScanDelay = 15
 
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
@@ -64,6 +65,14 @@ function SWEP:OnDrop()
    self:Remove()
 end
 
+function SWEP:PreDrop(isdeath)
+   if isdeath then
+      local cse = self:DropDevice()
+      if IsValid(cse) then
+         cse:SetDetonateTimer(self.DeathScanDelay or 10)
+      end
+   end
+end
 
 function SWEP:Reload()
    return false
@@ -78,6 +87,8 @@ end
 local throwsound = Sound( "Weapon_SLAM.SatchelThrow" )
 
 function SWEP:DropDevice()
+   local cse = nil
+
    if SERVER then
       local ply = self.Owner
       if not ValidEntity(ply) then return end
@@ -90,7 +101,7 @@ function SWEP:DropDevice()
       
       local vthrow = vvel + vang * 200
 
-      local cse = ents.Create("ttt_cse_proj")
+      cse = ents.Create("ttt_cse_proj")
       if ValidEntity(cse) then
          cse:SetPos(vsrc + vang * 10)
          cse:SetOwner(ply)
@@ -109,6 +120,8 @@ function SWEP:DropDevice()
    end
 
    self.Weapon:EmitSound(throwsound)
+
+   return cse
 end
 
 if CLIENT then

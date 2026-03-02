@@ -422,16 +422,40 @@ local function CheatCredits(ply)
 end
 concommand.Add("ttt_cheat_credits", CheatCredits)
 
+local function TransferCredits(ply, cmd, args)
+   if (not IsValid(ply)) or (not ply:IsActiveSpecial()) then return end
+   if #args != 2 then return end
+
+   local uid = tostring(args[1])
+   local credits = tonumber(args[2])
+   if uid and credits then
+      local target = player.GetByUniqueID(uid)
+      if (not IsValid(target)) or (not target:IsActiveSpecial()) or (target == ply) then
+         TraitorMsg(ply, "RECIPIENT NOT VALID, CREDIT TRANSFER FAILED.")
+         return
+      end
+
+      if ply:GetCredits() < credits then
+         TraitorMsg(ply, "INSUFFICIENT CREDITS FOR TRANSFER.")
+         return
+      end
+
+      ply:SubtractCredits(credits)
+      target:AddCredits(credits)
+
+      TraitorMsg(ply, "CREDIT TRANSFER TO " .. target:Nick() .. " SUCCEEDED.")
+      TraitorMsg(target, ply:Nick() .. " HAS GIVEN YOU " .. credits .. " CREDIT" .. (credits > 1) and "S." or ".")
+   end
+end
+concommand.Add("ttt_transfer_Credits", TransferCredits)
+
 -- Protect against non-TTT weapons that may break the HUD
 function GM:WeaponEquip(wep)
    if ValidEntity(wep) then
-      local cls = string.sub(wep:GetClass(), 8, 9)
-      if cls != "zm" and cls != "tt" then
-         -- only remove if they lack critical stuff
-         if not wep.Kind then
-            wep:Remove()
-            ErrorNoHalt("Equipped weapon " .. wep:GetClass() .. " is not compatible with TTT\n")
-         end
+      -- only remove if they lack critical stuff
+      if not wep.Kind then
+         wep:Remove()
+         ErrorNoHalt("Equipped weapon " .. wep:GetClass() .. " is not compatible with TTT\n")
       end
    end
 end

@@ -138,12 +138,18 @@ concommand.Add("ttt_confirm_death", IdentifyCommand)
 function CORPSE.ShowSearch(ply, rag, covert, long_range)
    if not ValidEntity(ply) or not ValidEntity(rag) then return end
 
+   if rag:IsOnFire() then
+      ply:ChatPrint("Ouch! This corpse is on fire!")
+      return
+   end
+
+   -- init a heap of data we'll be sending
    local nick = CORPSE.GetPlayerNick(rag)
    local traitor = (rag.was_role == ROLE_TRAITOR)
    local role = rag.was_role
    -- these might be nil
    local eq = rag.equipment or EQUIP_NONE
-   local code = rag.bomb_code or ""
+   local c4 = rag.bomb_wire or -1
    local dmg = rag.dmgtype or DMG_GENERIC
    local wep = rag.dmgwep or ""
    local words = rag.last_words or ""
@@ -212,7 +218,7 @@ function CORPSE.ShowSearch(ply, rag, covert, long_range)
    umsg.String(nick)
    umsg.Short(eq)     -- 2 bytes
    umsg.Char(role)    -- 1 byte
-   umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
+   umsg.Char(c4)      -- 1 byte
    umsg.Long(dmg)     -- 4 bytes, enum goes high
    umsg.String(wep)   -- 2 bytes(?)
    umsg.Bool(hshot)   -- 1 byte
@@ -358,7 +364,7 @@ function CORPSE.Create(ply, attacker, dmginfo)
       -- death circumstances
       rag.equipment = ply:GetEquipmentItems()
       rag.was_role = ply:GetRole()
-      rag.bomb_code = ply.bomb_code
+      rag.bomb_wire = ply.bomb_wire
       rag.dmgtype = dmginfo:GetDamageType()
 
       local wep = util.WeaponFromDamage(dmginfo)

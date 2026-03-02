@@ -729,9 +729,10 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
 
       local wep = util.WeaponFromDamage(dmginfo)
 
-      -- standard multiplier is about three times the damage for headshots
-      local s = wep:GetHeadshotMultiplier(ply, dmginfo) or 2
-      dmginfo:ScaleDamage(s)
+      if IsValid(wep) then
+         local s = wep:GetHeadshotMultiplier(ply, dmginfo) or 2
+         dmginfo:ScaleDamage(s)
+      end
    elseif (hitgroup == HITGROUP_LEFTARM or
        hitgroup == HITGROUP_RIGHTARM or 
        hitgroup == HITGROUP_LEFTLEG or

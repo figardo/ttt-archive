@@ -291,6 +291,7 @@ local function RadioCommand(ply, cmd, arg)
    local text = ""
    local target, vague = RADIO:GetTarget()
 
+   -- TODO: rework to avoid specifying text in two places in different ways
    if type == "yes" then
       text = "Yes."
    elseif type == "no" then
@@ -305,6 +306,8 @@ local function RadioCommand(ply, cmd, arg)
       text = target .. " is a traitor!"
    elseif type == "suspect" then
       text = target .. " is acting suspicious."
+   elseif type == "check" then
+      text = "Anyone still alive?"
    else
       print("ttt_radio failed, argument not valid radiocommand")
       return

@@ -30,7 +30,7 @@ SWEP.Primary.Damage         = 50
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
 SWEP.Primary.Automatic      = true
-SWEP.Primary.Delay = 1.3
+SWEP.Primary.Delay = 1.1
 SWEP.Primary.Ammo       = "none"
 SWEP.Secondary.ClipSize     = -1
 SWEP.Secondary.DefaultClip  = -1
@@ -293,6 +293,7 @@ if CLIENT then
          surface.DrawLine(x - outer, y + outer, x - inner, y + inner)
          surface.DrawLine(x + outer, y - outer, x + inner, y - inner)
 
+         draw.SimpleText("INSTANT KILL", "TabLarge", x, y - 30, COLOR_RED, TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
       end         
 
       return self.BaseClass.DrawHUD(self)

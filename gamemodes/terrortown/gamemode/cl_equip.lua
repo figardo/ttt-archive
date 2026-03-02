@@ -131,8 +131,30 @@ function PANEL:SelectPanel(pnl)
 end
 vgui.Register("EquipSelect", PANEL, "DPanelSelect")
 
-local color_darkened = Color(255,255,255, 80)
+-- need an OnTabChanged hook in propertysheet
+local PANEL = {}
 
+function PANEL:OnTabChanged(old, new) end
+
+function PANEL:SetActiveTab(new)
+   local old = self.m_pActiveTab
+   if old == new then return end
+   
+   if old then
+      self.animFade:Start( self:GetFadeTime(), { OldTab = old, NewTab = new } )
+   end
+
+   self.m_pActiveTab = new
+
+   self:OnTabChanged(old, new)
+
+   self:InvalidateLayout()
+end
+
+vgui.Register("EquipPropertySheet", PANEL, "DPropertySheet")
+
+
+local color_darkened = Color(255,255,255, 80)
 -- TODO: make set of global role colour defs, these are same as wepswitch
 local color_slot = {
    [ROLE_TRAITOR]   = Color(180, 50, 40, 255),
@@ -166,7 +188,7 @@ local function TraitorMenuPopup()
 
    local m = 5
 
-   local dsheet = vgui.Create("DPropertySheet", dframe)
+   local dsheet = vgui.Create("EquipPropertySheet", dframe)
    dsheet:SetPos(0,0)
    dsheet:StretchToParent(m,m + 25,m,m)
    local padding = dsheet:GetPadding()
@@ -314,8 +336,6 @@ local function TraitorMenuPopup()
    dinfo:AddItem(di_type, dfields.type)
    dinfo:AddItem(di_desc, dfields.desc)
 
-   --dinfo:SizeToContents()
-
    local iw, ih = dinfo:GetSize()
 
    local dhelp = vgui.Create("DForm", dinfobg)
@@ -331,7 +351,6 @@ local function TraitorMenuPopup()
 
    local dconfirm = vgui.Create("DButton", dinfobg)
    dconfirm:SetPos(0, dinfobg:GetTall() - bh*2 + m)
-   --dconfirm:SetPos(dlistw + m*2 + padding, h - bh - 14)
    dconfirm:SetSize(bw, bh)
    dconfirm:SetDisabled(true)
    dconfirm:SetText("Buy Equipment")
@@ -356,6 +375,12 @@ local function TraitorMenuPopup()
       dsheet:AddSheet("Radio", dradio, "gui/silkicons/sound", false,false, "Radio control")
    end
 
+   -- Credit transferring
+   if credits > 0 then
+      local dtransfer = CreateTransferMenu(dsheet)
+      dsheet:AddSheet("Transfer", dtransfer, "gui/silkicons/folder_go", false,false, "Transfer credits")
+   end
+
 
    -- couple panelselect with info
    dlist.OnActivePanelChanged = function(self, _, new)
@@ -370,9 +395,6 @@ local function TraitorMenuPopup()
                                    -- the right size is a giant pain, so just
                                    -- force a good size.
                                    dfields.desc:SetTall(70)
-
-                                   --dinfo:SizeToContents()
-                                   --dinfo:InvalidateLayout(true)
 
                                    can_order = update_preqs(new.item)
 
@@ -390,6 +412,17 @@ local function TraitorMenuPopup()
                          RunConsoleCommand("ttt_order_equipment", choice.id)
                          dframe:Close()
                       end
+
+   -- update some basic info, may have changed in another tab
+   -- specifically the number of credits in the preq list
+   dsheet.OnTabChanged = function(s, old, new)
+                            if not IsValid(new) then return end
+
+                            if new:GetPanel() == dequip then
+                               can_order = update_preqs(dlist.SelectedPanel.item)
+                               dconfirm:SetDisabled(not can_order)
+                            end
+                         end
 
    local dcancel = vgui.Create("DButton", dframe)
    dcancel:SetPos(w - 10 - bw, h - bh - 14)

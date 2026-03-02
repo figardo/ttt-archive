@@ -313,6 +313,9 @@ if SERVER then
          end
       end
 
+      -- redirect to decoys
+      target = IsValid(target.decoy) and target.decoy or target
+
       local pos = target:LocalToWorld(target:OBBCenter())
 
       self:SendScan(pos)

@@ -21,6 +21,7 @@ SWEP.WorldModel			= "models/weapons/w_crowbar.mdl"
 SWEP.Weight			= 5
 SWEP.DrawCrosshair		= false
 SWEP.ViewModelFlip		= false
+SWEP.Primary.Damage = 20
 SWEP.Primary.ClipSize		= -1
 SWEP.Primary.DefaultClip	= -1
 SWEP.Primary.Automatic		= true
@@ -50,8 +51,6 @@ local sound_open = Sound("DoorHandles.Unlocked3")
 
 if SERVER then
    CreateConVar("ttt_crowbar_unlocks", "1", FCVAR_ARCHIVE)
-
-   -- no longer storing this because else servers just stay with the old value
    CreateConVar("ttt_crowbar_pushforce", "395", FCVAR_NOTIFY)
 end
 
@@ -189,7 +188,7 @@ function SWEP:PrimaryAttack()
          end
 
          local dmg = DamageInfo()
-         dmg:SetDamage(30)
+         dmg:SetDamage(self.Primary.Damage)
          dmg:SetAttacker(self.Owner)
          dmg:SetInflictor(self.Weapon)
          dmg:SetDamageForce(self.Owner:GetAimVector() * 1500)

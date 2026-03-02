@@ -26,6 +26,7 @@ AddCSLuaFile("cl_radio.lua")
 AddCSLuaFile("cl_radar.lua")
 AddCSLuaFile("cl_tbuttons.lua")
 AddCSLuaFile("cl_disguise.lua")
+AddCSLuaFile("cl_transfer.lua")
 AddCSLuaFile("cl_search.lua")
 AddCSLuaFile("cl_targetid.lua")
 AddCSLuaFile("vgui/SimpleIcon.lua")
@@ -76,7 +77,7 @@ CreateConVar("ttt_detective_karma_min", "600")
 
 
 -- Traitor credits
-CreateConVar("ttt_credits_starting", "1")
+CreateConVar("ttt_credits_starting", "2")
 CreateConVar("ttt_credits_award_pct", "0.35")
 CreateConVar("ttt_credits_award_size", "1")
 CreateConVar("ttt_credits_award_repeat", "1")

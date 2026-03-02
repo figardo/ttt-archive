@@ -2,7 +2,7 @@ if SERVER then
    AddCSLuaFile("shared.lua")
 end
    
-SWEP.HoldType = "rpg"
+SWEP.HoldType = "physgun"
 
 if CLIENT then
    SWEP.PrintName	= "Newton launcher"
@@ -27,7 +27,7 @@ SWEP.Primary.DefaultClip	= -1
 SWEP.Primary.Automatic		= true
 SWEP.Primary.Delay = 3
 SWEP.Primary.Ammo  = "none"
-SWEP.Primary.Cone  = 0.015
+SWEP.Primary.Cone  = 0.005
 SWEP.Secondary.ClipSize		= -1
 SWEP.Secondary.DefaultClip	= -1
 SWEP.Secondary.Automatic	= false
@@ -43,9 +43,10 @@ SWEP.CanBuy = {ROLE_TRAITOR}
 SWEP.WeaponID = AMMO_PUSH
 
 SWEP.Primary.Sound = Sound( "weapons/ar2/fire1.wav" )
-SWEP.ViewModel  = "models/weapons/v_rpg.mdl"
-SWEP.WorldModel	= "models/weapons/w_rocket_launcher.mdl"
+SWEP.Primary.SoundLevel = 54
 
+SWEP.ViewModel  = "models/weapons/v_superphyscannon.mdl"
+SWEP.WorldModel = "models/weapons/w_physics.mdl"
 AccessorFuncDT(SWEP, "charge", "Charge")
 
 SWEP.IsCharging = false
@@ -55,6 +56,13 @@ local CHARGE_AMOUNT = 0.02
 local CHARGE_DELAY = 0.025
 
 local math = math
+
+function SWEP:Initialize()
+   if SERVER then
+      self:SetSkin(1)
+   end
+   return self.BaseClass.Initialize(self)
+end
 
 function SWEP:SetupDataTables()
    self:DTVar("Float", 0, "charge")
@@ -78,6 +86,12 @@ end
 
 function SWEP:FirePulse(force_fwd, force_up)
    if not IsValid(self.Owner) then return end
+
+   self.Owner:SetAnimation( PLAYER_ATTACK1 )
+
+   WorldSound(self.Primary.Sound, self.Weapon:GetPos(), self.Primary.SoundLevel)
+
+   self.Weapon:SendWeaponAnim(ACT_VM_IDLE)
 
    local cone = self.Primary.Cone or 0.1
    local num = 6
@@ -112,15 +126,7 @@ function SWEP:FirePulse(force_fwd, force_up)
 
    self.Owner:FireBullets( bullet )
 
-   if SERVER and IsValid(self.Owner) then
-      self.Owner:SetAnimation( PLAYER_ATTACK1 )
-
-      WorldSound(self.Primary.Sound, self.Weapon:GetPos(), 71)
-   end
-
-   self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 end
-
 
 local CHARGE_FORCE_FWD_MIN = 300
 local CHARGE_FORCE_FWD_MAX = 700
@@ -208,8 +214,8 @@ if CLIENT then
       end
 
       if nxt < CurTime() or CurTime() % 0.5 < 0.2 or charge > 0 then
-         local length = 20
-         local gap = 10
+         local length = 10
+         local gap = 5
 
          surface.DrawLine( x - length, y, x - gap, y )
          surface.DrawLine( x + length, y, x + gap, y )

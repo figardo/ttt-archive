@@ -152,6 +152,7 @@ local function force_spectate(ply, cmd, arg)
          ply:SetTeam(TEAM_SPEC)
          ply:SetRole(ROLE_INNOCENT)
          ply:SetForceSpec(true)
+         ply:Spawn()
       end
    end
 end

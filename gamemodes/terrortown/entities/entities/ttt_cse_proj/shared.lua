@@ -24,11 +24,11 @@ function ENT:Initialize()
    self:SetSolid(SOLID_VPHYSICS)
 
    if SERVER then
-      self:SetMaxHealth(20)
+      self:SetMaxHealth(50)
       self:SetExplodeTime(CurTime() + 1)
    end
 
-   self:SetHealth(20)
+   self:SetHealth(50)
 end
 
 function ENT:GetNearbyCorpses()
@@ -150,9 +150,11 @@ function ENT:OnRemove()
    self:StopScanSound(true)
 end
 
---local zapsound = Sound("npc/assassin/ball_zap1.wav")
 function ENT:Explode(tr)
    if SERVER then
+      
+      -- prevent starting effects when round is about to restart
+      if GetRoundState() == ROUND_POST then return end
 
       self:SetCollisionGroup(COLLISION_GROUP_WEAPON)
 

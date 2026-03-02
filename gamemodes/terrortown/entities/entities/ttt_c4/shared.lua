@@ -14,7 +14,7 @@ if CLIENT then
    ENT.TargetIDHint = {name="C4", hint= "Press " .. Key("+use", "USE") .. " to arm or disarm."}
 end
 
-C4_CODELENGTH = 3
+C4_WIRE_COUNT   = 6
 C4_MINIMUM_TIME = 45
 C4_MAXIMUM_TIME = 600
 
@@ -29,7 +29,6 @@ AccessorFunc( ENT, "thrower", "Thrower")
 AccessorFunc( ENT, "radius", "Radius", FORCE_NUMBER )
 AccessorFunc( ENT, "dmg", "Dmg", FORCE_NUMBER )
 
-AccessorFunc( ENT, "armcode", "Code" )
 AccessorFunc( ENT, "arm_time", "ArmTime", FORCE_NUMBER)
 AccessorFunc( ENT, "timer_length", "TimerLength", FORCE_NUMBER)
 
@@ -40,10 +39,8 @@ AccessorFuncDT(ENT, "explode_time", "ExplodeTime")
 AccessorFuncDT(ENT, "armed", "Armed")
 
 ENT.Beep = 0
-
-ENT.DisarmAttempts = 0
-
 ENT.DetectiveNearRadius = 300
+ENT.SafeWires = nil
 
 function ENT:SetupDataTables()
    self:DTVar("Int", 0, "explode_time")
@@ -64,8 +61,8 @@ function ENT:Initialize()
       self.Entity:SetUseType(SIMPLE_USE)
    end
 
+   self.SafeWires = nil
    self.Beep = 0
-   self.DisarmAttempts = 0
 
    self:SetTimerLength(0)
    self:SetExplodeTime(0)
@@ -83,12 +80,21 @@ function ENT:SetDetonateTimer(length)
 end
 
 
---function ENT:Use(activator, caller)
 function ENT:UseOverride(activator)
    if ValidEntity(activator) and activator:IsPlayer() then
-      local ply = activator
+      self:ShowC4Config(activator)
+   end
+end
 
-      self:ShowC4Config(ply)
+local math = math
+function ENT.SafeWiresForTime(t)
+   local m = t / 60
+
+   if m > 6 then     return 1
+   elseif m > 4 then return 2
+   elseif m > 3 then return 3
+   elseif m > 2 then return 4
+   else              return 5
    end
 end
 
@@ -216,7 +222,6 @@ function ENT:Explode(tr)
       phexp:SetPos(pos)
       phexp:SetKeyValue("magnitude", self:GetDmg())
       phexp:SetKeyValue("radius", self:GetRadius())
---      phexp:SetKeyValue("spawnflags", "27")
       phexp:SetKeyValue("spawnflags", "19")
       phexp:Spawn()
       phexp:Fire("Explode", "", 0)
@@ -261,11 +266,6 @@ function ENT:IsDetectiveNear()
    return false
 end
 
-function ENT.WrongCodePenalty(t)
-   return math.max(1, 2 + (0.008 * (t ^ 1.5)))
-end
-
---local beep = Sound("Buttons.snd17")
 local beep = Sound("weapons/c4/c4_beep1.wav")
 function ENT:Think()
 
@@ -283,10 +283,10 @@ function ENT:Think()
          ErrorNoHalt("ERROR CAUGHT: ttt_c4: " .. err .. "\n")
       end
    elseif self:GetArmed() and CurTime() > self.Beep then
-      local amp = 54
+      local amp = 48
 
       if self:IsDetectiveNear() then
-         amp = 75
+         amp = 65
 
          local dlight = CLIENT and DynamicLight(self:EntIndex())
          if dlight then
@@ -302,10 +302,7 @@ function ENT:Think()
 
       elseif SERVER then
          -- volume lower for long fuse times, bottoms at 50 at +5mins
-         amp = amp + math.max(0, 12 - (0.04 * self:GetTimerLength()))
-
-         -- increase volume with each failed disarm attempt
-         amp = amp + (self.DisarmAttempts ^ 2)
+         amp = amp + math.max(0, 12 - (0.03 * self:GetTimerLength()))
       end
 
       if SERVER then
@@ -351,37 +348,57 @@ if SERVER then
    end
 
    local function ReceiveC4Config(ply, cmd, args)
-      if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 3 then return end
+      if (not IsValid(ply)) or (not ply:IsTerror()) or (not ply:Alive()) or #args != 2 then return end
       local idx = tonumber(args[1])
       local time = tonumber(args[2])
-      local code = tostring(args[3])
 
-      if not idx or not time or not code then return end
-
-      code = string.gsub(code, "[^%d]", "")
+      if not idx or not time then return end
 
       local bomb = ents.GetByIndex(idx)
       if ValidEntity(bomb) and not bomb:GetArmed()then
+
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to arm it."), false)
-         elseif time < C4_MINIMUM_TIME or time > C4_MAXIMUM_TIME or string.len(code) != C4_CODELENGTH then
-            PlayerMsg(ply, string.upper("Failed to arm bom due to invalid time or code."), false)
+         elseif time < C4_MINIMUM_TIME or time > C4_MAXIMUM_TIME then
+            PlayerMsg(ply, string.upper("Failed to arm bom due to invalid time"), false)
          elseif ValidEntity(bomb:GetPhysicsObject()) and bomb:GetPhysicsObject():HasGameFlag(FVPHYSICS_PLAYER_HELD) then
             PlayerMsg(ply, string.upper("You cannot arm the bomb while carrying it."))
          else
             PlayerMsg(ply, string.upper("You have successfully armed the bomb."), false)
 
-            ply.bomb_code = code
-
-            --print("C4 will explode in", time)
             bomb:SetDetonateTimer(time)
-            bomb:SetCode(code)
             bomb:SetArmed(true)
             bomb:WeldToGround(true)
             bomb:SetArmTime(CurTime())
 
-            bomb.DisarmAttempts = 0
+            bomb.SafeWires = {}
 
+            -- list of possible wires to make safe
+            local choices = {}
+            for i=1, C4_WIRE_COUNT do
+               table.insert(choices, i)
+            end
+
+            -- random selection process, lot like traitor selection
+            local safe_count = bomb.SafeWiresForTime(time)
+            local safes = {}
+            local picked = 0
+            while picked < safe_count do
+               local pick = math.random(1, #choices)
+               local w = choices[pick]
+
+               if not bomb.SafeWires[w] then
+                  bomb.SafeWires[w] = true
+                  table.remove(choices, pick)
+
+                  -- owner will end up having the last safe wire on his corpse
+                  ply.bomb_wire = w
+
+                  picked = picked + 1
+               end
+            end
+
+            -- send indicator to traitors
             bomb:SendWarn(true)
          end
       end
@@ -389,27 +406,24 @@ if SERVER then
    end
    concommand.Add("ttt_c4_config", ReceiveC4Config)
 
-   local function SendDisarmResult(ply, idx, results)
+   local function SendDisarmResult(ply, idx, result)
       umsg.Start("c4_disarm_result", ply)
       umsg.Short(idx)
-      for i=1, C4_CODELENGTH do
-         umsg.Bool(results[i])
-      end
+      umsg.Bool(result)
       umsg.End()
    end
 
    local function ReceiveC4Disarm(ply, cmd, args)
-      if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 2 then return end
+      if (not IsValid(ply)) or (not ply:IsTerror()) or (not ply:Alive()) or #args != 2 then return end
       local idx = tonumber(args[1])
-      local code = tostring(args[2])
+      local wire = tonumber(args[2])
 
-      if not idx or not code then return end
-
-      code = string.gsub(code, "[^%d]", "")
+      if not idx or not wire then return end
 
       local bomb = ents.GetByIndex(idx)
       if ValidEntity(bomb) and bomb:GetArmed() then
-         if bomb:GetCode() == code then
+         if bomb.SafeWires[wire] or ply:IsTraitor() then
+
             if bomb:GetPos():Distance(ply:GetPos()) > 256 then
                PlayerMsg(ply, string.upper("You are too far from the bomb to disarm it."), false)
             else
@@ -417,41 +431,21 @@ if SERVER then
                bomb:Disarm()
 
                -- only case with success umsg
-               SendDisarmResult(ply, idx, {true, true, true})
-               return
+               SendDisarmResult(ply, idx, true)
             end
          else
-            local attempt = string.ToTable(code)
-            local correct = string.ToTable(bomb:GetCode())
+            SendDisarmResult(ply, idx, false)
 
-            local r = {}
-            for k, a in pairs(attempt) do
-               r[k] = (a == correct[k])
-            end
-
-            if table.Count(r) == C4_CODELENGTH then
-               SendDisarmResult(ply, idx, r)
-            end
-
-            -- penalise for wrong code if an innocent
-            if not ply:GetTraitor() then
-               local penalty = bomb.WrongCodePenalty(bomb:GetTimerLength())
-               bomb:SetExplodeTime(bomb:GetExplodeTime() - penalty)
-
-               bomb:SendWarn(true)
-
-               bomb.DisarmAttempts = bomb.DisarmAttempts + 1
-            end
+            -- wrong wire = bomb goes boom
+            bomb:SetExplodeTime(CurTime() + 0.1)
          end
-
-         SendDisarmResult(ply, idx, {false, false, false})
       end
    end
    concommand.Add("ttt_c4_disarm", ReceiveC4Disarm)
 
 
    local function ReceiveC4Pickup(ply, cmd, args)
-      if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 1 then return end
+      if (not IsValid(ply)) or (not ply:IsTerror()) or (not ply:Alive()) or #args != 1 then return end
       local idx = tonumber(args[1])
 
       if not idx then return end
@@ -460,7 +454,7 @@ if SERVER then
       if ValidEntity(bomb) and (not bomb:GetArmed()) then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to take it."), false)
-         elseif not ply:CanCarryWeapon(WEAPON_EQUIP1) then
+         elseif not ply:CanCarryType(WEAPON_EQUIP1) then
             PlayerMsg(ply, string.upper("You cannot carry this C4."), false)
          else
             local prints = bomb.fingerprints or {}
@@ -479,13 +473,13 @@ if SERVER then
 
 
    local function ReceiveC4Destroy(ply, cmd, args)
-      if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 1 then return end
+      if (not ValidEntity(ply)) or (not ply:IsTerror()) or (not ply:Alive()) or #args != 1 then return end
       local idx = tonumber(args[1])
 
       if not idx then return end
 
       local bomb = ents.GetByIndex(idx)
-      if ValidEntity(bomb) and not bomb:GetArmed() then
+      if ValidEntity(bomb) and (not bomb:GetArmed()) then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to destroy it."), false)
          else
@@ -503,7 +497,6 @@ if CLIENT then
       self.Entity:DrawModel()
 
       if self:GetArmed() then
-         --local angpos_ll = self:GetAttachment(self:LookupAttachment("controlpanel0_ll"))
          local angpos_ur = self:GetAttachment(self:LookupAttachment("controlpanel0_ur"))
          if angpos_ur then
             cam.Start3D2D(angpos_ur.Pos, angpos_ur.Ang, 0.2)

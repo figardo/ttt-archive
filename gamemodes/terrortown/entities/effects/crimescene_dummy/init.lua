@@ -1,5 +1,5 @@
 
---local mdl = Model("models/player/phoenix.mdl")
+local backup_mdl = Model("models/player/phoenix.mdl")
 
 function EFFECT:Init(data)
    self.Corpse = data:GetEntity()
@@ -27,7 +27,11 @@ function EFFECT:Init(data)
    self.Alpha = 0
 
    if IsValid(self.Corpse) then
-      self.Dummy = ClientsideModel(self.Corpse:GetModel(), RENDERGROUP_TRANSLUCENT)
+      local mdl = self.Corpse:GetModel()
+      mdl = util.IsValidModel(mdl) and mdl or backup_mdl
+
+      self.Dummy = ClientsideModel(mdl, RENDERGROUP_TRANSLUCENT)
+      if not self.Dummy then return end
       self.Dummy:SetPos(data:GetOrigin())
       self.Dummy:SetAngles(ang)
       self.Dummy:AddEffects(EF_NODRAW)
@@ -67,7 +71,9 @@ function EFFECT:Render()
    render.SetColorModulation(0.4, 0.4, 1)
    render.SetBlend(0.8 * self.Alpha)
 
-   self.Dummy:DrawModel()
+   if self.Dummy then
+      self.Dummy:DrawModel()
+   end
 
    render.SetBlend(1)
    render.SetColorModulation(1, 1, 1)

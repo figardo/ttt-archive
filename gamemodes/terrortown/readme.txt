@@ -303,7 +303,8 @@ when it's empty the player can't voicechat and must wait a few seconds for it to
 recharge.
 
 ttt_voice_drain_normal (def. 0.2):
-Battery drain per tick of voicechat for non-admin players.
+Battery drain per tick of voicechat for non-admin players. "Tick" refers to a
+game tick, ie. 1/66th of a second.
 
 ttt_voice_drain_admin (def. 0.05):
 Battery drain per tick of voicechat for admins. Set to 0 to allow infinite mic
@@ -312,6 +313,11 @@ usage.
 ttt_voice_drain_recharge (def. 0.05):
 Battery recharge rate per tick of not voicechatting.
 
+
+ttt_teleport_telefrags (def. 0):
+If 1, the Teleporter weapon will kill players standing on the teleport
+destination. If 0, the teleporter user will instead not be able to teleport if
+someone is in the way.
 
 **** Karma convars:
 ttt_karma (def. 0):
@@ -375,7 +381,7 @@ The base amount by which everyone's karma is "healed" at the end of every round.
 
 ttt_karma_clean_bonus (def. 30):
 If a player has not hurt or killed a teammate this round, he will be "healed" an
-extra 20 karma (for a total of 25, under default settings). So if you have bad
+extra 30 karma (for a total of 35, under default settings). So if you have bad
 karma it is rewarding to lie low.
 
 ttt_karma_traitordmg_ratio (def. 0.0003):
@@ -400,8 +406,30 @@ ttt_karma_low_ban_minutes (def. 60):
 Minutes to ban players, 0 should be perma. Of course has no effect if banning
 is off.
 
+ttt_karma_persist (def. 0):
+Stores the karma of a player in persistent storage, at the end of the round or
+if they disconnect. Then upon reconnection it will be loaded. This means the
+karma will persist even when the map changes.
+
 ttt_karma_debugspam (def. 0):
 Enables debug output to console about karma changes.
+
+ttt_karma_clean_half (def. 0.25):
+When a player's Karma is above the starting level (meaning the karma max has
+been configured to be higher than that), his round increment will be reduced
+based on how far his karma is above that starting level. So it goes up slower
+the higher it is.
+
+This reduction goes in a curve of exponential decay: initially it's fast, and it
+slows down as the increment gets smaller. This convar sets at what point the
+bonus has been halved (so the half-life). With the default value of 0.25, if a
+the starting amount of karma is 1000 and the max 1500, and a player has karma
+1125 ((1500 - 1000) * 0.25 = 125), then his clean round bonus will be 30 / 2 =
+15.
+
+So to make the bonus go down faster you'd set this convar lower, to make it go
+down slower you'd increase it towards 1.
+
 
 **** Map-related convars:
 
@@ -413,7 +441,7 @@ map. This is very useful for CS:S or HL2DM maps.
 
 **** Traitor equipment credits convars:
 
-ttt_credits_starting (def. 1):
+ttt_credits_starting (def. 2):
 Number of credits traitors start with. Traitors can spend credits on special
 equipment.
 
@@ -466,6 +494,7 @@ Amount of force by which each punch moves the prop.
 
 ttt_spec_prop_rechargetime (def. 1):
 Number of seconds for one point in the punch-o-meter to recharge.
+
 
 **** Admin-related convars:
 
@@ -574,6 +603,8 @@ perform this command if sv_cheats is off (else it will noclip you).
 
 ttt_quickslot <slot number>:
 Switches to the given weapon slot without having to use the scroll menu.
+Switches to previous weapon if you already have the slot's weapon out, so the
+ttt_equipswitch command is basically just "ttt_quickslot 7".
 
 ttt_toggle_disguise:
 Toggles your Disguiser equipment if you have bought it as Traitor. Default key

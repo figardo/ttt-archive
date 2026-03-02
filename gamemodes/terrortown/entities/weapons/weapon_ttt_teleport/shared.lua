@@ -24,12 +24,9 @@ end
 
 SWEP.Base = "weapon_tttbase"
 
-SWEP.Spawnable          = true
-SWEP.AdminSpawnable     = false
 SWEP.ViewModel          = "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel         = "models/weapons/w_camphone.mdl"
-SWEP.AutoSwitchTo       = false
-SWEP.AutoSwitchFrom     = false
+
 SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
 SWEP.Primary.ClipSize    = 16
@@ -53,6 +50,8 @@ SWEP.NoSights = true
 
 local delay_beamup = 1
 local delay_beamdown = 1
+
+local ttt_telefrags = CreateConVar("ttt_teleport_telefrags", "0")
 
 function SWEP:SetTeleportMark(pos, ang)
    self.teleport = {pos = pos, ang = ang}
@@ -113,78 +112,117 @@ local function ShouldCollide(ent)
            g != COLLISION_GROUP_INTERACTIVE_DEBRIS)
 end
 
-local function DoTeleport(ply, teleport)
-   if IsValid(ply) and ply:IsTerror() and teleport then
-      local oldpos = ply:GetPos()
-      local pos = teleport.pos
-      local ang = teleport.ang
+-- Teleport a player to a {pos, ang}
+local function TeleportPlayer(ply, teleport)
+   local oldpos = ply:GetPos()
+   local pos = teleport.pos
+   local ang = teleport.ang
 
-      -- print decal on destination
-      util.PaintDown(pos + Vector(0,0,25), "GlassBreak", ply)
+   -- print decal on destination
+   util.PaintDown(pos + Vector(0,0,25), "GlassBreak", ply)
 
-      -- perform teleport
-      ply:SetPos(pos)
-      ply:SetEyeAngles(ang) -- ineffective due to freeze...
+   -- perform teleport
+   ply:SetPos(pos)
+   ply:SetEyeAngles(ang) -- ineffective due to freeze...
 
-      timer.Simple(delay_beamdown, function ()
-                                      if IsValid(ply) then
-                                         ply:Freeze(false)
-                                      end
-                                   end)
+   timer.Simple(delay_beamdown, function ()
+                                   if IsValid(ply) then
+                                      ply:Freeze(false)
+                                   end
+                                end)
 
-      WorldSound(zap, oldpos, 65, 100)
-      WorldSound(unzap, pos, 55, 100)
+   WorldSound(zap, oldpos, 65, 100)
+   WorldSound(unzap, pos, 55, 100)
 
-      -- print decal on source now that we're gone, because else it will refuse
-      -- to draw for some reason
-      util.PaintDown(oldpos + Vector(0,0,25), "GlassBreak", ply)
+   -- print decal on source now that we're gone, because else it will refuse
+   -- to draw for some reason
+   util.PaintDown(oldpos + Vector(0,0,25), "GlassBreak", ply)
+end
 
-      -- first check if we can teleport here at all, because any solid object or
-      -- brush will make us stuck and therefore kills us instead, so the trace
-      -- checks for anything solid to players that isn't a player
-      local tr = nil
-      local tres = {start=pos, endpos=pos, mask=MASK_PLAYERSOLID, filter=player.GetAll()}
-      local collide = false
+-- Checks teleport destination. Returns bool and table, if bool is true then
+-- location is blocked by world or prop. If table is non-nil it contains a list
+-- of blocking players.
+local function CanTeleportToPos(ply, pos)
+   -- first check if we can teleport here at all, because any solid object or
+   -- brush will make us stuck and therefore kills/blocks us instead, so the
+   -- trace checks for anything solid to players that isn't a player
+   local tr = nil
+   local tres = {start=pos, endpos=pos, mask=MASK_PLAYERSOLID, filter=player.GetAll()}
+   local collide = false
 
-      -- This thing is unnecessary if we can supply a collision group to trace
-      -- functions, like we can in source and sanity suggests we should be able
-      -- to do so, but I have not found a way to do so yet. Until then, re-trace
-      -- while extending our filter whenever we hit something we don't want to
-      -- hit (like weapons or ragdolls).
-      repeat
-         tr = util.TraceEntity(tres, ply)
+   -- This thing is unnecessary if we can supply a collision group to trace
+   -- functions, like we can in source and sanity suggests we should be able
+   -- to do so, but I have not found a way to do so yet. Until then, re-trace
+   -- while extending our filter whenever we hit something we don't want to
+   -- hit (like weapons or ragdolls).
+   repeat
+      tr = util.TraceEntity(tres, ply)
 
-         if tr.HitWorld then
+      if tr.HitWorld then
+         collide = true
+      elseif IsValid(tr.Entity) then
+         if ShouldCollide(tr.Entity) then
             collide = true
-         elseif IsValid(tr.Entity) then
-            if ShouldCollide(tr.Entity) then
-               print(tr.Entity, tr.Entity:GetCollisionGroup())
-               collide = true
-            else
-               table.insert(tres.filter, tr.Entity)
-            end
+         else
+            table.insert(tres.filter, tr.Entity)
          end
-      until (not tr.Hit) or collide
+      end
+   until (not tr.Hit) or collide
 
-      if collide then
-         Telefrag(ply, ply)
-      else
+   if collide then
+      --Telefrag(ply, ply)
+      return true, nil
+   else
 
-         -- find all players in the place where we will be and telefrag them
-         local blockers = ents.FindInBox(pos + Vector(-16, -16, 0),
-                                         pos + Vector(16, 16, 64))
+      -- find all players in the place where we will be and telefrag them
+      local blockers = ents.FindInBox(pos + Vector(-16, -16, 0),
+                                      pos + Vector(16, 16, 64))
 
-         for _, block in pairs(blockers) do
-            if IsValid(block) then
-               if block:IsPlayer() and block != ply then
-                  if block:IsTerror() and block:Alive() then
-                     -- telefrag blocker
-                     Telefrag(block, ply)
-                  end
+      local blocking_plys = {}
+
+      for _, block in pairs(blockers) do
+         if IsValid(block) then
+            if block:IsPlayer() and block != ply then
+               if block:IsTerror() and block:Alive() then
+                  table.insert(blocking_plys, block)
+                  -- telefrag blocker
+                  --Telefrag(block, ply)
                end
             end
          end
+      end
 
+      return false, blocking_plys
+   end
+
+   return false, nil
+end
+
+local function DoTeleport(ply, teleport)
+   if IsValid(ply) and ply:IsTerror() and teleport then
+      local fail = false
+
+      local block_world, block_plys = CanTeleportToPos(ply, teleport.pos)
+
+      if block_world then
+         -- if blocked by prop/world, always fail
+         fail = true
+      elseif block_plys and #block_plys > 0 then
+         -- if blocked by player, maybe telefrag
+         if ttt_telefrags:GetBool() then
+            for _, p in pairs(block_plys) do
+               Telefrag(p, ply)
+            end
+         else
+            fail = true
+         end
+      end
+
+      if not fail then
+         TeleportPlayer(ply, teleport)
+      else
+         ply:Freeze(false)
+         TraitorMsg(ply, "TELEPORT FAILED: DESTINATION OBSTRUCTED!")
       end
    elseif IsValid(ply) then
       -- should never happen, but at least unfreeze
@@ -304,4 +342,12 @@ function SWEP:Deploy()
    end
 
    return true
+end
+
+if CLIENT then
+   function SWEP:DrawWorldModel()
+      if not IsValid(self.Owner) then
+         self:DrawModel()
+      end
+   end
 end

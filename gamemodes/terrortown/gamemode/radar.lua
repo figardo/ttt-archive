@@ -4,6 +4,8 @@
 -- should mirror client
 local chargetime = 30
 
+local math = math
+
 local function RadarScan(ply, cmd, args)
    if IsValid(ply) and ply:IsTerror() then
       if ply:HasEquipmentItem(EQUIP_RADAR) then
@@ -15,26 +17,45 @@ local function RadarScan(ply, cmd, args)
 
          ply.radar_charge =  CurTime() + chargetime
 
+         local scan_ents = player.GetAll()
+         table.Add(scan_ents, ents.FindByClass("ttt_decoy"))
+
          local targets = {}
-         for k, p in pairs(player.GetAll()) do
-            if ply != p and ValidEntity(p) and p:IsTerror() and
-               ((not p:GetNWBool("disguised", false)) or ply:IsTraitor())then
+         for k, p in pairs(scan_ents) do
+            if ply == p or (not ValidEntity(p)) then continue end
 
-               local pos = p:LocalToWorld(p:OBBCenter())
-
-               -- Round off, easier to send and inaccuracy does not matter
-               pos.x = math.Round(pos.x)
-               pos.y = math.Round(pos.y)
-               pos.z = math.Round(pos.z)
-
-               table.insert(targets, {idx=p:EntIndex(), pos=pos})
+            if p:IsPlayer() then
+               if not p:IsTerror() then continue end
+               if p:GetNWBool("disguised", false) and (not ply:IsTraitor()) then continue end
             end
+
+            local pos = p:LocalToWorld(p:OBBCenter())
+
+            -- Round off, easier to send and inaccuracy does not matter
+            pos.x = math.Round(pos.x)
+            pos.y = math.Round(pos.y)
+            pos.z = math.Round(pos.z)
+
+            local role = p:IsPlayer() and p:GetRole() or -1
+
+            if not p:IsPlayer() then
+               -- Decoys appear as innocents for non-traitors
+               if not ply:IsTraitor() then
+                  role = ROLE_INNOCENT
+               end
+            elseif role != ROLE_INNOCENT and role != ply:GetRole() then
+               -- Detectives/Traitors can see who has their role, but not who
+               -- has the opposite role.
+               role = ROLE_INNOCENT
+            end
+
+            table.insert(targets, {role=role, pos=pos})
          end
 
          umsg.Start("radar", ply)
          umsg.Char(#targets)
          for k, tgt in pairs(targets) do
-            umsg.Short(tgt.idx)
+            umsg.Char(tgt.role)
 
             umsg.Short(tgt.pos.x)
             umsg.Short(tgt.pos.y)

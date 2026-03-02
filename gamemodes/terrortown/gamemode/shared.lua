@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "15"
+GM.Version = "16"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -146,6 +146,7 @@ DefaultEquipment = {
       "weapon_ttt_radio",
       "weapon_ttt_sipistol",
       "weapon_ttt_teleport",
+      "weapon_ttt_decoy",
       EQUIP_ARMOR,
       EQUIP_RADAR,
       EQUIP_DISGUISE

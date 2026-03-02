@@ -148,8 +148,10 @@ function plymeta:ResetRoundFlags()
 
    self:ResetBought()
 
-   self.bomb_code = nil
+   -- equipment stuff
+   self.bomb_wire = nil
    self.radar_charge = 0
+   self.decoy = nil
 
    -- corpse
    self:SetNWBool("body_found", false)
@@ -267,7 +269,7 @@ end
 function plymeta:SpawnForRound(dead_only)
    -- wrong alive status and not a willing spec who unforced after prep started
    -- (and will therefore be "alive")
-   if dead_only and self:Alive() and not self:IsSpec() then
+   if dead_only and self:Alive() and (not self:IsSpec()) then
       -- if the player does not need respawn, make sure he has full health
       self:SetHealth(self:GetMaxHealth())
       return false

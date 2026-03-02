@@ -136,7 +136,6 @@ SWEP.ReloadAnim = ACT_VM_RELOAD
 
 AccessorFuncDT(SWEP, "ironsights", "Ironsights")
 
-
 SWEP.fingerprints = {}
 
 local sparkle = CLIENT and CreateConVar("ttt_crazy_sparks", "0", FCVAR_ARCHIVE)
@@ -152,14 +151,16 @@ if CLIENT then
       local client = LocalPlayer()
       if disable_crosshair:GetBool() or (not IsValid(client)) then return end
 
+      local sights = self:GetIronsights()
+
       local x = ScrW() / 2.0
       local y = ScrH() / 2.0
-      local scale = math.max(0.2,  10 * self.Primary.Cone)
+      local scale = math.max(0.2,  10 * self:GetPrimaryCone())
       
       local LastShootTime = self.Weapon:LastShootTime()
       scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
-      
-      local alphafactor = self:GetIronsights() and sights_opacity:GetFloat() or 1
+     
+      local alphafactor = sights and sights_opacity:GetFloat() or 1
 
       -- somehow it seems this can be called before my player metatable
       -- additions have loaded
@@ -169,7 +170,7 @@ if CLIENT then
          surface.SetDrawColor( 0, 255, 0, 255 * alphafactor)
       end
       
-      local gap = 20 * scale
+      local gap = 20 * scale * (sights and 0.8 or 1)
       local length = gap + 20 * scale
       surface.DrawLine( x - length, y, x - gap, y )
       surface.DrawLine( x + length, y, x + gap, y )
@@ -188,12 +189,12 @@ function SWEP:PrimaryAttack(worldsnd)
    if not self:CanPrimaryAttack() then return end
 
    if not worldsnd then
-      self.Weapon:EmitSound( self.Primary.Sound )
+      self.Weapon:EmitSound( self.Primary.Sound, self.Primary.SoundLevel )
    elseif SERVER then
-      WorldSound(self.Primary.Sound, self:GetPos())
+      WorldSound(self.Primary.Sound, self:GetPos(), self.Primary.SoundLevel)
    end
 
-   self:ShootBullet( self.Primary.Damage, self.Primary.Recoil, self.Primary.NumShots, self.Primary.Cone )
+   self:ShootBullet( self.Primary.Damage, self.Primary.Recoil, self.Primary.NumShots, self:GetPrimaryCone() )
    
    self:TakePrimaryAmmo( 1 )
 
@@ -255,9 +256,6 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
 
    numbul = numbul or 1
    cone   = cone   or 0.01
-   
-   -- 10% accuracy bonus when sighting
-   cone = sights and (cone * 0.9) or cone
 
    local bullet = {}
    bullet.Num    = numbul
@@ -280,13 +278,19 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
        ((not SinglePlayer()) and CLIENT and IsFirstTimePredicted())) then
       
       -- reduce recoil if ironsighting
-      recoil = sights and (recoil * 0.75) or recoil
+      recoil = sights and (recoil * 0.6) or recoil
 
       local eyeang = self.Owner:EyeAngles()
       eyeang.pitch = eyeang.pitch - recoil
       self.Owner:SetEyeAngles( eyeang )
    end
 
+end
+
+function SWEP:GetPrimaryCone()
+   local cone = self.Primary.Cone or 0.2
+   -- 10% accuracy bonus when sighting
+   return self:GetIronsights() and (cone * 0.85) or cone
 end
 
 function SWEP:GetHeadshotMultiplier(victim, dmginfo)

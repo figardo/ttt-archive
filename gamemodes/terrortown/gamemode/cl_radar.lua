@@ -126,23 +126,24 @@ function RADAR:Draw(client)
    local remaining = math.max(0, RADAR.endtime - CurTime())
    local alpha = 50 + 180 * (remaining / RADAR.duration)
 
-   local ply = nil
+   local role = nil
    for k, tgt in pairs(RADAR.targets) do
-      ply = Entity(tgt.idx)
-      if IsValid(ply) then
-         if ply:IsTraitor() then
-            surface.SetDrawColor(255, 0, 0, alpha)
-            surface.SetTextColor(255, 0, 0, alpha)
-         elseif (ply:IsDetective() and client:IsDetective()) then
-            surface.SetDrawColor(0, 0, 255, alpha)
-            surface.SetTextColor(0, 0, 255, alpha)
-         else
-            surface.SetDrawColor(0, 255, 0, alpha)
-            surface.SetTextColor(0, 255, 0, alpha)
-         end
-
-         DrawTarget(tgt, 24)
+      role = tgt.role or ROLE_INNOCENT
+      if role == ROLE_TRAITOR then
+         surface.SetDrawColor(255, 0, 0, alpha)
+         surface.SetTextColor(255, 0, 0, alpha)
+      elseif role == ROLE_DETECTIVE then
+         surface.SetDrawColor(0, 0, 255, alpha)
+         surface.SetTextColor(0, 0, 255, alpha)
+      elseif role == -1 then -- decoys
+         surface.SetDrawColor(150, 150, 150, alpha)
+         surface.SetTextColor(150, 150, 150, alpha)
+      else
+         surface.SetDrawColor(0, 255, 0, alpha)
+         surface.SetTextColor(0, 255, 0, alpha)
       end
+
+      DrawTarget(tgt, 24)
    end
 
    -- Time until next scan
@@ -178,14 +179,14 @@ local function ReceiveRadarScan(um)
 
    RADAR.targets = {}
    for i=1, num_targets do
-      local idx = um:ReadShort()
+      local r = um:ReadChar()
 
       local pos = Vector()
       pos.x = um:ReadShort()
       pos.y = um:ReadShort()
       pos.z = um:ReadShort()
 
-      table.insert(RADAR.targets, {idx=idx, pos=pos})
+      table.insert(RADAR.targets, {role=r, pos=pos})
    end
 
    RADAR.enable = true

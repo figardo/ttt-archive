@@ -162,8 +162,8 @@ end
 if CLIENT then
    local hudtxt = {text="Click to place the radio", font="TabLarge", xalign=TEXT_ALIGN_RIGHT, pos={}}
    function SWEP:DrawHUD()
-      hudtxt.pos[0] = ScrW() - 80
-      hudtxt.pos[1] = ScrH() - 80
+      hudtxt.pos[1] = ScrW() - 80
+      hudtxt.pos[2] = ScrH() - 80
       draw.TextShadow(hudtxt, 2)
    end
 end

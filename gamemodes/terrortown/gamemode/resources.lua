@@ -55,6 +55,11 @@ resource.AddFile("materials/VGUI/ttt/sprite_traitor.vmt")
 resource.AddFile("materials/VGUI/ttt/tbut_hand_line.vmt")
 resource.AddFile("materials/VGUI/ttt/tbut_hand_filled.vmt")
 
+resource.AddFile("materials/VGUI/ttt/c4_bomb.vmt")
+resource.AddFile("materials/VGUI/ttt/c4_cut.vmt")
+resource.AddFile("materials/VGUI/ttt/c4_wire.vmt")
+resource.AddFile("materials/VGUI/ttt/c4_wire_cut.vmt")
+
 resource.AddFile("materials/VGUI/ttt/help/tut01.vmt")
 resource.AddFile("materials/VGUI/ttt/help/tut02.vmt")
 resource.AddFile("materials/VGUI/ttt/help/tut03.vmt")
@@ -69,3 +74,5 @@ resource.AddFile("materials/sprites/scope.vmt")
 
 resource.AddFile("sound/ttt/thump01e.mp3")
 resource.AddFile("sound/ttt/thump02e.mp3")
+resource.AddFile("sound/ttt/wirecut.mp3")
+

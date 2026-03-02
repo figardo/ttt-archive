@@ -31,7 +31,9 @@ function GM:PlayerBindPress(ply, bind, pressed)
       return true
    elseif bind == "+attack" then
       if WSWITCH.Show then
-         WSWITCH:ConfirmSelection()
+         if not pressed then
+            WSWITCH:ConfirmSelection()
+         end
          return true
       end
    elseif bind == "+sprint" then
@@ -64,7 +66,6 @@ function GM:PlayerBindPress(ply, bind, pressed)
       return true
    elseif bind == "+voicerecord" then
       if not VOICE.CanSpeak() then
-         print("can't speak", ply.voice_battery > 0)
          return true
       end
    elseif bind == "gm_showteam" and pressed and ply:IsSpec() then

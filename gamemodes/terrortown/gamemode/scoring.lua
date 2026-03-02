@@ -21,14 +21,8 @@ SCORE.Events = {}
 -- One decent way to reduce data sent turned out to be rounding the time floats.
 -- We don't actually need to know about 10000ths of seconds after all.
 
--- From gmod wiki
-function math.AdvRound( val, d )
-   d = d or 0;
-   return math.Round( val * (10 ^ d) ) / (10 ^ d);
-end
-
 function SCORE:AddEvent(entry, t_override)
-   entry["t"] = math.AdvRound(t_override or CurTime(), 2)
+   entry["t"] = math.Round(t_override or CurTime(), 2)
    table.insert(self.Events, entry)
 end
 

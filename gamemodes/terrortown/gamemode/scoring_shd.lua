@@ -137,6 +137,7 @@ AMMO_BINOCULARS = 67
 AMMO_PUSH = 68
 AMMO_STUN = 69
 AMMO_CSE = 70
+AMMO_DECOY = 71
 
 local WeaponNames = nil
 function GetWeaponClassNames()

@@ -20,6 +20,7 @@ include("vgui/ScrollLabel.lua")
 
 include("cl_radio.lua")
 include("cl_disguise.lua")
+include("cl_transfer.lua")
 include("cl_targetid.lua")
 include("cl_search.lua")
 include("cl_radar.lua")

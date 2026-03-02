@@ -20,6 +20,7 @@ KARMA.cv.tratio = CreateConVar("ttt_karma_traitordmg_ratio", "0.0003")
 KARMA.cv.debug  = CreateConVar("ttt_karma_debugspam", "0")
 
 KARMA.cv.persist = CreateConVar("ttt_karma_persist", "0")
+KARMA.cv.falloff = CreateConVar("ttt_karma_clean_half", "0.25")
 
 KARMA.cv.autokick  = CreateConVar("ttt_karma_low_autokick", "1")
 KARMA.cv.kicklevel = CreateConVar("ttt_karma_low_amount", "450")
@@ -66,7 +67,9 @@ function KARMA.GivePenalty(ply, penalty)
 end
 
 function KARMA.GiveReward(ply, reward)
+   reward = KARMA.DecayedMultiplier(ply) * reward
    ply:SetLiveKarma(math.min(ply:GetLiveKarma() + reward, config.max:GetFloat()))
+   return reward
 end
 
 function KARMA.ApplyKarma(ply)
@@ -125,14 +128,14 @@ function KARMA.Hurt(attacker, victim, dmginfo)
       attacker:SetCleanRound(false)
 
       if IsDebug() then
-         print(Format("%s (%f) attacked %s (%f) for %d and gets penalised for %f", attacker:Nick(), attacker:GetLiveKarma(), victim:Nick(), victim:GetLiveKarma(), hurt_amount, penalty))
+         print(Format("%s (%f) attacked %s (%f) for %d and got penalised for %f", attacker:Nick(), attacker:GetLiveKarma(), victim:Nick(), victim:GetLiveKarma(), hurt_amount, penalty))
       end
    elseif (not attacker:GetTraitor()) and victim:GetTraitor() then
       local reward = KARMA.GetHurtReward(hurt_amount)
-      KARMA.GiveReward(attacker, reward)
+      reward = KARMA.GiveReward(attacker, reward)
 
       if IsDebug() then
-         print(Format("%s (%f) attacked %s (%f) for %d and gets REWARDED %f", attacker:Nick(), attacker:GetLiveKarma(), victim:Nick(), victim:GetLiveKarma(), hurt_amount, reward))
+         print(Format("%s (%f) attacked %s (%f) for %d and got REWARDED %f", attacker:Nick(), attacker:GetLiveKarma(), victim:Nick(), victim:GetLiveKarma(), hurt_amount, reward))
       end
    end
 end
@@ -159,12 +162,35 @@ function KARMA.Killed(attacker, victim, dmginfo)
       end
    elseif (not attacker:GetTraitor()) and victim:GetTraitor() then
       local reward = KARMA.GetKillReward()
-      KARMA.GiveReward(attacker, reward)
+      reward = KARMA.GiveReward(attacker, reward)
 
       if IsDebug() then
          print(Format("%s (%f) killed %s (%f) and gets REWARDED %f", attacker:Nick(), attacker:GetLiveKarma(), victim:Nick(), victim:GetLiveKarma(), reward))
       end
    end
+end
+
+local expdecay = math.ExponentialDecay
+function KARMA.DecayedMultiplier(ply)
+   local max   = config.max:GetFloat()
+   local start = config.starting:GetFloat()
+   local k     = ply:GetLiveKarma()
+
+   if config.falloff:GetFloat() <= 0 or k < start then
+      return 1
+   elseif k < max then
+      -- if falloff is enabled, then if our karma is above the starting value,
+      -- our round bonus is going to start decreasing as our karma increases
+      local basediff = max - start
+      local plydiff  = k - start
+      local half     = math.Clamp(config.falloff:GetFloat(), 0.01, 0.99)
+
+      -- exponentially decay the bonus such that when the player's excess karma
+      -- is at (basediff * half) the bonus is half of the original value
+      return expdecay(basediff * half, plydiff)
+   end
+
+   return 1
 end
 
 -- Handle karma regeneration upon the start of a new round
@@ -173,10 +199,11 @@ function KARMA.RoundIncrement()
    local cleanbonus = config.clean:GetFloat()
 
    for _, ply in pairs(player.GetAll()) do
-      KARMA.GiveReward(ply, healbonus + (ply:GetCleanRound() and cleanbonus or 0))
+      local bonus = healbonus + (ply:GetCleanRound() and cleanbonus or 0)      
+      KARMA.GiveReward(ply, bonus)
 
       if IsDebug() then
-         print(ply, "gets roundincr", healbonus + (ply:GetCleanRound() and cleanbonus or 0))
+         print(ply, "gets roundincr", incr)
       end
    end
 
@@ -292,6 +319,10 @@ local reason = "Karma too low"
 function KARMA.CheckAutoKick(ply)
    if ply:GetBaseKarma() <= config.kicklevel:GetInt() then
       ServerLog(ply:Nick() .. " autokicked/banned for low karma.\n")
+
+      if config.persist:GetBool() then
+         ply:SetPData("karma_stored", config.max:GetFloat() * 0.8)
+      end
 
       if config.autoban:GetBool() then
          ply:KickBan(config.bantime:GetInt(), reason)

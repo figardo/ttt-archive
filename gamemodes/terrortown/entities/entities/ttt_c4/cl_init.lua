@@ -6,13 +6,13 @@ local starttime = 60
 
 local beep = Sound("weapons/c4/c4_click.wav")
 
-local disarm_success = Sound("buttons/blip2.wav")
-local disarm_fail = Sound("buttons/button11.wav")
+
+---- ARMING
 
 -- Initial bomb arming
 function ShowC4Config(bomb)
    local dframe = vgui.Create("DFrame")
-   local w, h = 350, 335
+   local w, h = 350, 270
    dframe:SetSize(w, h)
    dframe:Center()
    dframe:SetTitle("Arm Bomb")
@@ -34,7 +34,6 @@ function ShowC4Config(bomb)
    dformtime:SetName("Timer")
 
    local dclock = vgui.Create("DLabel", dformtime)
---   dclock:SetFont("Trebuchet24")
    dclock:SetFont("TimeLeft")
    dclock:SetText(string.FormattedTime(starttime, "%02i:%02i"))
    dclock:SizeToContents()
@@ -44,11 +43,7 @@ function ShowC4Config(bomb)
 
    local ch, cw = dclock:GetSize()
 
-   local dpenal
-   local GetPenalty = bomb.WrongCodePenalty
-
    local dtime = vgui.Create("DNumSlider", dformtime)
---   dtime:SetPos(m*3, m*2 + ch)
    dtime:SetWide(w - m*4)
    dtime:SetText("Seconds until detonation:")
    dtime:SetMin(C4_MINIMUM_TIME)
@@ -56,99 +51,51 @@ function ShowC4Config(bomb)
    dtime:SetDecimals(0)
    dtime:SetValue(starttime)
 
+   local dwires
+
    dtime.OnValueChanged = function(self, val)
-                             if not (IsValid(dclock) and IsValid(dpenal)) then return end
+                             if not (IsValid(dclock) and IsValid(dwires)) then return end
                              dclock:SetText(string.FormattedTime(val, "%02i:%02i"))
 
-                             dpenal:Update(val)
+                             dwires:Update(val)
                           end
 
    dformtime:AddItem(dtime)
 
-   local dpdesc = vgui.Create("DLabel", dformtime)
-   dpdesc:SetText("Penalty for wrong disarm code:")
-   
+   dwires = vgui.Create("DLabel", dformtime)
+   dwires:SetText("")
+   dwires:SetWrap(true)
+   dwires:SetTall(30)
+   dwires.Template = "In disarm attempts, %d of the " .. C4_WIRE_COUNT .. " wires will cause instant detonation when cut."
+   local SafeWires = bomb.SafeWiresForTime
+   dwires.Update = function(s, t)
+                      s:SetText(Format(s.Template, C4_WIRE_COUNT - SafeWires(t)))
 
-   dpenal = vgui.Create("DLabel", dformtime)
-   dpenal:SetFont("TargetID")
-   dpenal.Update = function(self, t)
-                      self:SetText(string.FormattedTime(math.Round(GetPenalty(t)), "%02i:%02i"))
+                      s:InvalidateLayout()
                    end
 
-   dpenal:Update(starttime)
+   dwires:Update(starttime)
 
-   dformtime:AddItem(dpdesc, dpenal)
-   --dformtime:AddItem(dpenal)
+   dformtime:AddItem(dwires)
 
    dformtime:PerformLayout()
 
    local sw, sh = dformtime:GetSize()
 
-   -- Code
-   local dformcode = vgui.Create("DForm", bg)
-   dformcode:SetPos(m, m + sh)
-   dformcode:SetSize((w - m*4) / 1.8, h / 2)
-   dformcode:SetName("Encryption")
-
-   local dcode = vgui.Create("DLabel", dformcode)
-   dcode:SetText(string.rep("*", C4_CODELENGTH))
-   dcode:SetFont("TraitorState")
-
-   local dpad = vgui.Create("DNumPad", dformcode)
---   dpad:SetPos()
-   dpad:SetButtonSize(20)
-   dpad:SetPadding(1)
-   dpad:PerformLayout()
-   dpad:CenterHorizontal()
-   
-   dpad:SetStickyKeys(false)
-
-   local dconf = nil -- assigned later
-   dpad.OnButtonPressed = function(self, num, but)
-                             -- add number to code
-                             local code = string.TrimRight(dcode:GetValue(), "*")
-                             if num < 10 then
-                                if string.len(code) < C4_CODELENGTH then
-                                   code = code .. num
-                                end
-                             else
-                                code = ""
-                             end
-
-                             local newlen = string.len(code)
-                             if newlen < C4_CODELENGTH then
-                                code = code .. string.rep("*", C4_CODELENGTH - newlen)
-                                dconf:SetDisabled(true)
-                             else
-                                dconf:SetDisabled(false)
-                             end
-
-                             LocalPlayer():EmitSound(beep)
-
-                             dcode:SetText(code)
-                          end
-
-
-
-   dformcode:AddItem(dpad, dcode)
-
-   dformcode:PerformLayout()
-   dformcode:SizeToContents()
-
-   local cw, ch = dformcode:GetSize()
-
    local dformmisc = vgui.Create("DForm", bg)
-   dformmisc:SetPos(m*2 + cw, m + sh)
-   dformmisc:SetSize((w - m*4) / 2.3, h / 2)
+   dformmisc:SetAutoSize(false)
+   dformmisc:SetPos(m, m + sh)
+   dformmisc:SetSize(w - m*4, h / 2)
+   dformmisc:SetPadding(20)
    dformmisc:SetName("Removal")
 
-
    -- Buttons
-   local by = 270
+   local by = 200
 
    local bw, bh = 100, 25
 
    local dgrab = vgui.Create("DButton", dformmisc)
+   dgrab:SetPos(m*6, m*4)
    dgrab:SetSize(bw, bh)
    dgrab:SetText("Pick Up C4")
    dgrab:SetDisabled(false)
@@ -159,9 +106,10 @@ function ShowC4Config(bomb)
                       dframe:Close()
                    end
 
-   dformmisc:AddItem(dgrab)
+   --dformmisc:AddItem(dgrab)
 
    local ddestroy = vgui.Create("DButton", dformmisc)
+   ddestroy:SetPos(w - m*4 - bw - m*6, m*4)
    ddestroy:SetSize(bw, bh)
    ddestroy:SetText("Destroy C4")
    ddestroy:SetDisabled(false)
@@ -178,22 +126,17 @@ function ShowC4Config(bomb)
                          end
                    end
 
-   dformmisc:AddItem(ddestroy)
 
-   dconf = vgui.Create("DButton", bg)
+   local dconf = vgui.Create("DButton", bg)
    dconf:SetPos(m*2, m + by)
    dconf:SetSize(bw, bh)
    dconf:SetText("Arm")
-   dconf:SetDisabled(true)
    dconf.DoClick = function()
                       if not LocalPlayer() or not LocalPlayer():Alive() then return end
-
-                      local c = dcode:GetValue()
-                      c = string.gsub(c, "[^%d]", "")
                       local t = dtime:GetValue()
-                      if t and tonumber(t) and c and tostring(c) and string.len(c) == C4_CODELENGTH then
+                      if t and tonumber(t) then
 
-                         RunConsoleCommand("ttt_c4_config", bomb:EntIndex(), t, c)
+                         RunConsoleCommand("ttt_c4_config", bomb:EntIndex(), t)
                          dframe:Close()
                       end
                    end   
@@ -206,74 +149,185 @@ function ShowC4Config(bomb)
 
 
    dframe:MakePopup()
---   dframe:DoModal()
 end
 
+---- DISARM
+
+local disarm_beep    = Sound("buttons/blip2.wav")
+local wire_cut       = Sound("ttt/wirecut.mp3")
+
+local c4_bomb_mat    = Material("VGUI/ttt/c4_bomb")
+local c4_cut_mat     = Material("VGUI/ttt/c4_cut")
+local c4_wire_mat    = Material("VGUI/ttt/c4_wire")
+local c4_wirecut_mat = Material("VGUI/ttt/c4_wire_cut")
+
+--- Disarm panels
+local on_wire_cut = nil
+
+-- Wire
+local PANEL = {}
 
 
-local code_success = nil
-local code_fail = nil
+local wire_colors = {
+   Color(200,   0,   0, 255), -- red
+   Color(255, 255,   0, 255), -- yellow
+   Color( 90,  90, 250, 255), -- blue
+   Color(255, 255, 255, 255), -- white/grey
+   Color( 20, 200,  20, 255), -- green
+   Color(255, 160,  50, 255)  -- brown
+};
+
+function PANEL:Init()
+   self.BaseClass.Init(self)
+
+   self:NoClipping(true)
+   self:SetMouseInputEnabled(true)
+   self:MoveToFront()
+
+   self.IsCut = false
+end
+
+local c4_cut_tex = surface.GetTextureID(c4_cut_mat:GetName())
+function PANEL:PaintOverHovered()
+
+   surface.SetTexture(c4_cut_tex)
+   surface.SetDrawColor(255, 255, 255, 255)
+   surface.DrawTexturedRect(175, -20, 32, 32)
+
+   draw.SimpleText("Click to cut wire " .. self.Index, "UiBold", 85, -10, COLOR_WHITE, 0, 0)
+end
+
+PANEL.OnMousePressed = DButton.OnMousePressed
+
+PANEL.OnMouseReleased = DButton.OnMouseReleased
+
+
+function PANEL:OnCursorEntered()
+   if not self.IsCut then
+      self.PaintOver = self.PaintOverHovered
+   end
+end
+
+function PANEL:OnCursorExited()
+   self.PaintOver = self.BaseClass.PaintOver
+end
+
+function PANEL:DoClick()
+   if self:GetParent():GetDisabled() then return end
+
+   self.IsCut = true
+
+   self.PaintOver = self.BaseClass.PaintOver
+
+   self.m_Image:SetMaterial(c4_wirecut_mat)
+
+   surface.PlaySound(wire_cut)
+
+   if on_wire_cut then
+      on_wire_cut(self.Index)
+   end
+end
+
+function PANEL:GetWireColor(i)
+   i = i or 1
+   i = i % (#wire_colors + 1)
+
+   return wire_colors[i] or COLOR_WHITE
+end
+
+function PANEL:SetWireIndex(i)
+   self.m_Image:SetImageColor(self:GetWireColor(i))
+
+   self.Index = i
+end
+
+vgui.Register("DisarmWire", PANEL, "DImageButton")
+
+
+-- Bomb
+local PANEL = {}
+
+AccessorFunc(PANEL, "wirecount", "WireCount")
+
+
+function PANEL:Init()
+   self.Bomb = vgui.Create("DImage", self)
+   self.Bomb:SetSize(256, 256)
+   self.Bomb:SetPos(0,0)
+   self.Bomb:SetMaterial(c4_bomb_mat)
+
+   self:SetWireCount(C4_WIRE_COUNT)
+
+   self.Wires = {}
+
+   local wx, wy = -84, 70
+   local wc = 1
+   for i=1, self:GetWireCount() do
+      local w = vgui.Create("DisarmWire", self)
+      w:SetPos(wx, wy)
+      w:SetImage(c4_wire_mat:GetName())
+      w:SizeToContents()
+
+      w:SetWireIndex(i)
+
+      table.insert(self.Wires, w)
+
+      wy = wy + 27
+   end
+
+   self:SetPaintBackground(false)
+end
+
+vgui.Register( "DisarmPanel", PANEL, "DPanel" )
+
+
+surface.CreateFont("TabLarge", 30, 750, true, false, "C4Timer", false, false)
+
+local disarm_success, disarm_fail
 
 function ShowC4Disarm(bomb)
    local dframe = vgui.Create("DFrame")
-   local w, h = 300, 220
+   local w, h = 420, 340
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Disarm Bomb")
+   dframe:SetTitle("Disarm C4")
    dframe:SetVisible(true)
-   dframe:ShowCloseButton(false)
+   dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
 
    local m = 5
+   local title_h = 20
 
-   local bg = vgui.Create("DColouredBox", dframe)
-   bg:SetColor(Color(50, 50, 50, 255))
-   bg:SetPos(0,0)
-   bg:StretchToParent(m,m*5,m,m)
+   local left_w, left_h = 270, 270
+   local right_w, right_h = 135, left_h
 
-   -- Code
-   local dformcode = vgui.Create("DForm", bg)
-   dformcode:SetPos(m, m)
-   dformcode:SetSize(w - m*4, h / 2)
-   dformcode:SetName("Decryption")
+   local bw, bh = 100, 25
 
-   local rightside = vgui.Create("DPanel", dformcode)
-   rightside:SetPaintBackground(false)
-   
+   local dleft = vgui.Create("DPanel", dframe)
+   dleft:SetSize(left_w, left_h)
+   dleft:SetPos(m, m + title_h)
 
-   local codebg = vgui.Create("DColouredBox", rightside)
-   codebg:SetColor(Color(100, 40, 40, 255))
+   local dright = vgui.Create("DPanel", dframe)
+   dright:SetSize(right_w, right_h)
+   dright:SetPos(left_w + m * 2, m + title_h)
 
-   local dcode = vgui.Create("DLabel", codebg)
-   dcode:SetText(string.rep("*", C4_CODELENGTH))
-   dcode:SetFont("TraitorState")
-   dcode:SizeToContents()
-
-   local dcw, dch = dcode:GetSize()
-   codebg:SetSize(dcw + 5, dch + 5)
-
-   dcode:Center()
-
-   local darmed = vgui.Create("DLabel", rightside)
-   darmed:SetText("ARMED")
-   darmed:SetFont("HealthAmmo")
-   darmed:SizeToContents()
-   darmed:SetWide(120)
-   darmed:SetPos(m + 40, 50)
-   darmed:SetContentAlignment(6)
-
-   local dtimer = vgui.Create("DLabel", rightside)
-   dtimer:SetText("??:??")
-   dtimer:SetFont("HealthAmmo")
+   local dtimer = vgui.Create("DLabel", dright)
+   dtimer:SetText("99:99:99")
+   dtimer:SetFont("C4Timer")
+   dtimer:SetTextColor(Color(200, 0, 0, 255))
+   dtimer:SetExpensiveShadow(1, COLOR_BLACK)
    dtimer:SizeToContents()
    dtimer:SetWide(120)
-   dtimer:SetPos(m + 40, 80)
-   dtimer:SetContentAlignment(6)
+   dtimer:SetPos(10, m)
 
    dtimer.Bomb = bomb
+   dtimer.Stop = false
 
+   local dbg_etime = CurTime() + 600
    dtimer.Think = function(s)
                      if not ValidEntity(bomb) then return end
+                     if s.Stop then return end
+
                      local t = bomb:GetExplodeTime()
                      if t then
                         local r = t - CurTime()
@@ -283,125 +337,37 @@ function ShowC4Disarm(bomb)
                      end
                   end
 
-
-   local dcorrect = {}
-   
-   local corx, cory = 3, dch + 10
-   for i=1,C4_CODELENGTH do
-      dcorrect[i] = vgui.Create("DLabel", rightside)
-      dcorrect[i]:SetPos(corx, cory)
-      dcorrect[i]:SetText("9")
-      dcorrect[i]:SetFont("TraitorState")
-      dcorrect[i]:SizeToContents()
-
-      corx = corx + dcorrect[i]:GetWide()
-
-      dcorrect[i]:SetText(" ")
-   end
-   
-
-   local testing_code = false
-   local dpad = nil
-
-   local bw, bh = 90, 25
-   dconf = vgui.Create("DButton", rightside)
-   dconf:SetPos(m*3 + dcw, m-1)
-   dconf:SetSize(bw, bh)
-   dconf:SetDisabled(true)
-   dconf:SetText("Attempt Disarm")
-   dconf.DoClick = function()
-                      if not LocalPlayer():Alive() then
-                         dpad:SetDisabled(true)
-                         dconf:SetDisabled(true)
-                      end
-
-                      local c = dcode:GetValue()
-                      c = string.gsub(c, "[^%d]", "")
-                      if c and tostring(c) and string.len(c) == C4_CODELENGTH then
-                         -- indicate neutral checking state
-                         codebg:SetColor(Color(50, 50, 50, 255))
-                         dconf:SetDisabled(true)
-
-                         darmed:SetText("TESTING")
-                         testing_code = true
-
-                         RunConsoleCommand("ttt_c4_disarm", bomb:EntIndex(), c)
-                      end
-                   end
-
-   rightside:SetSize(170, 100)
-
-   dpad = vgui.Create("DNumPad", dformcode)
---   dpad:SetPos()
-   dpad:SetButtonSize(20)
-   dpad:SetPadding(1)
-   dpad:PerformLayout()
-   dpad:CenterHorizontal()
-   
-   dpad:SetStickyKeys(false)
-
-   dpad.OnButtonPressed = function(self, num, but)
-                             if testing_code then return end
-
-                             if not LocalPlayer():Alive() then
-                                dpad:SetDisabled(true)
-                                dconf:SetDisabled(true)
-                             end
-
-                             -- add number to code
-                             local code = string.TrimRight(dcode:GetValue(), "*")
-                             if num < 10 then
-                                if string.len(code) < C4_CODELENGTH then
-                                   code = code .. num
-                                end
-                             else
-                                code = ""
-                             end
-
-                             local newlen = string.len(code)
-                             if newlen < C4_CODELENGTH then
-                                code = code .. string.rep("*", C4_CODELENGTH - newlen)
-                                dconf:SetDisabled(true)
-                             else
-                                dconf:SetDisabled(false)
-                             end
-
-                             LocalPlayer():EmitSound(beep)
-
-                             dcode:SetText(code)
-                          end
+   local dstatus = vgui.Create("DLabel", dright)
+   dstatus:SetText("ARMED")
+   dstatus:SetFont("HealthAmmo")
+   dstatus:SetTextColor(Color(200, 0, 0, 255))
+   dstatus:SetExpensiveShadow(1, COLOR_BLACK)
+   dstatus:SizeToContents()
+   dstatus:SetPos(m, m*2 + 30)
+   dstatus:CenterHorizontal()
 
 
-
-   dformcode:AddItem(dpad, rightside)
-
-   dformcode:PerformLayout()
-   dformcode:SizeToContents()
-
-   local cw, ch = dformcode:GetSize()
-
-   -- Buttons
-   bw = 90
-   local dgrab = vgui.Create("DButton", bg)
-   dgrab:SetPos(m, m + 150)
+   local dgrab = vgui.Create("DButton", dright)
+   dgrab:SetPos(m, right_h - m*2 - bh*2)
    dgrab:SetSize(bw, bh)
-   dgrab:SetText("Pick Up")
+   dgrab:CenterHorizontal()
+   dgrab:SetText("Pick Up C4")
    dgrab:SetDisabled(true)
    dgrab.DoClick = function()
-                      if not LocalPlayer() or not LocalPlayer():Alive() then return end
-                      
+                      if (not LocalPlayer():Alive()) then return end
                       RunConsoleCommand("ttt_c4_pickup", bomb:EntIndex())
                       dframe:Close()
                    end
 
-   local ddestroy = vgui.Create("DButton", bg)
-   ddestroy:SetPos(m*2 + bw, m + 150)
+   local ddestroy = vgui.Create("DButton", dright)
+   ddestroy:SetPos(m, right_h - m - bh)
    ddestroy:SetSize(bw, bh)
+   ddestroy:CenterHorizontal()
    ddestroy:SetText("Destroy C4")
    ddestroy:SetDisabled(true)
    ddestroy.Confirmed = false
    ddestroy.DoClick = function(s)
-                         if not LocalPlayer() or not LocalPlayer():Alive() then return end
+                         if not LocalPlayer():Alive() then return end
 
                          if not s.Confirmed then
                             s:SetText("Confirm: destroy")
@@ -411,65 +377,74 @@ function ShowC4Disarm(bomb)
                             dframe:Close()
                          end
                    end
+   
 
-   local dcancel = vgui.Create("DButton", bg)
-   dcancel:SetPos( w - m*3 - bw, m + 150)
+   local desc_h = 45
+
+   local ddesc = vgui.Create("DLabel", dleft)
+   ddesc:SetTextColor(COLOR_WHITE)
+   ddesc:SetFont("TabLarge")
+   ddesc:SetSize(256, desc_h)
+   ddesc:SetWrap(true)
+   if LocalPlayer():IsTraitor() then
+      ddesc:SetText("Cut a wire to disarm the bomb. As you are Traitor, every wire is safe. Innocents don't have it so easy!")
+   else
+      ddesc:SetText("Cut a safe wire to disarm the bomb. It will explode if you get it wrong!")
+   end
+   ddesc:SetPos(m, m)
+
+   local bg = vgui.Create("DColouredBox", dleft)
+   bg:StretchToParent(m,m + desc_h,m,m)
+   bg:SetColor(Color(20,20,20, 255))
+
+   local dbomb = vgui.Create("DisarmPanel", bg)
+   dbomb:SetSize(256, 256)
+   dbomb:Center()
+
+
+   local dcancel = vgui.Create("DButton", dframe)
+   dcancel:SetPos( w - bw - m, h - bh - m)
    dcancel:SetSize(bw, bh)
+   dcancel:CenterHorizontal()
    dcancel:SetText("Close")
    dcancel.DoClick = function() 
-                        code_success = nil
-                        code_fail = nil
                         dframe:Close() 
                      end
---   dcancel:CenterHorizontal()
-
-
-   -- Prep the function that will be called on succesful code test
-   code_success = function()
-                     dconf:SetDisabled(true)
-                     dpad:SetDisabled(true)
-                     darmed:SetText("DISARMED")
-
-                     ddestroy:SetDisabled(false)
-                     dgrab:SetDisabled(false)
-
-                     dtimer:SetText("")
-                     dtimer.Bomb = nil
-
-                     for i=1,C4_CODELENGTH do
-                        if dcorrect[i] then
-                           dcorrect[i]:SetText("")
-                        end
-                     end
-
-                     codebg:SetColor(Color(40, 100, 40, 255))
-                     LocalPlayer():EmitSound(disarm_success)
-                  end
-
-   code_fail = function(results)
-                  testing_code = false
-                  dconf:SetDisabled(true)
-                  dpad:SetDisabled(false)
-                  dgrab:SetDisabled(true)
-                  ddestroy:SetDisabled(true)
-
-                  local cur = string.ToTable(dcode:GetValue())
-
-                  for i=1,C4_CODELENGTH do
-                     if results[i] and dcorrect[i] then
-                        dcorrect[i]:SetText(cur[i])
-                     end
-                  end
-
-                  dcode:SetText(string.rep("*", C4_CODELENGTH))
-
-                  darmed:SetText("ARMED")
-                  codebg:SetColor(Color(100, 40, 40, 255))
-                  LocalPlayer():EmitSound(disarm_fail)
-               end
 
    dframe:MakePopup()
+
+   disarm_success = function()
+                       surface.PlaySound(disarm_beep)
+                       dtimer.Stop = true
+
+                       dtimer:SetTextColor(COLOR_GREEN)
+
+                       dstatus:SetTextColor(COLOR_GREEN)
+                       dstatus:SetText("DISARMED")
+                       dstatus:SizeToContents()
+                       dstatus:CenterHorizontal()
+
+                       ddestroy:SetDisabled(false)
+                       dgrab:SetDisabled(false)
+                    end
+
+   disarm_fail = function()
+                    dframe:Close()
+                 end
+
+   on_wire_cut = function(idx)
+                    dbomb:SetDisabled(true)
+                    -- disabled lowers alpha, looks weird here so work around that
+                    dbomb:SetAlpha(255)
+
+                    if IsValid(bomb) then
+                       RunConsoleCommand("ttt_c4_disarm", tostring(bomb:EntIndex()), tostring(idx))
+                    end
+                 end
 end
+
+
+---- Communication
 
 local function C4ConfigHook(um)
    local idx = um:ReadShort()
@@ -489,33 +464,15 @@ local function C4DisarmResultHook(um)
    local idx = um:ReadShort()
    local result = {}
 
-   local correct = true
-   for i=1,C4_CODELENGTH do
-      result[i] = um:ReadBool()
-
-      correct = correct and result[i]
-   end
+   local correct = um:ReadBool()
 
    local bomb = ents.GetByIndex(idx)
    if ValidEntity(bomb) then
-      if correct and code_success then
-         code_success()
-      elseif code_fail then
-         code_fail(result)
+      if correct and disarm_success then
+         disarm_success()
+      elseif disarm_fail then
+         disarm_fail()
       end
    end   
 end
 usermessage.Hook("c4_disarm_result", C4DisarmResultHook)
-
---local function C4DisarmTimerPaint()
---   if disarm_timer and ValidEntity(disarm_timer.Bomb) then
---      local t = disarm_timer.Bomb:GetExplodeTime()
---      if t then
---         local r = t - CurTime()
---         if r > 0 then
---            disarm_timer:SetText(string.FormattedTime(r, "%02i:%02i"))
---         end
---      end
---   end
---end
---hook.Add("HUDPaint", "TTTC4DisarmTimer", C4DisarmTimerPaint)

@@ -34,10 +34,10 @@ function ENT:Initialize()
 end
 
 function ENT:StickTo(ent)
-   if not ValidEntity(ent) or ent:IsPlayer() or ent:GetMoveType() != MOVETYPE_VPHYSICS then return false end
+   if (not ValidEntity(ent)) or ent:IsPlayer() or ent:GetMoveType() != MOVETYPE_VPHYSICS then return false end
 
    local phys = ent:GetPhysicsObject()
-   if not ValidEntity(phys) or not phys:IsMoveable() then return false end
+   if (not ValidEntity(phys)) or (not phys:IsMoveable()) then return false end
 
 --   local norm = self:GetAngles():Up()
 
