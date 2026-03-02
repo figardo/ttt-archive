@@ -181,6 +181,9 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
          return true, loc_voice:GetBool()
       elseif listener:IsActiveTraitor() then
          return true, false
+      else
+         -- unless traitor_gvoice is true, normal innos can't hear speaker
+         return false, false
       end
    end
 

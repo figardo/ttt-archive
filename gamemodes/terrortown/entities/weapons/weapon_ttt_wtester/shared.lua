@@ -249,6 +249,16 @@ if SERVER then
    -- samples and 20 item samples (with 20 matches) has been verified as
    -- working in the old DNA sampler.
    function SWEP:SendPrints(should_open)
+      -- first ensure entity validity
+      local tbl = {}
+      for k,v in ipairs(self.ItemSamples) do
+         -- we have no use for invalid sources, so just remove them
+         if IsValid(v.source) then
+            tbl[k] = v
+         end
+      end
+      self.ItemSamples = tbl
+
       umsg.Start("showprints", self.Owner)
       umsg.Bool(should_open)
 
@@ -638,7 +648,10 @@ if CLIENT then
       local num = um:ReadChar()
       local item_prints = {}
       for i=1, num do
-         table.insert(item_prints, um:ReadEntity())
+         local ent = um:ReadEntity()
+         if IsValid(ent) then
+            table.insert(item_prints, ent)
+         end
       end
 
       if should_open then
