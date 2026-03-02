@@ -46,7 +46,7 @@ SWEP.WeaponID = AMMO_WTESTER
 
 SWEP.InLoadoutFor = {ROLE_DETECTIVE}
 
-SWEP.AllowDrop = false
+--SWEP.AllowDrop = false
 SWEP.AutoSpawnable = false
 
 SWEP.NoSights = true
@@ -762,6 +762,7 @@ function SWEP:Deploy()
       self.Owner:DrawViewModel(false)
       self.Owner.scanner_weapon = self.Weapon
    end
+   return true
 end
 
 if CLIENT then

@@ -188,6 +188,7 @@ function SWEP:Deploy()
    if SERVER and IsValid(self.Owner) then
       self.Owner:DrawViewModel(false)
    end
+   return true
 end
 
 function SWEP:DrawWorldModel()

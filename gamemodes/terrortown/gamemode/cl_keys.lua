@@ -108,6 +108,7 @@ end
 -- Note that for some reason KeyPress and KeyRelease are called multiple times
 -- for the same key event in multiplayer.
 function GM:KeyPress(ply, key)
+   if not IsFirstTimePredicted() then return end
    if not ValidEntity(ply) or ply != LocalPlayer() then return end
 
    if key == IN_SPEED and ply:IsActiveTraitor() then
@@ -116,6 +117,7 @@ function GM:KeyPress(ply, key)
 end
 
 function GM:KeyRelease(ply, key)
+   if not IsFirstTimePredicted() then return end
    if not ValidEntity(ply) or ply != LocalPlayer() then return end
 
    if key == IN_SPEED and ply:IsActiveTraitor() then

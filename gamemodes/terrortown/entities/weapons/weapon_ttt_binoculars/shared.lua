@@ -6,9 +6,8 @@ end
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName			= "Binoculars"
-   SWEP.Slot				= 6
-   SWEP.SlotPos			= 0
+   SWEP.PrintName = "Binoculars"
+   SWEP.Slot = 6
 
    SWEP.ViewModelFOV = 10
 
@@ -23,12 +22,9 @@ end
 
 SWEP.Base = "weapon_tttbase"
 
-SWEP.Spawnable          = true
-SWEP.AdminSpawnable     = false
 SWEP.ViewModel          = "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel         = "models/props/cs_office/paper_towels.mdl"
-SWEP.AutoSwitchTo       = false
-SWEP.AutoSwitchFrom     = false
+
 SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
 SWEP.Primary.ClipSize       = -1
@@ -127,6 +123,7 @@ function SWEP:Deploy()
    if SERVER and IsValid(self.Owner) then
       self.Owner:DrawViewModel(false)
    end
+   return true
 end
 
 

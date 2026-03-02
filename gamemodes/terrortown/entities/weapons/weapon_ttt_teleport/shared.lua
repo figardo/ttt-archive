@@ -3,16 +3,13 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-
 end
 
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName			= "Teleporter"
-   SWEP.Instructions		= "Zip zap zoop."
-   SWEP.Slot				= 6
-   SWEP.SlotPos			= 0
+   SWEP.PrintName = "Teleporter"
+   SWEP.Slot = 6
 
    SWEP.ViewModelFOV = 10
 
@@ -35,26 +32,23 @@ SWEP.AutoSwitchTo       = false
 SWEP.AutoSwitchFrom     = false
 SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
-SWEP.Primary.ClipSize       = 16
-SWEP.Primary.DefaultClip    = 16
-SWEP.Primary.ClipMax = 16
-SWEP.Primary.Automatic      = false
-SWEP.Primary.Ammo       = "GaussEnergy"
+SWEP.Primary.ClipSize    = 16
+SWEP.Primary.DefaultClip = 16
+SWEP.Primary.ClipMax     = 16
+SWEP.Primary.Automatic = false
+SWEP.Primary.Ammo = "GaussEnergy"
 SWEP.Primary.Delay = 0.5
 
-SWEP.Secondary.Automatic    = false
-SWEP.Secondary.Ammo     = "none"
+SWEP.Secondary.Automatic = false
+SWEP.Secondary.Ammo = "none"
 SWEP.Secondary.Delay = 1.0
 
 SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
 SWEP.WeaponID = AMMO_TELEPORT
 
--- This is traitor equipment
-
 
 SWEP.AllowDrop = true
-
 SWEP.NoSights = true
 
 local delay_beamup = 1
@@ -310,4 +304,6 @@ function SWEP:Deploy()
    if SERVER and IsValid(self.Owner) then
       self.Owner:DrawViewModel(false)
    end
+
+   return true
 end

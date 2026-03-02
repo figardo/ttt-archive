@@ -207,6 +207,16 @@ function ents.TTT.FixParentedPostCleanup()
    end
 end
 
+function ents.TTT.TriggerRoundStateOutputs(r, param)
+   r = r or GetRoundState()
+
+   for _, ent in pairs(ents.FindByClass("ttt_map_settings")) do
+      if IsValid(ent) then
+         ent:RoundStateTrigger(r, param)
+      end
+   end
+end
+
 
 -- CS:S and TF2 maps have a bunch of ents we'd like to abuse for weapon spawns,
 -- but to do that we need to register a SENT with their class name, else they

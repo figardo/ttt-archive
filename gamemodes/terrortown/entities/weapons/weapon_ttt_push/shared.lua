@@ -6,10 +6,7 @@ SWEP.HoldType = "rpg"
 
 if CLIENT then
    SWEP.PrintName	= "Newton launcher"
-   SWEP.Author		= "TTT"
-
    SWEP.Slot		= 6
-   SWEP.SlotPos		= 0
 
    SWEP.EquipMenuData = {
       type="Weapon",
@@ -162,6 +159,7 @@ end
 function SWEP:Deploy()
    self.IsCharging = false
    self:SetCharge(0)
+   return true
 end
 
 function SWEP:Holster()

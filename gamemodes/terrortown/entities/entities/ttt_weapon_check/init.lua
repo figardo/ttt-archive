@@ -82,7 +82,8 @@ function ENT:TestWeapons(weptype)
    for _,ply in pairs(player.GetAll()) do
       if ValidEntity(ply) and ply:IsTerror() then
          local pos = ply:GetPos()
-         if VectorInside(pos, mins, maxs) then
+         local center = ply:LocalToWorld(ply:OBBCenter())
+         if VectorInside(pos, mins, maxs) or VectorInside(center, mins, maxs) then
             if check(ply) then
                return 1
             end

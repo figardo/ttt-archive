@@ -2,7 +2,7 @@ versioninfo
 {
 	"editorversion" "400"
 	"editorbuild" "5004"
-	"mapversion" "10"
+	"mapversion" "12"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -20,7 +20,7 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "10"
+	"mapversion" "12"
 	"classname" "worldspawn"
 	"detailmaterial" "detail/detailsprites"
 	"detailvbsp" "detail.vbsp"
@@ -1405,13 +1405,163 @@ entity
 		"logicalpos" "[0 500]"
 	}
 }
+entity
+{
+	"id" "275"
+	"classname" "ttt_map_settings"
+	"angles" "0 0 0"
+	"cbar_buttons" "1"
+	"cbar_doors" "1"
+	"cbar_other" "1"
+	"origin" "233.43 -54.1 -295"
+	"targetname" "mapsettings"
+	connections
+	{
+		"MapSettingsSpawned" "text_spawn,Display,,0,-1"
+		"RoundStart" "text_start,Display,,0,-1"
+		"RoundPreparation" "text_prep,Display,,0,-1"
+		"RoundEnd" "text_pickwin,InValue,,0,-1"
+	}
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 0]"
+	}
+}
+entity
+{
+	"id" "297"
+	"classname" "ttt_game_text"
+	"color" "255 255 0"
+	"message" "ttt_map_settings spawned"
+	"receive" "1"
+	"targetname" "text_spawn"
+	"origin" "277.623 -108.399 -295"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 2000]"
+	}
+}
+entity
+{
+	"id" "305"
+	"classname" "ttt_game_text"
+	"color" "255 255 0"
+	"message" "ttt_map_settings says round starts"
+	"receive" "1"
+	"targetname" "text_start"
+	"origin" "235.904 -107.089 -296"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 2000]"
+	}
+}
+entity
+{
+	"id" "307"
+	"classname" "ttt_game_text"
+	"color" "255 255 0"
+	"message" "ttt_map_settings says prep starts"
+	"receive" "1"
+	"targetname" "text_prep"
+	"origin" "207.318 -108.259 -296"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 2000]"
+	}
+}
+entity
+{
+	"id" "309"
+	"classname" "ttt_game_text"
+	"color" "255 255 0"
+	"message" "ttt_map_settings says timelimit"
+	"receive" "1"
+	"targetname" "text_time"
+	"origin" "114.983 -40.5156 -296"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 2000]"
+	}
+}
+entity
+{
+	"id" "311"
+	"classname" "ttt_game_text"
+	"color" "255 255 0"
+	"message" "ttt_map_settings says traitor win"
+	"receive" "1"
+	"targetname" "text_traitor"
+	"origin" "118.575 -75.4095 -296"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 2000]"
+	}
+}
+entity
+{
+	"id" "313"
+	"classname" "ttt_game_text"
+	"color" "255 255 0"
+	"message" "ttt_map_settings says innocent win"
+	"receive" "1"
+	"targetname" "text_inno"
+	"origin" "148.831 -106.45 -296"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 2000]"
+	}
+}
+entity
+{
+	"id" "372"
+	"classname" "logic_case"
+	"Case02" "2"
+	"Case03" "3"
+	"Case04" "4"
+	"targetname" "text_pickwin"
+	connections
+	{
+		"OnCase02" "text_traitor,Display,,0,-1"
+		"OnCase03" "text_inno,Display,,0,-1"
+		"OnCase04" "text_time,Display,,0,-1"
+	}
+	"origin" "171.606 -91.9542 -295"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 3500]"
+	}
+}
 cameras
 {
 	"activecamera" "0"
 	camera
 	{
-		"position" "[131.063 -55.2381 -85.9696]"
-		"look" "[131.134 -54.3058 -86.3241]"
+		"position" "[173.648 -95.0935 -160.198]"
+		"look" "[173.911 -94.7573 -161.102]"
 	}
 }
 cordon

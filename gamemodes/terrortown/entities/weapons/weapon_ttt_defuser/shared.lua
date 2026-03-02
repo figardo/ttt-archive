@@ -7,9 +7,8 @@ end
 SWEP.HoldType			= "slam"
 
 if CLIENT then
-   SWEP.PrintName			= "Defuser"
-   SWEP.Instructions		= "Defuse C4."
-   SWEP.Slot				= 6
+   SWEP.PrintName = "Defuser"
+   SWEP.Slot = 6
 
    SWEP.ViewModelFOV = 10
 
@@ -22,14 +21,11 @@ if CLIENT then
    SWEP.Icon = "VGUI/ttt/icon_defuser"
 end
 
-SWEP.Base				= "weapon_tttbase"
-SWEP.Spawnable			= true
-SWEP.AdminSpawnable		= true
-SWEP.ViewModel			= "models/weapons/v_crowbar.mdl"
-SWEP.WorldModel			= "models/weapons/w_defuser.mdl"
-SWEP.Weight			= 5
-SWEP.AutoSwitchTo		= false
-SWEP.AutoSwitchFrom		= false
+SWEP.Base = "weapon_tttbase"
+
+SWEP.ViewModel = "models/weapons/v_crowbar.mdl"
+SWEP.WorldModel = "models/weapons/w_defuser.mdl"
+
 SWEP.DrawCrosshair		= true
 SWEP.Primary.ClipSize		= -1
 SWEP.Primary.DefaultClip	= -1
@@ -100,6 +96,7 @@ function SWEP:Deploy()
    if SERVER and IsValid(self.Owner) then
       self.Owner:DrawViewModel(false)
    end
+   return true
 end
 
 

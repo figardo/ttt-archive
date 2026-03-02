@@ -7,6 +7,8 @@ function ENT:Initialize()
    -- propspec setting may expect it to be off, so default it to off if a map
    -- settings entity exists (a reliable way of identifying a TTT map)
    GAMEMODE.propspec_allow_named = false
+
+   self:TriggerOutput("MapSettingsSpawned", self)
 end
 
 function ENT:KeyValue(k, v)
@@ -33,6 +35,8 @@ function ENT:KeyValue(k, v)
    elseif k == "propspec_named" then
       MsgN("ttt_map_settings: propspec possessing named props = " .. v)
       GAMEMODE.propspec_allow_named = (v == "1")
+   elseif k == "MapSettingsSpawned" or k == "RoundEnd" or k == "RoundPreparation" or k == "RoundStart" then
+      self:StoreOutput(k, v)
    end
 end
 
@@ -56,3 +60,18 @@ function ENT:AcceptInput(name, activator, caller, data)
    end
 end
 
+-- Fire an output when the round changes
+function ENT:RoundStateTrigger(r, data)
+   if r == ROUND_PREP then
+      self:TriggerOutput("RoundPreparation", self)
+   elseif r == ROUND_ACTIVE then
+      self:TriggerOutput("RoundStart", self)
+   elseif r == ROUND_POST then
+      -- RoundEnd has the type of win condition as param
+      for _, op in pairs(self.Outputs["RoundEnd"]) do
+         op.param = tostring(data)
+      end
+
+      self:TriggerOutput("RoundEnd", self)
+   end
+end

@@ -144,7 +144,10 @@ local function force_spectate(ply, cmd, arg)
       if #arg == 1 and tonumber(arg[1]) == 0 then
          ply:SetForceSpec(false)
       else
-         ply:Kill()
+         if not ply:IsSpec() then
+            ply:Kill()
+         end
+         
          GAMEMODE:PlayerSpawnAsSpectator(ply)
          ply:SetTeam(TEAM_SPEC)
          ply:SetRole(ROLE_INNOCENT)

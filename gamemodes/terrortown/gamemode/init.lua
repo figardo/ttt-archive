@@ -454,7 +454,10 @@ function PrepareRound()
    -- In case client's cleanup fails, make client set all players to innocent role
    timer.Simple(1, SendRoleReset)
 
+   -- Tell hooks and map we started prep
    hook.Call("TTTPrepareRound")
+   
+   ents.TTT.TriggerRoundStateOutputs(ROUND_PREP)
 end
 
 function SetRoundEnd(endtime)
@@ -616,6 +619,8 @@ function BeginRound()
    GAMEMODE:UpdatePlayerLoadouts() -- needs to happen when round_active
 
    hook.Call("TTTBeginRound")
+
+   ents.TTT.TriggerRoundStateOutputs(ROUND_BEGIN)
 end
 
 local function ShouldMapSwitch()
@@ -711,6 +716,8 @@ function EndRound(type)
    -- server plugins might want to start a map vote here or something
    -- these hooks are not used by TTT internally
    hook.Call("TTTEndRound")
+
+   ents.TTT.TriggerRoundStateOutputs(ROUND_POST, type)
 end
 
 function GM:MapTriggeredEnd(wintype)

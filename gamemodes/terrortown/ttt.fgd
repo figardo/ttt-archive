@@ -106,8 +106,14 @@
 		0 : "No"
 		1 : "Yes"
 	] 
-        	
+
+
 	input SetPlayerModels(string) : "Sets playermodel to use to the given model path. Because entities are spawned before players, you can use this to set a random playermodel using logic entities."
+
+	output MapSettingsSpawned(void) : "Fires when this entity spawns."
+	output RoundPreparation(void) : "Fires when the Preparation phase of a round starts."
+	output RoundStart(void) : "Fires when a round begins, meaning traitors have been selected."
+	output RoundEnd(integer) : "Fires when a round has ended. The type of win/loss is a parameter of the output: 2 = traitors win, 3 = innocent win, 4 = timelimit."
 ]
 
 @PointClass base(Targetname, Origin, Angles) = ttt_logic_role :

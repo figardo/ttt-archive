@@ -5,15 +5,6 @@
 CreateConVar("ttt_spectator_mode", "0")
 CreateConVar("ttt_mute_team_check", "0")
 
-local help = {}
-
-help.main = file.Read("../help/ttt/full.txt")
-help.quick = {}
-
-for i=1,6 do
-   help.quick[i] = file.Read("../help/ttt/quick" .. i .. ".txt")
-end
-
 HELPSCRN = {}
 
 function HELPSCRN:Show()
@@ -50,11 +41,11 @@ function HELPSCRN:Show()
 
    dtabs:AddSheet("Tutorial", tutparent, "gui/silkicons/add", false, false, "How TTT works, in 5 steps")
 
-   local html = vgui.Create("HTML", dframe)
-   html:StretchToParent(padding,padding,padding,padding)
-   html:SetHTML(help.main or "Help not found")
-
-   dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "Full help")
+--   local html = vgui.Create("HTML", dframe)
+--   html:StretchToParent(padding,padding,padding,padding)
+--   html:SetHTML(help.main or "Help not found")
+--
+--   dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "Full help")
 
 
    local dfretta = vgui.Create("DPanel", dtabs)
@@ -168,15 +159,26 @@ cvars.AddChangeCallback("ttt_mute_team_check", MuteTeamCallback)
 
 --- Tutorial
 
+local imgpath = "VGUI/ttt/help/tut0%d"
+local tutorial_pages = 6
 function HELPSCRN:CreateTutorial(parent)
    local w, h = parent:GetSize()
    local m = 5
 
-   local tut = vgui.Create("HTML", parent)
+   local bg = vgui.Create("DColouredBox", parent)
+   bg:StretchToParent(0,0,0,0)
+   bg:SetTall(330)
+   bg:SetColor(COLOR_BLACK)
+
+   --local tut = vgui.Create("HTML", parent)
+   local tut = vgui.Create("DImage", parent)
    tut:StretchToParent(0, 0, 0, 0)
-   tut:SetTall(330)
-   tut:SetHTML(help.quick[1] or "Not found")
+   --tut:SetHTML(help.quick[1] or "Not found")
    tut:SetVerticalScrollbarEnabled(false)
+
+   tut:SetImage(Format(imgpath, 1))
+   tut:SetWide(1024)
+   tut:SetTall(512)
 
    tut.current = 1
 
@@ -188,7 +190,7 @@ function HELPSCRN:CreateTutorial(parent)
    bar:SetPos(0, 330)
    bar:CenterHorizontal()
    bar:SetMin(1)
-   bar:SetMax(#help.quick)
+   bar:SetMax(tutorial_pages)
    bar:SetValue(1)
    bar:SetColor(Color(0,200,0))
 
@@ -213,9 +215,9 @@ function HELPSCRN:CreateTutorial(parent)
    bprev:SetPos(0, 330)
 
    bnext.DoClick = function()
-                      if tut.current < #help.quick then
+                      if tut.current < tutorial_pages then
                          tut.current = tut.current + 1
-                         tut:SetHTML(help.quick[tut.current] or "Not found")
+                         tut:SetImage(Format(imgpath, tut.current))
                          bar:SetValue(tut.current)
                       end
                    end
@@ -223,7 +225,7 @@ function HELPSCRN:CreateTutorial(parent)
    bprev.DoClick = function()
                       if tut.current > 1 then
                          tut.current = tut.current - 1
-                         tut:SetHTML(help.quick[tut.current] or "Not found")
+                         tut:SetImage(Format(imgpath, tut.current))
                          bar:SetValue(tut.current)
                       end
                    end
