@@ -10,6 +10,8 @@ RADAR.bombs_count = 0
 RADAR.repeating = true
 RADAR.beacons = {}
 RADAR.beacons_count = 0
+RADAR.samples = {}
+RADAR.samples_count = 0
 
 function RADAR:EndScan()
    self.enable = false
@@ -19,6 +21,12 @@ end
 function RADAR:Clear()
    self:EndScan()
    self.bombs = {}
+   self.beacons = {}
+   self.samples = {}
+
+   self.bombs_count = 0
+   self.beacons_count = 0
+   self.samples_count = 0
 end
 
 function RADAR:Timeout()
@@ -48,7 +56,7 @@ function IsOffScreen(scrpos)
    return not scrpos.visible or scrpos.x < 0 or scrpos.y < 0 or scrpos.x > ScrW() or scrpos.y > ScrH()
 end
 
-local function DrawTarget(tgt, size)
+local function DrawTarget(tgt, size, offset)
    local scrpos = tgt.pos:ToScreen() -- sweet
    local sz = IsOffScreen(scrpos) and size/2 or size
 
@@ -61,8 +69,8 @@ local function DrawTarget(tgt, size)
       local text = math.ceil(LocalPlayer():GetPos():Distance(tgt.pos))
       local w, h = surface.GetTextSize(text)
 
-      if tgt.nick then
-         surface.SetTextPos(scrpos.x - w/2, scrpos.y - sz - h/2)
+      if offset then
+         surface.SetTextPos(scrpos.x - w/2, scrpos.y + (offset * sz) - h/2)
          surface.DrawText(text)
       else
          surface.SetTextPos(scrpos.x - w/2, scrpos.y - h/2)
@@ -88,7 +96,7 @@ end
 local indicator = surface.GetTextureID("effects/select_ring")
 local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 local det_beacon = surface.GetTextureID("VGUI/ttt/det_beacon")
-
+local sample_scan = surface.GetTextureID("VGUI/ttt/sample_scan")
 function RADAR:Draw(client)
    if not client then return end
 
@@ -112,7 +120,18 @@ function RADAR:Draw(client)
       surface.SetDrawColor(255, 255, 255, 255)
       
       for k, beacon in pairs(self.beacons) do
-         DrawTarget(beacon, 16)
+         DrawTarget(beacon, 16, -1)
+      end
+   end
+
+   -- Samples
+   if self.samples_count != 0 then
+      surface.SetTexture(sample_scan)
+      surface.SetTextColor(200, 50, 50, 255)
+      surface.SetDrawColor(255, 255, 255, 240)
+
+      for k, sample in pairs(self.samples) do
+         DrawTarget(sample, 16, 0.5)
       end
    end
 

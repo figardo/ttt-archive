@@ -29,7 +29,7 @@ function PANEL:Init()
 	
 end
 
-function PANEL:LabelAsPecentage()
+function PANEL:LabelAsPercentage()
 	self.m_bLabelAsPercentage = true
 	self:UpdateText()
 end

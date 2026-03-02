@@ -4,8 +4,8 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "13-05-10"
-GM.VerboseVersion = "13th of May, 2010"
+GM.Version = "15-05-10"
+GM.VerboseVersion = "15th of May, 2010"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -82,6 +82,8 @@ EQUIP_DISGUISE = 4
 EQUIP_MAX = 8 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
 
 
+include("util.lua")
+
 -- Install the Fretta bits and bobs we use, while overriding/removing the rest
 -- (ie. most of it)
 if SERVER then
@@ -92,6 +94,8 @@ end
 
 -- All servers run this at this point
 function DetectiveMode() return GetGlobalBool("ttt_detective", false) end
+
+function HasteMode() return GetGlobalBool("ttt_haste", false) end
 
 -- Create teams
 TEAM_TERROR = 1

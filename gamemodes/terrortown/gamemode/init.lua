@@ -37,7 +37,6 @@ include("shared.lua")
 include("karma.lua")
 include("entity.lua")
 include("scoring_shd.lua")
-include("util.lua")
 include("radar.lua")
 include("traitor_state.lua")
 include("propspec.lua")
@@ -53,7 +52,7 @@ CreateConVar("ttt_roundtime_minutes", "10", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
 
-CreateConVar("ttt_haste", "0", FCVAR_NOTIFY)
+local ttt_haste = CreateConVar("ttt_haste", "0", FCVAR_NOTIFY)
 CreateConVar("ttt_haste_starting_minutes", "5", FCVAR_NOTIFY)
 CreateConVar("ttt_haste_minutes_per_death", "0.5", FCVAR_NOTIFY)
 
@@ -134,7 +133,9 @@ function GM:Initialize()
 
    -- Initialize game state that is synced with client
    SetGlobalFloat("ttt_round_end", -1)
+   SetGlobalFloat("ttt_haste_end", -1)
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
+   SetGlobalBool("ttt_haste", ttt_haste:GetBool())
    SetGlobalInt("ttt_rounds_played", 0)
    SetGlobalInt("ttt_idle_limit", GetConVar("ttt_idle_limit"):GetInt())
    SetGlobalBool("ttt_adminhl", true)
@@ -454,6 +455,7 @@ end
 
 function BeginRound()
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
+   SetGlobalBool("ttt_haste", ttt_haste:GetBool())
 
    -- Make sure we have the players to do a round, people can leave during prep
    if not EnoughPlayers() then
@@ -469,8 +471,9 @@ function BeginRound()
    -- Init round values
    --GAMEMODE.round_start = CurTime()
    local endtime = CurTime() + (GetConVar("ttt_roundtime_minutes"):GetInt() * 60)
-   if GetConVar("ttt_haste"):GetBool() then
+   if HasteMode() then
       endtime = CurTime() + (GetConVar("ttt_haste_starting_minutes"):GetInt() * 60)
+      SetGlobalFloat("ttt_haste_end", endtime)
    end
 
    SetRoundEnd(endtime)

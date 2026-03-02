@@ -24,7 +24,9 @@ TIPS = {
 
    "As Traitor or Detective, keep in mind you are rewarded extra equipment credits if you and your comrades perform well. Make sure you remember to spend them!",
 
-   "The Detectives' DNA Sampler can be used to gather DNA samples from weapons and items and match them against players to see who used the equipment. Useful when you can get a sample from a knife in a corpse or from a disarmed C4!",
+   "The Detectives' DNA Scanner can be used to gather DNA samples from weapons and items and then scan to find the location of the player who used them. Useful when you can get a sample from a knife in a corpse or from a disarmed C4!",
+
+   "When you are close to someone you kill, some of your DNA is left on the corpse. This DNA can be used with a Detective's DNA Scanner to find your current location. Better hide the body after you knife someone!",
 
    "The Traitor's Knife can be a guaranteed silent kill, but leaves evidence on the body and can only be used once. The Silenced Pistol doesn't have those downsides.",
 
@@ -44,7 +46,7 @@ TIPS = {
 
    "The Detectives' Health Station lets wounded players recover. Of course, those wounded people could be Traitors...",
 
-   "The Health Station records a DNA sample of everyone who uses it. Detectives can use this with the DNA Sampler to find out who has been healing up.",
+   "The Health Station records a DNA sample of everyone who uses it. Detectives can use this with the DNA Scanner to find out who has been healing up.",
 
    "Unlike weapons and C4, the Radar equipment for Traitors does not contain a DNA sample of the person who planted it. Don't worry about Detectives finding it and blowing your cover.",
 
@@ -72,7 +74,9 @@ TIPS = {
 
    "On the scoreboard, click the name of a living player and you can select a tag for them such as 'suspect' or 'friend'. This tag will show up if you have them under your crosshair.",
 
-   "Many of the placeable equipment items (such as C4, Radio, Beacon) can be stuck on walls using secondary fire."
+   "Many of the placeable equipment items (such as C4, Radio, Beacon) can be stuck on walls using secondary fire.",
+
+   "If it says 'HASTE MODE' above the round timer, round times work differently. Initially the round will only be a few minutes long, but with every death the available time increases (like capturing a point in TF2). This mode puts the pressure on the traitors to keep things moving."
 };
 
 table.Shuffle(TIPS)

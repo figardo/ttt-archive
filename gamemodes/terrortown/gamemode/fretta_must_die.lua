@@ -1,8 +1,6 @@
 -- This is a set of overrides and hook/concommand removals of things Fretta
 -- installs that are for whatever reason not wanted in TTT.
 
-MsgN("Loading FMD")
-
 -- Bring on the pain...
 DeriveGamemode( "fretta" )
 

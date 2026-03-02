@@ -116,6 +116,20 @@ ttt_time_limit_minutes (def. 75):
 The max number of minutes until the map is switched (needs mapcycle.txt, see
 above)
 
+ttt_haste_mode (def. 0):
+Enables Haste Mode. In Haste Mode, the initial round time is short. Every death
+increases it by some amount. Puts pressure on traitors to keep things moving,
+which is more interesting for the innocent players. See below.
+
+ttt_haste_starting_minutes (def. 5):
+Replaces ttt_roundtime_minutes when Haste Mode is on. Sets the initial time
+limit. (Haste Mode only)
+
+ttt_haste_minutes_per_death (def. 0.5):
+Specifies the number of minutes that is added to the round time for each death.
+Setting this to 0.5 will result in 0.5 * 60 = 30 seconds being added. (Haste
+Mode only)
+
 ttt_always_use_mapcycle (def. 0):
 Enables the use of your mapcycle.txt even if Fretta is enabled (via
 fretta_voting). Has no effect if you disable fretta_voting, because then the
@@ -192,6 +206,17 @@ ttt_weapon_carrying_range (def. 50):
 Range at which weapons can be picked up for carrying with the Magneto-stick, see
 ttt_weapon_carrying.
 
+ttt_killer_dna_range (def. 550):
+Maximum range within which a DNA sample of the killer is planted on the corpse
+of the victim.
+
+ttt_killer_dna_basetime (def. 100):
+Killer's DNA samples time out depending on how near he was to the victim. After
+that time has passed, the sample cannot be gathered anymore. This cvar sets the
+time in seconds when the killer was 0 units away. The time is lower when the
+range was higher, via a falloff curve. Note that due to the shape of the curve
+the time can sink below 0 even if the killer is within range according to the
+ttt_killer_dna_range convar, if the basetime is too low.
 
 **** Karma convars:
 ttt_karma (def. 0):

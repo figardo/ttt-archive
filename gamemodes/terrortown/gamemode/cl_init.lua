@@ -10,7 +10,6 @@ COLOR_LGRAY = Color(200, 200, 200, 255)
 COLOR_BLUE = Color(0,0,255, 255)
 
 include("scoring_shd.lua")
-include("util.lua")
 include("player_ext_shd.lua")
 
 include("vgui/SimpleIcon.lua")

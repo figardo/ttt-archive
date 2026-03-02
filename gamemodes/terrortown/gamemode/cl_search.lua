@@ -69,6 +69,7 @@ local TypeToMat = {
    wep=WeaponToIcon,
    head="head",
    dtime="time",
+   stime="wtester",
    lastid="lastid",
    kills="list"
 };
@@ -167,6 +168,15 @@ function PreprocSearch(raw)
             search[t].text = "He died roughly " .. ftime .. " before you conducted the search."
 
             search[t].text_icon = ftime
+
+            search[t].p = 8
+         end
+      elseif t == "stime" then
+         if d > 0 then
+            local ftime = string.FormattedTime(d, "%02i:%02i")
+            search[t].text = "Retrieve killer's DNA with a DNA Scanner. DNA sample will decay " .. ftime .. " from now."
+
+            search[t].text_icon = ftime            
          end
       elseif t == "kills" then
          local num = table.Count(d)
@@ -176,7 +186,7 @@ function PreprocSearch(raw)
                search[t].text = "You found a list of kills that confirms the death of " .. vic:Nick() .. "."
             end
          elseif num > 1 then
-            local txt = "You found a list of kills that confirms the deaths of "
+            local txt = "You found a list of kills with the names: "
 
             local nicks = {}
             for k, idx in pairs(d) do
@@ -362,7 +372,7 @@ function ShowSearchScreen(search_raw)
          ic = vgui.Create("SimpleIconAvatar", dlist)
          ic:SetPlayer(info.ply)
          ic:SetAvatarSize(24)
-      elseif t == "dtime" then
+      elseif info.text_icon then
          ic = vgui.Create("SimpleIconLabelled", dlist)
          ic:SetIconText(info.text_icon)
       else
@@ -433,6 +443,7 @@ local function ReceiveRagdollSearch(um)
    search.wep = um:ReadString()
    search.head = um:ReadBool()
    search.dtime = um:ReadShort()
+   search.stime = um:ReadShort()
 
    -- Players killed
    local num_kills = um:ReadChar()

@@ -2,7 +2,7 @@
 {
         "name"  "Trouble in Terrorist Town"
         "version "See GAMEMODE.Version"
-        "up_date "2009"
+        "up_date "2010"
         "author_name" "Bad King Urgrain"
         "author_email" "thegreenbunny@gmail.com"
         "author_url" "http://ttt.badking.net/"
@@ -26,7 +26,7 @@
             "5" "^de_"
         }
 		
-		"GCFRequires" // does this do anything? who knows! YAAAY
+		"GCFRequires"
 		{
 			"1"		"240"
 		}

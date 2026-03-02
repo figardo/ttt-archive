@@ -15,6 +15,39 @@ if anything looks like it was supposed to be a link, it probably was one.
 
 --------
 
+v150510:
+
+- Improved time display in Haste Mode. Innocents now can't tell when deaths happen by looking at their clock, there's a label to tell you when Haste Mode is on, and some other small tweaks.
+
+- List of kills now also appears on the bodies of non-traitors who killed people.
+
+- Replaced DNA Sampler with the more powerful DNA Scanner:
+  * Get DNA samples (eg. from dropped weapons) and hit Scan to find the current location of the player whose DNA it is.
+  * DNA Scanner must be fully charged to perform a scan, and if the target is far away it drains more energy and you must wait longer to recharge.
+  * Corpses carry a DNA sample of the killer, if the killer was close to the victim when shooting/stabbing. The further away, the faster the DNA sample disappears.
+  * The presence of Killer DNA is shown in the body search results, including time until it decays.
+  * Can only be bought once per Detective. If he dies/drops it, innocents can use it (and so can traitors!).
+  * All in all, Traitors would be wise to exercise more care in what clues they leave behind for Detectives to find.
+
+---
+v130510:
+
+- Fixed breakage from GMod update:
+  * Fixed Lua error due to Fretta changes, the error prevented some code from loading, causing random things to break (round report, karma, etc)
+  * Workaround for panel transparency via SetAlpha being broken. Icons in equipment menu should now darken properly again when you can't buy the item.
+
+- Improved behaviour when buying equipment in locations on the map where the game can't spawn the weapon for you. It will now keep retrying until you move to a non-glitched spot and get the weapon.
+
+- Fixed equipment control panels for Radar and Disguise not showing up in the Equipment Menu after buying them.
+
+- Removed beep sound from Beacons.
+
+- Added experimental dynamic round time mode via ttt_haste (def. 0):
+  * Round time starts out at ttt_haste_starting_minutes (def. 5)
+  * Every death increases the amount of time by ttt_haste_minutes_per_death (def. 0.5)
+  * Keeps pressure on traitors to do things, but innocents can see when someone dies by looking at the round time.
+
+---
 v050510:
 
 - Force mp_friendlyfire to 1 so that lag compensation works properly. GMod's default value was changed to 0, causing a lack of lagcomp when shooting other terrorists (who are technically on the same team, hence friendly fire).

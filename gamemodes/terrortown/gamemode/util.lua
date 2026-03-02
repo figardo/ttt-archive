@@ -157,13 +157,15 @@ function util.BasicKeyHandler(pnl, kc)
    end
 end
 
-function util.UnbridledHateForULX()
-   -- urk
-   local hooks = hook.GetTable()
-   if hooks and hooks["PlayerSay"] and hooks["PlayerSay"]["ULXMeCheck"] then
-      hook.Remove("PlayerSay", "ULXMeCheck")
-      MsgN("TTT: Automatically removed ULX /me chat hook...")
+function util.SafeRemoveHook(event, name)
+   local h = hook.GetTable()
+   if h and h[event] and h[event][name] then
+      hook.Remove(event, name)
    end
+end
+
+function util.UnbridledHateForULX()
+   util.SafeRemoveHook("PlayerSay", "ULXMeCheck")
 end
 
 -- Nice Fisher-Yates implementation, from Wikipedia

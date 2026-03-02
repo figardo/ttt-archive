@@ -28,11 +28,11 @@ end
 ---- Fretta overrides/fixes
 
 -- fuck off deathnotice element
-hook.Remove("InitPostEntity", "CreateDeathNotify")
+util.SafeRemoveHook("InitPostEntity", "CreateDeathNotify")
 
 function GM:DrawPlayerRing(ply)
 end
-hook.Remove("PrePlayerDraw", "DrawPlayerRing")
+util.SafeRemoveHook("PrePlayerDraw", "DrawPlayerRing")
 
 function GM:InputMouseApply(cmd, x, y, angle)
 end

@@ -18,8 +18,6 @@ local function RadarScan(ply, cmd, args)
          local targets = {}
          for k, p in pairs(player.GetAll()) do
             if ply != p and ValidEntity(p) and p:IsTerror() then
-               --      for k, p in pairs(ents.FindByClass("prop_physics")) do
-               --         if ValidEntity(p) then
                local pos = p:LocalToWorld(p:OBBCenter())
 
                -- Round off, easier to send and inaccuracy does not matter
@@ -48,3 +46,4 @@ local function RadarScan(ply, cmd, args)
    end
 end
 concommand.Add("ttt_radar_scan", RadarScan)
+

@@ -7,7 +7,7 @@ end
 SWEP.HoldType			= "normal"
 
 if CLIENT then
-   SWEP.PrintName			= "DNA sampler"
+   SWEP.PrintName			= "DNA scanner"
    SWEP.Instructions		= ""
    SWEP.Slot				= 6
 
@@ -15,7 +15,7 @@ if CLIENT then
 
    SWEP.EquipMenuData = {
       type="Weapon",
-      desc="Collect DNA samples from people\nand items. Match them to find who\nhas used the item."
+      desc="Collect DNA samples from items\nand use them to find the DNA's owner.\n\nUse on fresh corpses to get the killer's DNA\nand track him down."
    };
 
    SWEP.Icon = "VGUI/ttt/icon_wtester"
@@ -44,37 +44,46 @@ SWEP.Secondary.Delay = 2
 SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
 SWEP.WeaponID = AMMO_WTESTER
-
+SWEP.LimitedStock = true
 
 SWEP.AllowDrop = true
 
 SWEP.NoSights = true
 
 SWEP.Range = 175
-SWEP.RangePlayer = 55
 
-SWEP.PlayerSamples = {}
 SWEP.ItemSamples = {}
---SWEP.Matches = {}
 
-local MAX_ITEM = 20
-local MAX_PLAYER = 5
+SWEP.ScanningSample = nil
+SWEP.NowRepeating = nil
 
-SWEP.MaxPlayerSamples = MAX_PLAYER
+local MAX_ITEM = 30
 SWEP.MaxItemSamples = MAX_ITEM
 
-SWEP.Scheduled = nil
+local CHARGE_DELAY = 0.1
+local CHARGE_RATE = 3
+local MAX_CHARGE = 1250
 
-TEST_MATCH_DELAY = 3
+AccessorFuncDT(SWEP, "charge", "Charge")
+AccessorFuncDT(SWEP, "repeating", "Repeating")
+
+SWEP.NextCharge = 0
+
+function SWEP:SetupDataTables()
+   self:DTVar("Int", 0, "charge")
+   self:DTVar("Bool", 0, "repeating")
+end
+
+function SWEP:Initialize()
+   self:SetCharge(MAX_CHARGE)
+   self:SetRepeating(false)
+
+   return self.BaseClass.Initialize(self)
+end
 
 local beep_miss = Sound("player/suit_denydevice.wav")
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
-
-   if SERVER and IsValid(self.Owner) and (not self.Owner:IsActiveDetective()) then
-      self.Owner:ChatPrint("You lack the Detective training required to use this device!")
-      return
-   end
 
    -- will be tracing against players
    self.Owner:LagCompensation(true)
@@ -84,50 +93,14 @@ function SWEP:PrimaryAttack()
 
    local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT})
    local ent = tr.Entity
-   if IsValid(ent) and (not (ent:IsPlayer() and ((tr.Fraction * self.Range) > self.RangePlayer))) then
+   if IsValid(ent) and (not ent:IsPlayer()) then
       if SERVER then
          if ent:IsPlayer() then
-            local added = self:AddPlayerSample(ent)
-            
-            if not added then
-               self:Report("Storage limit for human samples reached. Remove old human samples to add new ones.")
-            else
-               self:Report("Collected DNA sample from " .. ent:Nick() .. ".")
-            end
-
-         elseif ent:GetClass() == "prop_ragdoll" and ent.uqid then
-            local ply = player.GetByUniqueID(ent.uqid)
-            
-            if IsValid(ply) then
-               local added = self:AddPlayerSample(ply)
-               
-               if not added then
-                  self:Report("Storage limit for human samples reached. Remove old human samples to add new ones.")
-               else
-                  self:Report("Collected human DNA sample of " .. ply:Nick() .. " from his corpse.")
-               end 
-            else
-               self:Report("DNA has decayed. (Disconnected player)")
-            end
-
+            --self:GatherPlayerSample(ent)
+         elseif ent:GetClass() == "prop_ragdoll" and ent.killer_sample then
+            self:GatherRagdollSample(ent)
          elseif ent.fingerprints and #ent.fingerprints > 0 then
-            if ent:GetClass() == "ttt_c4" and ent:GetArmed() then
-               self:Report("This bomb is live! Disarm it first!")
-            else
-               local collected = self:AddItemSample(ent)
-
-               if collected == -1 then
-                  self:Report("Storage limit for collected item samples reached. Remove old item samples to add new ones.")
-               else
-                  local txt = "Collected " .. collected .. " new DNA sample" .. (collected == 1 and "" or "s") .. " from the object."
-                  local old = #ent.fingerprints - collected
-                  if old > 0 then
-                     txt = txt .. " Ignored " .. old .. " sample".. (old == 1 and "" or "s") ..": already in memory, not new."
-                  end
-
-                  self:Report(txt)
-               end
-            end
+            self:GatherObjectSample(ent)
          else
             self:Report("No DNA sample found on target.")
          end
@@ -141,15 +114,68 @@ function SWEP:PrimaryAttack()
    self.Owner:LagCompensation(false)
 end
 
+function SWEP:GatherPlayerSample(ent)
+   local added = self:AddPlayerSample(ent)
+   
+   if not added then
+      self:Report("Storage limit for human samples reached. Remove old human samples to add new ones.")
+   else
+      self:Report("Collected DNA sample from " .. ent:Nick() .. ".")
+   end
+end
+
+function SWEP:GatherRagdollSample(ent)
+   local sample = ent.killer_sample
+   local ply = sample.killer
+
+   if IsValid(ply) then
+      if sample.t < CurTime() then
+         self:Report("DNA sample of the killer has decayed.")
+         return
+      end
+
+      local added = self:AddPlayerSample(ent, ply)
+      
+      if not added then
+         self:Report("Storage limit for samples reached. Remove old samples to add new ones.")
+      else
+         self:Report("Collected a sample of the killer's DNA from the corpse!")
+      end 
+   else
+      self:Report("No fresh DNA sample found.")
+   end
+end
+
+function SWEP:GatherObjectSample(ent)
+   if ent:GetClass() == "ttt_c4" and ent:GetArmed() then
+      self:Report("This bomb is live! Disarm it first!")
+   else
+      local collected, old, own = self:AddItemSample(ent)
+
+      if collected == -1 then
+         self:Report("Storage limit for collected item samples reached. Remove old samples to add new ones.")
+      else
+         local txt = "Collected " .. collected .. " new DNA sample" .. (collected == 1 and "" or "s") .. " from the object."
+
+         local ignored = old + own
+         if ignored > 0 then
+            txt = txt .. " Ignored " .. ignored .. " sample".. (ignored == 1 and "" or "s") ..": already collected or your own DNA."
+         end
+
+         self:Report(txt)
+      end
+   end
+end
+
 function SWEP:Report(msg)
    TraitorMsg(self.Owner, string.upper(msg))
 end
 
-function SWEP:AddPlayerSample(ent)
-   if #self.PlayerSamples < self.MaxPlayerSamples then
-      local prnt = {source=ent, ply=ent}
-      if not table.HasTable(self.PlayerSamples, prnt) then
-         table.insert(self.PlayerSamples, prnt)
+function SWEP:AddPlayerSample(corpse, killer)
+   if #self.ItemSamples < self.MaxItemSamples then
+      local prnt = {source=corpse, ply=killer}
+      if not table.HasTable(self.ItemSamples, prnt) then
+         table.insert(self.ItemSamples, prnt)
       end
       return true
    end
@@ -161,20 +187,22 @@ function SWEP:AddItemSample(ent)
       table.Shuffle(ent.fingerprints)
 
       local new = 0
+      local old = 0
+      local own = 0
       for _, p in pairs(ent.fingerprints) do
-         local prnt = {source=ent, ply=p, match=false}
+         local prnt = {source=ent, ply=p}
 
          if p == self.Owner then
-            prnt.match = true
-         end
-
-         if not table.HasTable(self.ItemSamples, prnt) then
+            own = own + 1
+         elseif table.HasTable(self.ItemSamples, prnt) then
+            old = old + 1
+         else
             table.insert(self.ItemSamples, prnt)
 
             new = new + 1
          end
       end
-      return new
+      return new, old, own
    end
    return -1
 end
@@ -189,6 +217,10 @@ end
 
 function SWEP:RemoveItemSample(idx)
    if self.ItemSamples[idx] then
+      if self.ScanningSample == idx then
+         self:ClearScanState()
+      end
+
       table.remove(self.ItemSamples, idx)
       
       self:SendPrints(false)
@@ -198,88 +230,90 @@ end
 function SWEP:SecondaryAttack()
    self.Weapon:SetNextSecondaryFire( CurTime() + 0.05 )
 
-   if SERVER and IsValid(self.Owner) and (not self.Owner:IsActiveDetective()) then
-      self.Owner:ChatPrint("You lack the Detective training required to use this device!")
-      return
-   end
-
    if CLIENT then return end
 
    self:SendPrints(true)
 end
 
 if SERVER then
+   -- Sending this all in one umsg limits the max number of samples. 17 player
+   -- samples and 20 item samples (with 20 matches) has been verified as
+   -- working in the old DNA sampler.
    function SWEP:SendPrints(should_open)
       umsg.Start("showprints", self.Owner)
       umsg.Bool(should_open)
-      umsg.Char(#self.PlayerSamples)
-      for k,v in ipairs(self.PlayerSamples) do
-         umsg.Entity(v.ply)
-      end
-
-      local matches = {}
 
       umsg.Char(#self.ItemSamples)
       for k,v in ipairs(self.ItemSamples) do
          umsg.Entity(v.source)
-
-         -- cache which items have a match
-         if v.match then
-            matches[k] = v.ply
-         end
       end
 
-      umsg.Char(#matches)
-      for k,v in pairs(matches) do
-         umsg.Char(k)   -- item idx
-         umsg.Entity(v) -- matched to ply
+      umsg.End()
+   end
+
+   function SWEP:SendScan(pos)
+      local clear = (pos == nil)
+      umsg.Start("scanresult")
+      umsg.Bool(clear)
+      if not clear then
+         umsg.Vector(pos)
       end
       umsg.End()
    end
 
+   function SWEP:ClearScanState()
+      self.ScanningSample = nil
+      self.NowRepeating = nil
+      self:SendScan(nil)
+   end
 
-   function SWEP:ComputeMatch(ply_idx, item_idx)
-      local psample = self.PlayerSamples[ply_idx]
-      local isample = self.ItemSamples[item_idx]
+   function SWEP:PerformScan(idx, repeated)
+      if self:GetCharge() < MAX_CHARGE then return end
 
-      local matched = false
-      if psample and isample then
-         if psample.ply == isample.ply then
-            isample.match = true
-            matched = true
+      local sample = self.ItemSamples[idx]
+      if (not sample) or (not IsValid(self.Owner)) then
+         if repeated then self:ClearScanState() end
+         return
+      end
+
+      local target = sample.ply
+      if not IsValid(target) then
+         self:Report("DNA not detected in area. (Player disconnected?)")
+         self:SetCharge(self:GetCharge() - 50)
+
+         if repeated then self:ClearScanState() end
+         return
+      end
+
+      -- dead targets fall back to their corpse
+      if not target:IsTerror() then
+         if IsValid(target.server_ragdoll) then
+            target = target.server_ragdoll
          end
       end
 
-      -- even if match failed, update matches
-      local matches = {}
-      for k,v in ipairs(self.ItemSamples) do
-         if v.match then
-            matches[k] = v.ply
-         end
-      end      
+      local pos = target:LocalToWorld(target:OBBCenter())
 
-      umsg.Start("matchresult", self.Owner)
-      umsg.Bool(matched)
-      umsg.Char(#matches)
-      for k,v in pairs(matches) do
-         umsg.Char(k)   -- item idx
-         umsg.Entity(v) -- matched to ply
-      end   
-      umsg.End()
-   end
+      self:SendScan(pos)
+      
+      self.ScanningSample = idx
+      self.NowRepeating = self:GetRepeating()
 
-   function SWEP:ScheduleMatch(pidx, iidx)
-      -- overrides any previously scheduled match
-      self.Scheduled = {t = CurTime() + TEST_MATCH_DELAY, p=pidx, i=iidx}
+      local dist = math.ceil(self.Owner:GetPos():Distance(pos))
+
+      self:SetCharge(math.max(0, self:GetCharge() - math.max(50, dist / 2)))
    end
 
    function SWEP:Think()
-      if self.Scheduled then
-         if self.Scheduled.t < CurTime() then
-            self:ComputeMatch(self.Scheduled.p, self.Scheduled.i)
-            self.Scheduled = nil
+      if self:GetCharge() < MAX_CHARGE then
+         if self.NextCharge < CurTime() then
+            self:SetCharge(math.min(MAX_CHARGE, self:GetCharge() + CHARGE_RATE))
+
+            self.NextCharge = CurTime() + CHARGE_DELAY
          end
-      end      
+      elseif self.NowRepeating then
+         self:PerformScan(self.ScanningSample, true)
+      end
 
       if not hidden and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
          self.Owner:DrawViewModel(false)
@@ -289,10 +323,22 @@ if SERVER then
    end
 end
 
+-- Helper to get at a player's scanner, if he has one
+local function GetTester(ply)
+   if IsValid(ply) then
+      local tester = ply:GetActiveWeapon()
+      if IsValid(tester) and tester:GetClass() == "weapon_ttt_wtester" then
+         return tester
+      end
+   end
+   return nil
+end
+
+
 if CLIENT then
    local hudtxt = {
       {text="Primary fire to collect a sample from target.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT},
-      {text="Secondary fire to match samples.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
+      {text="Secondary fire to open scan menu.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
    };
    function SWEP:DrawHUD()
       local x = ScrW() - 80
@@ -318,8 +364,6 @@ if CLIENT then
       if IsValid(ent) then
          -- weapon or dropped equipment
          if ((tr.Entity:IsWeapon() or tr.Entity.CanHavePrints) or
-             -- player
-             (ent:IsPlayer() and ((tr.Fraction * self.Range) <= self.RangePlayer)) or
              -- knife in corpse, or a ragdoll
              ent:GetNWBool("HasPrints", false) or ent:GetNWString("nick", false)) then
 
@@ -332,7 +376,6 @@ if CLIENT then
             gap = 0
          end
       else
-         --if IsValid(ent) then print(ent, ent.CanHavePrints) end
          surface.SetDrawColor(255, 255, 255, 200)
       end
 
@@ -348,126 +391,36 @@ if CLIENT then
          surface.SetFont("DefaultFixedDropShadow")
          surface.SetTextColor(0, 255, 0, 255)
          surface.SetTextPos( x + length*2, y - length*2 )
-         surface.DrawText("TYPE: " .. ((ent:IsPlayer() or ent.player_ragdoll) and "HUMAN" or "ITEM"))
+         surface.DrawText("TYPE: " .. (ent.player_ragdoll and "BODY" or "ITEM"))
          surface.SetTextPos( x + length*2, y - length*2 + 15)
          surface.DrawText("ID:   #" .. ent:EntIndex())
       end
    end
 
-   TEST_SELECT  = 1
-   TEST_READY   = 2
-   TEST_WAITING = 3
-   TEST_MATCH   = 4
-   TEST_NOMATCH = 5
 
    local basedir = "VGUI/ttt/icon_"
-   local beep_success = Sound("buttons/blip2.wav")
-   local beep_fail = Sound("buttons/button11.wav")
-   local function ShowPrintsPopup(player_prints, item_prints, matches)
+   local function ShowPrintsPopup(item_prints, tester)
       local m = 10
       local bw, bh = 100, 25
 
       local dpanel = vgui.Create("DFrame")
-      local w, h = 420, 420
+      local w, h = 400, 250
       dpanel:SetSize(w, h)
-      dpanel:Center()
-      dpanel:SetTitle("DNA sample matching")
+
+      dpanel:AlignRight(5)
+      dpanel:AlignBottom(5)
+
+      dpanel:SetTitle("DNA scanning")
       dpanel:SetVisible(true)
       dpanel:ShowCloseButton(true)
       dpanel:SetMouseInputEnabled(true)
 
       local wrap = vgui.Create("DPanel", dpanel)
-      wrap:StretchToParent(m/2, m + 18, m/2, m*1.5 + bh)
-
-      local steps = {}
-
-      -- STEP 1
-      local df = vgui.Create("DForm", wrap)
-      df:SetName("STEP 1: Select DNA sample taken from human")
-      df:SetPos(m, 0)
-      df:SetSize(390, 66)
-
-      local plist = vgui.Create("DPanelSelect", df)
-      plist:StretchToParent(0,0,0,0)
-      plist:EnableHorizontal(true)
-      plist:SetSpacing(12)
-      plist:SetPadding(1)
-
-      plist.LoadFrom = function(s, tbl, layout)
-                          s:Clear(true)
-
-                          s.SelectedPanel = nil -- deleted and invalid
-
-                          for k, v in ipairs(tbl) do
-                             local av = vgui.Create("SimpleIconAvatar", s)
-                             local name = "<Disconnected>"
-                             if IsValid(v) and v:IsPlayer() then
-                                av:SetPlayer(v)
-                                name = v:Nick()
-                             end
-
-                             av:SetTooltip("DNA sample of " .. name)
-                             av:SetIconSize(64)
-                             av:SetIcon(basedir .. "id")
-
-                             av.key = k
-                             av.val = v
-
-                             if layout then
-                                av:PerformLayout()
-                             end
-
-                             s:AddPanel(av)
-                          end
-                          s:InvalidateLayout()
-                       end
-
-      plist:LoadFrom(player_prints)
-
-      df:AddItem(plist)
-
-      -- DForm does crazy things to the size of the left item, so just wrap it
-      local delwrap = vgui.Create("DPanel", df)
-      delwrap:SetSize(370, bh)
-      delwrap:SetPaintBackground(false)
-
-      local delply = vgui.Create("DButton", delwrap)
-      delply:SetPos(0,0)
-      delply:SetSize(bw, bh)
-      delply:SetText("Remove selected")
-
-      delply.Think = function(s)
-                        if IsValid(plist) and IsValid(plist.SelectedPanel) then
-                           s:SetEnabled(true)
-                        else
-                           s:SetEnabled(false)
-                        end
-                     end
-
-      delply.DoClick = function()
-                          if IsValid(plist) and IsValid(plist.SelectedPanel) then
-                             local idx = plist.SelectedPanel.key
-                             RunConsoleCommand("ttt_wtester_remove", 1, idx)
-                          end
-                       end
-      
-      local delhlp = vgui.Create("DLabel", delwrap)
-      delhlp:SetPos(bw + m, 0)
-      delhlp:SetText("These are the samples collected from living humans.\nMax. ".. MAX_PLAYER .. " human samples can be stored at one time.")
-      delhlp:SizeToContents()
-
-      df:AddItem(delwrap)
-
-      steps[1] = df
-
-      -- STEP 2
-      df = vgui.Create("DForm", wrap)
-      df:SetName("STEP 2: Select DNA sample found on item")
-      df:SetPos(m, 138)
-      df:SetSize(390, 66)
+      wrap:StretchToParent(m/2, m + 15, m/2, m + bh)
+      wrap:SetPaintBackground(false)
 
       -- item sample listing
-      local ilist = vgui.Create("DPanelSelect", df)
+      local ilist = vgui.Create("DPanelSelect", wrap)
       ilist:StretchToParent(0,0,0,0)
       ilist:EnableHorizontal(true)
       ilist:SetSpacing(1)
@@ -483,7 +436,7 @@ if CLIENT then
       iscroll:SetSize(363, 66)
       iscroll:SetOverlap(1)
 
-      iscroll.LoadFrom = function(s, tbl, match, layout)
+      iscroll.LoadFrom = function(s, tbl, layout)
                             ilist:Clear(true)
                             ilist.SelectedPanel = nil
 
@@ -497,18 +450,22 @@ if CLIENT then
                             s.Panels = {}
 
                             for k, v in ipairs(tbl) do
-                               local ic = vgui.Create("SimpleIconAvatar", ilist)
+                               local ic = vgui.Create("SimpleIcon", ilist)
 
-                               local ply = match[k]
-                               ic:SetPlayer(ply)
                                ic:SetIconSize(64)
-                               ic:SetAvatarSize(24)
-                               ic:SetIcon(v.Icon or (basedir .. "nades"))
 
-                               local tip = "DNA sample found on " .. (v.PrintName or "???") .. " (ID #" .. v:EntIndex() .. ")."
-                               if IsValid(ply) and ply:IsPlayer() then
-                                  tip = tip .. " Matched DNA of " .. ply:Nick() .. "."
+                               local img = v.Icon or (basedir .. "nades")
+                               local name = v.PrintName
+
+                               if v:GetClass() == "prop_ragdoll" then
+                                  img = basedir .. "corpse"
+                                  name = v:GetNWString("nick")
                                end
+
+                               ic:SetIcon(img)
+
+                               local tip = "DNA sample found on " .. (name or "???") .. " (ID #" .. v:EntIndex() .. ")."
+
                                ic:SetTooltip(tip)
 
                                ic.key = k
@@ -525,11 +482,10 @@ if CLIENT then
                             iscroll:InvalidateLayout()
                          end
 
-      iscroll:LoadFrom(item_prints, matches)
+      iscroll:LoadFrom(item_prints)
 
-      df:AddItem(ilist)
-
-      delwrap = vgui.Create("DPanel", df)
+      local delwrap = vgui.Create("DPanel", wrap)
+      delwrap:SetPos(m, 70)
       delwrap:SetSize(370, bh)
       delwrap:SetPaintBackground(false)
 
@@ -540,7 +496,7 @@ if CLIENT then
       delitem.DoClick = function()
                            if IsValid(ilist) and IsValid(ilist.SelectedPanel) then
                               local idx = ilist.SelectedPanel.key
-                              RunConsoleCommand("ttt_wtester_remove", 2, idx)
+                              RunConsoleCommand("ttt_wtester_remove", idx)
                            end
                         end
 
@@ -552,102 +508,72 @@ if CLIENT then
                          end
                       end
 
-      delhlp = vgui.Create("DLabel", delwrap)
+      local delhlp = vgui.Create("DLabel", delwrap)
       delhlp:SetPos(bw + m, 0)
-      delhlp:SetText("These are the samples collected from items.\nMax. " .. MAX_ITEM .. " item samples can be stored at one time.")
+      delhlp:SetText("These are DNA samples collected from items.\nMax. " .. MAX_ITEM .. " item samples can be stored at one time.")
       delhlp:SizeToContents()
 
-      df:AddItem(delwrap)
 
       -- hammer out layouts
-      df:PerformLayout()
+      wrap:PerformLayout()
       -- scroller needs to sort itself out so it displays all icons it should
       iscroll:PerformLayout()
 
-      steps[2] = df
-
-      -- STEP 3
-      df = vgui.Create("DForm", wrap)
-      df:SetName("STEP 3: Check for a match")
-      df:SetPos(m, 275)
-      df:SetSize(390, 50)
-
-      local mwrap = vgui.Create("DPanel", df)
+      local mwrap = vgui.Create("DPanel", wrap)
       mwrap:SetPaintBackground(false)
-      mwrap:SetPos(0,0)
-      mwrap:SetSize(370, 30)
+      mwrap:SetPos(m,100)
+      mwrap:SetSize(370, 90)
 
-      mwrap.State = TEST_SELECT
-      mwrap.MatchStart = 0
+      
+      local bar = vgui.Create("DProgressBar", mwrap)
+      bar:SetSize(370, 35)
+      bar:SetPos(0, 0)
+      bar:CenterHorizontal()
+      bar:SetMin(0)
+      bar:SetMax(MAX_CHARGE)
+      bar:SetValue(tester and math.min(MAX_CHARGE, tester:GetCharge()))
+      bar:SetColor(COLOR_GREEN)
+      bar:LabelAsPercentage()
 
-      local match = vgui.Create("DButton", mwrap)
-      match:SetText("Match samples")
-      match:SetSize(bw, bh)
-      match:SetPos(0,0)
-      match:SetEnabled(false)
+      local state = vgui.Create("DLabel", bar)
+      state:SetSize(0, 35)
+      state:SetPos(10, 6)
+      state:SetFont("Trebuchet22")
+      state:SetText("READY")
+      state:SetTextColor(COLOR_WHITE)
+      state:SizeToContents()
 
-      match.DoClick = function(s)
-                         if IsValid(ilist) and IsValid(plist) then
-                            local p = plist.SelectedPanel
+      local scan = vgui.Create("DButton", mwrap)
+      scan:SetText("Scan")
+      scan:SetSize(bw, bh)
+      scan:SetPos(0, 40)
+      scan:SetEnabled(false)
+
+      scan.DoClick = function(s)
+                         if IsValid(ilist) then
                             local i = ilist.SelectedPanel
-                            if IsValid(p) and IsValid(i) then
-                               RunConsoleCommand("ttt_wtester_match", p.key, i.key)
-                               mwrap.State = TEST_WAITING
-                               mwrap.MatchStart = CurTime()
+                            if IsValid(i) then
+                               RunConsoleCommand("ttt_wtester_scan", i.key)
                             end
                          end
                       end
 
-      local result = vgui.Create("DLabel", mwrap)
-      result:SetText("SELECT SAMPLES")
-      result:SetFont("HealthAmmo")
-      result:SetPos(bw + 30, 0)
-      result:SizeToContents()
-      result:SetWide(250)
+      local dcheck = vgui.Create("DCheckBoxLabel", mwrap)
+      dcheck:SetPos(0, 70)
+      dcheck:SetText("Auto-repeat")
+      dcheck:SetIndent(7)
+      dcheck:SizeToContents()
+      dcheck:SetValue(tester and tester:GetRepeating())
+      dcheck.OnChange = function(s, val)
+                           RunConsoleCommand("ttt_wtester_repeat", tostring((val == true) and 1 or 0))
+                        end
 
-
-      mwrap.Think = function(s)
-                       if IsValid(ilist) and IsValid(plist) then
-                          if IsValid(ilist.SelectedPanel) and IsValid(plist.SelectedPanel) then
-                             if mwrap.State == TEST_WAITING then
-                                local p = 100 * (CurTime() - mwrap.MatchStart) / TEST_MATCH_DELAY
-                                local txt = "WORKING"
-                                if p > 90 then
-                                   txt = "MATCHING"
-                                elseif p > 70 then
-                                   txt = "ENHANCING"
-                                elseif p > 60 then
-                                   txt = "ZOOMING"
-                                elseif p > 40 then
-                                   txt = "ENHANCING"
-                                elseif p > 10 then
-                                   txt = "ZOOMING"
-                                end
-                                result:SetText(Format(txt .. ": %06.2f%%", p))
-                                match:SetEnabled(false)
-                             elseif mwrap.State == TEST_MATCH then
-                                result:SetText("MATCH CONFIRMED")
-                                match:SetEnabled(true)
-                             elseif mwrap.State == TEST_NOMATCH then
-                                result:SetText("NO MATCH")
-                                match:SetEnabled(true)
-                             elseif mwrap.State != TEST_READY then
-                                result:SetText("READY")
-                                match:SetEnabled(true)
-                             end
-                          elseif mwrap.State != TEST_SELECT then
-                             result:SetText("SELECT SAMPLES")
-                             match:SetEnabled(false)
-                          end
-                       end
-                    end
-
-      df:AddItem(mwrap)
-
-      steps[3] = df
+      local scanhlp = vgui.Create("DLabel", mwrap)
+      scanhlp:SetPos(bw + m, 40)
+      scanhlp:SetText("When charged, you can scan for the location of\nthe player the selected DNA sample belongs to.\nFinding distant targets drains more energy.")
+      scanhlp:SizeToContents()
 
       -- CLOSE
-
       local dbut = vgui.Create("DButton", dpanel)
       dbut:SetSize(bw, bh)
       dbut:SetPos(m, h - bh - m/1.5)
@@ -659,34 +585,39 @@ if CLIENT then
       dpanel:SetKeyboardInputEnabled(false)
 
       -- Expose updating fns
-      dpanel.MatchResult = function(result)
-                              if IsValid(mwrap) then
-                                 mwrap.State = result and TEST_MATCH or TEST_NOMATCH
+      dpanel.UpdatePrints = function(s, its)
+                               if IsValid(iscroll) then
+                                  iscroll:LoadFrom(its)
+                               end
+                            end
 
-                                 LocalPlayer():EmitSound(result and beep_success or beep_fail)
+      dpanel.Think = function(s)
+                        if IsValid(bar) and IsValid(scan) and tester then
+                           local charge = tester:GetCharge()
+                           bar:SetValue(math.min(MAX_CHARGE, charge))
+                           if charge < MAX_CHARGE then
+                              bar:SetColor(COLOR_RED)
+
+                              state:SetText("CHARGING")
+                              state:SizeToContents()
+
+                              scan:SetEnabled(false)
+                           else
+                              bar:SetColor(COLOR_GREEN)
+
+                              if IsValid(ilist) and IsValid(ilist.SelectedPanel) then
+                                 scan:SetEnabled(true)
+
+                                 state:SetText("READY")
+                                 state:SizeToContents()
+                              else
+                                 state:SetText("SELECT SAMPLE")
+                                 state:SizeToContents()
+                                 scan:SetEnabled(false)
                               end
                            end
-
-      dpanel.UpdateMatches = function(matches)
-                                if IsValid(ilist) then
-                                   for k,v in ipairs(ilist:GetItems()) do
-                                      if IsValid(v) then
-                                         v:SetPlayer(matches[v.key])
-                                      end
-                                   end
-                                end
-                             end
-
-      dpanel.UpdatePrints = function(s, pls, its, matches)
-                               if IsValid(plist) then
-                                  plist:LoadFrom(pls, true)
-                               end
-                               if IsValid(iscroll) then
-                                  iscroll:LoadFrom(its, matches) -- need matches for tooltips
-                               end
-
-                               s.UpdateMatches(matches)
-                            end
+                        end
+                     end
 
       return dpanel
    end
@@ -696,24 +627,9 @@ if CLIENT then
       local should_open = um:ReadBool()
 
       local num = um:ReadChar()
-      local player_prints = {}
-      for i=1, num do
-         table.insert(player_prints, um:ReadEntity())
-      end
-
-      num = um:ReadChar()
       local item_prints = {}
       for i=1, num do
          table.insert(item_prints, um:ReadEntity())
-         --table.insert(item_prints, um:ReadChar())
-      end
-
-      num = um:ReadChar()
-      local matches = {}
-      for i=1, num do
-         local idx = um:ReadChar()
-         local ply = um:ReadEntity()
-         matches[idx] = ply
       end
 
       if should_open then
@@ -721,76 +637,82 @@ if CLIENT then
             printspanel:Remove()
          end
 
-         printspanel = ShowPrintsPopup(player_prints, item_prints, matches)
+         local tester = GetTester(LocalPlayer())
+
+         printspanel = ShowPrintsPopup(item_prints, tester)
       else
          if ValidPanel(printspanel) then
-            printspanel:UpdatePrints(player_prints, item_prints, matches)
+            printspanel:UpdatePrints(item_prints)
          end
       end
    end
    usermessage.Hook("showprints", RecvPrints)
 
-   local function RecvMatch(um)
-      local result = um:ReadBool()
-      local num = um:ReadChar()
-
-      local matches = {}
-      for i=1, num do
-         local idx = um:ReadChar()
-         local ply = um:ReadEntity()
-         matches[idx] = ply
+   local beep_success = Sound("buttons/blip2.wav")
+   --local beep_fail = Sound("buttons/button11.wav")
+   local function RecvScan(um)
+      local clear = um:ReadBool()
+      if clear then
+         RADAR.samples = {}
+         RADAR.samples_count = 0
+         return
       end
 
-      if IsValid(printspanel) then
-         printspanel.MatchResult(result)
-         printspanel.UpdateMatches(matches)
-      end
+      local target_pos = um:ReadVector()
+      if not target_pos then return end
+
+      RADAR.samples = {
+         {pos = target_pos}
+      };
+
+      RADAR.samples_count = 1
+
+      surface.PlaySound(beep_success)
    end
-   usermessage.Hook("matchresult", RecvMatch)
+   usermessage.Hook("scanresult", RecvScan)
 
 else -- SERVER
-   local function GetTester(ply)
-      if IsValid(ply) and ply:IsActiveDetective() then
-         local tester = ply:GetActiveWeapon()
-         if IsValid(tester) and tester:GetClass() == "weapon_ttt_wtester" then
-            return tester
-         end
-      end
-      return nil
-   end
 
-   local function MatchPrints(ply, cmd, args)
-      if #args != 2 then return end
+   local function ScanPrint(ply, cmd, args)
+      if #args != 1 then return end
 
       local tester = GetTester(ply)
       if IsValid(tester) then
-         local p = tonumber(args[1])
-         local i = tonumber(args[2])
+         local i = tonumber(args[1])
 
-         if p and i then
-            tester:ScheduleMatch(p, i)
+         if i then
+            tester:PerformScan(i)
          end
       end
    end
-   concommand.Add("ttt_wtester_match", MatchPrints)
+   concommand.Add("ttt_wtester_scan", ScanPrint)
 
    local function RemoveSample(ply, cmd, args)
-      if #args != 2 then return end
+      if #args != 1 then return end
 
-      local t = tonumber(args[1])
-      local idx = tonumber(args[2])
-      if not t or not idx then return end
+      local idx = tonumber(args[1])
+      if not idx then return end
 
       local tester = GetTester(ply)
       if IsValid(tester) then
-         if t == 1 then
-            tester:RemovePlayerSample(idx)
-         else
-            tester:RemoveItemSample(idx)
-         end
+         tester:RemoveItemSample(idx)
       end
    end
    concommand.Add("ttt_wtester_remove", RemoveSample)
+
+   local function RepeatedScanning(ply, cmd, args)
+      if #args != 1 then return end
+
+      local tester = GetTester(ply)
+      if IsValid(tester) then
+         local s = tobool(args[1])
+
+         tester:SetRepeating(s)
+
+         tester.NowRepeating = false
+      end
+   end
+   concommand.Add("ttt_wtester_repeat", RepeatedScanning)
 end
 
 

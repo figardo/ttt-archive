@@ -12,6 +12,9 @@ CreateConVar("ttt_server_ragdolls", "1", FCVAR_CHEAT)
 CreateConVar("ttt_bots_are_spectators", "0", FCVAR_ARCHIVE)
 CreateConVar("ttt_dyingshot", "0")
 
+CreateConVar("ttt_killer_dna_range", "550")
+CreateConVar("ttt_killer_dna_basetime", "100")
+
 -- The team the player spawns on depends on the round state
 local function SelectTeam()
    if GetRoundState() == ROUND_PREP then
@@ -521,22 +524,20 @@ function IdentifyBody(ply, rag)
    end
 
    -- Handle kill list
-   if traitor then
-      for k, vicid in pairs(rag.kills) do
-         -- filter out disconnected
-         local vic = player.GetByUniqueID(vicid)
-         -- is this an unconfirmed dead?
-         if ValidEntity(vic) and not vic:GetNWBool("body_found", false) then
-            GameMsg(finder .. " CONFIRMED THE DEATH OF " .. vic:Nick() .. ".")
+   for k, vicid in pairs(rag.kills) do
+      -- filter out disconnected
+      local vic = player.GetByUniqueID(vicid)
+      -- is this an unconfirmed dead?
+      if ValidEntity(vic) and not vic:GetNWBool("body_found", false) then
+         GameMsg(finder .. " CONFIRMED THE DEATH OF " .. vic:Nick() .. ".")
 
-            -- update scoreboard status
-            vic:SetNWBool("body_found", true)
+         -- update scoreboard status
+         vic:SetNWBool("body_found", true)
 
-            -- however, do not mark body as found. This lets players find the
-            -- body later and get the benefits of that
-            --local vicrag = vic.server_ragdoll
-            --vicrag:SetNWBool("found", true)
-         end
+         -- however, do not mark body as found. This lets players find the
+         -- body later and get the benefits of that
+         --local vicrag = vic.server_ragdoll
+         --vicrag:SetNWBool("found", true)
       end
    end
 end
@@ -582,19 +583,24 @@ function ShowRagdollSearch(ply, rag, covert, long_range)
    -- identifier so we know whether a ttt_confirm_death was legit
    ply.search_id = rag:EntIndex() + dtime
 
+   -- time of death relative to current time (saves bits)
    if dtime != 0 then
       dtime = math.Round(CurTime() - dtime)
    end
 
+   -- time of dna sample decay relative to current time
+   local stime = 0
+   if rag.killer_sample then
+      stime = math.max(0, rag.killer_sample.t - CurTime())
+   end
+
    -- build list of people this traitor killed
    local kill_entids = {}
-   if traitor then
-      for k, vicid in pairs(rag.kills) do
-         -- filter out disconnected
-         local vic = player.GetByUniqueID(vicid)
-         if ValidEntity(vic) then
-            table.insert(kill_entids, vic:EntIndex())
-         end
+   for k, vicid in pairs(rag.kills) do
+      -- filter out disconnected
+      local vic = player.GetByUniqueID(vicid)
+      if ValidEntity(vic) then
+         table.insert(kill_entids, vic:EntIndex())
       end
    end
 
@@ -621,6 +627,7 @@ function ShowRagdollSearch(ply, rag, covert, long_range)
    umsg.String(wep)   -- 2 bytes(?)
    umsg.Bool(hshot)   -- 1 byte
    umsg.Short(dtime)  -- 2 bytes
+   umsg.Short(stime)  -- 2 bytes
 
    umsg.Char(#kill_entids)  -- 1 byte + (2 * #kills) bytes
    for k, idx in pairs(kill_entids) do
@@ -692,8 +699,30 @@ local function CreateDeathEffect(ent, marked)
    end
 end
 
+-- Returns a sample for use in dna scanner if the kill fits certain constraints,
+-- else returns nil
+local function GetKillerSample(victim, attacker, dmg)
+   -- only guns and melee damage, not explosions
+   if not (dmg:IsBulletDamage() or dmg:IsDamageType(DMG_SLASH) or dmg:IsDamageType(DMG_CLUB)) then
+      return nil
+   end
+
+   if (not IsValid(victim)) or (not IsValid(attacker)) then return end
+
+   local dist = victim:GetPos():Distance(attacker:GetPos())
+
+   if dist > GetConVarNumber("ttt_killer_dna_range") then return nil end
+
+   local sample = {}
+   sample.killer = attacker
+   sample.victim = victim
+   sample.t      = CurTime() + (-1 * (0.019 * dist)^2 + GetConVarNumber("ttt_killer_dna_basetime"))
+
+   return sample
+end
+
 -- Creates client or server ragdoll depending on settings
-local function MakeRagdoll(ply, dmginfo)
+local function MakeRagdoll(ply, attacker, dmginfo)
    if not GetConVar("ttt_server_ragdolls"):GetBool() then
       ply:CreateRagdoll()
       return nil -- signifies we should spectate GetRagdollEntity
@@ -731,6 +760,8 @@ local function MakeRagdoll(ply, dmginfo)
       rag.kills = table.Copy(ply.kills)
 
       rag:SetNWInt("credits", ply:GetCredits())
+
+      rag.killer_sample = GetKillerSample(ply, attacker, dmginfo)
 
       -- position the bones
       local num = rag:GetPhysicsObjectCount()-1
@@ -883,7 +914,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    end
 
    -- Create ragdoll and hook up marking effects
-   local rag = MakeRagdoll(ply, dmginfo)
+   local rag = MakeRagdoll(ply, attacker, dmginfo)
    ply.server_ragdoll = rag -- nil if clientside
    
    CreateDeathEffect(ply, false)
@@ -919,6 +950,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       PlayDeathSound(ply)
    end
 
+   --- Credits
 
    CheckCreditAward(ply, attacker)
 
@@ -968,7 +1000,7 @@ function GM:PlayerDeath( victim, infl, attacker)
 
    SendUserMessage("plydied", victim)
 
-   if GetConVar("ttt_haste"):GetBool() then
+   if HasteMode() then
       IncRoundEnd(GetConVar("ttt_haste_minutes_per_death"):GetFloat() * 60)
    end
 end

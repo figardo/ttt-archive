@@ -268,22 +268,52 @@ function GM:HUDPaint()
    else
       text = FormatRoundState()
    end
-   local spec = {text=text, font="TraitorState", pos={x+margin+73, traitor_y}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=COLOR_WHITE}
+   local spec = {text=text, font="TraitorState", pos={x+margin+73, traitor_y}, xalign=TEXT_ALIGN_CENTER,  color=COLOR_WHITE}
    draw.Text(spec)
    draw.TextShadow(spec, 2, 255)
    
    -- Draw round time
    if GAMEMODE.round_state == ROUND_ACTIVE then
-      local text = string.FormattedTime(math.max(0, GetGlobalFloat("ttt_round_end", 0) - CurTime()), "%02i:%02i")
-      local spec = {text=text, font="TimeLeft", pos={x+margin+170, traitor_y+3}, xalign=0, yalign=0, color=COLOR_WHITE}
-      draw.Text(spec)
-      draw.TextShadow(spec, 2, 255)
+      local hastetime = HasteMode() and (not client:IsActiveTraitor())
+
+      local endtime = GetGlobalFloat(hastetime and "ttt_haste_end" or "ttt_round_end", 0) - CurTime()
+
+
+      local text = nil
+      local spec = nil
+
+      if hastetime and endtime < 0 then
+         -- haste, overtime
+         
+         -- blink between overtime label and time since it started (a negative number)
+         if math.ceil(CurTime()) % 6 <= 2 then
+            spec = {text="OVERTIME", font="Trebuchet19", pos={x+margin+167, traitor_y+6}, color=COLOR_WHITE}
+         else
+            spec = {text=string.FormattedTime(endtime * -1, "%02i:%02i"), font="TimeLeft", pos={x+margin+170, traitor_y+3}, color=COLOR_WHITE}
+         end
+
+
+         draw.Text(spec)
+         draw.TextShadow(spec, 2, 255)
+      else
+         -- standard round time
+         text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+         spec = {text=text, font="TimeLeft", pos={x+margin+170, traitor_y+3}, color=COLOR_WHITE}
+         draw.Text(spec)
+         draw.TextShadow(spec, 2, 255)
+      end
+
+      if HasteMode() then
+         text = "HASTE MODE"
+         spec = {text=text, font="TabLarge", pos={x+margin+165, traitor_y-8}, color=COLOR_WHITE}
+         draw.Text(spec)
+      end
    end
 end
 
 -- Hide the standard HUD stuff
 function GM:HUDShouldDraw(name)
-	for k, v in pairs{"CHudHealth", "CHudBattery", "CHudAmmo", "CHudSecondaryAmmo"} do
+   for k, v in pairs({"CHudHealth", "CHudBattery", "CHudAmmo", "CHudSecondaryAmmo"}) do
        if name == v then return false end
     end
 
