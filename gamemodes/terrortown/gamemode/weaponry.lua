@@ -454,6 +454,9 @@ local function TransferCredits(ply, cmd, args)
          return
       end
 
+      credits = math.Clamp(credits, 0, ply:GetCredits())
+      if credits == 0 then return end
+      
       ply:SubtractCredits(credits)
       target:AddCredits(credits)
 
