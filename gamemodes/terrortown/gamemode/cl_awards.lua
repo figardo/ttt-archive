@@ -242,7 +242,7 @@ end
 
 local function FallKill(events, scores, players, traitors)
    for k, e in pairs(events) do
-      if e.id == EVENT_KILL and (e.dmg.t & DMG_CRUSH == DMG_CRUSH) then
+      if e.id == EVENT_KILL and (e.dmg.t & DMG_CRUSH == DMG_CRUSH) and (e.dmg.t & DMG_PHYSGUN == DMG_PHYSGUN) then
          if e.att.ni != "" then
             return {title="The Human Meteorite", nick=e.att.ni, text="crushed a man by falling on him from a great height.", priority=math.random(10, 15)}
          end

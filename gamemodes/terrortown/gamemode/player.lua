@@ -755,7 +755,7 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
        dmginfo:IsExplosionDamage() or
        dmginfo:IsDamageType(DMG_SLASH) or
        dmginfo:IsDamageType(DMG_FALL) or
-       (dmginfo:IsDamageType(DMG_CRUSH) and IsValid(dmginfo:GetAttacker()) and dmginfo:GetAttacker():IsPlayer())) then
+       dmginfo:IsDamageType(DMG_PHYSGUN)) then
       dmginfo:ScaleDamage(2)
    end
 end
@@ -774,10 +774,10 @@ local fallsounds = {
 };
 
 function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
-   if in_water or speed < 425 or not IsValid(ply) then return end
+   if in_water or speed < 400 or not IsValid(ply) then return end
 
    -- Everything over a threshold hurts you, rising exponentially with speed
-   local damage = math.pow(0.05 * (speed - 425), 1.75)
+   local damage = math.pow(0.05 * (speed - 400), 1.75)
 
    -- I don't know exactly when on_floater is true, but it's probably when
    -- landing on something that is in water.
@@ -788,7 +788,8 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
    if IsValid(ground) and ground:IsPlayer() then
       if math.floor(damage) > 0 then
          local dmg = DamageInfo()
-         dmg:SetDamageType(DMG_CRUSH)
+         -- hijack airboat damage as a marker of this type of kill
+         dmg:SetDamageType(DMG_CRUSH + DMG_PHYSGUN)
          dmg:SetAttacker(ply)
          dmg:SetInflictor(ply)
          dmg:SetDamageForce(Vector(0,0,-1))
@@ -847,7 +848,7 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       end
    elseif ent:IsPlayer() then
       -- Perform damage scaling
-      GAMEMODE:ScalePlayerDamage(ent, ent.last_hitgroup or HIT_GROUP_GENERIC, dmginfo, true)
+      GAMEMODE:ScalePlayerDamage(ent, ent.last_hitgroup or HITGROUP_GENERIC, dmginfo, true)
 
       -- Clear out hitgroup hack
       ent.last_hitgroup = nil
@@ -858,11 +859,19 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       end
 
       -- scale phys damage caused by props
-      if dmginfo:IsDamageType(DMG_CRUSH) and IsValid(att) and (not att:IsPlayer()) then
-         dmginfo:ScaleDamage(0.25)
-         if ValidEntity(infl) and ValidEntity(infl:GetOwner()) and infl:GetOwner():IsPlayer() then
-            dmginfo:ScaleDamage(0)
-            dmginfo:SetDamage(0)
+      if dmginfo:IsDamageType(DMG_CRUSH) and IsValid(att) then
+
+         -- player falling on player, or player hurt by prop?
+         if not dmginfo:IsDamageType(DMG_PHYSGUN) then
+
+            -- this is prop-based physics damage
+            dmginfo:ScaleDamage(0.25)
+
+            -- if the prop is held, no damage
+            if ValidEntity(infl) and ValidEntity(infl:GetOwner()) and infl:GetOwner():IsPlayer() then
+               dmginfo:ScaleDamage(0)
+               dmginfo:SetDamage(0)
+            end
          end
       end
 

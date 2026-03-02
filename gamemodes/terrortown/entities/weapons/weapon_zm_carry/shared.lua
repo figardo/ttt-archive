@@ -438,6 +438,8 @@ function SWEP:Drop()
 
       -- this is already done in reset()
       --self.EntHolding:SetOwner(nil)
+
+      self.EntHolding:SetPhysicsAttacker(self.Owner)
    end
 
    self:reset()
