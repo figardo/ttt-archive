@@ -40,6 +40,7 @@ include("karma.lua")
 include("entity.lua")
 include("scoring_shd.lua")
 include("radar.lua")
+include("admin.lua")
 include("traitor_state.lua")
 include("propspec.lua")
 include("weaponry.lua")
@@ -198,7 +199,7 @@ function GetRoundState()
    return GAMEMODE.round_state
 end
 
-function EnoughPlayers()
+local function EnoughPlayers()
    local ready = 0
    -- only count truly available players, ie. no forced specs
    for _, ply in pairs(player.GetAll()) do
@@ -268,15 +269,16 @@ function StopWinChecks()
 end
 
 local function CleanUp()
+   local et = ents.TTT
    -- if we are going to import entities, it's no use replacing HL2DM ones as
    -- soon as they spawn, because they'll be removed anyway
-   SetReplaceChecking(not CanImportEntities(game.GetMap()))
+   et.SetReplaceChecking(not et.CanImportEntities(game.GetMap()))
 
-   FixRopesPreCleanup()
+   et.FixParentedPreCleanup()
 
-   game.CleanUpMap()
+   game.CleanUpMap(false, {"env_beam"})
 
-   FixRopesPostCleanup()
+   et.FixParentedPostCleanup()
 
    -- Strip players now, so that their weapons are not seen by ReplaceEntities
    for k,v in pairs(player.GetAll()) do
@@ -290,17 +292,18 @@ local function CleanUp()
 end
 
 local function SpawnEntities()
+   local et = ents.TTT
    -- Spawn weapons from script if there is one
-   local import = CanImportEntities(game.GetMap())
+   local import = et.CanImportEntities(game.GetMap())
 
    if import then
-      ProcessImportScript(game.GetMap())
+      et.ProcessImportScript(game.GetMap())
    else
       -- Replace HL2DM/ZM ammo/weps with our own
-      ReplaceEntities()
+      et.ReplaceEntities()
 
       -- Populate CS:S/TF2 maps with extra guns
-      PlaceExtraWeapons()
+      et.PlaceExtraWeapons()
    end
 
    -- Finally, get players in there
@@ -381,7 +384,7 @@ function PrepareRound()
    -- selectmute timer.
    timer.Create("restartmute", 1, 1, MuteForRestart, false)
 
-   BroadcastLua("ClearClientState()")
+   SendUserMessage("clearclientstate")
 
    -- In case client's cleanup fails, make client set all players to innocent role
    timer.Simple(1, SendRoleReset)
@@ -508,7 +511,7 @@ function BeginRound()
    SpawnWillingPlayers(true)
 
    -- Remove their ragdolls
-   RemoveRagdolls(true)
+   ents.TTT.RemoveRagdolls(true)
 
    if CheckForAbort() then return end
 
@@ -766,7 +769,7 @@ function SelectRoles()
    -- traitor
    local ds = 0
    local min_karma = GetConVarNumber("ttt_detective_min_karma") or 0
-   while ds < det_count do
+   while (ds < det_count) and (#choices > 1) do
       local pick = math.random(1, #choices)
       local pply = choices[pick]
 

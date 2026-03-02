@@ -8,8 +8,6 @@ RADAR.endtime = 0
 RADAR.bombs = {}
 RADAR.bombs_count = 0
 RADAR.repeating = true
-RADAR.beacons = {}
-RADAR.beacons_count = 0
 RADAR.samples = {}
 RADAR.samples_count = 0
 
@@ -21,11 +19,9 @@ end
 function RADAR:Clear()
    self:EndScan()
    self.bombs = {}
-   self.beacons = {}
    self.samples = {}
 
    self.bombs_count = 0
-   self.beacons_count = 0
    self.samples_count = 0
 end
 
@@ -39,19 +35,18 @@ end
 
 -- cache stuff we'll be drawing
 function RADAR.CacheEnts()
-   RADAR.beacons = {}
+   if RADAR.bombs_count == 0 then return end
 
-   for k,v in pairs(ents.FindByClass("ttt_beacon")) do
-      if IsValid(v) then
-         local ply = v:GetOwner()
-         table.insert(RADAR.beacons, {pos=v:GetPos(), nick=(ply:IsPlayer() and ply:Nick() or "(Unknown)")})
+   -- Update bomb positions for those we know about
+   for idx, b in pairs(RADAR.bombs) do
+      local ent = Entity(idx)
+      if IsValid(ent) then
+         b.pos = ent:GetPos()
       end
    end
-
-   RADAR.beacons_count = #RADAR.beacons
 end
 
-
+-- Is screenpost on screen? Also used in targetid for spec labels
 function IsOffScreen(scrpos)
    return not scrpos.visible or scrpos.x < 0 or scrpos.y < 0 or scrpos.x > ScrW() or scrpos.y > ScrH()
 end
@@ -95,7 +90,6 @@ end
 
 local indicator = surface.GetTextureID("effects/select_ring")
 local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
-local det_beacon = surface.GetTextureID("VGUI/ttt/det_beacon")
 local sample_scan = surface.GetTextureID("VGUI/ttt/sample_scan")
 function RADAR:Draw(client)
    if not client then return end
@@ -113,17 +107,6 @@ function RADAR:Draw(client)
       end
    end
 
-   -- Beacons
-   if self.beacons_count != 0 then
-      surface.SetTexture(det_beacon)
-      surface.SetTextColor(55, 55, 255, 250)
-      surface.SetDrawColor(255, 255, 255, 255)
-      
-      for k, beacon in pairs(self.beacons) do
-         DrawTarget(beacon, 16, -1)
-      end
-   end
-
    -- Samples
    if self.samples_count != 0 then
       surface.SetTexture(sample_scan)
@@ -134,14 +117,6 @@ function RADAR:Draw(client)
          DrawTarget(sample, 16, 0.5)
       end
    end
-
---   if client:GetTraitor() then
---      for _, p in pairs(player.GetAll()) do
---         if p:IsActiveTraitor() and p != client then
---            DrawTraitorIndicatorScreen(p)
---         end
---      end
---   end
 
    -- Player radar
    if (not self.enable) or (not client:IsActiveSpecial()) then return end
@@ -220,7 +195,7 @@ local function ReceiveRadarScan(um)
 end
 usermessage.Hook("radar", ReceiveRadarScan)
 
-function CreateRadarMenu(parent, frame)
+function RADAR.CreateMenu(parent, frame)
    local w, h = parent:GetSize()
 
    local dform = vgui.Create("DForm", parent)
@@ -289,26 +264,3 @@ local function DrawTraitorIndicator(ply)
    end
 end
 hook.Add( "PrePlayerDraw", "TTTTraitorIndicator", DrawTraitorIndicator)
-
-local indicator_tex = surface.GetTextureID("VGUI/ttt/sprite_traitor")
-function DrawTraitorIndicatorScreen(ply)
-   if not IsValid(ply) then return end
-
-   surface.SetTexture(indicator_tex)
-   surface.SetDrawColor(255, 255, 255, 150)
-
-   local pos = ply:GetPos()
-   pos.z = pos.z + 72
-   local scrpos = pos:ToScreen()
-
-   if IsOffScreen(scrpos) then return end
-
-   local sz = 8
-
-   scrpos.x = math.Clamp(scrpos.x, sz, ScrW() - sz)
-   scrpos.y = math.Clamp(scrpos.y, sz, ScrH() - sz)
-
-   surface.DrawTexturedRect(scrpos.x - sz, scrpos.y - sz, sz * 2, sz * 2)
-end
-
-

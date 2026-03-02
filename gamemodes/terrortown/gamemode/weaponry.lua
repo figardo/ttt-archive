@@ -6,15 +6,17 @@ for k, w in pairs(weapons.GetList()) do
    end
 end
 
+WEPS = {}
+
 ---- Weapon system, pickup limits, etc
 
-function TypeForWeapon(class)
+function WEPS.TypeForWeapon(class)
    local tbl = util.WeaponForClass(class)
    return tbl and tbl.Kind or WEAPON_NONE
 end
 
 -- Define what weapons are allowed given a set of carried weapons
-function CanCarryWeapon(wep, carried)
+local function CanCarryWeapon(wep, carried)
    if not wep then return false end
 
    local weptype = wep.Kind
@@ -162,7 +164,7 @@ function GM:UpdatePlayerLoadouts()
 end
 
 ---- Weapon switching
-function ForceWeaponSwitch(ply, cmd, args)
+local function ForceWeaponSwitch(ply, cmd, args)
    -- Turns out even SelectWeapon refuses to switch to empty guns, gah.
    -- Worked around it by giving every weapon a single Clip2 round.
    -- Works because no weapon uses those.
@@ -176,12 +178,11 @@ function ForceWeaponSwitch(ply, cmd, args)
       ply:SelectWeapon(wepname)
    end
 end
-
 concommand.Add("wepswitch", ForceWeaponSwitch)
 
 ---- Weapon dropping
 
-function DropNotifiedWeapon(ply, wep)
+function WEPS.DropNotifiedWeapon(ply, wep)
    if ValidEntity(ply) and ValidEntity(wep) then
       -- Hack to tell the weapon it's about to be dropped and should do what it
       -- must right now
@@ -203,7 +204,7 @@ function DropNotifiedWeapon(ply, wep)
    end
 end
 
-function DropActiveWeapon(ply)
+local function DropActiveWeapon(ply)
    if not ValidEntity(ply) then return end
 
    local wep = ply:GetActiveWeapon()
@@ -221,7 +222,7 @@ function DropActiveWeapon(ply)
       return
    end
 
-   DropNotifiedWeapon(ply, wep)
+   WEPS.DropNotifiedWeapon(ply, wep)
 end
 concommand.Add("ttt_dropweapon", DropActiveWeapon)
 
@@ -261,8 +262,8 @@ local function GiveEquipmentWeapon(uid, cls)
    end
 end
 
-
-function OrderEquipment(ply, cmd, args)
+-- Equipment buying
+local function OrderEquipment(ply, cmd, args)
    if not ValidEntity(ply) or #args != 1 then return end
 
    if not (ply:IsActiveTraitor() or ply:IsActiveDetective()) then return end
@@ -401,5 +402,3 @@ function GM:WeaponEquip(wep)
       end
    end
 end
-
-

@@ -90,7 +90,7 @@ local role_string = {
 function RoleToString(ply) return role_string[ply:GetRole()] or "NONE" end
 
 -- Returns player's ammo information
-function GetAmmo(ply)
+local function GetAmmo(ply)
    local weap = ply:GetActiveWeapon()
    if not weap or not ply:Alive() then return -1 end
 
@@ -220,7 +220,7 @@ function GM:HUDPaint()
    RADAR:Draw(client)
    WSWITCH:Draw(client)
 
-   DisguisePaint(client)
+   DISGUISE.Draw(client)
 
    GAMEMODE:HUDDrawPickupHistory()
 

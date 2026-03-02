@@ -5,7 +5,7 @@ ENT.Base = "base_point"
 
 
 function ENT:Initialize()
-   local ammos = GetSpawnableAmmo()
+   local ammos = ents.TTT.GetSpawnableAmmo()
 
    if ammos then
       local cls = table.Random(ammos)

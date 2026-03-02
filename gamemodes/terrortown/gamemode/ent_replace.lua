@@ -1,8 +1,33 @@
 ---- Replace old and boring ents with new and shiny SENTs
 
+ents.TTT = {}
+
 local table = table
 local math = math
 local pairs = pairs
+
+local emptyvec = Vector(0,0,0)
+local function ReplaceSingle(ent, newname)
+
+   -- Ammo that has been mapper-placed will not have a pos yet at this point for
+   -- reasons that have to do with being really annoying. So don't touch those
+   -- so we can replace them later. Grumble grumble.
+   if ent:GetPos() == emptyvec then
+      return
+   end
+
+   ent:SetSolid(SOLID_NONE)
+
+   local rent = ents.Create(newname)
+   rent:SetPos(ent:GetPos())
+   rent:SetAngles(ent:GetAngles())
+   rent:Spawn()
+
+   rent:Activate()
+   rent:PhysWake()
+
+   ent:Remove()
+end
 
 local hl2_ammo_replace = {
    ["item_ammo_pistol"] = "item_ammo_pistol_ttt",
@@ -27,7 +52,7 @@ local hl2_ammo_replace = {
 
 -- Replace an ammo entity with the TTT version
 -- Optional cls param is the classname, if the caller already has it handy
-function ReplaceAmmoSingle(ent, cls)
+local function ReplaceAmmoSingle(ent, cls)
    if cls == nil then cls = ent:GetClass() end
 
    local rpl = hl2_ammo_replace[cls]
@@ -36,15 +61,9 @@ function ReplaceAmmoSingle(ent, cls)
    end
 end
 
-function ReplaceAmmo()
+local function ReplaceAmmo()
    for _, ent in pairs(ents.FindByClass("item_*")) do
       ReplaceAmmoSingle(ent)
-   end
-end
-
-function ReplaceWeapons()
-   for _, ent in pairs(ents.FindByClass("weapon_*")) do
-      ReplaceWeaponSingle(ent)
    end
 end
 
@@ -60,7 +79,7 @@ local hl2_weapon_replace = {
    ["weapon_crowbar"] = "weapon_zm_molotov"
 };
 
-function ReplaceWeaponSingle(ent, cls)
+local function ReplaceWeaponSingle(ent, cls)
    -- Loadout weapons immune
    -- we use a SWEP-set property because at this state all SWEPs identify as weapon_swep
    if ent.AllowDelete == false then
@@ -76,8 +95,17 @@ function ReplaceWeaponSingle(ent, cls)
    end
 end
 
--- Remove ZM ragdolls that don't work, AND old player ragdolls
-function RemoveRagdolls(player_only)
+
+local function ReplaceWeapons()
+   for _, ent in pairs(ents.FindByClass("weapon_*")) do
+      ReplaceWeaponSingle(ent)
+   end
+end
+
+
+-- Remove ZM ragdolls that don't work, AND old player ragdolls.
+-- Exposed because it's also done at BeginRound
+function ents.TTT.RemoveRagdolls(player_only)
    for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
       if ValidEntity(ent) then
          if not player_only and string.find(ent:GetModel(), "zm_", 6, true) then
@@ -91,45 +119,19 @@ function RemoveRagdolls(player_only)
 end
 
 -- People spawn with these, so remove any pickups (ZM maps have them)
-function RemoveCrowbars()
+local function RemoveCrowbars()
    for k, ent in pairs(ents.FindByClass("weapon_zm_improvised")) do
       ent:Remove()
    end
 end
 
-function ReplaceEntities()
+function ents.TTT.ReplaceEntities()
    ReplaceAmmo()
    ReplaceWeapons()
-   RemoveRagdolls()
    RemoveCrowbars()
+   ents.TTT.RemoveRagdolls()
 end
 
---spawndebugcount = 0
-
-local emptyvec = Vector(0,0,0)
-function ReplaceSingle(ent, newname)
-
-   -- Ammo that has been mapper-placed will not have a pos yet at this point for
-   -- reasons that have to do with being really annoying. So don't touch those
-   -- so we can replace them later. Grumble grumble.
-   if ent:GetPos() == emptyvec then
-      return
-   end
-
-   --spawndebugcount = spawndebugcount + 1
-
-   ent:SetSolid(SOLID_NONE)
-
-   local rent = ents.Create(newname)
-   rent:SetPos(ent:GetPos())
-   rent:SetAngles(ent:GetAngles())
-   rent:Spawn()
-
-   rent:Activate()
-   rent:PhysWake()
-
-   ent:Remove()
-end
 
 local cls = "" -- avoid allocating
 local sub = string.sub
@@ -152,7 +154,7 @@ end
 GM.OnEntityCreated = ReplaceOnCreated
 
 -- Helper so we can easily turn off replacement stuff when we don't need it
-function SetReplaceChecking(state)
+function ents.TTT.SetReplaceChecking(state)
    if state then
       GAMEMODE.OnEntityCreated = ReplaceOnCreated
    else
@@ -163,8 +165,16 @@ end
 -- GMod's game.CleanUpMap destroys rope entities that are parented. This is an
 -- experimental fix where the rope is unparented, the map cleaned, and then the
 -- rope reparented.
-function FixRopesPreCleanup()
-   for _, rcls in pairs({"move_rope", "keyframe_rope"}) do
+-- Same happens for func_brush.
+local broken_parenting_ents = {
+   "move_rope",
+   "keyframe_rope",
+   "info_target",
+   "func_brush"
+}
+
+function ents.TTT.FixParentedPreCleanup()
+   for _, rcls in pairs(broken_parenting_ents) do
       for k,v in pairs(ents.FindByClass(rcls)) do
          if IsValid(v:GetParent()) then
             v.CachedParentName = v:GetParent():GetName()
@@ -178,18 +188,18 @@ function FixRopesPreCleanup()
    end
 end
 
-function FixRopesPostCleanup()
-   for _, rcls in pairs({"move_rope", "keyframe_rope"}) do
+function ents.TTT.FixParentedPostCleanup()
+   for _, rcls in pairs(broken_parenting_ents) do
       for k,v in pairs(ents.FindByClass(rcls)) do
          if v.CachedParentName then
+            if v.OrigPos then
+               v:SetPos(v.OrigPos)
+            end
+
             local parents = ents.FindByName(v.CachedParentName)
             if #parents == 1 then
                local parent = parents[1]
                v:SetParent(parent)
-            end
-
-            if v.OrigPos then
-               v:SetPos(v.OrigPos)
             end
          end
       end
@@ -223,8 +233,8 @@ for k, cls in pairs(dummify) do
 end
 
 -- Cache this, every ttt_random_weapon uses it in its Init
-SpawnableSWEPs = nil
-function GetSpawnableSWEPs()
+local SpawnableSWEPs = nil
+function ents.TTT.GetSpawnableSWEPs()
    if not SpawnableSWEPs then
       local tbl = {}
       for k,v in pairs(weapons.GetList()) do
@@ -239,14 +249,14 @@ function GetSpawnableSWEPs()
    return SpawnableSWEPs
 end
 
-SpawnableAmmoClasses = {
+local SpawnableAmmoClasses = {
    "item_ammo_pistol_ttt",
    "item_ammo_smg1_ttt",
    "item_ammo_revolver_ttt",
    "item_ammo_357_ttt",
    "item_box_buckshot_ttt"
 };
-function GetSpawnableAmmo() return SpawnableAmmoClasses end
+function ents.TTT.GetSpawnableAmmo() return SpawnableAmmoClasses end
 
 local function PlaceWeapon(swep, pos, ang)
    local cls = swep and swep.Classname
@@ -356,7 +366,7 @@ end
 
 -- If there are no guns on the map, see if this looks like a TF2/CS:S map and
 -- act appropriately
-function PlaceExtraWeapons()
+function ents.TTT.PlaceExtraWeapons()
    -- If ents.FindByClass is constructed lazily or is an iterator, doing a
    -- single loop should be faster than checking the table size.
 
@@ -387,7 +397,7 @@ end
 
 ---- Weapon/ammo placement script importing
 
-function RemoveReplaceables()
+local function RemoveReplaceables()
    -- This could be transformed into lots of FindByClass searches, one for every
    -- key in the replace tables. Hopefully this is faster as more of the work is
    -- done on the C side. Hard to measure.
@@ -404,26 +414,26 @@ function RemoveReplaceables()
    end
 end
 
-function RemoveWeaponEntities()
+local function RemoveWeaponEntities()
    RemoveReplaceables()
 
-   for _, cls in pairs(GetSpawnableAmmo()) do
+   for _, cls in pairs(ents.TTT.GetSpawnableAmmo()) do
       for k, ent in pairs(ents.FindByClass(cls)) do
          ent:Remove()
       end
    end
 
-   for _, sw in pairs(GetSpawnableSWEPs()) do
+   for _, sw in pairs(ents.TTT.GetSpawnableSWEPs()) do
       for k, ent in pairs(ents.FindByClass(sw.Classname)) do
          ent:Remove()
       end
    end
 
-   RemoveRagdolls(false)
+   ents.TTT.RemoveRagdolls(false)
    RemoveCrowbars()
 end
 
-function RemoveSpawnEntities()
+local function RemoveSpawnEntities()
    for k, ent in pairs(GetSpawnEnts(false, true)) do
       ent:Remove()
    end
@@ -447,7 +457,7 @@ local function CreateImportedEnt(cls, pos, ang, kv)
    return true
 end
 
-function CanImportEntities(map)
+function ents.TTT.CanImportEntities(map)
    if not tostring(map) then return false end
    if not GetConVar("ttt_use_weapon_spawn_scripts"):GetBool() then return false end
 
@@ -456,8 +466,8 @@ function CanImportEntities(map)
    return file.Exists(fname)
 end
 
-function ImportSettings(map)
-   if not CanImportEntities(map) then return end
+local function ImportSettings(map)
+   if not ents.TTT.CanImportEntities(map) then return end
 
    local fname = "../maps/" .. map .. "_ttt.txt"
    local buf = file.Read(fname)
@@ -492,35 +502,12 @@ function ImportSettings(map)
    return settings
 end
 
-function ProcessImportScript(map)
-   MsgN("Weapon/ammo placement script found, attempting import...")
-
-   MsgN("Reading settings from script...")
-   local settings = ImportSettings(map)
-
-   if tobool(settings.replacespawns) then
-      MsgN("Removing existing player spawns")
-      RemoveSpawnEntities()
-   end
-
-   MsgN("Removing existing weapons/ammo")
-   RemoveWeaponEntities()
-
-   MsgN("Importing entities...")
-   local result = ImportEntities(map)
-   if result then
-      MsgN("Weapon placement script import successful!")
-   else
-      ErrorNoHalt("Weapon placement script import failed!")
-   end
-end
-
 local classremap = {
    ttt_playerspawn = "info_player_deathmatch"
 };
 
-function ImportEntities(map)
-   if not CanImportEntities(map) then return end
+local function ImportEntities(map)
+   if not ents.TTT.CanImportEntities(map) then return end
 
    local fname = "../maps/" .. map .. "_ttt.txt"
 
@@ -576,3 +563,25 @@ function ImportEntities(map)
 end
 
 
+function ents.TTT.ProcessImportScript(map)
+   MsgN("Weapon/ammo placement script found, attempting import...")
+
+   MsgN("Reading settings from script...")
+   local settings = ImportSettings(map)
+
+   if tobool(settings.replacespawns) then
+      MsgN("Removing existing player spawns")
+      RemoveSpawnEntities()
+   end
+
+   MsgN("Removing existing weapons/ammo")
+   RemoveWeaponEntities()
+
+   MsgN("Importing entities...")
+   local result = ImportEntities(map)
+   if result then
+      MsgN("Weapon placement script import successful!")
+   else
+      ErrorNoHalt("Weapon placement script import failed!")
+   end
+end

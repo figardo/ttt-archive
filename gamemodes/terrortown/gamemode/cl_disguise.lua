@@ -1,5 +1,7 @@
 
-function CreateDisguiseMenu(parent)
+DISGUISE = {}
+
+function DISGUISE.CreateMenu(parent)
    local w, h = parent:GetSize()
 
    local dform = vgui.Create("DForm", parent)
@@ -30,7 +32,7 @@ function CreateDisguiseMenu(parent)
    return dform
 end
 
-function DisguisePaint(client)
+function DISGUISE.Draw(client)
    if not client or not client:IsActiveTraitor() then return end
    if not client:GetNWBool("disguised", false) then return end
 

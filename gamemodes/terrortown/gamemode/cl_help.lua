@@ -46,7 +46,7 @@ function HELPSCRN:Show()
    tutparent:SetPaintBackground(false)
    tutparent:StretchToParent(0, 0, 0, 0)
 
-   CreateTutorial(tutparent)
+   self:CreateTutorial(tutparent)
 
    dtabs:AddSheet("Tutorial", tutparent, "gui/silkicons/add", false, false, "How TTT works, in 5 steps")
 
@@ -129,7 +129,7 @@ function HELPSCRN:Show()
 end
 
 
-function ShowTTTHelp(ply, cmd, args)
+local function ShowTTTHelp(ply, cmd, args)
    if ply == LocalPlayer() then -- should always be the case, but hey
       HELPSCRN:Show()
    end
@@ -156,7 +156,7 @@ cvars.AddChangeCallback("ttt_mute_team_check", MuteTeamCallback)
 
 --- Tutorial
 
-function CreateTutorial(parent)
+function HELPSCRN:CreateTutorial(parent)
    local w, h = parent:GetSize()
    local m = 5
 

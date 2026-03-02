@@ -13,7 +13,7 @@ function CountTraitors() return #GetTraitors() end
 ---- Role state communication
 
 -- Send every player their role
-function SendPlayerRoles()
+local function SendPlayerRoles()
    for k, v in pairs(player.GetAll()) do
       umsg.Start("ttt_role", v)
       umsg.Char(v:GetRole())
@@ -21,7 +21,7 @@ function SendPlayerRoles()
    end
 end
 
-function SendRoleListMessage(role, role_ids, ply_or_rf)
+local function SendRoleListMessage(role, role_ids, ply_or_rf)
    umsg.Start("role_list", ply_or_rf)
    -- send what kind of list this is
    umsg.Char(role)
@@ -35,7 +35,7 @@ function SendRoleListMessage(role, role_ids, ply_or_rf)
    umsg.End()
 end
 
-function SendRoleList(role, ply_or_rf, pred)
+local function SendRoleList(role, ply_or_rf, pred)
    local role_ids = {}
    for k, v in pairs(player.GetAll()) do
       if v:IsRole(role) then
@@ -104,7 +104,7 @@ end
 
 ---- Console commands
 
-function force_terror(ply)
+local function force_terror(ply)
    if server_settings.Bool("sv_cheats", 0) then
       ply:SetRole(ROLE_INNOCENT)
       ply:UnSpectate()
@@ -120,7 +120,7 @@ function force_terror(ply)
 end
 concommand.Add("ttt_force_terror", force_terror)
 
-function force_traitor(ply)
+local function force_traitor(ply)
    if server_settings.Bool("sv_cheats", 0) then
       ply:SetRole(ROLE_TRAITOR)
 
@@ -129,7 +129,7 @@ function force_traitor(ply)
 end
 concommand.Add("ttt_force_traitor", force_traitor)
 
-function force_detective(ply)
+local function force_detective(ply)
    if server_settings.Bool("sv_cheats", 0) then
       ply:SetRole(ROLE_DETECTIVE)
 
@@ -139,7 +139,7 @@ end
 concommand.Add("ttt_force_detective", force_detective)
 
 
-function force_spectate(ply, cmd, arg)
+local function force_spectate(ply, cmd, arg)
    if ValidEntity(ply) then
       if #arg == 1 and tonumber(arg[1]) == 0 then
          ply:SetForceSpec(false)
@@ -153,117 +153,5 @@ function force_spectate(ply, cmd, arg)
    end
 end
 concommand.Add("ttt_spectate", force_spectate)
-
-local function GetPrintFn(ply)
-   if IsValid(ply) then
-      return function(...)
-                local t = ""
-                for _, a in ipairs({...}) do
-                   t = t .. "\t" .. a
-                end
-                ply:PrintMessage(HUD_PRINTCONSOLE, t)
-             end
-   else
-      return print
-   end
-end
-
-local function TraitorSort(a,b)
-   if not IsValid(a) then return true end
-   if not IsValid(b) then return false end
-
-   if a:GetTraitor() then return true end
-   if b:GetTraitor() then return false end
-
-   return false
-end
-
-function PrintTraitors(ply)
-   if not ValidEntity(ply) or ply:IsSuperAdmin() then
-      local pr = GetPrintFn(ply)
-
-      local ps = player.GetAll()
-      table.sort(ps, TraitorSort)
-
-      for _, p in pairs(ps) do
-         if ValidEntity(p) then
-            pr(p:GetTraitor() and "TRAITOR" or "Innocent", ":", p:Nick())
-         end
-      end
-   end
-end
-concommand.Add("ttt_print_traitors", PrintTraitors)
-
-function PrintGroups(ply)
-   local pr = GetPrintFn(ply)
-
-   pr("User", "-", "Group")
-   for _, p in pairs(player.GetAll()) do
-      pr(p:Nick(), "-", p:GetNWString("UserGroup"))
-   end
-end
-concommand.Add("ttt_print_usergroups", PrintGroups)
-
-function PrintReport(ply)
-   local pr = GetPrintFn(ply)
-
-   if not ValidEntity(ply) or ply:IsSuperAdmin() then
-      for k, e in pairs(SCORE.Events) do
-         if e.id == EVENT_KILL then
-            if e.att.uid == -1 then
-               pr("<something> killed " .. e.vic.ni .. (e.vic.tr and " [TRAITOR]" or " [inno.]"))
-            else
-               pr(e.att.ni .. (e.att.tr and " [TRAITOR]" or " [inno.]") .. " killed " .. e.vic.ni .. (e.vic.tr and " [TRAITOR]" or " [inno.]"))
-            end
-         end
-      end
-   else
-      if ValidEntity(ply) then
-         pr("You do not appear to be RCON or a superadmin!")
-      end
-   end
-end
-concommand.Add("ttt_print_adminreport", PrintReport)
-
--- TODO: separate all the admin stuff out sometime
-
-CreateConVar("ttt_highlight_admins", "1")
-local function ApplyHighlightAdmins(cv, old, new)
-   SetGlobalBool("ttt_highlight_admins", tobool(tonumber(new)))
-end
-cvars.AddChangeCallback("ttt_highlight_admins", ApplyHighlightAdmins)
-
-local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
-
-local function PrintDamageLog(ply)
-   local pr = GetPrintFn(ply)
-
-   if not ValidEntity(ply) or ply:IsSuperAdmin() then
-      pr("*** Damage log:\n")
-
-      if not dmglog:GetBool() then
-         pr("Damage logging for console disabled. Enable with ttt_log_damage_for_console 1.")
-      end
-
-      for k, txt in ipairs(GAMEMODE.DamageLog) do
-         pr(txt)
-      end
-
-      pr("*** Damage log end.")
-   else
-      if ValidEntity(ply) then
-         pr("You do not appear to be RCON or a superadmin!")
-      end
-   end
-end
-concommand.Add("ttt_print_damagelog", PrintDamageLog)
-
-function DamageLog(txt)
-   ServerLog(txt .. "\n")
-
-   if dmglog:GetBool() then
-      table.insert(GAMEMODE.DamageLog, txt)
-   end
-end
 
 

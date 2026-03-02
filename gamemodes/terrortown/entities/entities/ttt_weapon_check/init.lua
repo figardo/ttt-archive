@@ -19,7 +19,7 @@ end
 
 local function HasWeaponType(ply, weptype)
    for _, wep in pairs(ply:GetWeapons()) do
-      if ValidEntity(wep) and TypeForWeapon(wep:GetClass()) == weptype then
+      if ValidEntity(wep) and WEPS.TypeForWeapon(wep:GetClass()) == weptype then
          return true
       end
    end

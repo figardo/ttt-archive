@@ -46,7 +46,7 @@ end
 
 local startshowtime = CreateConVar("ttt_startpopup_duration", "17", FCVAR_ARCHIVE)
 -- shows info about goal and fellow traitors (if any)
-function RoundStartPopup()
+local function RoundStartPopup()
    -- based on Derma_Message
 
    if startshowtime:GetInt() <= 0 then return end

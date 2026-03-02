@@ -126,7 +126,7 @@ end
 local color_darkened = Color(255,255,255, 80)
 
 local eqframe = nil
-function TraitorMenuPopup()
+local function TraitorMenuPopup()
    local ply = LocalPlayer()
    if not IsValid(ply) or not ply:IsActiveSpecial() then
       return 
@@ -304,18 +304,18 @@ function TraitorMenuPopup()
 
    -- Item control
    if ply:HasEquipmentItem(EQUIP_RADAR) then
-      local dradar = CreateRadarMenu(dsheet, dframe)
+      local dradar = RADAR.CreateMenu(dsheet, dframe)
       dsheet:AddSheet("Radar", dradar, "gui/silkicons/magnifier", false,false, "Radar control")
    end
 
    if ply:HasEquipmentItem(EQUIP_DISGUISE) then
-      local ddisguise = CreateDisguiseMenu(dsheet)
+      local ddisguise = DISGUISE.CreateMenu(dsheet)
       dsheet:AddSheet("Disguise", ddisguise, "gui/silkicons/user", false,false, "Disguise control")
    end
    
    -- Weapon/item control
    if IsValid(ply.radio) or ply:HasWeapon("weapon_ttt_radio") then
-      local dradio = CreateRadioMenu(dsheet)
+      local dradio = TRADIO.CreateMenu(dsheet)
       dsheet:AddSheet("Radio", dradio, "gui/silkicons/sound", false,false, "Radio control")
    end
 

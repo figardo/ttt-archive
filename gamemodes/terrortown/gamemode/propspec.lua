@@ -3,13 +3,15 @@
 local string = string
 local math = math
 
+PROPSPEC = {}
+
 local propspec_toggle = CreateConVar("ttt_spec_prop_control", "1")
 
 local propspec_base = CreateConVar("ttt_spec_prop_base", "8")
 local propspec_min = CreateConVar("ttt_spec_prop_maxpenalty", "-6")
 local propspec_max = CreateConVar("ttt_spec_prop_maxbonus", "16")
 
-function PropSpecStart(ply, ent)
+function PROPSPEC.Start(ply, ent)
    ply:Spectate(OBS_MODE_CHASE)
    ply:SpectateEntity(ent)
 
@@ -31,7 +33,7 @@ local function IsBlacklistedClass(cls)
       string.match(cls, "func_button*")
 end
 
-function PropSpecTarget(ply, ent)
+function PROPSPEC.Target(ply, ent)
    if not propspec_toggle:GetBool() then return end
    if not IsValid(ply) or not ply:IsSpec() or not IsValid(ent) then return end
 
@@ -44,10 +46,10 @@ function PropSpecTarget(ply, ent)
 
    if IsBlacklistedClass(ent:GetClass()) then return end
 
-   PropSpecStart(ply, ent)
+   PROPSPEC.Start(ply, ent)
 end
 
-function PropSpecEnd(ply)
+function PROPSPEC.End(ply)
    local ent = ply.propspec.ent or ply:GetObserverTarget()
    if IsValid(ent) then
       ent:SetNWEntity("spec_owner", nil)
@@ -65,21 +67,21 @@ end
 
 local propspec_force = CreateConVar("ttt_spec_prop_force", "100")
 
-function PropSpecKey(ply, key)
+function PROPSPEC.Key(ply, key)
    local ent = ply.propspec.ent
    local phys = IsValid(ent) and ent:GetPhysicsObject()
    if not IsValid(ent) or not IsValid(phys) then 
-      PropSpecEnd(ply)
+      PROPSPEC.End(ply)
       return false
    end
 
    if not phys:IsMoveable() then
-      PropSpecEnd(ply)
+      PROPSPEC.End(ply)
       return true
    elseif phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
       -- we can stay with the prop while it's held, but not affect it
       if key == IN_DUCK then
-         PropSpecEnd(ply)
+         PROPSPEC.End(ply)
       end
       return true
    end
@@ -113,7 +115,7 @@ function PropSpecKey(ply, key)
       phys:AddAngleVelocity(Angle(0, 0, -120))
       phys:ApplyForceCenter(Vector(0,0, mf / 3))
    elseif key == IN_DUCK then
-      PropSpecEnd(ply)
+      PROPSPEC.End(ply)
       return true
    else
       return true -- eat other keys, and do not decrement punches
@@ -126,7 +128,7 @@ function PropSpecKey(ply, key)
 end
 
 local propspec_retime = CreateConVar("ttt_spec_prop_rechargetime", "1.6")
-function PropSpecRecharge(ply)
+function PROPSPEC.Recharge(ply)
    local pr = ply.propspec
    if pr.retime < CurTime() then
       pr.punches = math.min(pr.punches + 1, pr.max)

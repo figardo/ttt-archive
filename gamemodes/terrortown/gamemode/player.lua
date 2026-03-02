@@ -292,7 +292,7 @@ function GM:KeyPress(ply, key)
    if ply:IsSpec() and not ply:GetRagdollSpec() then
 
       if ply.propspec then
-         return PropSpecKey(ply, key)
+         return PROPSPEC.Key(ply, key)
       end
 
       if key == IN_ATTACK then
@@ -404,7 +404,7 @@ local function SpecUseKey(ply, cmd, arg)
          if tr.Entity.player_ragdoll then
             ShowRagdollSearch(ply, tr.Entity)
          else
-            PropSpecTarget(ply, tr.Entity)
+            PROPSPEC.Target(ply, tr.Entity)
          end
       end      
    end
@@ -491,6 +491,7 @@ function IdentifyBody(ply, rag)
    for k, vicid in pairs(rag.kills) do
       -- filter out disconnected
       local vic = player.GetByUniqueID(vicid)
+
       -- is this an unconfirmed dead?
       if ValidEntity(vic) and not vic:GetNWBool("body_found", false) then
          GameMsg(finder .. " CONFIRMED THE DEATH OF " .. vic:Nick() .. ".")
@@ -871,7 +872,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
 
    -- Drop all weapons
    for k, wep in pairs(ply:GetWeapons()) do
-      DropNotifiedWeapon(ply, wep) -- with ammo in them
+      WEPS.DropNotifiedWeapon(ply, wep) -- with ammo in them
       wep:DampenDrop()
    end
 
@@ -1186,6 +1187,8 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
    --print("TD: ", ent, att, dmginfo:GetDamage(), dmginfo:GetBaseDamage())
 end
 
+function GM:OnNPCKilled() end
+
 -- Drowning and such
 function GM:Tick()
    -- three cheers for micro-optimizations
@@ -1228,7 +1231,7 @@ function GM:Tick()
             ply:SetSpeed(false)
          end
       elseif tm == TEAM_SPEC and ply.propspec then
-         PropSpecRecharge(ply)
+         PROPSPEC.Recharge(ply)
 
          if IsValid(ply:GetObserverTarget()) then
             ply:SetPos(ply:GetObserverTarget():GetPos())

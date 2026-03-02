@@ -1,3 +1,6 @@
+--- Traitor radio controls
+
+TRADIO = {}
 
 local sounds = {
    scream="Scream",
@@ -20,9 +23,16 @@ local smatrix = {
    {"m16", "rifle", "huge", "beeps"}
 };
 
+local function PlayRadioSound(snd)
+   local r = LocalPlayer().radio
+   if IsValid(r) then
+      RunConsoleCommand("ttt_radio_play", tostring(r:EntIndex()), snd)
+   end
+end
+
 local function ButtonClickPlay(s) PlayRadioSound(s.snd) end
 
-function CreateSoundBoard(parent)
+local function CreateSoundBoard(parent)
    local b = vgui.Create("DPanel", parent)
 
    --b:SetPaintBackground(false)
@@ -56,7 +66,7 @@ function CreateSoundBoard(parent)
    return b
 end
 
-function CreateRadioMenu(parent)
+function TRADIO.CreateMenu(parent)
    local w, h = parent:GetSize()
 
    local client = LocalPlayer()
@@ -84,17 +94,4 @@ function CreateRadioMenu(parent)
 
    return wrap
 end
-
-function PlayRadioSound(snd)
-   local r = LocalPlayer().radio
-   if IsValid(r) then
-      RunConsoleCommand("ttt_radio_play", tostring(r:EntIndex()), snd)
-   end
-end
-
---local function ReceiveRadio(um)
---   local r = um:ReadEntity()
---   LocalPlayer().radio = IsValid(r) and r or nil
---end
---usermessage.Hook("plant_radio", ReceiveRadio)
 

@@ -248,7 +248,7 @@ local function SearchInfoController(search, dactive, dtext)
           end
 end
 
-function ShowSearchScreen(search_raw)
+local function ShowSearchScreen(search_raw)
    local client = LocalPlayer()
    if not ValidEntity(client) then return end
 

@@ -69,6 +69,37 @@ local ClassHint = {
 
 surface.CreateFont("TargetID", 16, 1000, true, false, "TargetIDSmall2")
 
+
+local function DrawPropSpecLabels(client)
+   if (not client:IsSpec()) and (GetRoundState() != ROUND_POST) then return end
+
+   surface.SetFont("TabLarge")
+   surface.SetTextColor(220,200,0,120)
+
+   local tgt = nil
+   local scrpos = nil
+   local text = nil
+   local w = 0
+   for _, ply in pairs(player.GetAll()) do
+      if ply:IsSpec() then
+         tgt = ply:GetObserverTarget()
+
+         if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then
+
+            scrpos = tgt:GetPos():ToScreen()
+            if not IsOffScreen(scrpos) then
+               text = ply:Nick()
+               w, _ = surface.GetTextSize(text)
+
+               surface.SetTextPos(scrpos.x - w / 2, scrpos.y)
+               surface.DrawText(text)
+            end
+         end
+      end
+   end
+end
+
+
 local minimalist = CreateConVar("ttt_minimal_targetid", "0", FCVAR_ARCHIVE)
 
 local magnifier = surface.GetTextureID("gui/silkicons/magnifier")
@@ -262,35 +293,6 @@ function GM:HUDDrawTargetID()
    end
 end
 
-function DrawPropSpecLabels(client)
-   if (not client:IsSpec()) and (GetRoundState() != ROUND_POST) then return end
-
-   surface.SetFont("TabLarge")
-   surface.SetTextColor(220,200,0,120)
-
-   local tgt = nil
-   local scrpos = nil
-   local text = nil
-   local w = 0
-   for _, ply in pairs(player.GetAll()) do
-      if ply:IsSpec() then
-         tgt = ply:GetObserverTarget()
-
-         if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then
-
-            scrpos = tgt:GetPos():ToScreen()
-            if not IsOffScreen(scrpos) then
-               text = ply:Nick()
-               w, _ = surface.GetTextSize(text)
-
-               surface.SetTextPos(scrpos.x - w / 2, scrpos.y)
-               surface.DrawText(text)
-            end
-         end
-      end
-   end
-end
-
 local function DebugTargetID()
    local out = ""
 
@@ -304,4 +306,3 @@ local function DebugTargetID()
    end
 end
 concommand.Add("ttt_dbg_targetid", DebugTargetID)
-

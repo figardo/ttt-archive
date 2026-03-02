@@ -61,7 +61,7 @@ function GM:InitPostEntity()
    -- make sure player class extensions are loaded up, and then do some
    -- initialization on them
    if IsValid(LocalPlayer()) and LocalPlayer().GetTraitor then
-      ClearClientState()
+      GAMEMODE:ClearClientState()
    end
 
    timer.Create("cache_ents", 1, 0, RADAR.CacheEnts)
@@ -72,11 +72,11 @@ function KARMA.IsEnabled() return GetGlobalBool("ttt_karma", false) end
 
 function GetRoundState() return GAMEMODE.round_state end
 
-function RoundStateChange(o, n)
+local function RoundStateChange(o, n)
    if n == ROUND_PREP then
       -- prep starts
-      ClearClientState()
-      CleanUpMap()
+      GAMEMODE:ClearClientState()
+      GAMEMODE:CleanUpMap()
 
       -- show warning to spec mode players
       if GetConVar("ttt_spectator_mode"):GetBool() and IsValid(LocalPlayer())then
@@ -160,7 +160,7 @@ end
 usermessage.Hook("round_state", ReceiveRoundState)
 
 -- Cleanup at start of new round
-function ClearClientState()
+function GM:ClearClientState()
    RADAR:Clear()
 
    local client = LocalPlayer()
@@ -189,8 +189,9 @@ function ClearClientState()
       gui.EnableScreenClicker(false)
    end
 end
+usermessage.Hook("clearclientstate", GM.ClearClientState)
 
-function CleanUpMap()
+function GM:CleanUpMap()
    -- Ragdolls sometimes stay around
    for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
       if ValidEntity(ent) and ent:GetNWString("nick", "") != "" then
@@ -206,7 +207,7 @@ function CleanUpMap()
 end
 
 -- server tells us to call this when our LocalPlayer has spawned
-function PlayerSpawn(um)
+local function PlayerSpawn(um)
    local as_spec = um:ReadBool()
    if as_spec then
       TipsShow()
@@ -216,30 +217,20 @@ function PlayerSpawn(um)
 end
 usermessage.Hook("plyspawned", PlayerSpawn)
 
-function PlayerDeath()
+local function PlayerDeath()
    TipsShow()
 end
 usermessage.Hook("plydied", PlayerDeath)
 
 function GM:ShouldDrawLocalPlayer(ply) return false end
 
+function GM:AddDeathNotice() end
+function GM:DrawDeathNotice() end
+
 function GM:Tick()
    WSWITCH:Think()
    RADIO:StoreTarget()
 end
-
---local function RecvFootStep(um)
---   local foot = um:ReadChar()
---   local pos = um:ReadVector()
---   local ang = um:ReadAngle()
---
---   local eff = EffectData()
---   eff:SetOrigin(pos)
---   eff:SetAngle(ang)
---   eff:SetMagnitude(foot)
---   util.Effect("footstep", eff)
---end
---usermessage.Hook("tttfs", RecvFootStep)
 
 
 -- Simple client-based idle checking
