@@ -27,7 +27,6 @@ end
 
 ---- Fretta overrides/fixes
 
--- fuck off deathnotice element
 util.SafeRemoveHook("InitPostEntity", "CreateDeathNotify")
 
 function GM:DrawPlayerRing(ply)
@@ -59,7 +58,6 @@ function GM:PaintSplashScreen(w, h)
    surface.DrawTexturedRect( w / 2 - lw, h / 2 - lh, 256, 256 )
 
    helptxt.pos = {w / 2, h / 2 + 80}
-   draw.Text(helptxt)
    draw.TextShadow(helptxt, 2, 255)
 end
 
@@ -79,6 +77,3 @@ function GM:CalcView( ply, origin, angles, fov )
 
    return view
 end
-
-
-

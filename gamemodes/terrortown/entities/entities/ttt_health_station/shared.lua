@@ -9,7 +9,7 @@ if CLIENT then
 
    ENT.TargetIDHint = {
       name="Health Station",
-      hint="USE to receive health. Charge: %d.",
+      hint= "Press " .. Key("+use", "USE") .. " to receive health. Charge: %d.",
       fmt=function(ent, str)
              return Format(str, IsValid(ent) and ent:GetStoredHealth() or 0)
           end
@@ -103,6 +103,8 @@ end
 -- traditional equipment destruction effects
 local zapsound = Sound("npc/assassin/ball_zap1.wav")
 function ENT:OnTakeDamage(dmginfo)
+   if dmginfo:GetAttacker() == self:GetOwner() then return end
+
    self:TakePhysicsDamage(dmginfo)
 
    self:SetHealth(self:Health() - dmginfo:GetDamage())
@@ -120,27 +122,7 @@ function ENT:OnTakeDamage(dmginfo)
    end
 end
 
-if CLIENT then
-   -- flash effect
-   local nextflash = 0
-   function ENT:Think()
-      if nextflash < CurTime() then
-         local dlight = CLIENT and DynamicLight(self:EntIndex())
-         if dlight then
-            dlight.Pos = self:GetPos()
-            dlight.r = 0
-            dlight.g = 0
-            dlight.b = 255
-            dlight.Brightness = 1
-            dlight.Size = 100
-            dlight.Decay = 120
-            dlight.DieTime = CurTime() + 0.3
-         end
-
-         nextflash = CurTime() + 3
-      end
-   end
-elseif SERVER then
+if SERVER then
    -- recharge
    local nextcharge = 0
    function ENT:Think()

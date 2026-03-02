@@ -124,7 +124,8 @@ RADIO.Commands = {
    {cmd="imwith", text="I'm with %s.", format=true},
    {cmd="see", text="I see %s.", format=true},
    {cmd="suspect", text="%s acts suspicious.", format=true},
-   {cmd="traitor", text="%s is the traitor!", format=true}
+   {cmd="traitor", text="%s is the traitor!", format=true},
+   {cmd="check", text="Anyone still alive?", format=false}
 };
 
 local radioframe = nil
@@ -545,9 +546,10 @@ local function GetDrainRate()
    if not GetGlobalBool("ttt_voice_drain", false) then return 0 end
 
    if GetRoundState() != ROUND_ACTIVE then return 0 end
-   if LocalPlayer():IsSpec() then return 0 end
+   local ply = LocalPlayer()
+   if (not IsValid(ply)) or ply:IsSpec() then return 0 end
 
-   if LocalPlayer():IsAdmin() then
+   if ply:IsAdmin() then
       return GetGlobalFloat("ttt_voice_drain_admin", 0)
    else
       return GetGlobalFloat("ttt_voice_drain_normal", 0)

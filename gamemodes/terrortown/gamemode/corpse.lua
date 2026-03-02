@@ -273,42 +273,50 @@ local function GetKillerSample(victim, attacker, dmg)
 end
 
 local crimescene_keys = {"Fraction", "HitBox", "Normal", "HitPos", "StartPos"}
+local poseparams = {
+   "aim_yaw", "move_yaw", "aim_pitch",
+--   "spine_yaw", "head_yaw", "head_pitch"
+};
 
-local function GetSceneData(victim, attacker, dmg)
-   -- only for guns for now
-   if not dmginfo:IsBulletDamage() then return end
+local function GetSceneDataFromPlayer(ply)
+   local data = {
+      pos      = ply:GetPos(),
+      ang      = ply:GetAngles(),
+      sequence = ply:GetSequence(),
+      cycle    = ply:GetCycle()
+   };
 
-
-   -- wip
-   if not server_settings.Bool("sv_cheats", 0) then return end
-
-
-   local scene = {}
-   if victim.hit_trace then
-      scene.hit_trace = table.CopyKeys(victim.hit_trace, crimescene_keys)
+   for _, param in pairs(poseparams) do
+      data[param] = ply:GetPoseParameter(param)
    end
 
-   -- store pose parameters? 
-   --- in ply qc: move_yaw, aim_yaw, aim_pitch
-   --- not in qc: body_yaw? spine_yaw?
+   return data
+end
 
-   -- store ent:GetCycle() to get frame number?
+local function GetSceneData(victim, attacker, dmginfo)
+   -- only for guns for now, hull traces don't work well etc
+   if not dmginfo:IsBulletDamage() then return end
 
-   scene.victim = {
-      pos      = victim:GetPos(),
-      ang      = victim:GetAngles(),
-      sequence = victim:GetSequence(),
-      model    = victim:GetModel()
-   };
+   local scene = {}
+
+   if victim.hit_trace then
+      scene.hit_trace = table.CopyKeys(victim.hit_trace, crimescene_keys)
+   else
+      return scene
+   end
+
+   scene.victim = GetSceneDataFromPlayer(victim)
    
    if IsValid(attacker) then
-      -- FIXME: move into fn
-      scene.killer = {
-         pos      = attacker:GetPos(),
-         ang      = attacker:GetAngles(),
-         sequence = attacker:GetSequence(),
-         model    = attacker:GetModel()
-      };
+      scene.killer = GetSceneDataFromPlayer(attacker)
+
+      local att = attacker:LookupAttachment("anim_attachment_RH")
+      local angpos = attacker:GetAttachment(att)
+      if not angpos then
+         scene.hit_trace.StartPos = attacker:GetShootPos()
+      else
+         scene.hit_trace.StartPos = angpos.Pos
+      end
    end
 
    return scene
@@ -363,7 +371,7 @@ function CORPSE.Create(ply, attacker, dmginfo)
       rag.killer_sample = GetKillerSample(ply, attacker, dmginfo)
 
       -- crime scene data
-      --rag.scene = GetSceneData(ply, attacker, dmginfo)
+      rag.scene = GetSceneData(ply, attacker, dmginfo)
 
 
       -- position the bones
@@ -395,12 +403,3 @@ function CORPSE.Create(ply, attacker, dmginfo)
       return rag -- we'll be speccing this
    end
 end
-
-
-local function TestSceneTrace(ply)
-   local tr = ply:GetEyeTrace(MASK_SHOT)
-   local h = tr.Entity.hit_trace
-
-   debugoverlay.Line(h.StartPos, h.HitPos, 10, COLOR_RED)
-end
-concommand.Add("ttt_debug_scenetrace", TestSceneTrace)

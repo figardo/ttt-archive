@@ -3,44 +3,40 @@ if SERVER then
    AddCSLuaFile( "shared.lua" )
 end
     
-SWEP.HoldType = "melee"
+SWEP.HoldType = "knife"
 
 if CLIENT then
 
    SWEP.PrintName    = "Knife"
-   SWEP.Instructions = "Cut and tear"
    SWEP.Slot         = 6
-   SWEP.SlotPos      = 0
   
    SWEP.ViewModelFlip = false
 
    SWEP.EquipMenuData = {
       type="Weapon",
-      desc="Kills instantly and without a sound, but\nonly once.\n\nCan be thrown using alternate fire.\n"
+      desc="Kills wounded targets instantly and\nsilently, but only has a single use.\n\nCan be thrown using alternate fire.\n"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_knife"
 end
 
 SWEP.Base               = "weapon_tttbase"
-SWEP.Spawnable          = true
-SWEP.AdminSpawnable     = true
+
 SWEP.ViewModel          = "models/weapons/v_knife_t.mdl"
 SWEP.WorldModel         = "models/weapons/w_knife_t.mdl"
-SWEP.Weight         = 5
-SWEP.AutoSwitchTo       = false
-SWEP.AutoSwitchFrom     = false
+
 SWEP.DrawCrosshair      = false
+SWEP.Primary.Damage         = 50
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
 SWEP.Primary.Automatic      = true
-SWEP.Primary.Delay = 0.5
+SWEP.Primary.Delay = 1.3
 SWEP.Primary.Ammo       = "none"
 SWEP.Secondary.ClipSize     = -1
 SWEP.Secondary.DefaultClip  = -1
 SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
-SWEP.Secondary.Delay = 0.2
+SWEP.Secondary.Delay = 1.4
 
 SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
@@ -58,8 +54,8 @@ function SWEP:PrimaryAttack()
 
    self.Owner:LagCompensation(true)
 
-   local spos = self.Owner:GetShootPos() - Vector(0,0, 3)
-   local sdest = spos + (self.Owner:GetAimVector() * 65)
+   local spos = self.Owner:GetShootPos()
+   local sdest = spos + (self.Owner:GetAimVector() * 70)
 
    local kmins = Vector(1,1,1) * -10
    local kmaxs = Vector(1,1,1) * 10
@@ -86,8 +82,6 @@ function SWEP:PrimaryAttack()
 
       if hitEnt:IsPlayer() or hitEnt:GetClass() == "prop_ragdoll" then
          util.Effect("BloodImpact", edata)
-
-         --self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=0})
       end
    else
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
@@ -99,91 +93,109 @@ function SWEP:PrimaryAttack()
 
 
    if SERVER and tr.Hit and tr.HitNonWorld and ValidEntity(hitEnt) then
-
       if hitEnt:IsPlayer() then
+         -- knife damage is never karma'd, so don't need to take that into
+         -- account we do want to avoid rounding error strangeness caused by
+         -- other damage scaling, causing a death when we don't expect one, so
+         -- when the target's health is close to kill-point we just kill
+         if hitEnt:Health() < (self.Primary.Damage + 10) then
+            self:StabKill(tr, spos, sdest)
+         else
+            local dmg = DamageInfo()
+            dmg:SetDamage(self.Primary.Damage)
+            dmg:SetAttacker(self.Owner)
+            dmg:SetInflictor(self.Weapon or self)
+            dmg:SetDamageForce(self.Owner:GetAimVector() * 100)
+            dmg:SetDamagePosition(self.Owner:GetPos())
+            dmg:SetDamageType(DMG_SLASH)
 
-         local dmg = DamageInfo()
-         dmg:SetDamage(1000)
-         dmg:SetAttacker(self.Owner)
-         dmg:SetInflictor(self.Weapon)
-         dmg:SetDamageForce(self.Owner:GetAimVector() * 1500)
-         dmg:SetDamagePosition(self.Owner:GetPos())
-         dmg:SetDamageType(DMG_SLASH)
-
-         -- now that we use a hull trace, our hitpos is guaranteed to be
-         -- terrible, so try to make something of it with a separate trace and
-         -- hope our effect_fn trace has more luck
-
-         -- first a straight up line trace to see if we aimed nicely
-         local retr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
-
-         -- if that fails, just trace to worldcenter so we have SOMETHING
-         if retr.Entity != hitEnt then
-            local center = hitEnt:LocalToWorld(hitEnt:OBBCenter())
-            retr = util.TraceLine({start=spos, endpos=center, filter=self.Owner, mask=MASK_SHOT_HULL})
+            hitEnt:DispatchTraceAttack(dmg, spos + (self.Owner:GetAimVector() * 3), sdest)
          end
-
-
-         -- create knife effect creation fn
-         local bone = retr.PhysicsBone
-         local pos = retr.HitPos
-         local norm = tr.Normal
-         local ang = Angle(-28,0,0) + norm:Angle()
-         ang:RotateAroundAxis(ang:Right(), -90)
-         pos = pos - (ang:Forward() * 7)
-
-         local prints = self.fingerprints
-         local ignore = self.Owner
-
-         local dbgent = retr.Entity
-
-         hitEnt.effect_fn = function(rag)
-                               -- we might find a better location
-                               local rtr = util.TraceLine({start=pos, endpos=pos + norm * 40, filter=ignore, mask=MASK_SHOT_HULL})
-
-                               if ValidEntity(rtr.Entity) and rtr.Entity == rag then
-                                  bone = rtr.PhysicsBone
-                                  pos = rtr.HitPos
-                                  ang = Angle(-28,0,0) + rtr.Normal:Angle()
-                                  ang:RotateAroundAxis(ang:Right(), -90)
-                                  pos = pos - (ang:Forward() * 10)
-
-                               end
-
-                               local knife = ents.Create("prop_physics")
-                               knife:SetModel("models/weapons/w_knife_t.mdl")
-                               knife:SetPos(pos)
-                               knife:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
-                               knife:SetAngles(ang)
-                               knife:SetNWBool("HasPrints", true)
-                               knife.fingerprints = prints
-                               knife.CanPickup = false
-
-                               knife:Spawn()
-
-                               local phys = knife:GetPhysicsObject()
-                               if IsValid(phys) then
-                                  phys:EnableCollisions(false)
-                               end
-
-                               constraint.Weld(rag, knife, bone, 0, 0, true)
-
-                               -- need to close over knife in order to keep a valid ref to it
-                               rag:CallOnRemove("ttt_knife_cleanup", function() SafeRemoveEntity(knife) end)
-                            end
-
-
-         -- seems the spos and sdest are purely for effects/forces?
-         hitEnt:DispatchTraceAttack(dmg, spos + (self.Owner:GetAimVector() * 3), sdest)
-
-         -- hitEnt appears to die right there, so we could theoretically get to
-         -- the ragdoll in here...
-
-         self:Remove()      
       end
    end
 
    self.Owner:LagCompensation(false)
+end
+
+function SWEP:StabKill(tr, spos, sdest)
+   local target = tr.Entity
+
+   local dmg = DamageInfo()
+   dmg:SetDamage(2000)
+   dmg:SetAttacker(self.Owner)
+   dmg:SetInflictor(self.Weapon or self)
+   dmg:SetDamageForce(self.Owner:GetAimVector() * 1500)
+   dmg:SetDamagePosition(self.Owner:GetPos())
+   dmg:SetDamageType(DMG_SLASH)
+
+   -- now that we use a hull trace, our hitpos is guaranteed to be
+   -- terrible, so try to make something of it with a separate trace and
+   -- hope our effect_fn trace has more luck
+
+   -- first a straight up line trace to see if we aimed nicely
+   local retr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
+
+   -- if that fails, just trace to worldcenter so we have SOMETHING
+   if retr.Entity != target then
+      local center = target:LocalToWorld(target:OBBCenter())
+      retr = util.TraceLine({start=spos, endpos=center, filter=self.Owner, mask=MASK_SHOT_HULL})
+   end
+
+
+   -- create knife effect creation fn
+   local bone = retr.PhysicsBone
+   local pos = retr.HitPos
+   local norm = tr.Normal
+   local ang = Angle(-28,0,0) + norm:Angle()
+   ang:RotateAroundAxis(ang:Right(), -90)
+   pos = pos - (ang:Forward() * 7)
+
+   local prints = self.fingerprints
+   local ignore = self.Owner
+
+   target.effect_fn = function(rag)
+                         -- we might find a better location
+                         local rtr = util.TraceLine({start=pos, endpos=pos + norm * 40, filter=ignore, mask=MASK_SHOT_HULL})
+
+                         if ValidEntity(rtr.Entity) and rtr.Entity == rag then
+                            bone = rtr.PhysicsBone
+                            pos = rtr.HitPos
+                            ang = Angle(-28,0,0) + rtr.Normal:Angle()
+                            ang:RotateAroundAxis(ang:Right(), -90)
+                            pos = pos - (ang:Forward() * 10)
+
+                         end
+
+                         local knife = ents.Create("prop_physics")
+                         knife:SetModel("models/weapons/w_knife_t.mdl")
+                         knife:SetPos(pos)
+                         knife:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
+                         knife:SetAngles(ang)
+                         --knife:SetNWBool("HasPrints", true)
+                         --knife.fingerprints = prints
+                         knife.CanPickup = false
+
+                         knife:Spawn()
+
+                         local phys = knife:GetPhysicsObject()
+                         if IsValid(phys) then
+                            phys:EnableCollisions(false)
+                         end
+
+                         constraint.Weld(rag, knife, bone, 0, 0, true)
+
+                         -- need to close over knife in order to keep a valid ref to it
+                         rag:CallOnRemove("ttt_knife_cleanup", function() SafeRemoveEntity(knife) end)
+                      end
+
+
+   -- seems the spos and sdest are purely for effects/forces?
+   target:DispatchTraceAttack(dmg, spos + (self.Owner:GetAimVector() * 3), sdest)
+
+   -- target appears to die right there, so we could theoretically get to
+   -- the ragdoll in here...
+
+   self:Remove()      
 end
 
 function SWEP:SecondaryAttack()
@@ -227,9 +239,10 @@ function SWEP:SecondaryAttack()
       knife:SetPos(src)
       knife:SetAngles(knife_ang)
 
-      knife.fingerprints = self.fingerprints
-
+      --knife.fingerprints = self.fingerprints
       knife:Spawn()
+
+      knife.Damage = self.Primary.Damage
 
       knife:SetOwner(ply)
 
@@ -244,12 +257,46 @@ function SWEP:SecondaryAttack()
    end
 end
 
+function SWEP:Equip()
+   self.Weapon:SetNextPrimaryFire( CurTime() + (self.Primary.Delay * 1.5) )
+   self.Weapon:SetNextSecondaryFire( CurTime() + (self.Secondary.Delay * 1.5) )
+end
+
+function SWEP:PreDrop()
+   -- for consistency, dropped knife should not have DNA/prints
+   self.fingerprints = {}
+end
+
 function SWEP:OnRemove()
    if CLIENT and ValidEntity(self.Owner) and self.Owner == LocalPlayer() and self.Owner:Alive() then
       RunConsoleCommand("lastinv")
    end
 end
 
+if CLIENT then
+   function SWEP:DrawHUD()
+      local tr = self.Owner:GetEyeTrace(MASK_SHOT)
 
+      if tr.HitNonWorld and IsValid(tr.Entity) and tr.Entity:IsPlayer()
+         and tr.Entity:Health() < (self.Primary.Damage + 10) then
+
+         local x = ScrW() / 2.0
+         local y = ScrH() / 2.0
+
+         surface.SetDrawColor(255, 0, 0, 255)
+
+         local outer = 20
+         local inner = 10
+         surface.DrawLine(x - outer, y - outer, x - inner, y - inner)
+         surface.DrawLine(x + outer, y + outer, x + inner, y + inner)
+
+         surface.DrawLine(x - outer, y + outer, x - inner, y + inner)
+         surface.DrawLine(x + outer, y - outer, x + inner, y - inner)
+
+      end         
+
+      return self.BaseClass.DrawHUD(self)
+   end
+end
 
 

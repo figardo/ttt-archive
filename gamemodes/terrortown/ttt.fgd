@@ -47,7 +47,7 @@
 @PointClass base(Weapon) studio("models/weapons/w_rif_m4a1.mdl") = weapon_ttt_m16 : "M16" []
 
 
-@SolidClass base(Trigger, Targetname) = ttt_traitor_check :
+@SolidClass base(Trigger, Targetname) iconsprite("editor/obsolete.vmt") = ttt_traitor_check :
 	"A trigger volume that checks if there is a traitor inside."
 [
 	input CheckForTraitor(void) : "Performs a traitor test and will fire TraitorsFound output"
@@ -191,3 +191,15 @@
 	input ClearDamageOwner(void) : "Clears out the damage owner for the target entity."
 ]
 
+@PointClass base(Targetname, Origin) = ttt_credit_adjust :
+	"Give or take credits to the !activator."
+[
+	credits(integer) : "Credits" : 0 : "Number of credits to take. Set this to a negative number to give credits."
+
+	// Inputs
+	input TakeCredits(void) : "Attempts to take the number of credits specified in this entity from the !activator. If the player does not have sufficient credits, the OnFail output is fired. Otherwise, OnSuccess is fired. Obviously when giving credits it never fails."
+
+	// Outputs
+	output OnSuccess(void) : "Fired in response to TakeCredits input if the activator player has successfully received or paid the credits."
+	output OnFail(void) : "Fired in response to TakeCredits input if the activator player did not have sufficient credits."
+]

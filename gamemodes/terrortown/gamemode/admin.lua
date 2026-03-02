@@ -142,14 +142,14 @@ local ban_functions = {
             end,
 
    sm     = function(p, l, r)
-               game.ConsoleCommand(Format("sm_ban \"#%s\" %d %s\n", p:SteamID(), l, r))
+               game.ConsoleCommand(Format("sm_ban \"#%s\" %d \"%s\"\n", p:SteamID(), l, r))
             end,
 
    gmod   = StandardBan
 };
 
 local function BanningFunction()
-   local bantype = ttt_bantype:GetString()
+   local bantype = string.lower(ttt_bantype:GetString())
    if bantype == "autodetect" then
       bantype = DetectServerPlugin()
    end

@@ -115,7 +115,6 @@ if CLIENT then
    local hudtxt = {text="Click to place the health station", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
    function SWEP:DrawHUD()
       hudtxt.pos = {ScrW() - 80, ScrH() - 80}
-      draw.Text(hudtxt)
       draw.TextShadow(hudtxt, 2)
    end
 end

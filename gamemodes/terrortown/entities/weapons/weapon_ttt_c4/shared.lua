@@ -15,7 +15,7 @@ if CLIENT then
       type="Weapon",
       model="models/weapons/w_c4_planted.mdl",
       name="C4",
-      desc="Powerful timed explosive. Press USE\non a placed bomb to arm it.\n\nOther traitors will see an armed C4\nindicator on their HUD."
+      desc="Powerful timed explosive. Press ".. Key("+use", "USE") .. "\non a placed bomb to arm it.\n\nOther traitors will see an armed C4\nindicator on their HUD."
    };
 
    SWEP.Icon = "VGUI/ttt/icon_c4"

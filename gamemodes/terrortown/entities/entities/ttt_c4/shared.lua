@@ -11,7 +11,7 @@ if CLIENT then
    ENT.Icon = "VGUI/ttt/icon_c4"
    ENT.PrintName = "C4"
 
-   ENT.TargetIDHint = {name="C4", hint="USE to arm or disarm."}
+   ENT.TargetIDHint = {name="C4", hint= "Press " .. Key("+use", "USE") .. " to arm or disarm."}
 end
 
 C4_CODELENGTH = 3
@@ -283,7 +283,7 @@ function ENT:Think()
          ErrorNoHalt("ERROR CAUGHT: ttt_c4: " .. err .. "\n")
       end
    elseif self:GetArmed() and CurTime() > self.Beep then
-      local amp = 55
+      local amp = 54
 
       if self:IsDetectiveNear() then
          amp = 75
@@ -460,8 +460,8 @@ if SERVER then
       if ValidEntity(bomb) and (not bomb:GetArmed()) then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to take it."), false)
-         elseif ply:HasEquipmentWeapon() then
-            PlayerMsg(ply, string.upper("You are already carrying special equipment."), false)
+         elseif not ply:CanCarryWeapon(WEAPON_EQUIP1) then
+            PlayerMsg(ply, string.upper("You cannot carry this C4."), false)
          else
             local prints = bomb.fingerprints or {}
             bomb:Remove()

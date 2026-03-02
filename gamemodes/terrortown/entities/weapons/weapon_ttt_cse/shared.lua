@@ -1,0 +1,122 @@
+
+if SERVER then
+   AddCSLuaFile( "shared.lua" )
+end
+
+SWEP.HoldType = "normal"
+
+if CLIENT then
+   SWEP.PrintName = "Visualizer"
+   SWEP.Slot = 6
+
+   SWEP.ViewModelFOV = 10
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      desc="Crime scene visualization device.\n\nAnalyzes a corpse to show how\nthe victim was killed, but only if\nhe died of gunshot wounds."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_cse"
+end
+
+SWEP.Base = "weapon_tttbase"
+
+SWEP.ViewModel  = Model("models/weapons/v_crowbar.mdl")
+SWEP.WorldModel = Model("models/Items/battery.mdl")
+
+SWEP.DrawCrosshair      = true
+SWEP.ViewModelFlip      = false
+SWEP.Primary.ClipSize       = -1
+SWEP.Primary.DefaultClip    = -1
+SWEP.Primary.Automatic      = false
+SWEP.Primary.Ammo       = "none"
+SWEP.Primary.Delay = 1.0
+
+SWEP.Secondary.ClipSize     = -1
+SWEP.Secondary.DefaultClip  = -1
+SWEP.Secondary.Automatic    = true
+SWEP.Secondary.Ammo     = "none"
+SWEP.Secondary.Delay = 0.2
+
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
+SWEP.WeaponID = AMMO_CSE
+
+SWEP.LimitedStock = true -- only buyable once
+SWEP.NoSights = true
+SWEP.AllowDrop = false
+
+
+function SWEP:PrimaryAttack()
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self:DropDevice()
+end
+
+function SWEP:SecondaryAttack()
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
+   self:DropDevice()
+end
+
+function SWEP:DrawWorldModel()
+end
+
+function SWEP:OnDrop()
+   self:Remove()
+end
+
+
+function SWEP:Reload()
+   return false
+end
+
+function SWEP:OnRemove()
+   if CLIENT and ValidEntity(self.Owner) and self.Owner == LocalPlayer() and self.Owner:Alive() then
+      RunConsoleCommand("lastinv")
+   end
+end
+
+local throwsound = Sound( "Weapon_SLAM.SatchelThrow" )
+
+function SWEP:DropDevice()
+   if SERVER then
+      local ply = self.Owner
+      if not ValidEntity(ply) then return end
+
+      if self.Planted then return end
+
+      local vsrc = ply:GetShootPos()
+      local vang = ply:GetAimVector()
+      local vvel = ply:GetVelocity()
+      
+      local vthrow = vvel + vang * 200
+
+      local cse = ents.Create("ttt_cse_proj")
+      if ValidEntity(cse) then
+         cse:SetPos(vsrc + vang * 10)
+         cse:SetOwner(ply)
+         cse:Spawn()
+
+         cse:PhysWake()
+         local phys = cse:GetPhysicsObject()
+         if ValidEntity(phys) then
+            phys:SetVelocity(vthrow)
+         end
+
+         self:Remove()
+
+         self.Planted = true
+      end
+   end
+
+   self.Weapon:EmitSound(throwsound)
+end
+
+if CLIENT then
+   local hudtxt = {text="Click to drop the Visualization Device", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
+   function SWEP:DrawHUD()
+      hudtxt.pos = {ScrW() - 80, ScrH() - 80}
+      draw.TextShadow(hudtxt, 2)
+   end
+end
+
+

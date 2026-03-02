@@ -8,7 +8,6 @@ if CLIENT then
    SWEP.PrintName = "UMP Prototype"
    SWEP.Author    = "TTT"
    SWEP.Slot      = 6
-   SWEP.SlotPos   = 0
 
    SWEP.Icon = "VGUI/ttt/icon_ump"
 
@@ -26,10 +25,10 @@ SWEP.Base = "weapon_tttbase"
 SWEP.Kind = WEAPON_EQUIP
 SWEP.WeaponID = AMMO_STUN
 SWEP.CanBuy = {ROLE_DETECTIVE}
-SWEP.LimitedStock = true
+SWEP.LimitedStock = false
 
 SWEP.Primary.Damage = 6
-SWEP.Primary.Delay = 0.11
+SWEP.Primary.Delay = 0.1
 SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 30
 SWEP.Primary.ClipMax = 60
@@ -40,7 +39,6 @@ SWEP.AutoSpawnable      = false
 SWEP.AmmoEnt = "item_ammo_smg1_ttt"
 SWEP.Primary.Recoil		= 1.2
 SWEP.Primary.Sound		= Sound( "Weapon_UMP45.Single" )
---SWEP.ViewModel			= "models/weapons/v_rif_famas.mdl"
 SWEP.ViewModel			= "models/weapons/v_smg_ump45.mdl"
 SWEP.WorldModel			= "models/weapons/w_smg_ump45.mdl"
 

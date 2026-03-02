@@ -52,7 +52,7 @@ function plymeta:GetBaseKarma() return self:GetNWFloat("karma", 1000) end
 
 function plymeta:HasEquipmentWeapon()
    for _, wep in pairs(self:GetWeapons()) do
-      if ValidEntity(wep) and wep.Kind == WEAPON_EQUIP then
+      if ValidEntity(wep) and wep:IsEquipment() then
          return true
       end
    end
@@ -60,6 +60,22 @@ function plymeta:HasEquipmentWeapon()
    return false
 end
 
+function plymeta:CanCarryWeapon(wep)
+   if (not wep) or (not wep.Kind) then return false end
+
+   return self:CanCarryType(wep.Kind)
+end
+
+function plymeta:CanCarryType(t)
+   if not t then return false end
+
+   for _, w in pairs(self:GetWeapons()) do
+      if w.Kind and w.Kind == t then
+         return false
+      end
+   end
+   return true
+end
 
 function plymeta:IsDeadTerror()
    return (self:IsSpec() and not self:Alive())

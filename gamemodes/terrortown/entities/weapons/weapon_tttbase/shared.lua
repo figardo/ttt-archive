@@ -186,7 +186,7 @@ function SWEP:PrimaryAttack(worldsnd)
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
    if not self:CanPrimaryAttack() then return end
-   
+
    if not worldsnd then
       self.Weapon:EmitSound( self.Primary.Sound )
    elseif SERVER then
@@ -196,10 +196,11 @@ function SWEP:PrimaryAttack(worldsnd)
    self:ShootBullet( self.Primary.Damage, self.Primary.Recoil, self.Primary.NumShots, self.Primary.Cone )
    
    self:TakePrimaryAmmo( 1 )
+
+   local owner = self.Owner   
+   if not ValidEntity(owner) or owner:IsNPC() or (not owner.ViewPunch) then return end
    
-   if not ValidEntity(self.Owner) or self.Owner:IsNPC() or (not self.Owner.ViewPunch) then return end
-   
-   self.Owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
+   owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
 end
 
 function SWEP:DryFire(setnext)
@@ -290,6 +291,10 @@ end
 
 function SWEP:GetHeadshotMultiplier(victim, dmginfo)
    return self.HeadshotMultiplier
+end
+
+function SWEP:IsEquipment()
+   return WEPS.IsEquipment(self)
 end
 
 function SWEP:DrawWeaponSelection() end

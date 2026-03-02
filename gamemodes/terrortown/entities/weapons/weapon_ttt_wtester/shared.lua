@@ -9,7 +9,7 @@ SWEP.HoldType = "normal"
 
 if CLIENT then
    SWEP.PrintName = "DNA scanner"
-   SWEP.Slot = 7
+   SWEP.Slot = 8
 
    SWEP.ViewModelFOV = 10
 
@@ -104,7 +104,11 @@ function SWEP:PrimaryAttack()
          if ent:IsPlayer() then
             --self:GatherPlayerSample(ent)
          elseif ent:GetClass() == "prop_ragdoll" and ent.killer_sample then
-            self:GatherRagdollSample(ent)
+            if CORPSE.GetFound(ent, false) then
+               self:GatherRagdollSample(ent)
+            else
+               self:Report("Corpse must be identified to retrieve killer's DNA.")
+            end
          elseif ent.fingerprints and #ent.fingerprints > 0 then
             self:GatherObjectSample(ent)
          else
@@ -186,7 +190,7 @@ end
 
 function SWEP:AddPlayerSample(corpse, killer)
    if #self.ItemSamples < self.MaxItemSamples then
-      local prnt = {source=corpse, ply=killer, type=SAMPLE_PLAYER}
+      local prnt = {source=corpse, ply=killer, type=SAMPLE_PLAYER, cls=killer:GetClass()}
       if not table.HasTable(self.ItemSamples, prnt) then
          table.insert(self.ItemSamples, prnt)
 
@@ -205,7 +209,7 @@ function SWEP:AddItemSample(ent)
       local old = 0
       local own = 0
       for _, p in pairs(ent.fingerprints) do
-         local prnt = {source=ent, ply=p, type=SAMPLE_ITEM}
+         local prnt = {source=ent, ply=p, type=SAMPLE_ITEM, cls=ent:GetClass()}
 
          if p == self.Owner then
             own = own + 1
@@ -257,23 +261,12 @@ if SERVER then
    -- samples and 20 item samples (with 20 matches) has been verified as
    -- working in the old DNA sampler.
    function SWEP:SendPrints(should_open)
-      -- first ensure entity validity
-      local tbl = {}
-      for k,v in ipairs(self.ItemSamples) do
-         -- we can't show invalid sources, so just remove them
-         -- samples from burned corpses should still work
-         if IsValid(v.source) or (v.type == SAMPLE_PLAYER and IsValid(v.ply)) then
-            tbl[k] = v
-         end
-      end
-      self.ItemSamples = tbl
-
       umsg.Start("showprints", self.Owner)
       umsg.Bool(should_open)
 
       umsg.Char(#self.ItemSamples)
       for k,v in ipairs(self.ItemSamples) do
-         umsg.Entity(IsValid(v.source) and v.source or v.ply)
+         umsg.String(v.cls)
       end
 
       umsg.End()
@@ -390,7 +383,9 @@ if CLIENT then
          if ((ent:IsWeapon() or ent.CanHavePrints) or
              -- knife in corpse, or a ragdoll
              ent:GetNWBool("HasPrints", false) or
-             (ent:GetClass() == "prop_ragdoll" and CORPSE.GetPlayerNick(ent, false))) then
+             (ent:GetClass() == "prop_ragdoll" and
+              CORPSE.GetPlayerNick(ent, false) and
+              CORPSE.GetFound(ent, false))) then
 
             surface.SetDrawColor(0, 255, 0, 255)
             gap = 0
@@ -422,8 +417,24 @@ if CLIENT then
       end
    end
 
-
    local basedir = "VGUI/ttt/icon_"
+   local function GetDisplayData(cls)
+      local wep = util.WeaponForClass(cls)
+
+      local img = basedir .. "nades"
+      local name = "something"
+
+      if cls == "player" then
+         img  = basedir .. "corpse"
+         name = "corpse"
+      elseif wep then
+         img  = wep.Icon      or img
+         name = wep.PrintName or name
+      end
+
+      return img, name
+   end
+
    local function ShowPrintsPopup(item_prints, tester)
       local m = 10
       local bw, bh = 100, 25
@@ -479,23 +490,11 @@ if CLIENT then
 
                                ic:SetIconSize(64)
 
-                               local img = v.Icon or (basedir .. "nades")
-                               local name = v.PrintName
-
-                               if v:GetClass() == "prop_ragdoll" then
-                                  img = basedir .. "corpse"
-                                  name = "corpse of " .. CORPSE.GetPlayerNick(v, "a victim")
-                               elseif v:IsPlayer() then
-                                  img = basedir .. "corpse"
-                                  name = "corpse"
-                               end
+                               local img, name = GetDisplayData(v)
 
                                ic:SetIcon(img)
 
                                local tip = "DNA sample found on " .. (name or "???")
-                               if not v:IsPlayer() then
-                                  tip = tip .. " (ID #" .. v:EntIndex() .. ")."
-                               end
 
                                ic:SetTooltip(tip)
 
@@ -660,10 +659,8 @@ if CLIENT then
       local num = um:ReadChar()
       local item_prints = {}
       for i=1, num do
-         local ent = um:ReadEntity()
-         if IsValid(ent) then
-            table.insert(item_prints, ent)
-         end
+         local ent = um:ReadString()
+         table.insert(item_prints, ent)
       end
 
       if should_open then

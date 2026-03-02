@@ -75,7 +75,7 @@ function CLSCORE:TextForEvent(e)
          end
       elseif (dmg.t & DMG_BULLET == DMG_BULLET) then
          local gun = dmg.g
-         local wname = nil
+         local wname = tool
 
          -- Standard TTT weapons are sent as numeric IDs to save bandwidth
          if tonumber(gun) then
@@ -93,7 +93,7 @@ function CLSCORE:TextForEvent(e)
             return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
          end
       elseif (dmg.t & DMG_DROWN == DMG_DROWN) then
-         txt = fmt("%s drowned", e.vic.ni)
+         txt = fmt("%s was drowned by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_BLAST == DMG_BLAST) then
          txt = fmt("%s was exploded by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_BURN == DMG_BURN) then

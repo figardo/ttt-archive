@@ -10,8 +10,7 @@ if CLIENT then
    SWEP.PrintName			= "Crowbar"
    SWEP.Instructions		= "Bash heads. Open locked doors."
    SWEP.Slot				= 0
-   SWEP.SlotPos			= 0
-   SWEP.IconLetter			= "u"
+
    SWEP.Icon = "VGUI/ttt/icon_cbar"   
    SWEP.ViewModelFOV = 54
 end
@@ -20,8 +19,6 @@ SWEP.Base				= "weapon_tttbase"
 SWEP.ViewModel			= "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel			= "models/weapons/w_crowbar.mdl"
 SWEP.Weight			= 5
-SWEP.AutoSwitchTo		= true
-SWEP.AutoSwitchFrom		= false
 SWEP.DrawCrosshair		= false
 SWEP.ViewModelFlip		= false
 SWEP.Primary.ClipSize		= -1
@@ -136,9 +133,7 @@ function SWEP:PrimaryAttack()
    end
 
    local spos = self.Owner:GetShootPos()
-   local sdest = spos + (self.Owner:GetAimVector() * 60)
-
-   local hull = Vector() * 8
+   local sdest = spos + (self.Owner:GetAimVector() * 70)
 
    local tr_main = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
    local hitEnt = tr_main.Entity

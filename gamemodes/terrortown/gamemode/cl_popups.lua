@@ -7,7 +7,7 @@ local function GetTextForRole(role)
       return "You are an innocent Terrorist! But there are traitors around...\nWho can you trust, and who is out to fill you with bullets?\n\nWatch your back and work with your comrades to get out of this alive!"
 
    elseif role == ROLE_DETECTIVE then
-      return "You are a Detective! Terrorist HQ has given you special resources to find the traitors.\nUse them to help the innocent survive, but be careful: the traitors will be looking to take you down first!\n\nPress the Context Menu key (default C) to receive your equipment!"
+      return "You are a Detective! Terrorist HQ has given you special resources to find the traitors.\nUse them to help the innocent survive, but be careful: the traitors will be looking to take you down first!\n\nPress ".. Key("+menu_context", "C") .." ('Context Menu') to receive your equipment!"
 
    else
       local traitors = {}
@@ -38,7 +38,7 @@ local function GetTextForRole(role)
          text = text .. " You have no fellow traitors this round.\n\nKill all others to win!"
       end
 
-      text = text .. "\n\nPress the Context Menu key (default C) to receive special equipment!"
+      text = text .. "\n\nPress ".. Key("+menu_context", "C") .." ('Context Menu') to receive special equipment!"
 
       return text
    end
@@ -106,7 +106,7 @@ local function IdlePopup()
 
    local text = vgui.Create("DLabel", inner)
    text:SetWrap(true)
-   text:SetText("You were idle for " .. idle_limit .. " seconds and were moved into Spectator-only mode as a result. While you are in this mode, you will not spawn when a new round starts.\n\nYou can toggle Spectator-only mode at any time by pressing F1 and (un)checking the box in the Settings tab. You can also choose to disable it right now.")
+   text:SetText("You were idle for " .. idle_limit .. " seconds and were moved into Spectator-only mode as a result. While you are in this mode, you will not spawn when a new round starts.\n\nYou can toggle Spectator-only mode at any time by pressing " .. Key("gm_showhelp", "F1") .. " and (un)checking the box in the Settings tab. You can also choose to disable it right now.")
    text:SetTextColor(COLOR_WHITE)
    text:StretchToParent(10,5,10,5)
 

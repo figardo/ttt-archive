@@ -1,4 +1,6 @@
 
+include("weaponry_shd.lua") -- inits WEPS tbl
+
 -- Pool all SWEP classnames, as we will be sending some over the wire regularly
 for k, w in pairs(weapons.GetList()) do
    if w then
@@ -6,29 +8,9 @@ for k, w in pairs(weapons.GetList()) do
    end
 end
 
-WEPS = {}
-
 ---- Weapon system, pickup limits, etc
 
-function WEPS.TypeForWeapon(class)
-   local tbl = util.WeaponForClass(class)
-   return tbl and tbl.Kind or WEAPON_NONE
-end
-
--- Define what weapons are allowed given a set of carried weapons
-local function CanCarryWeapon(wep, carried)
-   if (not wep) or (not wep.Kind) then return false end
-
-   local weptype = wep.Kind
-   for k, v in pairs(carried) do
-      if v.Kind and v.Kind == weptype then
---         Msg(v:GetClass() .. " is the same type as " .. wep .. "\n")
-         return false
-      end
-   end
-
-   return true
-end
+local IsEquipment = WEPS.IsEquipment
 
 -- Prevent players from picking up multiple weapons of the same type etc
 function GM:PlayerCanPickupWeapon(ply, wep)
@@ -37,14 +19,13 @@ function GM:PlayerCanPickupWeapon(ply, wep)
    -- Disallow picking up for ammo
    if ply:HasWeapon(wep:GetClass()) then
       return false
-   elseif not CanCarryWeapon(wep, ply:GetWeapons()) then
+   elseif not ply:CanCarryWeapon(wep) then
       return false
-   elseif (wep.Kind >= WEAPON_EQUIP) and wep.IsDropped and not ply:KeyDown(IN_USE) then
+   elseif IsEquipment(wep) and wep.IsDropped and (not ply:KeyDown(IN_USE)) then
       return false
    end
 
    local tr = util.TraceEntity({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID}, wep)
---   local tr = util.TraceLine({start=wep:GetPos(), endpos=ply:GetShootPos(), mask=MASK_SOLID})
    if tr.Fraction == 1.0 or tr.Entity == ply then
       wep:SetPos(ply:GetShootPos())
    end
@@ -382,7 +363,7 @@ local function OrderEquipment(ply, cmd, args)
 
       -- no longer restricted to only WEAPON_EQUIP weapons, just anything that
       -- is whitelisted and carryable
-      if CanCarryWeapon(swep_table, ply:GetWeapons()) then
+      if ply:CanCarryWeapon(swep_table) then
          GiveEquipmentWeapon(ply:UniqueID(), id)
 
          received = true
@@ -410,7 +391,7 @@ local function DestroyEquipment(ply, cmd, args)
       ply:SetEquipmentItem(EQUIP_NONE)
    else
       for _, wep in pairs(ply:GetWeapons()) do
-         if ValidEntity(wep) and wep.Kind == WEAPON_EQUIP then
+         if ValidEntity(wep) and wep:IsEquipment() then
             wep:Remove()
          end
       end
@@ -461,7 +442,7 @@ function WEPS.HasCustomEquipment()
    for _, wep in pairs(weapons.GetList()) do
       if wep and wep.Kind then
          local roles = nil
-         if wep.Kind == WEAPON_EQUIP then
+         if IsEquipment(wep) then
             -- this will be nil if weapon is disabled
             roles = wep.CanBuy
          else

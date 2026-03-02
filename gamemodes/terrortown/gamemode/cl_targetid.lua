@@ -56,7 +56,9 @@ end
 
 
 local ClassHint = {
-   prop_ragdoll = {name="Corpse", hint="USE to search. WALK + USE to search covertly."}
+   prop_ragdoll = {
+      name="Corpse",
+      hint= Format("Press %s to search. %s + %s to search covertly.", Key("+use", "USE"), Key("+walk", "WALK"), Key("+use", "USE"))}
 };
 
 -- Basic access for servers to add/modify hints. They override hints stored on

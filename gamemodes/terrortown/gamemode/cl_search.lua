@@ -23,7 +23,7 @@ local function DmgToText(d)
    elseif (d & DMG_VEHICLE == DMG_VEHICLE) then
       return "he was run over"
    else
-      return "he was hurt, but not what killed him"
+      return "he was hurt, but nothing specific"
    end
 end
 

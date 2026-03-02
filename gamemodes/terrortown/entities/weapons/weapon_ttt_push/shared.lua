@@ -6,7 +6,7 @@ SWEP.HoldType = "rpg"
 
 if CLIENT then
    SWEP.PrintName	= "Newton launcher"
-   SWEP.Slot		= 6
+   SWEP.Slot		= 7
 
    SWEP.EquipMenuData = {
       type="Weapon",
@@ -37,7 +37,7 @@ SWEP.Secondary.Delay = 0.5
 SWEP.AutoSpawnable = false
 SWEP.NoSights = true
 
-SWEP.Kind = WEAPON_EQUIP
+SWEP.Kind = WEAPON_EQUIP2
 SWEP.CanBuy = {ROLE_TRAITOR}
 
 SWEP.WeaponID = AMMO_PUSH

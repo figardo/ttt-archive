@@ -39,7 +39,7 @@ function GM:PlayerInitialSpawn( ply )
    -- Always spawn innocent initially, traitor will be selected later
    ply:ResetStatus()
 
-   -- Start off with clean, full karma
+   -- Start off with clean, full karma (unless it can and should be loaded)
    ply:InitKarma()
 
    -- We never have weapons here, but this inits our equipment state
@@ -70,16 +70,7 @@ function GM:PlayerInitialSpawn( ply )
 end
 
 function GM:PlayerReconnected(ply)
-   if KARMA.IsEnabled() then
-      -- grab stored karma
-      local stored = KARMA.Recall(ply)
-      if tonumber(stored) then
-         local k = math.Clamp(stored, 0, KARMA.cv.max:GetFloat())
-         ply:SetBaseKarma(k)
-         ply:SetLiveKarma(k)
-         print(ply, "was remembered by the karma system, and gets a karma of", k)
-      end
-   end
+   -- karma loading used to happen here, now in ply:InitKarma
 end
 
 
@@ -276,22 +267,18 @@ end
 function GM:PlayerSwitchFlashlight(ply, on)
    if not ValidEntity(ply) then return false end
 
-   if ply:IsTerror() then
-      if ply.last_flash then
-         local t = CurTime() - ply.last_flash
-         if t < 0.1 then
-            ply.last_flash = CurTime() + 0.2
-            return false
-         elseif t < 0.5 then
-            return false
-         end
+   -- add the flashlight "effect" here, and then deny the switch
+   -- this prevents the sound from playing, fixing the exploit
+   -- where weapon sound could be silenced using the flashlight sound
+   if (not on) or ply:IsTerror() then
+      if on then
+         ply:AddEffects(EF_DIMLIGHT)
+      else
+         ply:RemoveEffects(EF_DIMLIGHT)
       end
-
-      ply.last_flash = CurTime()
    end
 
-   -- always allow turning off
-   return (on == false) or ply:IsTerror()
+   return false
 end
 
 function GM:PlayerSpray(ply)
@@ -757,7 +744,7 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
    -- Keep ignite-burn damage etc on old levels
    if (dmginfo:IsDamageType(DMG_DIRECT) or
        dmginfo:IsExplosionDamage() or
-       dmginfo:IsDamageType(DMG_SLASH) or
+       --dmginfo:IsDamageType(DMG_SLASH) or
        dmginfo:IsDamageType(DMG_FALL) or
        dmginfo:IsDamageType(DMG_PHYSGUN)) then
       dmginfo:ScaleDamage(2)

@@ -250,7 +250,7 @@ function ents.TTT.GetSpawnableSWEPs()
    if not SpawnableSWEPs then
       local tbl = {}
       for k,v in pairs(weapons.GetList()) do
-         if v and v.Kind != WEAPON_EQUIP and v.AutoSpawnable then
+         if v and v.AutoSpawnable and (not WEPS.IsEquipment(v)) then
             table.insert(tbl, v)
          end
       end
@@ -570,7 +570,7 @@ local function ImportEntities(map)
       end
    end
    
-   MsgN("Spawned " .. num .. " entity found in script.")
+   MsgN("Spawned " .. num .. " entities found in script.")
 
    return true
 end

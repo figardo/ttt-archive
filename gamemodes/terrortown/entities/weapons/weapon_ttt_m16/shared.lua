@@ -13,8 +13,6 @@ if CLIENT then
    SWEP.PrintName			= "M16"			
    SWEP.Author				= "TTT"
    SWEP.Slot				= 2
-   SWEP.SlotPos			= 1
-   SWEP.IconLetter			= "w"
 
    SWEP.Icon = "VGUI/ttt/icon_m16"
 end
@@ -41,7 +39,7 @@ SWEP.AmmoEnt = "item_ammo_pistol_ttt"
 SWEP.ViewModel			= "models/weapons/v_rif_m4a1.mdl"
 SWEP.WorldModel			= "models/weapons/w_rif_m4a1.mdl"
 
-SWEP.Primary.Sound			= Sound( "Weapon_M4A1.Single" )
+SWEP.Primary.Sound = Sound( "Weapon_M4A1.Single" )
 
 SWEP.IronSightsPos 		= Vector( 6, 0, 0.95 )
 SWEP.IronSightsAng 		= Vector( 2.6, 1.37, 3.5 )

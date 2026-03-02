@@ -36,11 +36,7 @@ AccessorFunc(plymeta, "dmg_factor", "DamageFactor", FORCE_NUMBER)
 AccessorFunc(plymeta, "clean_round", "CleanRound", FORCE_BOOL)
 
 function plymeta:InitKarma()
-   local k = KARMA.cv.starting:GetFloat()
-   self:SetBaseKarma(k)
-   self:SetLiveKarma(k)
-   self:SetDamageFactor(1.0)
-   self:SetCleanRound(true)
+   KARMA.InitPlayer(self)
 end
 
 --- Equipment credits

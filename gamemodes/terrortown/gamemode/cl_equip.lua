@@ -16,9 +16,10 @@ function GetEquipmentForRole(role)
             local data = v.EquipMenuData or {}
             local base = {
                id       = v.Classname,
-               --custom   = not table.HasValue(default_weapons, v.Classname),
                name     = v.PrintName or "Unnamed",
                limited  = v.LimitedStock,
+               kind     = v.Kind or WEAPON_NONE,
+               slot     = (v.Slot or 0) + 1,
                material = v.Icon or "VGUI/ttt/icon_id",
                -- the below should be specified in EquipMenuData, in which case
                -- these values are overwritten
@@ -59,6 +60,7 @@ end
 
 
 local function ItemIsWeapon(item) return not tonumber(item.id) end
+local function CanCarryWeapon(item) return LocalPlayer():CanCarryType(item.kind) end
 
 local color_bad = Color(220, 60, 60, 255)
 local color_good = Color(0, 200, 0, 255)
@@ -75,10 +77,10 @@ local function PreqLabels(form)
                        end
 
    tbl.owned = vgui.Create("DLabel", form)
-   tbl.owned:SetToolTip("You can only buy things you do not already have.")
+   tbl.owned:SetToolTip("You can only buy things for which you have room.")
    tbl.owned.Check = function(s, sel)
-                        if ItemIsWeapon(sel) and LocalPlayer():HasEquipmentWeapon() then
-                           return false, "You are already carrying a special weapon."
+                        if ItemIsWeapon(sel) and (not CanCarryWeapon(sel)) then
+                           return false, Format("You are already carrying a weapon in slot %d.", sel.slot)
                         elseif (not ItemIsWeapon(sel)) and LocalPlayer():HasEquipmentItem(sel.id) then
                            return false, "You are already carrying this item."
                         else
@@ -114,7 +116,28 @@ local function PreqLabels(form)
           end
 end
 
+-- quick, very basic override of DPanelSelect
+local PANEL = {}
+local function DrawSelectedEquipment(pnl)
+   surface.SetDrawColor(255, 200, 0, 255)
+   surface.DrawOutlinedRect(0, 0, pnl:GetWide(), pnl:GetTall())
+end
+
+function PANEL:SelectPanel(pnl)
+   self.BaseClass.SelectPanel(self, pnl)
+   if pnl then
+      pnl.PaintOver = DrawSelectedEquipment
+   end
+end
+vgui.Register("EquipSelect", PANEL, "DPanelSelect")
+
 local color_darkened = Color(255,255,255, 80)
+
+-- TODO: make set of global role colour defs, these are same as wepswitch
+local color_slot = {
+   [ROLE_TRAITOR]   = Color(180, 50, 40, 255),
+   [ROLE_DETECTIVE] = Color(50, 60, 180, 255)
+};
 
 local eqframe = nil
 local function TraitorMenuPopup()
@@ -155,7 +178,7 @@ local function TraitorMenuPopup()
    -- Determine if we already have equipment
    local owned_ids = {}
    for _, wep in pairs(ply:GetWeapons()) do
-      if ValidEntity(wep) and wep.Kind == WEAPON_EQUIP then
+      if ValidEntity(wep) and wep:IsEquipment() then
          table.insert(owned_ids, wep:GetClass())
       end
    end
@@ -166,12 +189,13 @@ local function TraitorMenuPopup()
    end
 
    --- Construct icon listing
-   local dlist = vgui.Create("DPanelSelect", dequip)
+   local dlist = vgui.Create("EquipSelect", dequip)
    dlist:SetPos(0,0)
    dlist:SetSize(154, h - 70)
    dlist:EnableVerticalScrollbar(true)
    dlist:EnableHorizontal(true)
    dlist:SetPadding(4)
+
 
    local items = GetEquipmentForRole(ply:GetRole())
 
@@ -179,8 +203,10 @@ local function TraitorMenuPopup()
    for k, item in pairs(items) do
       local ic = nil
 
+      -- Create icon panel
       if item.material then
          if item.custom then
+            -- Custom marker icon
             ic = vgui.Create("LayeredIcon", dlist)
 
             local marker = vgui.Create("DImage")
@@ -195,8 +221,28 @@ local function TraitorMenuPopup()
             ic:AddLayer(marker)
 
             ic:EnableMousePassthrough(marker)
-         else
+         elseif not ItemIsWeapon(item) then
             ic = vgui.Create("SimpleIcon", dlist)
+         else
+            ic = vgui.Create("LayeredIcon", dlist)
+         end
+
+         -- Slot marker icon
+         if ItemIsWeapon(item) then
+            local slot = vgui.Create("SimpleIconLabelled")
+            slot:SetIcon("VGUI/ttt/slotcap")
+            slot:SetIconColor(color_slot[ply:GetRole()] or COLOR_GREY)
+            slot:SetIconSize(16)
+
+            slot:SetIconText(item.slot)
+
+            slot:SetIconProperties(COLOR_WHITE,
+                                   "UiBold",
+                                   {opacity=220, offset=1},
+                                   {8.5, 7})
+
+            ic:AddLayer(slot)
+            ic:EnableMousePassthrough(slot)
          end
 
          ic:SetIconSize(64)
@@ -210,8 +256,6 @@ local function TraitorMenuPopup()
 
       ic.item = item
 
-      if not item.name then PrintTable(item) end
-
       local tip = item.name .. " (" .. item.type .. ")"
       ic:SetTooltip(tip)
 
@@ -220,8 +264,8 @@ local function TraitorMenuPopup()
           -- already owned
           table.HasValue(owned_ids, item.id) or
           (tonumber(item.id) and ply:HasEquipmentItem(tonumber(item.id))) or
-          -- already carrying a weapon
-          (ItemIsWeapon(item) and ply:HasEquipmentWeapon()) or
+          -- already carrying a weapon for this slot
+          (ItemIsWeapon(item) and (not CanCarryWeapon(item))) or
           -- already bought the item before
           (item.limited and ply:HasBought(tostring(item.id)))) then
 

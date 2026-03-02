@@ -104,12 +104,6 @@ function MSTACK:WrapText(text, width)
       end
    end
 
-   -- (RANT
-   --   Why do I need to count the number of lines just to access the last one?
-   --   Why is there a next() but not a last() and a first()? Why do I need
-   --   table.insert just to add something to the end of a table?
-   --   Oh Lua, how doth thee suck? Let me count the ways...)
-
    return lines
 end
 
@@ -172,7 +166,6 @@ function MSTACK:Draw(client)
             local ty = y + margin + (i - 1) * (text_height + margin)
             spec.pos={tx, ty}
 
-            draw.Text(spec)
             draw.TextShadow(spec, 1, alpha)
          end
 

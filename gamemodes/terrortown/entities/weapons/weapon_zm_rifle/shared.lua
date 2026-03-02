@@ -38,7 +38,7 @@ SWEP.AmmoEnt = "item_ammo_357_ttt"
 SWEP.ViewModel          = Model("models/weapons/v_snip_scout.mdl")
 SWEP.WorldModel         = Model("models/weapons/w_snip_scout.mdl")
 
-SWEP.Primary.Sound = Sound("weapons/scout/scout_fire-1.wav")
+SWEP.Primary.Sound = Sound(")weapons/scout/scout_fire-1.wav")
 
 SWEP.Secondary.Sound = Sound("Default.Zoom")
 

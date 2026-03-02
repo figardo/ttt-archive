@@ -19,6 +19,8 @@ KARMA.cv.tbonus = CreateConVar("ttt_karma_traitorkill_bonus", "40")
 KARMA.cv.tratio = CreateConVar("ttt_karma_traitordmg_ratio", "0.0003")
 KARMA.cv.debug  = CreateConVar("ttt_karma_debugspam", "0")
 
+KARMA.cv.persist = CreateConVar("ttt_karma_persist", "0")
+
 KARMA.cv.autokick  = CreateConVar("ttt_karma_low_autokick", "1")
 KARMA.cv.kicklevel = CreateConVar("ttt_karma_low_amount", "450")
 KARMA.cv.autoban   = CreateConVar("ttt_karma_low_ban", "1")
@@ -199,18 +201,16 @@ function KARMA.ApplyKarmaAll()
    end
 end
 
-function KARMA.NotifyPlayers()
-   for _, ply in pairs(player.GetAll()) do
-      local text = ""
-      local df = ply:GetDamageFactor()
-      if df > 0.99 then
-         text = Format("YOUR KARMA IS %d, SO YOU DEAL FULL DAMAGE THIS ROUND!", math.Round(ply:GetBaseKarma()))
-      else
-         text = Format("YOUR KARMA IS %d, AS A RESULT DAMAGE YOU DEAL IS REDUCED BY %d%%", math.Round(ply:GetBaseKarma()), math.ceil((1 - df) * 100))
-      end
-
-      PlayerMsg(ply, text, false)
+function KARMA.NotifyPlayer(ply)
+   local text
+   local df = ply:GetDamageFactor() or 1
+   if df > 0.99 then
+      text = Format("YOUR KARMA IS %d, SO YOU DEAL FULL DAMAGE THIS ROUND!", math.Round(ply:GetBaseKarma()))
+   else
+      text = Format("YOUR KARMA IS %d, AS A RESULT DAMAGE YOU DEAL IS REDUCED BY %d%%", math.Round(ply:GetBaseKarma()), math.ceil((1 - df) * 100))
    end
+
+   PlayerMsg(ply, text, false)
 end
 
 -- These generic fns will be called at round end and start, so that stuff can
@@ -222,6 +222,8 @@ function KARMA.RoundEnd()
       -- if karma trend needs to be shown in round report, may want to delay
       -- rebase until start of next round
       KARMA.Rebase()
+
+      KARMA.RememberAll()
 
       if config.autokick:GetBool() then
          for _, ply in pairs(player.GetAll()) do
@@ -235,18 +237,55 @@ function KARMA.RoundBegin()
    KARMA.InitState()
 
    if KARMA.IsEnabled() then
-      KARMA.ApplyKarmaAll()
+      for _, ply in pairs(player.GetAll()) do
+         KARMA.ApplyKarma(ply)
 
-      KARMA.NotifyPlayers()
+         KARMA.NotifyPlayer(ply)
+      end
    end
 end
 
+function KARMA.InitPlayer(ply)
+   local k = KARMA.Recall(ply) or config.starting:GetFloat()
+
+   k = math.Clamp(k, 0, config.max:GetFloat())
+
+   ply:SetBaseKarma(k)
+   ply:SetLiveKarma(k)
+   ply:SetCleanRound(true)
+   ply:SetDamageFactor(1.0)
+
+   -- compute the damagefactor based on actual (possibly loaded) karma
+   KARMA.ApplyKarma(ply)
+end
+
 function KARMA.Remember(ply)
+   if not ply:IsFullyAuthenticated() then return end
+
+   -- use sql if persistence is on
+   if config.persist:GetBool() then
+      ply:SetPData("karma_stored", ply:GetLiveKarma())
+   end
+
+   -- if persist is on, this is purely a backup method
    KARMA.RememberedPlayers[ply:UniqueID()] = ply:GetLiveKarma()
 end
 
 function KARMA.Recall(ply)
+   if config.persist:GetBool() and ply:IsFullyAuthenticated() then
+      local k = tonumber(ply:GetPData("karma_stored", nil))
+      if k then
+         return k
+      end
+   end
+
    return KARMA.RememberedPlayers[ply:UniqueID()]
+end
+
+function KARMA.RememberAll()
+   for _, ply in pairs(player.GetAll()) do
+      KARMA.Remember(ply)
+   end
 end
 
 local reason = "Karma too low"

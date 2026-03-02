@@ -12,6 +12,7 @@ COLOR_BLUE = Color(0,0,255, 255)
 include("scoring_shd.lua")
 include("corpse_shd.lua")
 include("player_ext_shd.lua")
+include("weaponry_shd.lua")
 
 include("vgui/SimpleIcon.lua")
 include("vgui/ProgressBar.lua")
@@ -242,20 +243,9 @@ function GM:CleanUpMap()
          ent:SetColor(0,0,0,0)
       end
    end
-
-   -- NPCs drop clientside ragdolls we need to clear out
-   for _, cls in pairs({"class C_ClientRagdoll", "gib"}) do
-      for _, ent in pairs(ents.FindByClass(cls)) do
-         if IsValid(ent) then
-            ent:Remove()
-         end
-      end
-   end
    
-
-   -- Kill all decals including sprays, which need a second clear
-   RunConsoleCommand("r_cleardecals")
-   RunConsoleCommand("r_cleardecals")
+   -- This cleans up decals since GMod v100
+   game.CleanUpMap()
 end
 
 -- server tells us to call this when our LocalPlayer has spawned
@@ -328,9 +318,12 @@ function CheckIdle()
          idle.pos = client:GetPos()
          idle.t = CurTime()
       elseif CurTime() > (idle.t + idle_limit) then
-         RunConsoleCommand("say", "[AUTOMATED MESSAGE]\tI have been moved to the Spectator team because I was idle/AFK.")
-         RunConsoleCommand("ttt_spectator_mode", 1)
-         RunConsoleCommand("ttt_cl_idlepopup")
+         RunConsoleCommand("say", "(AUTOMATED MESSAGE) I have been moved to the Spectator team because I was idle/AFK.")
+
+         timer.Simple(0.3, function()
+                              RunConsoleCommand("ttt_spectator_mode", 1)
+                              RunConsoleCommand("ttt_cl_idlepopup")
+                           end)
       elseif CurTime() > (idle.t + (idle_limit / 2)) then
          -- will repeat
          MSTACK:AddMessage("WARNING: YOU APPEAR TO BE IDLE/AFK, AND WILL BE MADE TO SPECTATE UNLESS YOU SHOW ACTIVITY!")

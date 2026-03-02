@@ -1,8 +1,8 @@
 
 TIP_TEXT = {
-   "Spectators can press F2 to cycle through muting other spectators or living players.",
+   "Spectators can press ".. Key("+gm_showteam", "F2") .." to cycle through muting other spectators or living players.",
 
-   "Traitors can search a corpse silently, without confirming the death, by holding WALK and pressing USE on the corpse.",
+   "Traitors can search a corpse silently, without confirming the death, by holding ".. Key("+walk", "WALK") .." and pressing ".. Key("+use", "USE") .." on the corpse.",
 
    "Arming a C4 explosive with a longer timer will increase the time penalty for getting the disarm code wrong, making it harder to disarm if an innocent finds it with not much left on the timer.",
 
@@ -18,19 +18,17 @@ TIP_TEXT = {
 
    "Traitors and Detectives can collect unspent equipment credits from the dead bodies of other Traitors and Detectives.",
 
-   "The Poltergeist can turn any physics object into a deadly projective. Each punch is accompanied by a blast of energy hurting anyone nearby.",
+   "The Poltergeist can turn any physics object into a deadly projectile. Each punch is accompanied by a blast of energy hurting anyone nearby.",
 
    "As Traitor or Detective, keep an eye on red messages in the top right. These will be important for you.",
 
    "As Traitor or Detective, keep in mind you are rewarded extra equipment credits if you and your comrades perform well. Make sure you remember to spend them!",
 
-   "The Detectives' DNA Scanner can be used to gather DNA samples from weapons and items and then scan to find the location of the player who used them. Useful when you can get a sample from a knife in a corpse or from a disarmed C4!",
+   "The Detectives' DNA Scanner can be used to gather DNA samples from weapons and items and then scan to find the location of the player who used them. Useful when you can get a sample from a corpse or a disarmed C4!",
 
    "When you are close to someone you kill, some of your DNA is left on the corpse. This DNA can be used with a Detective's DNA Scanner to find your current location. Better hide the body after you knife someone!",
 
    "The further you are away from someone you kill, the faster your DNA sample on their body will decay.",
-
-   "The Traitor's Knife can be a guaranteed silent kill, but leaves evidence on the body and can only be used once. The Silenced Pistol doesn't have those downsides.",
 
    "Are you Traitor and going sniping? Consider trying out the Disguiser. If you miss a shot, run away to a safe spot, disable the Disguiser, and no one will know it was you who was shooting at them.",
 
@@ -48,9 +46,9 @@ TIP_TEXT = {
 
    "The Health Station records a DNA sample of everyone who uses it. Detectives can use this with the DNA Scanner to find out who has been healing up.",
 
-   "Unlike weapons and C4, the Radar equipment for Traitors does not contain a DNA sample of the person who planted it. Don't worry about Detectives finding it and blowing your cover.",
+   "Unlike weapons and C4, the Radio equipment for Traitors does not contain a DNA sample of the person who planted it. Don't worry about Detectives finding it and blowing your cover.",
 
-   "Press F1 to view a short tutorial, read the full help, or modify some TTT-specific settings. For example, you can permanently disable these tips there.",
+   "Press ".. Key("+gm_showhelp", "F1") .." to view a short tutorial or modify some TTT-specific settings. For example, you can permanently disable these tips there.",
 
    "When a Detective searches a body, the result is available to all players via the scoreboard by clicking on the name of the dead person.",
 
@@ -58,9 +56,11 @@ TIP_TEXT = {
 
    "As Detective, corpses with a magnifying glass after the nickname have been searched by a Detective and their results are available to all players via the scoreboard.",
 
-   "Quickchat or 'radio' commands are available if you bind a key to 'Suit Zoom' in your GMod settings. Useful if you don't have a microphone!",
+   (input.LookupBinding("+zoom") == nil and
+   "Quickchat or 'radio' commands are available if you bind a key to 'Suit Zoom' in your GMod settings. Useful if you don't have a microphone!" or
+   "Quickchat or 'radio' commands can be used by pressing " .. Key("+zoom", "ZOOM") .. "."),
 
-   "As Spectator, press the DUCK key (Ctrl) to unlock your mouse cursor and click the buttons on this tips panel. Press DUCK again to go back to mouseview.",
+   "As Spectator, press " .. Key("+duck", "DUCK") .. " to unlock your mouse cursor and click the buttons on this tips panel. Press ".. Key("+duck", "DUCK") .." again to go back to mouseview.",
 
    "The Crowbar's secondary fire will push other players.",
 
@@ -70,7 +70,7 @@ TIP_TEXT = {
 
    "As Traitor, remember you can carry dead bodies and hide them from the prying eyes of the innocent and their Detectives.",
 
-   "The tutorial available under F1 contains an overview of the most important keys of the game.",
+   "The tutorial available under ".. Key("+gm_showhelp", "F1") .." contains an overview of the most important keys of the game.",
 
    "On the scoreboard, click the name of a living player and you can select a tag for them such as 'suspect' or 'friend'. This tag will show up if you have them under your crosshair.",
 

@@ -7,9 +7,7 @@ SWEP.HoldType			= "ar2"
 
 if CLIENT then
    SWEP.PrintName			= "Poltergeist"
-   SWEP.Author				= "TTT"
-   SWEP.Slot				= 6
-   SWEP.SlotPos			= 0
+   SWEP.Slot				= 7
    
    SWEP.ViewModelFlip = false
    SWEP.ViewModelFOV = 54
@@ -34,7 +32,7 @@ SWEP.Primary.Ammo = "Gravity"
 SWEP.Primary.Automatic = false
 
 
-SWEP.Kind = WEAPON_EQUIP
+SWEP.Kind = WEAPON_EQUIP2
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
 SWEP.WeaponID = AMMO_POLTER
 

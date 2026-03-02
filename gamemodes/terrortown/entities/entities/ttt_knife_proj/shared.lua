@@ -22,6 +22,8 @@ ENT.CanPickup = false
 
 ENT.WeaponID = AMMO_KNIFE
 
+ENT.Damage = 50
+
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
    
@@ -47,68 +49,77 @@ end
 
 function ENT:HitPlayer(other, tr)
 
-   if tr.Hit and tr.Entity == other then
+   if other:Health() < self.Damage + 10 then
+      self:KillPlayer(other, tr)
+   elseif SERVER then
       local dmg = DamageInfo()
-      dmg:SetDamage(1000)
+      dmg:SetDamage(self.Damage)
       dmg:SetAttacker(self:GetOwner())
       dmg:SetInflictor(self.Entity)
       dmg:SetDamageForce(self:EyeAngles():Forward())
       dmg:SetDamagePosition(self:GetPos())
       dmg:SetDamageType(DMG_SLASH)
 
-      -- this bone is why we need the trace
-      local bone = tr.PhysicsBone
-      local pos = tr.HitPos
-      local norm = tr.Normal
-      local ang = Angle(-28,0,0) + norm:Angle()
+      local ang = Angle(-28,0,0) + tr.Normal:Angle()
       ang:RotateAroundAxis(ang:Right(), -90)
-      pos = pos - (ang:Forward() * 8)
-
-      local knife = self.Entity
-      local prints = self.fingerprints
-
-      other.effect_fn = function(rag)
-
-                           if not ValidEntity(knife) or not ValidEntity(rag) then return end
-
-                           -- we might find a better location
---                           local rtr = util.TraceLine({start=pos, endpos=pos + norm * 20, filter=knife, mask=MASK_SHOT_HULL})
---
---                           if ValidEntity(rtr.Entity) and rtr.Entity == rag then
---                              print("effect override")
---                              bone = rtr.PhysicsBone
---                              pos = rtr.HitPos
---                              pos = pos - (ang:Forward() * 10)
---                           end
-
-                           knife:SetPos(pos)
-                           knife:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
-                           knife:SetAngles(ang)
-
-                           knife:SetMoveCollide(MOVECOLLIDE_DEFAULT)
-                           knife:SetMoveType(MOVETYPE_VPHYSICS)
-
-                           knife.fingerprints = prints
-                           knife:SetNWBool("HasPrints", true)
-
-                           --knife:SetSolid(SOLID_NONE)
-                           -- knife needs to be trace-able to get prints
-                           local phys = knife:GetPhysicsObject()
-                           if IsValid(phys) then
-                              phys:EnableCollisions(false)
-                           end
-
-                           constraint.Weld(rag, knife, bone, 0, 0, true)
-
-                           rag:CallOnRemove("ttt_knife_cleanup", function() SafeRemoveEntity(knife) end)
-                        end
-
-
       other:DispatchTraceAttack(dmg, self:GetPos() + ang:Forward() * 3, other:GetPos())
 
-      self.Stuck = true
-      return
+      if not self.Weaponised then
+         self:BecomeWeapon()
+      end
    end
+end
+
+function ENT:KillPlayer(other, tr)
+   local dmg = DamageInfo()
+   dmg:SetDamage(2000)
+   dmg:SetAttacker(self:GetOwner())
+   dmg:SetInflictor(self.Entity)
+   dmg:SetDamageForce(self:EyeAngles():Forward())
+   dmg:SetDamagePosition(self:GetPos())
+   dmg:SetDamageType(DMG_SLASH)
+
+   -- this bone is why we need the trace
+   local bone = tr.PhysicsBone
+   local pos = tr.HitPos
+   local norm = tr.Normal
+   local ang = Angle(-28,0,0) + norm:Angle()
+   ang:RotateAroundAxis(ang:Right(), -90)
+   pos = pos - (ang:Forward() * 8)
+
+   local knife = self.Entity
+   local prints = self.fingerprints
+
+   other.effect_fn = function(rag)
+
+                        if not ValidEntity(knife) or not ValidEntity(rag) then return end
+
+                        knife:SetPos(pos)
+                        knife:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
+                        knife:SetAngles(ang)
+
+                        knife:SetMoveCollide(MOVECOLLIDE_DEFAULT)
+                        knife:SetMoveType(MOVETYPE_VPHYSICS)
+
+                        knife.fingerprints = prints
+                        knife:SetNWBool("HasPrints", true)
+
+                        --knife:SetSolid(SOLID_NONE)
+                        -- knife needs to be trace-able to get prints
+                        local phys = knife:GetPhysicsObject()
+                        if IsValid(phys) then
+                           phys:EnableCollisions(false)
+                        end
+
+                        constraint.Weld(rag, knife, bone, 0, 0, true)
+
+                        rag:CallOnRemove("ttt_knife_cleanup", function() SafeRemoveEntity(knife) end)
+                     end
+
+
+   other:DispatchTraceAttack(dmg, self:GetPos() + ang:Forward() * 3, other:GetPos())
+
+   self.Stuck = true
 end
 
 if SERVER then

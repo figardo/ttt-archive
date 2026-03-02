@@ -8,7 +8,7 @@ SWEP.HoldType			= "slam"
 
 if CLIENT then
    SWEP.PrintName = "Defuser"
-   SWEP.Slot = 6
+   SWEP.Slot = 7
 
    SWEP.ViewModelFOV = 10
 
@@ -38,7 +38,7 @@ SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
 SWEP.Secondary.Delay = 2
 
-SWEP.Kind = WEAPON_EQUIP
+SWEP.Kind = WEAPON_EQUIP2
 SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
 SWEP.WeaponID = AMMO_DEFUSER
 
@@ -77,7 +77,6 @@ if CLIENT then
    local hudtxt = {text="Left click to defuse targeted C4", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
    function SWEP:DrawHUD()
       hudtxt.pos = {ScrW() - 80, ScrH() - 80}
-      draw.Text(hudtxt)
       draw.TextShadow(hudtxt, 2)
    end
 

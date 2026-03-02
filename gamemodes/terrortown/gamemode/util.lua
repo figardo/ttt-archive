@@ -240,3 +240,11 @@ function table.CopyKeys(tbl, keys)
 end
 
 Warning = ErrorNoHalt
+
+-- Short helper for input.LookupBinding, returns capitalised key or a default
+function Key(binding, default)
+   local b = input.LookupBinding(binding)
+   if not b then return default end
+
+   return string.upper(b)
+end

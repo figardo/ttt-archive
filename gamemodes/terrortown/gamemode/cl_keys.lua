@@ -48,8 +48,8 @@ function GM:PlayerBindPress(ply, bind, pressed)
       elseif TBHUD:PlayerIsFocused() then
          return TBHUD:UseFocused()
       end
-   elseif string.find(bind, "slot") and pressed then
-      local idx = tonumber(string.sub(bind, 5, -1))
+   elseif string.sub(bind, 1, 4) == "slot" and pressed then
+      local idx = tonumber(string.sub(bind, 5, -1)) or 1
 
       -- if radiomenu is open, override weapon select
       if RADIO.Show then
@@ -130,16 +130,3 @@ function GM:KeyRelease(ply, key)
    end
 end
 
-local function SwitchToEquipment(ply, cmd, args)
-   if not IsValid(ply) then return end
-
-   local wep = ply:GetActiveWeapon()
-   if IsValid(wep) then
-      if wep.Kind == WEAPON_EQUIP then
-         RunConsoleCommand("lastinv")
-      else
-         RunConsoleCommand("ttt_quickslot", tostring(7))
-      end
-   end
-end
-concommand.Add("ttt_equipswitch", SwitchToEquipment)

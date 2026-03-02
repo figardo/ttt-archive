@@ -53,7 +53,7 @@ function PANEL:PaintOverHovered()
 
    if self.animPress:Active() then return end
 
-   surface.SetDrawColor( 255, 255, 255, 255 )
+   surface.SetDrawColor( 255, 255, 255, 80 )
    surface.SetMaterial( matHover )
    self:DrawTexturedRect()
 
@@ -85,6 +85,7 @@ end
 function PANEL:PressedAnim( anim, delta, data )
 
    if anim.Started then
+      return
    end
 
    if anim.Finished then
@@ -174,9 +175,17 @@ vgui.Register( "SimpleIconAvatar", PANEL, "LayeredIcon" )
 local PANEL = {}
 
 AccessorFunc(PANEL, "IconText", "IconText")
+AccessorFunc(PANEL, "IconTextColor", "IconTextColor")
+AccessorFunc(PANEL, "IconFont", "IconFont")
+AccessorFunc(PANEL, "IconTextShadow", "IconTextShadow")
+AccessorFunc(PANEL, "IconTextPos", "IconTextPos")
 
 function PANEL:Init()
    self:SetIconText("")
+   self:SetIconTextColor(Color(255, 200, 0))
+   self:SetIconFont("TargetID")
+   self:SetIconTextShadow({opacity=255, offset=2})
+   self:SetIconTextPos({32, 32})
 
    -- DPanelSelect loves to overwrite its children's PaintOver hooks and such,
    -- so have to use a dummy panel to do some custom painting.
@@ -189,17 +198,30 @@ function PANEL:Init()
 end
 
 function PANEL:PerformLayout()
-   self:SetLabelText(self:GetIconText())
+   self:SetLabelText(self:GetIconText(), self:GetIconTextColor(), self:GetIconFont(), self:GetIconTextPos())
 
    return self.BaseClass.PerformLayout(self)
 end
 
-function PANEL:SetLabelText(txt)
+function PANEL:SetIconProperties(color, font, shadow, pos)
+   self:SetIconTextColor( color  or self:GetIconTextColor())
+   self:SetIconFont(      font   or self:GetIconFont())
+   self:SetIconTextShadow(shadow or self:GetIconShadow())
+   self:SetIconTextPos(   pos or self:GetIconTextPos())
+end
+
+function PANEL:SetLabelText(text, color, font, pos)
    if self.FakeLabel then
-      local spec = {pos = {32, 32}, color=Color(255,200,0), text=self:GetIconText(), font="TargetID", xalign=TEXT_ALIGN_CENTER, yalign=TEXT_ALIGN_CENTER}
+      local spec = {pos=pos, color=color, text=text, font=font, xalign=TEXT_ALIGN_CENTER, yalign=TEXT_ALIGN_CENTER}
+
+      local shadow = self:GetIconTextShadow()
+      local opacity = shadow and shadow.opacity or 0
+      local offset = shadow and shadow.offset or 0
+
+      local drawfn = shadow and draw.TextShadow or draw.Text
+
       self.FakeLabel.Paint = function()
-                                draw.Text(spec)
-                                draw.TextShadow(spec, 2, 255)
+                                drawfn(spec, offset, opacity)
                              end
    end
 end

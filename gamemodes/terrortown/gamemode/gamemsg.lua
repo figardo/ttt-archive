@@ -243,7 +243,7 @@ local LastWordContext = {
 local function LastWords(ply, cmd, args)
    if ValidEntity(ply) and not ply:Alive() and #args > 1 then
       local id = args[1]
-      if tonumber(id) == ply.last_words_id then
+      if tonumber(id) and tonumber(id) == ply.last_words_id then
          -- never allow multiple last word stuff
          ply.last_words_id = nil
 

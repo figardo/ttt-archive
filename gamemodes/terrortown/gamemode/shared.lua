@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "14"
+GM.Version = "15"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -59,9 +59,12 @@ WEAPON_PISTOL = 2
 WEAPON_HEAVY  = 3
 WEAPON_NADE   = 4
 WEAPON_CARRY  = 5
--- Specials, will not auto pickup (must press use)
-WEAPON_EQUIP  = 6
-WEAPON_ROLE   = 7
+WEAPON_EQUIP1 = 6
+WEAPON_EQUIP2 = 7
+WEAPON_ROLE   = 8
+
+WEAPON_EQUIP = WEAPON_EQUIP1
+WEAPON_UNARMED = -1
 
 -- Kill types discerned by last words
 KILL_NORMAL  = 0
@@ -154,6 +157,8 @@ DefaultEquipment = {
       "weapon_ttt_defuser",
       "weapon_ttt_health_station",
       "weapon_ttt_stungun",
+      "weapon_ttt_cse",
+      "weapon_ttt_teleport",
       EQUIP_ARMOR,
       EQUIP_RADAR
    },

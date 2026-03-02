@@ -36,7 +36,9 @@ local col_active = {
    bg = Color(20, 20, 20, 250),
 
    text_empty = Color(200, 20, 20, 255),
-   text = Color(255, 255, 255, 255)
+   text = Color(255, 255, 255, 255),
+
+   shadow = 255
 };
 
 local col_dark = {
@@ -49,7 +51,9 @@ local col_dark = {
    bg = Color(20, 20, 20, 200),
 
    text_empty = Color(200, 20, 20, 100),
-   text = Color(255, 255, 255, 100)
+   text = Color(255, 255, 255, 100),
+
+   shadow = 100
 };
 
 -- Draw a bar in the style of the the weapon pickup ones
@@ -104,7 +108,7 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
 
    -- Slot
    local spec = {text=wep.Slot+1, font="Trebuchet22", pos={x+4, y}, xalign=0, yalign=TEXT_ALIGN_CENTER, color=c.text}
-   draw.Text(spec)
+   draw.TextShadow(spec, 1, c.shadow)
 
    -- Name
    spec.text  = name
@@ -226,6 +230,8 @@ end
 
 -- Numeric key access to direct slots
 function WSWITCH:SelectSlot(slot)
+   if not slot then return end
+
    self:Enable()
 
    self:UpdateWeaponCache()
@@ -279,7 +285,6 @@ end
 function WSWITCH:ConfirmSelection()
    self:Disable()
 
-   local ply = LocalPlayer()
    for k, w in pairs(self.WeaponCache) do
       if k == self.Selected and ValidEntity(w) then
          RunConsoleCommand("wepswitch", w:GetClass())
@@ -299,6 +304,7 @@ end
 
 -- Instantly select a slot and switch to it, without spending time in menu
 function WSWITCH:SelectAndConfirm(slot)
+   if not slot then return end
    WSWITCH:SelectSlot(slot)
    WSWITCH:ConfirmSelection()
 end
@@ -309,7 +315,19 @@ local function QuickSlot(ply, cmd, args)
    local slot = tonumber(args[1])
    if not slot then return end
 
-
-   WSWITCH:SelectAndConfirm(slot)
+   local wep = ply:GetActiveWeapon()
+   if IsValid(wep) then
+      if wep.Slot == (slot - 1) then
+         RunConsoleCommand("lastinv")
+      else
+         WSWITCH:SelectAndConfirm(slot)
+      end
+   end   
 end
 concommand.Add("ttt_quickslot", QuickSlot)
+
+
+local function SwitchToEquipment(ply, cmd, args)
+   RunConsoleCommand("ttt_quickslot", tostring(7))
+end
+concommand.Add("ttt_equipswitch", SwitchToEquipment)

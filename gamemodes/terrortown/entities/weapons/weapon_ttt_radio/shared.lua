@@ -9,9 +9,7 @@ SWEP.HoldType = "normal"
 
 if CLIENT then
    SWEP.PrintName			= "Radio"
-   SWEP.Instructions		= "Boom box."
-   SWEP.Slot				= 6
-   SWEP.SlotPos			= 0
+   SWEP.Slot				= 7
 
    SWEP.ViewModelFOV = 10
 
@@ -26,12 +24,8 @@ end
 
 SWEP.Base = "weapon_tttbase"
 
-SWEP.Spawnable          = true
-SWEP.AdminSpawnable     = false
 SWEP.ViewModel          = "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel         = "models/props/cs_office/radio.mdl"
-SWEP.AutoSwitchTo       = false
-SWEP.AutoSwitchFrom     = false
 SWEP.DrawCrosshair      = true
 SWEP.ViewModelFlip      = false
 SWEP.Primary.ClipSize       = -1
@@ -46,7 +40,7 @@ SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 1.0
 
-SWEP.Kind = WEAPON_EQUIP
+SWEP.Kind = WEAPON_EQUIP2
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
 SWEP.LimitedStock = true -- only buyable once
 SWEP.WeaponID = AMMO_RADIO
@@ -95,10 +89,6 @@ function SWEP:RadioDrop()
 
          radio.fingerprints = self.fingerprints
 
-         -- TODO: tell owner about radio ent
-
-         --radio:PointAtEntity(ply)
-
          radio:PhysWake()
          local phys = radio:GetPhysicsObject()
          if ValidEntity(phys) then
@@ -136,17 +126,13 @@ function SWEP:RadioStick()
             if tr_ent.HitWorld then
 
                local ang = tr_ent.HitNormal:Angle()
-               --ang:RotateAroundAxis(ang:Right(), -90)
                ang:RotateAroundAxis(ang:Up(), -180)
-               --ang:RotateAroundAxis(ang:Forward(), 90)
 
                radio:SetPos(tr_ent.HitPos + ang:Forward() * -2.5)
                radio:SetAngles(ang)
                radio:SetOwner(ply)
                radio:Spawn()
 
-               --radio.fingerprints = self.fingerprints
-               
                local phys = radio:GetPhysicsObject()
                if ValidEntity(phys) then
                   phys:EnableMotion(false)
@@ -174,10 +160,10 @@ function SWEP:OnRemove()
 end
 
 if CLIENT then
-   local hudtxt = {text="Click to place the radio", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
+   local hudtxt = {text="Click to place the radio", font="TabLarge", xalign=TEXT_ALIGN_RIGHT, pos={}}
    function SWEP:DrawHUD()
-      hudtxt.pos = {ScrW() - 80, ScrH() - 80}
-      draw.Text(hudtxt)
+      hudtxt.pos[0] = ScrW() - 80
+      hudtxt.pos[1] = ScrH() - 80
       draw.TextShadow(hudtxt, 2)
    end
 end

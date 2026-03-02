@@ -9,7 +9,7 @@ SWEP.HoldType = "normal"
 
 if CLIENT then
    SWEP.PrintName = "Teleporter"
-   SWEP.Slot = 6
+   SWEP.Slot = 7
 
    SWEP.ViewModelFOV = 10
 
@@ -43,8 +43,8 @@ SWEP.Secondary.Automatic = false
 SWEP.Secondary.Ammo = "none"
 SWEP.Secondary.Delay = 1.0
 
-SWEP.Kind = WEAPON_EQUIP
-SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
+SWEP.Kind = WEAPON_EQUIP2
+SWEP.CanBuy = {ROLE_TRAITOR, ROLE_DETECTIVE}
 SWEP.WeaponID = AMMO_TELEPORT
 
 
@@ -291,11 +291,9 @@ if CLIENT then
    function SWEP:DrawHUD()
       local x = ScrW() - 80
       hudtxt[1].pos = {x, ScrH() - 80}
-      draw.Text(hudtxt[1])
       draw.TextShadow(hudtxt[1], 2)
 
       hudtxt[2].pos = {x, ScrH() - 60}
-      draw.Text(hudtxt[2])
       draw.TextShadow(hudtxt[2], 2)
    end
 end
