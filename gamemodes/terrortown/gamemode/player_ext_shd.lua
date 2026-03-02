@@ -82,6 +82,15 @@ if CLIENT then
 
       return false
    end
+
+   local gmod_GetWeapons = plymeta.GetWeapons
+   function plymeta:GetWeapons()
+      if self != LocalPlayer() then
+         return {}
+      else
+         return gmod_GetWeapons(self)
+      end
+   end
 end
 
 -- Override GetEyeTrace for an optional trace mask param. Technically traces

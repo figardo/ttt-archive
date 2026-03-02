@@ -242,5 +242,12 @@ if CLIENT then
          surface.DrawRect(x - w/2, y - h, w * pct, h)
       end
    end
+
+
+   function SWEP:DrawWorldModel()
+      if not IsValid(self.Owner) then
+         self:DrawModel()
+      end
+   end
 end
 

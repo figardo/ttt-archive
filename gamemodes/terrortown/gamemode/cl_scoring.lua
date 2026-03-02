@@ -90,6 +90,8 @@ function CLSCORE:TextForEvent(e)
          return fmt("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
       elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
          return fmt("%s was telefragged by %s", e.vic.ni, e.att.ni)
+      elseif (dmg.t & DMG_CRUSH == DMG_CRUSH) then
+         return fmt("%s was crushed by the bulk of %s", e.vic.ni, e.att.ni)
       else
          return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
       end

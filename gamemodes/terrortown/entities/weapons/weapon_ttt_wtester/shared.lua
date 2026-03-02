@@ -334,7 +334,7 @@ if SERVER then
          self:PerformScan(self.ScanningSample, true)
       end
 
-      if not hidden and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
+      if (not hidden) and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
          self.Owner:DrawViewModel(false)
          self.Owner:DrawWorldModel(false)
          hidden = true
@@ -753,3 +753,10 @@ function SWEP:Deploy()
    return true
 end
 
+if CLIENT then
+   function SWEP:DrawWorldModel()
+      if not IsValid(self.Owner) then
+         self.Entity:DrawModel()
+      end
+   end
+end
