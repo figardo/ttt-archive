@@ -61,6 +61,13 @@ function RADAR.CacheEnts()
    end
 end
 
+function RADAR.Bought(is_item, id)
+   if is_item and id == EQUIP_RADAR then
+      RunConsoleCommand("ttt_radar_scan")
+   end
+end
+hook.Add("TTTBoughtItem", "RadarBoughtItem", RADAR.Bought)
+
 local function DrawTarget(tgt, size, offset, no_shrink)
    local scrpos = tgt.pos:ToScreen() -- sweet
    local sz = (IsOffScreen(scrpos) and (not no_shrink)) and size/2 or size
@@ -81,16 +88,16 @@ local function DrawTarget(tgt, size, offset, no_shrink)
 
       if tgt.t then
          -- Show time
-         text = string.FormattedTime(tgt.t - CurTime(), "%02i:%02i")
+         text = util.SimpleTime(tgt.t - CurTime(), "%02i:%02i")
          w, h = surface.GetTextSize(text)
-         
+
          surface.SetTextPos(scrpos.x - w / 2, scrpos.y + sz / 2)
          surface.DrawText(text)
       elseif tgt.nick then
          -- Show nickname
          text = tgt.nick
          w, h = surface.GetTextSize(text)
-         
+
          surface.SetTextPos(scrpos.x - w / 2, scrpos.y + sz / 2)
          surface.DrawText(text)
       end
@@ -103,7 +110,7 @@ local sample_scan = surface.GetTextureID("VGUI/ttt/sample_scan")
 local det_beacon  = surface.GetTextureID("VGUI/ttt/det_beacon")
 
 local GetPTranslation = LANG.GetParamTranslation
-local FormatTime = string.FormattedTime
+local FormatTime = util.SimpleTime
 
 local near_cursor_dist = 180
 
@@ -117,7 +124,7 @@ function RADAR:Draw(client)
       surface.SetTexture(c4warn)
       surface.SetTextColor(200, 55, 55, 220)
       surface.SetDrawColor(255, 255, 255, 200)
-      
+
       for k, bomb in pairs(self.bombs) do
          DrawTarget(bomb, 24, 0, true)
       end
@@ -237,8 +244,9 @@ local function ReceiveRadarScan(um)
 
    RADAR.enable = true
    RADAR.endtime = CurTime() + RADAR.duration
-   
-   timer.Create("radartimeout", RADAR.duration + 1, 1, RADAR.Timeout, RADAR)
+
+   timer.Create("radartimeout", RADAR.duration + 1, 1,
+                function() RADAR:Timeout() end)
 end
 usermessage.Hook("radar", ReceiveRadarScan)
 

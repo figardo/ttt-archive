@@ -12,10 +12,15 @@ local GetLang = LANG.GetUnsafeLanguageTable
 local interp = string.Interp
 
 -- Fonts
-surface.CreateFont("Trebuchet24", 28, 1000, true, false, "TraitorState")
-surface.CreateFont("Trebuchet24", 24, 800, true, false, "TimeLeft")
-surface.CreateFont("Trebuchet24", 24, 750, true, false, "HealthAmmo")
-
+surface.CreateFont("TraitorState", {font = "Trebuchet24",
+                                    size = 28,
+                                    weight = 1000})
+surface.CreateFont("TimeLeft",     {font = "Trebuchet24",
+                                    size = 24,
+                                    weight = 800})
+surface.CreateFont("HealthAmmo",   {font = "Trebuchet24",
+                                    size = 24,
+                                    weight = 750})
 -- Color presets
 local bg_colors = {
    background_main = Color(0, 0, 10, 200),
@@ -189,7 +194,7 @@ local function SpecHUDPaint(client)
    ShadowedText(text, "TraitorState", x + margin, round_y, COLOR_WHITE)
 
    -- Draw round/prep/post time remaining
-   local text = string.FormattedTime(math.max(0, GetGlobalFloat("ttt_round_end", 0) - CurTime()), "%02i:%02i")
+   local text = util.SimpleTime(math.max(0, GetGlobalFloat("ttt_round_end", 0) - CurTime()), "%02i:%02i")
    ShadowedText(text, "TimeLeft", time_x + margin, time_y, COLOR_WHITE)
 
    local tgt = client:GetObserverTarget()
@@ -277,14 +282,14 @@ local function InfoPaint(client)
          if (not is_traitor) or (math.ceil(CurTime()) % 7 <= 2) then
             -- innocent or blinking "overtime"
             text = L.overtime
-            font = "Trebuchet19"
+            font = "Trebuchet18"
 
             -- need to hack the position a little because of the font switch
             ry = ry + 5
             rx = rx - 3
          else
             -- traitor and not blinking "overtime" right now, so standard endtime display
-            text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+            text  = util.SimpleTime(math.max(0, endtime), "%02i:%02i")
             color = COLOR_RED
          end
       else
@@ -294,11 +299,11 @@ local function InfoPaint(client)
             t = endtime
             color = COLOR_RED
          end
-         text = string.FormattedTime(math.max(0, t), "%02i:%02i")
+         text = util.SimpleTime(math.max(0, t), "%02i:%02i")
       end
    else
       -- bog standard time when haste mode is off (or round not active)
-      text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+      text = util.SimpleTime(math.max(0, endtime), "%02i:%02i")
    end
 
    ShadowedText(text, font, rx, ry, color)
