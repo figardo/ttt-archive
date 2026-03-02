@@ -15,6 +15,13 @@ if anything looks like it was supposed to be a link, it probably was one.
 
 --------
 
+v050510:
+
+- Force mp_friendlyfire to 1 so that lag compensation works properly. GMod's default value was changed to 0, causing a lack of lagcomp when shooting other terrorists (who are technically on the same team, hence friendly fire).
+
+- Fixed weapons not explicitly deriving from GMod's weapon_base.
+
+---
 v280410:
 
 - Disabled automatic mapswitching when in Fretta mode (ie. fretta_voting = 1), as they often won't have a mapcycle.txt. These servers can still enable mapswitching by enabling ttt_always_use_mapcycle (default 0). On servers with fretta_voting disabled TTT will always use the mapcycle, so nothing changes for those. Readme has been updated with this stuff.

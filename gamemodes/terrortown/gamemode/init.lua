@@ -108,8 +108,8 @@ function GM:Initialize()
    MsgN("Trouble In Terrorist Town gamemode initializing...")
    ShowVersion()
 
-   --GAMEMODE.round_start = -1
-   SetGlobalFloat("ttt_round_end", -1)
+   -- Force friendly fire to be enabled. If it is off, we do not get lag compensation.
+   RunConsoleCommand("mp_friendlyfire", "1")
 
    -- Default crowbar unlocking settings, may be overridden by config entity
    GAMEMODE.crowbar_unlocks = {
@@ -129,6 +129,8 @@ function GM:Initialize()
 
    GAMEMODE.DamageLog = {}
 
+   -- Initialize game state that is synced with client
+   SetGlobalFloat("ttt_round_end", -1)
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
    SetGlobalInt("ttt_rounds_played", 0)
    SetGlobalInt("ttt_idle_limit", GetConVar("ttt_idle_limit"):GetInt())
@@ -138,12 +140,13 @@ function GM:Initialize()
 
    GAMEMODE.playermodel = GetRandomPlayerModel()
 
+   -- For the paranoid
    math.randomseed(os.time())
 
    WaitForPlayers()
-
    GameMsg("GAME HAS LOADED, WAITING FOR PLAYERS...")
 
+   -- Show some warnings in common cases of bad server configuration
    if ttt_detective:GetBool() and not server_settings.Bool("sv_scriptenforcer", false) then
       ErrorNoHalt("WARNING: ttt_sherlock_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
    end

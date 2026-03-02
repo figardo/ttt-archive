@@ -236,8 +236,7 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
    if CLIENT and sparkle:GetBool() then
       bullet.Callback = Sparklies
    end
-   --bullet.Attacker = self.Owner
-   
+
    self.Owner:FireBullets( bullet )
    self.Weapon:SendWeaponAnim(self.PrimaryAnim)
    
