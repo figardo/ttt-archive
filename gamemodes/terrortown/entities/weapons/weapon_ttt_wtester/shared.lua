@@ -71,6 +71,7 @@ function SWEP:PrimaryAttack()
 
    if SERVER and IsValid(self.Owner) and (not self.Owner:IsActiveDetective()) then
       self.Owner:ChatPrint("You lack the Detective training required to use this device!")
+      return
    end
 
    -- will be tracing against players
@@ -198,6 +199,7 @@ function SWEP:SecondaryAttack()
 
    if SERVER and IsValid(self.Owner) and (not self.Owner:IsActiveDetective()) then
       self.Owner:ChatPrint("You lack the Detective training required to use this device!")
+      return
    end
 
    if CLIENT then return end
@@ -502,9 +504,9 @@ if CLIENT then
                                ic:SetPlayer(ply)
                                ic:SetIconSize(64)
                                ic:SetAvatarSize(24)
-                               ic:SetIcon(EnumToIcon(wtype))
+                               ic:SetIcon(EnumToIcon(wtype) or (basedir .. "nades"))
 
-                               local tip = "DNA sample found on " .. EnumToWep(wtype) .. " (ID #" .. v:EntIndex() .. ")."
+                               local tip = "DNA sample found on " .. (v.PrintName or EnumToWep(wtype) or "???") .. " (ID #" .. v:EntIndex() .. ")."
                                if IsValid(ply) and ply:IsPlayer() then
                                   tip = tip .. " Matched DNA of " .. ply:Nick() .. "."
                                end

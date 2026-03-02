@@ -78,13 +78,13 @@ function PANEL:ResetPeeps()
    for i=1, MaxPlayers() do
       self.Peeps[i]:SetPos( math.random( 0, 600 ), -16 )
       self.Peeps[i]:SetVisible( false )
-      self.Peeps[i].strVote = nil
+      self.Peeps[i].want = nil
    end
 end
 
 function PANEL:FindWantBar(want)
    for k, v in pairs( self.ctrlList:GetItems() ) do
-      if ( v.want == want) then return v end
+      if v.want == want then return v end
    end
 end
 
@@ -97,17 +97,19 @@ function PANEL:PeepThink( peep, ent )
    if peep.want == nil then
       peep:SetVisible( true )
       peep:SetPos( math.random( 0, 600 ), -16 )
+      peep.CurPos = nil
+
       if ent == LocalPlayer() then
          peep:SetImage( "gui/silkicons/star" )
       end
    end
 
    peep.want = ent:GetNWString( "WantsVote", false )
+
    local bar = self:FindWantBar( peep.want ) 
-   if IsValid( bar ) then
+   if IsValid(bar) then
       bar.numvotes = bar.numvotes + 1
 
-      local vCurrentPos = Vector( peep.x, peep.y, 0 )
       local vNewPos = Vector( (bar.x + bar:GetWide()) - 15 * bar.numvotes - 4, bar.y + ( bar:GetTall() * 0.5 - 8 ), 0 )
       
       if ( !peep.CurPos || peep.CurPos != vNewPos ) then

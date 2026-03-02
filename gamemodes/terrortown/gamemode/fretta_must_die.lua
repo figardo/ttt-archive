@@ -100,7 +100,7 @@ local function VoteForChangeSilent(ply, cmd, args)
       ply:SetNWBool("WantsVote", false)
    elseif want == 1 then
       ply:SetNWBool("WantsVote", true)
-   end      
+   end 
 end
 concommand.Add("votecontinue", VoteForChangeSilent)
 

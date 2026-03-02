@@ -4,30 +4,46 @@ if SERVER then
    AddCSLuaFile( "shared.lua" )
 end
 
-if CLIENT then
-   SWEP.DrawCrosshair       = false
-   SWEP.ViewModelFOV        = 82
-   SWEP.ViewModelFlip       = true
-   SWEP.CSMuzzleFlashes = true
-end
+---- TTT SPECIAL EQUIPMENT FIELDS
 
--- this must be set in derived weapons for weapon carrying limits to work properly
+-- This must be set in derived weapons for weapon carrying limits to work
+-- properly. See /gamemode/shared.lua for all possible weapon categories.
 SWEP.Kind = WEAPON_NONE
 
--- if this table contains ROLE_TRAITOR and/or ROLE_DETECTIVE, those players are
--- allowed to purchase it
--- (just setting to nil here to document its existence)
+-- If CanBuy is a table that contains ROLE_TRAITOR and/or ROLE_DETECTIVE, those
+-- players are allowed to purchase it and it will appear in their Equipment Menu
+-- for that purpose. If CanBuy is nil this weapon cannot be bought.
+--   Example: SWEP.CanBuy = { ROLE_TRAITOR }
+-- (just setting to nil here to document its existence, don't make this buyable)
 SWEP.CanBuy = nil
 
 if CLIENT then
-   -- if this is a buyable weapon (ie. CanBuy is not nil) this table must
-   -- contain some information to show in the Equipment Menu. See equipment
-   -- weapons for examples.
+   -- If this is a buyable weapon (ie. CanBuy is not nil) EquipMenuData must be
+   -- a table containing some information to show in the Equipment Menu. See
+   -- equipment weapons for examples.
    SWEP.EquipMenuData = nil
 
-   -- this sets the icon shown for the weapon in the DNA sampler, search window,
-   -- equipment menu (if buyable), etc
-   SWEP.Icon = "VGUI/ttt/icon_nades" -- most generic icon
+   -- This sets the icon shown for the weapon in the DNA sampler, search window,
+   -- equipment menu (if buyable), etc.
+   SWEP.Icon = "VGUI/ttt/icon_nades" -- most generic icon I guess
+end
+
+
+---- MISC TTT-SPECIFIC BEHAVIOUR CONFIGURATION
+
+-- Set to true if weapon can be dropped by players
+SWEP.AllowDrop = true
+
+-- Set to true if weapon kills silently (no death scream)
+SWEP.IsSilent = false
+
+---- YE OLDE SWEP STUFF
+
+if CLIENT then
+   SWEP.DrawCrosshair   = false
+   SWEP.ViewModelFOV    = 82
+   SWEP.ViewModelFlip   = true
+   SWEP.CSMuzzleFlashes = true
 end
 
 SWEP.Category           = "TTT"
@@ -59,10 +75,6 @@ SWEP.Secondary.Automatic    = false
 SWEP.Secondary.Ammo         = "none"
 
 SWEP.StoredAmmo = 0
-
-SWEP.AllowDrop = true
-SWEP.IsSilent = false
-
 SWEP.IsDropped = false
 
 SWEP.PrimaryAnim = ACT_VM_PRIMARYATTACK

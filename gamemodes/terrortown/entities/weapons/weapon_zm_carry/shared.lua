@@ -54,8 +54,8 @@ local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "8000")
 -- Allowing weapon pickups can allow players to cause a crash in the physics
 -- system (ie. not fixable). Tuning the range seems to make this more
 -- difficult. Not sure why. It's that kind of crash.
-local allow_wep = CreateConVar("ttt_weapon_carrying", "0")
-local wep_range = CreateConVar("ttt_weapon_carrying_range", "70")
+local allow_wep = CreateConVar("ttt_weapon_carrying", "1")
+local wep_range = CreateConVar("ttt_weapon_carrying_range", "50")
 
 -- not customizable via convars as some objects rely on not being carryable for
 -- gameplay purposes
@@ -207,8 +207,11 @@ function SWEP:DoAttack(pickup)
       local phys = trace.Entity:GetPhysicsObject()
 
       if not ValidEntity(phys) or not phys:IsMoveable() or phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
-         return -- includes CLIENT
+         return
       end
+
+      -- if we let the client mess with physics, desync ensues
+      if CLIENT then return end
 
       if pickup then
          --print("attempting pickup")
@@ -216,8 +219,6 @@ function SWEP:DoAttack(pickup)
             --print("target is in range")
 
             if self:AllowPickup(ent) then
-
-               --print("target is valid, picking up", trace.Entity)
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                

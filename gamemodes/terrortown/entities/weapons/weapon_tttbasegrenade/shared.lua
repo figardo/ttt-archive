@@ -56,7 +56,15 @@ AccessorFuncNW( SWEP, "throw_time", "ThrowTime", 0 )
 
 AccessorFunc(SWEP, "det_time", "DetTime")
 
+CreateConVar("ttt_no_nade_throw_during_prep", "0")
+
 function SWEP:PrimaryAttack()
+   self.Weapon:SetNextPrimaryFire(CurTime() + self.Primary.Delay)
+
+   if GetRoundState() == ROUND_PREP and GetConVar("ttt_no_nade_throw_during_prep"):GetBool() then
+      return
+   end
+
    self:PullPin()
 end
 
@@ -79,8 +87,6 @@ function SWEP:PullPin()
    self:SetPin(true)
 
    self:SetDetTime(CurTime() + self.detonate_timer)
-
-   self.Weapon:SetNextPrimaryFire(CurTime() + self.Primary.Delay)
 end
 
 

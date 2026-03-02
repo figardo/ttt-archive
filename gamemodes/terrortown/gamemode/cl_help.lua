@@ -74,13 +74,15 @@ function HELPSCRN:Show()
 
    dgui:CheckBox("Show voicechat indicators in the top-left", "ttt_voicechat_topleft")
 
-   dgui:NumSlider("Start of round popup duration", "ttt_startpopup_duration", 0, 60, 0)
+   dgui:NumSlider("Start of round info popup duration", "ttt_startpopup_duration", 0, 60, 0)
 
    dgui:NumSlider("Crosshair opacity while using ironsights", "ttt_ironsights_crosshair_opacity", 0, 1, 1)
 
    dgui:CheckBox("Disable crosshair completely", "ttt_disable_crosshair")
 
    dgui:CheckBox("Minimalist Target ID under crosshair (no karma text, hints, etc)", "ttt_minimal_targetid")
+
+   dgui:CheckBox("Fire graphics fallback (use only if fire is invisible for you)", "ttt_fire_fallback")
 
    dgui:PerformLayout()
 

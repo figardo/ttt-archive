@@ -11,6 +11,8 @@ AccessorFunc(ENT, "dmgparent", "DamageParent")
 AccessorFunc(ENT, "die_explode", "ExplodeOnDeath")
 AccessorFunc(ENT, "dietime", "DieTime")
 
+AccessorFuncDT(ENT, "burning", "Burning")
+
 ENT.firechild = nil
 ENT.fireparams = {size=120, growth=1}
 
@@ -18,9 +20,22 @@ ENT.dietime = 0
 ENT.next_hurt = 0
 ENT.hurt_interval = 1
 
+CreateConVar("ttt_fire_fallback", "0", FCVAR_ARCHIVE)
+
+function ENT:SetupDataTables()
+   self:DTVar("Bool", 0, "burning")
+end
+
+
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
+   self.Entity:DrawShadow(false)
    self.Entity:SetNoDraw(true)
+
+   if CLIENT and GetConVar("ttt_fire_fallback"):GetBool() then
+      self.Entity.Draw = self.BackupDraw
+      self.Entity:SetNoDraw(false)
+   end
 
    self.Entity:PhysicsInit(SOLID_VPHYSICS)
    self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
@@ -29,6 +44,8 @@ function ENT:Initialize()
    self.Entity:SetHealth(99999)
 
    self.next_hurt = CurTime() + self.hurt_interval + math.Rand(0, 3)
+
+   self:SetBurning(false)
 
    if self.dietime == 0 then self.dietime = CurTime() + 20 end
 end
@@ -159,6 +176,31 @@ function ENT:Think()
       return
    elseif self.Entity:GetVelocity() == Vector(0,0,0) then
       self.firechild = SpawnFire(self:GetPos(), self.fireparams.size, self.fireparams.growth, 999, self:GetDamageParent(), self)
+
+      self:SetBurning(true)
    end
 
+end
+
+if CLIENT then
+local fakefire = Material("cable/smoke")
+local side = Angle(-90, 0, 0)
+function ENT:BackupDraw()
+   if not self:GetBurning() then return end
+
+   local vstart = self:GetPos()
+   local vend = vstart + Vector(0, 0, 90)
+
+   side.r = side.r + 0.1
+
+   cam.Start3D2D(vstart, side, 1)
+   draw.DrawText("FIRE! IT BURNS!", "Default", 0, 0, COLOR_RED, ALIGN_CENTER)
+   cam.End3D2D()
+
+   render.SetMaterial(fakefire)
+   render.DrawBeam(vstart, vend, 80, 0, 0, COLOR_RED)
+end
+
+function ENT:Draw()
+end
 end

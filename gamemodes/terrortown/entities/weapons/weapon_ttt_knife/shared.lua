@@ -104,7 +104,7 @@ function SWEP:PrimaryAttack()
       if hitEnt:IsPlayer() then
 
          local dmg = DamageInfo()
-         dmg:SetDamage(250)
+         dmg:SetDamage(1000)
          dmg:SetAttacker(self.Owner)
          dmg:SetInflictor(self.Weapon)
          dmg:SetDamageForce(self.Owner:GetAimVector() * 1500)

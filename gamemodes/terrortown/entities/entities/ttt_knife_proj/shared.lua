@@ -2,6 +2,8 @@
 
 if SERVER then
    AddCSLuaFile("shared.lua")
+else
+   ENT.PrintName = "Thrown knife"
 end
 
 
@@ -46,7 +48,7 @@ function ENT:HitPlayer(other, tr)
 
    if tr.Hit and tr.Entity == other then
       local dmg = DamageInfo()
-      dmg:SetDamage(200)
+      dmg:SetDamage(1000)
       dmg:SetAttacker(self:GetOwner())
       dmg:SetInflictor(self.Entity)
       dmg:SetDamageForce(self:EyeAngles():Forward())

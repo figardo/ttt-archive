@@ -39,6 +39,11 @@ The gamemode _requires_ CS:S content to be installed. The Garry's Mod wiki
 has some information on this (and other srcds setup procedures) here:
   http://wiki.garrysmod.com/?title=Dedicated_Server_Setup#Extra_content
   
+Place a maplist.txt (or mapcycle.txt, both work) in the \garrysmod\
+directory. It should contain a list of map names, exactly like the maplist.txt
+in Source games like CS:S or HL2DM. If you don't know what maps to use, just put
+in a list of the CS:S maps, all of them work.
+
 A common problem is strange issues with floating grenades, floating weapons, and
 instant reloading. These are all caused by the server not having CS:S content
 installed. If the issues persist despite making sure the CS:S content is there,
@@ -159,6 +164,18 @@ purposes, so it's a free for all.
 ttt_dyingshot (def. 0):
 Experimental. Enables a feature that causes a player who is using his ironsights
 and is killed (by a gun, and not a headshot) to fire an inaccurate dying shot.
+
+ttt_no_nade_during_prep (def. 0):
+Prevents the throwing of grenades during the preparation phase.
+
+ttt_weapon_carrying (def. 1):
+Enables the carrying of weapons with the Magneto-stick. If you are experiencing
+crashes, try disabling this. When the pickup range is short, as it is by
+default, crashes seem very rare.
+
+ttt_weapon_carrying_range (def. 50):
+Range at which weapons can be picked up for carrying with the Magneto-stick, see
+ttt_weapon_carrying.
 
 
 **** Karma convars:
@@ -287,7 +304,6 @@ else.
 ttt_idle_limit (def. 180):
 Time in seconds a player is allowed to be idle after a round has started before
 he is moved to spectator.
-
 
 
 *** Concommands:

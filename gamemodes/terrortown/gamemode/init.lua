@@ -146,7 +146,10 @@ function GM:Initialize()
       ErrorNoHalt("WARNING: ttt_sherlock_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
    end
 
---   timer.Create("footstepcheck", 0.5, 0, GAMEMODE.CheckFootStep)
+   if not table.HasValue(GetMountedContent(), "cstrike") then
+      ErrorNoHalt("WARNING: CS:S does not appear to be mounted by GMod. Things may break in strange ways. Server admin? Check the TTT readme for help.\n")
+   end
+
 end
 
 function SendRoundState(state, ply)
