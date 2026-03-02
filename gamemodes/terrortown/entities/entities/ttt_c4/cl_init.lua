@@ -12,7 +12,7 @@ local disarm_fail = Sound("buttons/button11.wav")
 -- Initial bomb arming
 function ShowC4Config(bomb)
    local dframe = vgui.Create("DFrame")
-   local w, h = 300, 335
+   local w, h = 350, 335
    dframe:SetSize(w, h)
    dframe:Center()
    dframe:SetTitle("Arm Bomb")
@@ -87,7 +87,7 @@ function ShowC4Config(bomb)
    -- Code
    local dformcode = vgui.Create("DForm", bg)
    dformcode:SetPos(m, m + sh)
-   dformcode:SetSize(w - m*4, h / 2)
+   dformcode:SetSize((w - m*4) / 1.8, h / 2)
    dformcode:SetName("Encryption")
 
    local dcode = vgui.Create("DLabel", dformcode)
@@ -137,10 +137,49 @@ function ShowC4Config(bomb)
 
    local cw, ch = dformcode:GetSize()
 
+   local dformmisc = vgui.Create("DForm", bg)
+   dformmisc:SetPos(m*2 + cw, m + sh)
+   dformmisc:SetSize((w - m*4) / 2.3, h / 2)
+   dformmisc:SetName("Removal")
+
+
    -- Buttons
    local by = 270
 
-   local bw, bh = 75, 25
+   local bw, bh = 100, 25
+
+   local dgrab = vgui.Create("DButton", dformmisc)
+   dgrab:SetSize(bw, bh)
+   dgrab:SetText("Pick Up C4")
+   dgrab:SetDisabled(false)
+   dgrab.DoClick = function()
+                      if not LocalPlayer() or not LocalPlayer():Alive() then return end
+                      
+                      RunConsoleCommand("ttt_c4_pickup", bomb:EntIndex())
+                      dframe:Close()
+                   end
+
+   dformmisc:AddItem(dgrab)
+
+   local ddestroy = vgui.Create("DButton", dformmisc)
+   ddestroy:SetSize(bw, bh)
+   ddestroy:SetText("Destroy C4")
+   ddestroy:SetDisabled(false)
+   ddestroy.Confirmed = false
+   ddestroy.DoClick = function(s)
+                         if not LocalPlayer() or not LocalPlayer():Alive() then return end
+
+                         if not s.Confirmed then
+                            s:SetText("Confirm: destroy C4")
+                            s.Confirmed = true
+                         else
+                            RunConsoleCommand("ttt_c4_destroy", bomb:EntIndex())
+                            dframe:Close()
+                         end
+                   end
+
+   dformmisc:AddItem(ddestroy)
+
    dconf = vgui.Create("DButton", bg)
    dconf:SetPos(m*2, m + by)
    dconf:SetSize(bw, bh)
@@ -164,18 +203,6 @@ function ShowC4Config(bomb)
    dcancel:SetSize(bw, bh)
    dcancel:SetText("Cancel")
    dcancel.DoClick = function() dframe:Close() end
-
-   local dgrab = vgui.Create("DButton", bg)
-   dgrab:SetPos(m*2 + bw + 22, m + by)
-   dgrab:SetSize(bw, bh)
-   dgrab:SetText("Pick Up")
-   dgrab:SetDisabled(false)
-   dgrab.DoClick = function()
-                      if not LocalPlayer() or not LocalPlayer():Alive() then return end
-                      
-                      RunConsoleCommand("ttt_c4_pickup", bomb:EntIndex())
-                      dframe:Close()
-                   end
 
 
    dframe:MakePopup()
@@ -276,10 +303,11 @@ function ShowC4Disarm(bomb)
    local testing_code = false
    local dpad = nil
 
-   local bw, bh = 100, 25
+   local bw, bh = 90, 25
    dconf = vgui.Create("DButton", rightside)
    dconf:SetPos(m*3 + dcw, m-1)
    dconf:SetSize(bw, bh)
+   dconf:SetDisabled(true)
    dconf:SetText("Attempt Disarm")
    dconf.DoClick = function()
                       if not LocalPlayer():Alive() then
@@ -353,9 +381,9 @@ function ShowC4Disarm(bomb)
    local cw, ch = dformcode:GetSize()
 
    -- Buttons
-
+   bw = 90
    local dgrab = vgui.Create("DButton", bg)
-   dgrab:SetPos(m*2, m + 150)
+   dgrab:SetPos(m, m + 150)
    dgrab:SetSize(bw, bh)
    dgrab:SetText("Pick Up")
    dgrab:SetDisabled(true)
@@ -366,8 +394,26 @@ function ShowC4Disarm(bomb)
                       dframe:Close()
                    end
 
+   local ddestroy = vgui.Create("DButton", bg)
+   ddestroy:SetPos(m*2 + bw, m + 150)
+   ddestroy:SetSize(bw, bh)
+   ddestroy:SetText("Destroy C4")
+   ddestroy:SetDisabled(true)
+   ddestroy.Confirmed = false
+   ddestroy.DoClick = function(s)
+                         if not LocalPlayer() or not LocalPlayer():Alive() then return end
+
+                         if not s.Confirmed then
+                            s:SetText("Confirm: destroy")
+                            s.Confirmed = true
+                         else
+                            RunConsoleCommand("ttt_c4_destroy", bomb:EntIndex())
+                            dframe:Close()
+                         end
+                   end
+
    local dcancel = vgui.Create("DButton", bg)
-   dcancel:SetPos( w - m*4 - bw, m + 150)
+   dcancel:SetPos( w - m*3 - bw, m + 150)
    dcancel:SetSize(bw, bh)
    dcancel:SetText("Close")
    dcancel.DoClick = function() 
@@ -384,6 +430,7 @@ function ShowC4Disarm(bomb)
                      dpad:SetDisabled(true)
                      darmed:SetText("DISARMED")
 
+                     ddestroy:SetDisabled(false)
                      dgrab:SetDisabled(false)
 
                      dtimer:SetText("")
@@ -404,6 +451,7 @@ function ShowC4Disarm(bomb)
                   dconf:SetDisabled(true)
                   dpad:SetDisabled(false)
                   dgrab:SetDisabled(true)
+                  ddestroy:SetDisabled(true)
 
                   local cur = string.ToTable(dcode:GetValue())
 

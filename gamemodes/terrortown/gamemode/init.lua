@@ -296,10 +296,10 @@ local function NameChangeKick()
                local t = GetConVar("ttt_namechange_bantime"):GetInt()
                local msg = "Changed name during a round"
                if t > 0 then
-                  ply:Ban(t, msg)
+                  ply:KickBan(t, msg)
+               else
+                  ply:Kick(msg)
                end
-
-               ply:Kick(msg)
             end
          else
             ply.spawn_nick = ply:Nick()
@@ -675,8 +675,6 @@ function EndRound(type)
    local switchmap = false
    local nextmap = string.upper(game.GetMapNext())
 
-   local limit_vote = false
-
    if ShouldMapSwitch() then
       if rounds_left <= 0 then
          GameMsg("ROUND LIMIT REACHED. ".. nextmap .." LOADING SOON.")
@@ -691,8 +689,6 @@ function EndRound(type)
          GameMsg("ROUND OR TIME LIMIT REACHED, VOTING TIME!")
 
          GAMEMODE:StartGamemodeVote()
-
-         limit_vote = true
       end
    end
 
@@ -707,7 +703,7 @@ function EndRound(type)
 
    -- Show unobtrusive vote window (only if fretta voting enabled and only if
    -- not already in a round/time limit induced vote)
-   if not limit_vote then
+   if not GAMEMODE:InGamemodeVote() then
       GAMEMODE:StartContinueVote()
    end
    

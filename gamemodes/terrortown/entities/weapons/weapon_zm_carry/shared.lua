@@ -49,7 +49,7 @@ SWEP.PrevOwner = nil
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
 local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9000")
 
-local prop_force = CreateConVar("ttt_prop_carrying_force", "50000")
+local prop_force = CreateConVar("ttt_prop_carrying_force", "60000")
 
 -- Allowing weapon pickups can allow players to cause a crash in the physics
 -- system (ie. not fixable). Tuning the range seems to make this more

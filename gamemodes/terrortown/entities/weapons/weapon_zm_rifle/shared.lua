@@ -1,20 +1,16 @@
 
 if SERVER then
-
    AddCSLuaFile( "shared.lua" )
-   
 end
 
 SWEP.HoldType           = "ar2"
 
 if CLIENT then
-   
-   SWEP.PrintName          = "Rifle"           
-   SWEP.Author             = "TTT"
+   SWEP.PrintName          = "Rifle"
+
    SWEP.Slot               = 2
-   SWEP.SlotPos            = 1
-   SWEP.IconLetter         = "w"
-   SWEP.Icon = "VGUI/ttt/icon_scout"    
+
+   SWEP.Icon = "VGUI/ttt/icon_scout"
 end
 
 
@@ -39,15 +35,13 @@ SWEP.HeadshotMultiplier = 4
 
 SWEP.AutoSpawnable      = true
 SWEP.AmmoEnt = "item_ammo_357_ttt"
-SWEP.ViewModel          = "models/weapons/v_snip_scout.mdl"
-SWEP.WorldModel         = "models/weapons/w_snip_scout.mdl"
+SWEP.ViewModel          = Model("models/weapons/v_snip_scout.mdl")
+SWEP.WorldModel         = Model("models/weapons/w_snip_scout.mdl")
 
 SWEP.Primary.Sound = Sound("weapons/scout/scout_fire-1.wav")
---SWEP.Primary.Sound            = Sound( "Weapon_Scout.Single" )
 
 SWEP.Secondary.Sound = Sound("Default.Zoom")
 
---SWEP.IronSightsPos        = Vector( 5, 0, 1 )
 SWEP.IronSightsPos      = Vector( 5, -15, -2 )
 SWEP.IronSightsAng      = Vector( 2.6, 1.37, 3.5 )
 
@@ -101,32 +95,6 @@ function SWEP:Holster()
 end
 
 if CLIENT then
-
-   -- fml
-   local cx = ScrW() / 2.0 -- hope you don't change res in-game
-   local cy = ScrH() / 2.0
-   local sz = math.min(cx, cy)
-
-   local verts_tr = {
-      -- tl
-      { x = cx, y = cy - sz,
-        u = 0,  v = 1,
-      },
-      -- tr
-      { x = cx + sz, y = cy - sz,
-        u = 1,  v = 1,
-      },
-      -- br
-      { x = cx + sz, y = cy,
-        u = 1,  v = 0,
-      },
-      -- bl
-      { x = cx, y = cy,
-        u = 0,  v = 0,
-      },
-   }
-
-
    local scope = surface.GetTextureID("sprites/scope")
    function SWEP:DrawHUD()
       if self:GetIronsights() then

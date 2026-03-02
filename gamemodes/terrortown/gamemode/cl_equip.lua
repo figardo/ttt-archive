@@ -139,6 +139,8 @@ local function TraitorMenuPopup()
    dframe:SetMouseInputEnabled(true)
    dframe:SetDeleteOnClose(true)
 
+   --dframe.OnKeyCodePressed = util.BasicKeyHandler
+
    local m = 5
 
    local dsheet = vgui.Create("DPropertySheet", dframe)
@@ -382,7 +384,7 @@ local function ReceiveEquipment(um)
    local ply = LocalPlayer()
    if not ValidEntity(ply) then return end
 
-   ply.equipment_items = um:ReadChar()
+   ply.equipment_items = um:ReadShort()
 end
 usermessage.Hook("equipment", ReceiveEquipment)
 

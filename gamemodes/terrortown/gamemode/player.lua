@@ -276,6 +276,20 @@ end
 function GM:PlayerSwitchFlashlight(ply, on)
    if not ValidEntity(ply) then return false end
 
+   if ply:IsTerror() then
+      if ply.last_flash then
+         local t = CurTime() - ply.last_flash
+         if t < 0.1 then
+            ply.last_flash = CurTime() + 0.2
+            return false
+         elseif t < 0.5 then
+            return false
+         end
+      end
+
+      ply.last_flash = CurTime()
+   end
+
    -- always allow turning off
    return (on == false) or ply:IsTerror()
 end
@@ -596,9 +610,9 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       if ValidEntity(attacker) and attacker:IsPlayer() then
          attacker:RecordKill(ply)
 
-         DamageLog(Format("KILL:\t %s [%s] killed %s [%s]", attacker:Nick(), (attacker:GetTraitor() and "TRAITOR" or "innocent"), ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
+         DamageLog(Format("KILL:\t %s [%s] killed %s [%s]", attacker:Nick(), attacker:GetRoleString(), ply:Nick(), ply:GetRoleString()))
       else
-         DamageLog(Format("KILL:\t <something/world> killed %s [%s]", ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
+         DamageLog(Format("KILL:\t <something/world> killed %s [%s]", ply:Nick(), ply:GetRoleString()))
       end
 
       
@@ -637,7 +651,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       if reward > 0 then
          attacker:AddCredits(reward)
 
-         TraitorMsg(attacker, "YOU HAVE RECEIVED " ..  reward .. ((reward == 1) and " CREDIT" or "CREDITS") .. " FOR KILLING A " .. (ply:GetTraitor() and "TRAITOR" or "DETECTIVE") .. ".")
+         TraitorMsg(attacker, "YOU HAVE RECEIVED " ..  reward .. ((reward == 1) and " CREDIT" or "CREDITS") .. " FOR KILLING A " .. string.upper(ply:GetRoleString()) .. ".")
       end
    end
 end
@@ -694,14 +708,14 @@ function GM:PlayerTraceAttack(ply, dmginfo, dir, trace)
    --end
 
    -- derp. ScalePlayerDamage is basically broken, called twice and ignored
-   -- etc., so we work around it by logging the hitgroup here and then scaling
-   -- damage in entitytakedamage
-   ply.last_hitgroup = trace.HitGroup
-
+   -- etc., so we work around that by manually scaling damage in
+   -- entitytakedamage
 
    if IsValid(ply.hat) and trace.HitGroup == HITGROUP_HEAD then
       ply.hat:Drop()
    end
+
+   ply.hit_trace = trace
 
    return false
 end
@@ -862,10 +876,8 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       end
 
       -- Perform damage scaling
-      GAMEMODE:ScalePlayerDamage(ent, ent.last_hitgroup or HITGROUP_GENERIC, dmginfo, true)
+      GAMEMODE:ScalePlayerDamage(ent, ent:LastHitGroup() or HITGROUP_GENERIC, dmginfo, true)
 
-      -- Clear out hitgroup hack
-      ent.last_hitgroup = nil
 
       -- scale phys damage caused by props
       if dmginfo:IsDamageType(DMG_CRUSH) and IsValid(att) then
@@ -923,7 +935,7 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          KARMA.Hurt(att, ent, dmginfo)
 
          -- log to damagelog
-         DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), math.Round(dmginfo:GetDamage())))
+         DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), att:GetRoleString(), ent:Nick(), ent:GetRoleString(), math.Round(dmginfo:GetDamage())))
       end
    end
 
@@ -945,6 +957,10 @@ function GM:Tick()
       if tm == TEAM_TERROR and ply:Alive() then
          -- Drowning
          if ply:WaterLevel() == 3 then
+            if ply:IsOnFire() then
+               ply:Extinguish()
+            end
+
             if ply.drowning then
                if ply.drowning < CurTime() then
                   local dmginfo = DamageInfo()
@@ -961,7 +977,7 @@ function GM:Tick()
                end
             else
                -- will start drowning soon
-               ply.drowning = CurTime() + 10
+               ply.drowning = CurTime() + 8
             end
          else
             ply.drowning = nil

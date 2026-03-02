@@ -29,6 +29,25 @@ function plymeta:IsActiveTraitor() return self:IsActiveRole(ROLE_TRAITOR) end
 function plymeta:IsActiveDetective() return self:IsActiveRole(ROLE_DETECTIVE) end
 function plymeta:IsActiveSpecial() return self:IsSpecial() and self:IsActive() end
 
+local role_strings = {
+   [true] = {
+      [ROLE_TRAITOR]   = "TRAITOR",
+      [ROLE_INNOCENT]  = "Inno.",
+      [ROLE_DETECTIVE] = "Det.",
+   },
+
+   [false] = {
+      [ROLE_TRAITOR]   = "Traitor",
+      [ROLE_INNOCENT]  = "Innocent",
+      [ROLE_DETECTIVE] = "Detective"
+   }
+};
+      
+function plymeta:GetRoleString(short)
+   short = short or false
+   return role_strings[short][self:GetRole()] or "???"
+end
+
 function plymeta:GetBaseKarma() return self:GetNWFloat("karma", 1000) end
 
 function plymeta:HasEquipmentWeapon()

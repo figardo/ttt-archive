@@ -151,12 +151,18 @@ function SWEP:ChargedAttack()
 end
 
 function SWEP:PreDrop(death_drop)
-   if death_drop then
-      self.IsCharging = false
-      self:SetCharge(0)
-   elseif self.IsCharging then
-      self:ChargedAttack()
-   end
+   -- allow dropping for now, see if it helps against heisenbug on owner death
+--   if death_drop then
+   self.IsCharging = false
+   self:SetCharge(0)
+--   elseif self.IsCharging then
+--      self:ChargedAttack()
+--   end
+end
+
+function SWEP:OnRemove()
+   self.IsCharging = false
+   self:SetCharge(0)
 end
 
 function SWEP:Deploy()
@@ -170,7 +176,7 @@ function SWEP:Holster()
 end
 
 function SWEP:Think()
-   if self.IsCharging and IsValid(self.Owner) and self.Owner:Alive() then
+   if self.IsCharging and IsValid(self.Owner) and self.Owner:IsTerror() then
       -- on client this is prediction
       if not self.Owner:KeyDown(IN_ATTACK2) then
          self:ChargedAttack()

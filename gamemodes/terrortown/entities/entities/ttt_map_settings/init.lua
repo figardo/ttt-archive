@@ -8,6 +8,8 @@ function ENT:Initialize()
    -- settings entity exists (a reliable way of identifying a TTT map)
    GAMEMODE.propspec_allow_named = false
 
+   self.Outputs = self.Outputs or {}
+
    self:TriggerOutput("MapSettingsSpawned", self)
 end
 
@@ -67,6 +69,7 @@ function ENT:RoundStateTrigger(r, data)
    elseif r == ROUND_ACTIVE then
       self:TriggerOutput("RoundStart", self)
    elseif r == ROUND_POST then
+      self.Outputs = self.Outputs or {}
       if not self.Outputs["RoundEnd"] then return end
 
       -- RoundEnd has the type of win condition as param

@@ -116,3 +116,51 @@ function DamageLog(txt)
       table.insert(GAMEMODE.DamageLog, txt)
    end
 end
+
+local ttt_bantype = CreateConVar("ttt_ban_type", "autodetect")
+
+local function DetectServerPlugin()
+   if ULib and ULib.kickban then
+      return "ulx"
+   elseif evolve and evolve.Ban then
+      return "evolve"
+   else
+      return "gmod"
+   end
+end
+
+local function StandardBan(ply, length, reason)
+   RunConsoleCommand("banid", length, ply:SteamID())
+   ply:Kick(reason)
+end
+
+local ban_functions = {
+   ulx    = ULib and ULib.kickban, -- has (ply, length, reason) signature
+
+   evolve = function(p, l, r)
+               evolve:Ban(p:UniqueID(), l * 60, r) -- time in seconds
+            end,
+
+   sm     = function(p, l, r)
+               game.ConsoleCommand(Format("sm_ban \"#%s\" %d %s\n", p:SteamID(), l, r))
+            end,
+
+   gmod   = StandardBan
+};
+
+local function BanningFunction()
+   local bantype = ttt_bantype:GetString()
+   if bantype == "autodetect" then
+      bantype = DetectServerPlugin()
+   end
+
+   print("Banning using " .. bantype .. " method.")
+
+   return ban_functions[bantype] or ban_functions["gmod"]
+end
+
+function PerformKickBan(ply, length, reason)
+   local banfn = BanningFunction()
+
+   banfn(ply, length, reason)
+end

@@ -219,6 +219,13 @@ function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
    return gren
 end
 
+function SWEP:PreDrop()
+   -- if owner dies or drops us while the pin has been pulled, create the armed
+   -- grenade anyway
+   if self:GetPin() then
+      self:BlowInFace()
+   end
+end
 
 function SWEP:Deploy()
 

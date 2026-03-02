@@ -426,7 +426,7 @@ local function ReceiveRagdollSearch(um)
    search.nick = um:ReadString()
 
    -- Equipment
-   local eq = um:ReadChar()
+   local eq = um:ReadShort()
 
    -- All equipment pieces get their own icon
    search.eq_armor = eq & EQUIP_ARMOR == EQUIP_ARMOR

@@ -6,13 +6,12 @@ local table = table
 local math = math
 local pairs = pairs
 
-local emptyvec = Vector(0,0,0)
 local function ReplaceSingle(ent, newname)
 
    -- Ammo that has been mapper-placed will not have a pos yet at this point for
    -- reasons that have to do with being really annoying. So don't touch those
    -- so we can replace them later. Grumble grumble.
-   if ent:GetPos() == emptyvec then
+   if ent:GetPos() == vector_origin then
       return
    end
 

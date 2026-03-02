@@ -133,6 +133,10 @@ end
 function SWEP:GatherRagdollSample(ent)
    local sample = ent.killer_sample or {t=0, killer=nil}
    local ply = sample.killer
+   if (not IsValid(ply)) and sample.killer_uid then
+      ply = player.GetByUniqueID(sample.killer_uid)
+   end
+
 
    if IsValid(ply) then
       if sample.t < CurTime() then
@@ -147,6 +151,9 @@ function SWEP:GatherRagdollSample(ent)
       else
          self:Report("Collected a sample of the killer's DNA from the corpse!")
       end 
+   elseif ply != nil then
+      -- not valid but not nil -> disconnected?
+      self:Report("The DNA could not be retrieved (killer disconnected?).")
    else
       self:Report("No fresh DNA sample found.")
    end

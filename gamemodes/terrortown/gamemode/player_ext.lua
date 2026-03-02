@@ -86,7 +86,7 @@ end
 -- We do this instead of an NW var in order to limit the info to just this ply
 function plymeta:SendEquipment()
    umsg.Start("equipment", self)
-   umsg.Char(self.equipment_items)
+   umsg.Short(self.equipment_items)
    umsg.End()
 end
 
@@ -290,4 +290,9 @@ function plymeta:SpawnForRound(dead_only)
 
    -- tell caller that we spawned
    return true
+end
+
+function plymeta:KickBan(length, reason)
+   -- see admin.lua
+   PerformKickBan(self, length, reason)
 end

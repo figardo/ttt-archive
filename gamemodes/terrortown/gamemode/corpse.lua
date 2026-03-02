@@ -210,7 +210,7 @@ function CORPSE.ShowSearch(ply, rag, covert, long_range)
    umsg.Short(rag:EntIndex()) -- 2 bytes
    umsg.Short(owner)  -- 2 bytes
    umsg.String(nick)
-   umsg.Char(eq)      -- 1 byte
+   umsg.Short(eq)     -- 2 bytes
    umsg.Char(role)    -- 1 byte
    umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
    umsg.Long(dmg)     -- 4 bytes, enum goes high
@@ -265,10 +265,53 @@ local function GetKillerSample(victim, attacker, dmg)
 
    local sample = {}
    sample.killer = attacker
+   sample.killer_uid = attacker:UniqueID()
    sample.victim = victim
    sample.t      = CurTime() + (-1 * (0.019 * dist)^2 + GetConVarNumber("ttt_killer_dna_basetime"))
 
    return sample
+end
+
+local crimescene_keys = {"Fraction", "HitBox", "Normal", "HitPos", "StartPos"}
+
+local function GetSceneData(victim, attacker, dmg)
+   -- only for guns for now
+   if not dmginfo:IsBulletDamage() then return end
+
+
+   -- wip
+   if not server_settings.Bool("sv_cheats", 0) then return end
+
+
+   local scene = {}
+   if victim.hit_trace then
+      scene.hit_trace = table.CopyKeys(victim.hit_trace, crimescene_keys)
+   end
+
+   -- store pose parameters? 
+   --- in ply qc: move_yaw, aim_yaw, aim_pitch
+   --- not in qc: body_yaw? spine_yaw?
+
+   -- store ent:GetCycle() to get frame number?
+
+   scene.victim = {
+      pos      = victim:GetPos(),
+      ang      = victim:GetAngles(),
+      sequence = victim:GetSequence(),
+      model    = victim:GetModel()
+   };
+   
+   if IsValid(attacker) then
+      -- FIXME: move into fn
+      scene.killer = {
+         pos      = attacker:GetPos(),
+         ang      = attacker:GetAngles(),
+         sequence = attacker:GetSequence(),
+         model    = attacker:GetModel()
+      };
+   end
+
+   return scene
 end
 
 local rag_collide = CreateConVar("ttt_ragdoll_collide", "0")
@@ -319,6 +362,10 @@ function CORPSE.Create(ply, attacker, dmginfo)
 
       rag.killer_sample = GetKillerSample(ply, attacker, dmginfo)
 
+      -- crime scene data
+      --rag.scene = GetSceneData(ply, attacker, dmginfo)
+
+
       -- position the bones
       local num = rag:GetPhysicsObjectCount()-1
       local v = ply:GetVelocity() / (num / 2)
@@ -348,3 +395,12 @@ function CORPSE.Create(ply, attacker, dmginfo)
       return rag -- we'll be speccing this
    end
 end
+
+
+local function TestSceneTrace(ply)
+   local tr = ply:GetEyeTrace(MASK_SHOT)
+   local h = tr.Entity.hit_trace
+
+   debugoverlay.Line(h.StartPos, h.HitPos, 10, COLOR_RED)
+end
+concommand.Add("ttt_debug_scenetrace", TestSceneTrace)

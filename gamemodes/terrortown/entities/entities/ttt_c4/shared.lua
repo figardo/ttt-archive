@@ -457,7 +457,7 @@ if SERVER then
       if not idx then return end
 
       local bomb = ents.GetByIndex(idx)
-      if ValidEntity(bomb) and not bomb:GetArmed() then
+      if ValidEntity(bomb) and (not bomb:GetArmed()) then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to take it."), false)
          elseif ply:HasEquipmentWeapon() then
@@ -476,6 +476,24 @@ if SERVER then
       end
    end
    concommand.Add("ttt_c4_pickup", ReceiveC4Pickup)
+
+
+   local function ReceiveC4Destroy(ply, cmd, args)
+      if not ValidEntity(ply) or not ply:IsTerror() or not ply:Alive() or #args != 1 then return end
+      local idx = tonumber(args[1])
+
+      if not idx then return end
+
+      local bomb = ents.GetByIndex(idx)
+      if ValidEntity(bomb) and not bomb:GetArmed() then
+         if bomb:GetPos():Distance(ply:GetPos()) > 256 then
+            PlayerMsg(ply, string.upper("You are too far from the bomb to destroy it."), false)
+         else
+            bomb:Remove()
+         end
+      end
+   end
+   concommand.Add("ttt_c4_destroy", ReceiveC4Destroy)
 end
 
 if CLIENT then

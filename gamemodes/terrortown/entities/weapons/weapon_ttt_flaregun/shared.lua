@@ -3,17 +3,15 @@ if SERVER then
    AddCSLuaFile( "shared.lua" )
 end
 
-SWEP.HoldType			= "pistol"
+SWEP.HoldType = "pistol"
 
 if CLIENT then
 
-   SWEP.PrintName			= "Flare gun"
-   SWEP.Author				= "TTT"
-   SWEP.Slot				= 6
-   SWEP.SlotPos			= 0
+   SWEP.PrintName = "Flare gun"
+   SWEP.Slot = 6
 
-   SWEP.ViewModelFOV		= 54
-   SWEP.ViewModelFlip		= false
+   SWEP.ViewModelFOV  = 54
+   SWEP.ViewModelFlip = false
 
    SWEP.EquipMenuData = {
       type="Weapon",
@@ -44,16 +42,28 @@ SWEP.WeaponID = AMMO_FLARE
 -- handling strategy, because you never need to pick up ammo for it
 SWEP.Primary.Ammo = "AR2AltFire"
 
+SWEP.ViewModel	= Model("models/weapons/v_357.mdl")
+SWEP.WorldModel	= Model("models/weapons/w_357.mdl")
 
-
-SWEP.ViewModel			= "models/weapons/v_357.mdl"
-SWEP.WorldModel			= "models/weapons/w_357.mdl"
-
-SWEP.Primary.Sound		= Sound( "Weapon_USP.SilencedShot" )
+SWEP.Primary.Sound = Sound( "Weapon_USP.SilencedShot" )
 
 SWEP.Tracer = "AR2Tracer"
 
--- models\weapons\flare.mdl
+local function RunIgniteTimer(ent, timer_name)
+   if IsValid(ent) and ent:IsOnFire() then
+      if ent:WaterLevel() > 0 then
+         ent:Extinguish()
+      elseif CurTime() > ent.burn_destroy then
+         ent:SetNotSolid(true)
+         ent:Remove()
+      else
+         -- keep on burning
+         return
+      end
+   end
+
+   timer.Destroy(timer_name) -- stop running timer
+end
 
 function IgniteTarget(att, path, dmginfo)
    if SERVER and IsValid(path.Entity) then
@@ -66,9 +76,9 @@ function IgniteTarget(att, path, dmginfo)
 
       ent:Ignite(dur, 100)
 
-      if ent:IsPlayer() then
-         ent.ignite_info = {att=dmginfo:GetAttacker(), infl=dmginfo:GetInflictor()}
+      ent.ignite_info = {att=dmginfo:GetAttacker(), infl=dmginfo:GetInflictor()}
 
+      if ent:IsPlayer() then
          timer.Simple(dur + 0.1, function()
                                     if ValidEntity(ent) then
                                        ent.ignite_info = nil
@@ -80,12 +90,15 @@ function IgniteTarget(att, path, dmginfo)
          mid.z = mid.z + 25
          util.PaintDown(mid, "Scorch", ent)
 
-         timer.Simple(5, function()
-                            if IsValid(ent) then
-                               ent:SetNotSolid(true)
-                               ent:Remove()
-                            end
-                         end)
+         local burn_time = 6
+         local tname = Format("ragburn_%d_%d", ent:EntIndex(), math.ceil(CurTime()))
+
+         ent.burn_destroy = CurTime() + burn_time
+
+         timer.Create(tname,
+                      0.1,
+                      math.ceil(1 + burn_time / 0.1), -- upper limit, failsafe
+                      RunIgniteTimer, ent, tname)     -- timer arg for Destroy()
       end
    end
 end

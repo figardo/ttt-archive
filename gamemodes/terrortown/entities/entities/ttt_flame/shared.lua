@@ -157,6 +157,11 @@ function ENT:Think()
 
    if ValidEntity(self.firechild) then
       if self.next_hurt < CurTime() then
+         if self:WaterLevel() > 0 then
+            self.dietime = 0
+            return
+         end
+
          -- deal damage
 
          local dmg = DamageInfo()
@@ -175,6 +180,11 @@ function ENT:Think()
       end
       return
    elseif self.Entity:GetVelocity() == Vector(0,0,0) then
+      if self:WaterLevel() > 0 then
+         self.dietime = 0
+         return
+      end
+
       self.firechild = SpawnFire(self:GetPos(), self.fireparams.size, self.fireparams.growth, 999, self:GetDamageParent(), self)
 
       self:SetBurning(true)

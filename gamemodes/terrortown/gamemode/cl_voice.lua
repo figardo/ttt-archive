@@ -301,9 +301,9 @@ local function RadioCommand(ply, cmd, arg)
    elseif type == "see" then
       text = "I see " .. target .. "."
    elseif type == "traitor" then
-      text = target .. " is the traitor!"
+      text = target .. " is a traitor!"
    elseif type == "suspect" then
-      text = target .. " acts suspicious."
+      text = target .. " is acting suspicious."
    else
       print("ttt_radio failed, argument not valid radiocommand")
       return

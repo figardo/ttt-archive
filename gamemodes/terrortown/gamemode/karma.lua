@@ -255,10 +255,10 @@ function KARMA.CheckAutoKick(ply)
       ServerLog(ply:Nick() .. " autokicked/banned for low karma.\n")
 
       if config.autoban:GetBool() then
-         ply:Ban(config.bantime:GetInt(), reason)
+         ply:KickBan(config.bantime:GetInt(), reason)
+      else
+         ply:Kick(reason)
       end
-
-      ply:Kick(reason)
    end
 end
 

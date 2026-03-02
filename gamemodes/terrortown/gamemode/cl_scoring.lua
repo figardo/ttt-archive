@@ -134,7 +134,7 @@ function CLSCORE:TextForEvent(e)
       if e.state == ROUND_ACTIVE then
          return "The round began"
       elseif e.state == ROUND_PREP then
-         return "The preparation phase started"
+         return nil -- "The preparation phase started"
       elseif e.state == ROUND_POST then
          return nil --"The post-round fun got going"
       end
@@ -468,6 +468,8 @@ function CLSCORE:ShowPanel()
    dpanel:SetVisible(true)
    dpanel:ShowCloseButton(true)
    dpanel:SetMouseInputEnabled(true)
+   dpanel:SetKeyboardInputEnabled(true)
+   dpanel.OnKeyCodePressed = util.BasicKeyHandler
 
    -- keep it around so we can reopen easily
    dpanel:SetDeleteOnClose(false)

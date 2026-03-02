@@ -467,11 +467,41 @@ Amount of force by which each punch moves the prop.
 ttt_spec_prop_rechargetime (def. 1):
 Number of seconds for one point in the punch-o-meter to recharge.
 
+**** Admin-related convars:
+
+ttt_idle_limit (def. 180):
+Time in seconds a player is allowed to be idle after a round has started before
+he is moved to spectator.
+
+ttt_namechange_kick (def. 1):
+Check for name changes during an active round, and kick players who did one.
+
+ttt_namechange_bantime (def. 10):
+Time in minutes to ban players who changed their name. Set to 0 to disable.
+
+ttt_ban_type (def. autodetect):
+Specifies how automatic bans made by TTT (low karma, namechange, etc) should be
+performed. This lets you specify whether TTT should use an admin plugin to ban,
+which can then make it easier to remove or adjust those bans using your admin
+plugin's interface.
+
+Possible settings for this convar:
+- autodetect: Will detect the Lua-based plugins ULX and Evolve if present,
+              else it will use standard "banid" bans.
+
+- ulx: Force the use of ULX/Ulib to ban.
+
+- evolve: Force the use of Evolve to ban.
+
+- sm: Will use Sourcemod's sm_ban command. Note that SM is not auto-detected.
+
+- gmod: Uses standard "banid" to ban.
+
 
 **** Misc. convars:
 
-ttt_detective_hats (def. 1):
-Disable to make detectives not get their special hat.
+ttt_detective_hats (def. 0):
+Enable to make detectives get a special hat.
 
 ttt_ragdoll_collide (def. 0):
 By default ragdolls will not collide with other ragdolls and some small physics
@@ -485,22 +515,17 @@ expect ragdolls to collide though. Use with care.
 ttt_bots_are_spectators (def. 0):
 Bots are spawned as spectators and will never be traitor. Useful for sourceTV.
 
-ttt_debug_preventwin (def. 0, ie. disabled):
+ttt_debug_preventwin (def. 0):
 Prevents the round from ending, useful for testing on your own, but little 
 else.
-
-ttt_idle_limit (def. 180):
-Time in seconds a player is allowed to be idle after a round has started before
-he is moved to spectator.
 
 ttt_locational_voice (def. 0):
 Toggles locational 3D voicechat sound for living players.
 
-ttt_namechange_kick (def. 1):
-Check for name changes during an active round, and kick players who did one.
-
-ttt_namechange_bantime (def. 10):
-Time in minutes to ban players who changed their name. Set to 0 to disable.
+ttt_allow_discomb_jump (def.0):
+Enable to make the Discombobulator push force reliable for the thrower. This
+means you can easily perform discomb jumps, which is fun but exploitable on
+certain maps.
 
 
 *** Concommands:

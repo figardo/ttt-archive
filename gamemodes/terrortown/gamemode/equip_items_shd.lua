@@ -15,11 +15,15 @@
 --   table.insert(EquipmentItems[ROLE_DETECTIVE], GetEquipmentItem(ROLE_TRAITOR, EQUIP_ARMOR))
 
 
--- Special equipment bitflags. Every unique piece of equipment needs its own flag.
+-- Special equipment bitflags. Every unique piece of equipment needs its own
+-- id. The number should increase by a factor of two for every item (ie. ids
+-- should be powers of two). So if you were to add five more pieces of
+-- equipment, they should have the following ids: 8, 16, 32, 64, 128...
 EQUIP_NONE     = 0
 EQUIP_ARMOR    = 1
 EQUIP_RADAR    = 2
 EQUIP_DISGUISE = 4
+
 
 -- Icon doesn't have to be in this dir, but all default ones are in here
 local mat_dir = "VGUI/ttt/"

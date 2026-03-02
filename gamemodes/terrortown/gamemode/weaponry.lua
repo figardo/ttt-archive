@@ -228,6 +228,9 @@ function WEPS.DropNotifiedWeapon(ply, wep, death_drop)
          wep:PreDrop(death_drop)
       end
 
+      -- PreDrop might destroy weapon
+      if not IsValid(wep) then return end
+
       -- Tag this weapon as dropped, so that if it's a special weapon we do not
       -- auto-pickup when nearby.
       wep.IsDropped = true

@@ -222,4 +222,21 @@ function table.HasTable(tbl, needle)
    return false
 end
 
+-- Returns copy of table with only specific keys copied
+function table.CopyKeys(tbl, keys)
+   if not (tbl and keys) then return end
+   
+   local out = {}
+   local val = nil
+   for _, k in pairs(keys) do
+      val = tbl[k]
+      if type(val) == "table" then
+         out[k] = table.Copy(val)
+      else
+         out[k] = val
+      end
+   end
+   return out
+end
+
 Warning = ErrorNoHalt
