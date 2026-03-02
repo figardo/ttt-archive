@@ -176,6 +176,8 @@ function SWEP:AddPlayerSample(corpse, killer)
       local prnt = {source=corpse, ply=killer}
       if not table.HasTable(self.ItemSamples, prnt) then
          table.insert(self.ItemSamples, prnt)
+
+         DamageLog("SAMPLE:\t " .. self.Owner:Nick() .. " retrieved DNA of " .. (IsValid(killer) and killer:Nick() or "<disconnected>") .. " from corpse of " .. (IsValid(corpse) and corpse:GetNWString("nick") or "<invalid>"))
       end
       return true
    end
@@ -198,6 +200,8 @@ function SWEP:AddItemSample(ent)
             old = old + 1
          else
             table.insert(self.ItemSamples, prnt)
+
+            DamageLog("SAMPLE:\t " .. self.Owner:Nick() .. " retrieved DNA of " .. (IsValid(p) and p:Nick() or "<disconnected>") .. " from " .. ent:GetClass())
 
             new = new + 1
          end
@@ -391,7 +395,7 @@ if CLIENT then
          surface.SetFont("DefaultFixedDropShadow")
          surface.SetTextColor(0, 255, 0, 255)
          surface.SetTextPos( x + length*2, y - length*2 )
-         surface.DrawText("TYPE: " .. (ent.player_ragdoll and "BODY" or "ITEM"))
+         surface.DrawText("TYPE: " .. (ent:GetNWString("nick", false) and "BODY" or "ITEM"))
          surface.SetTextPos( x + length*2, y - length*2 + 15)
          surface.DrawText("ID:   #" .. ent:EntIndex())
       end

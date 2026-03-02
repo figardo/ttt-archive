@@ -267,7 +267,7 @@ Besides the damage penalty, other players will have less incentive to hold their
 fire if you have terrible karma, because it will not cost them as much karma to
 kill you. The penalty is based on the victim's karma, after all. So kill a clean
 player and you will get penalised a lot, but kill an overly aggressive
-trigger-happy player or a griefer and your penalty will likely be much smaller.
+trigger-happy player or a griefer and your penalty will be much smaller.
 
 The damage penalty is computed at the start of the round. The karma at that time
 is the base karma, it's shown on the scoreboard and players have a karma status
@@ -381,8 +381,17 @@ him.
 
 **** Misc. convars:
 
+ttt_ragdoll_collide (def. 0):
+By default ragdolls will not collide with other ragdolls and some small physics
+objects (or doors set not to collide with debris).
+
+Enabling ragdoll collision will change that. Earlier versions of TTT had ragdoll
+collision, but this allowed griefers to create situations where ragdolls were
+physics-glitched to constantly collide, causing serious lag. Some maps may
+expect ragdolls to collide though. Use with care.
+
 ttt_bots_are_spectators (def. 0):
-Bots are spawned as spectators and will never be traitor. Useful for sourcetv.
+Bots are spawned as spectators and will never be traitor. Useful for sourceTV.
 
 ttt_debug_preventwin (def. 0, ie. disabled):
 Prevents the round from ending, useful for testing on your own, but little 

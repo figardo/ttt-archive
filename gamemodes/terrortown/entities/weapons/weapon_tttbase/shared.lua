@@ -199,6 +199,8 @@ function SWEP:DryFire(setnext)
 end
 
 function SWEP:CanPrimaryAttack()
+   if not IsValid(self.Owner) then return end
+
    if self.Weapon:Clip1() <= 0 then
       self:DryFire(self.SetNextPrimaryFire)
       return false
@@ -207,6 +209,8 @@ function SWEP:CanPrimaryAttack()
 end
 
 function SWEP:CanSecondaryAttack()
+   if not IsValid(self.Owner) then return end
+
    if self.Weapon:Clip2() <= 0 then
       self:DryFire(self.SetNextSecondaryFire)
       return false

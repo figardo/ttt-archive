@@ -578,6 +578,8 @@ function EndRound(type)
    local switchmap = false
    local nextmap = string.upper(game.GetMapNext())
 
+   local limit_vote = false
+
    if ShouldMapSwitch() then
       if rounds_left <= 0 then
          GameMsg("ROUND LIMIT REACHED. ".. nextmap .." LOADING SOON.")
@@ -588,12 +590,15 @@ function EndRound(type)
       end
    else
       if rounds_left <= 0 or time_left <= 0 then
-         local text = "ROUND OR TIME LIMIT REACHED, BUT MAPCYCLE IS DISABLED."
          if GetConVar("fretta_voting"):GetBool() then
-            text = text .. " USE A GAMEMODE VOTE TO SWITCH MAPS."
-         end
+            GameMsg("ROUND OR TIME LIMIT REACHED, VOTING TIME!")
 
-         GameMsg(text)
+            GAMEMODE:StartGamemodeVote()
+
+            limit_vote = true
+         else
+            GameMsg("ROUND OR TIME LIMIT REACHED, BUT MAPCYCLE IS DISABLED.")
+         end
       end
    end
 
@@ -606,8 +611,11 @@ function EndRound(type)
       GameMsg(rounds_left .. " " .. rtext .. " OR " .. math.ceil(time_left / 60) .. " MINUTES REMAINING BEFORE MAP CHANGES TO " .. nextmap)
    end
 
-   -- Show unobtrusive vote window (only if fretta voting enabled)
-   GAMEMODE:StartContinueVote()
+   -- Show unobtrusive vote window (only if fretta voting enabled and only if
+   -- not already in a round/time limit induced vote)
+   if not limit_vote then
+      GAMEMODE:StartContinueVote()
+   end
    
    KARMA.RoundEnd()
 

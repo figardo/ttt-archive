@@ -303,8 +303,8 @@ function GM:WeaponEquip(wep)
       if cls != "zm" and cls != "tt" then
          -- only remove if they lack critical stuff
          if not wep.Kind then
-            Warning("Equipped weapon " .. wep:GetClass() .. " is not compatible with TTT\n")
             wep:Remove()
+            ErrorNoHalt("Equipped weapon " .. wep:GetClass() .. " is not compatible with TTT\n")
          end
       end
    end

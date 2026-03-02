@@ -237,6 +237,8 @@ weapons\weapon_ttt_beacon\shared.lua
 weapons\weapon_ttt_wtester\shared.lua
 weapons\weapon_ttt_health_station\shared.lua
 weapons\weapon_ttt_binoculars\shared.lua
+weapons\weapon_ttt_push\shared.lua
+weapons\weapon_ttt_stungun\shared.lua
 weapons\weapon_zm_carry\shared.lua
 weapons\weapon_zm_improvised\shared.lua
 weapons\weapon_zm_mac10\shared.lua

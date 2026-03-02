@@ -228,7 +228,7 @@ function TraitorMenuPopup()
          ic = vgui.Create("SpawnIcon", dlist)
          ic:SetModel(item.model)
       else
-         Warning("Equipment item does not have model or material specified: " .. tostring(item) .. "\n")
+         ErrorNoHalt("Equipment item does not have model or material specified: " .. tostring(item) .. "\n")
       end
 
       ic.item = item

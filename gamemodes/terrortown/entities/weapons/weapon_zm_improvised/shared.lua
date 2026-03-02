@@ -126,6 +126,8 @@ end
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
+   if not IsValid(self.Owner) then return end
+
    self.Owner:LagCompensation(true)
 
    local spos = self.Owner:GetShootPos()

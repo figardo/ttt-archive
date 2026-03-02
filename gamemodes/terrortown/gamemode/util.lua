@@ -211,3 +211,4 @@ function table.HasTable(tbl, needle)
    return false
 end
 
+Warning = ErrorNoHalt

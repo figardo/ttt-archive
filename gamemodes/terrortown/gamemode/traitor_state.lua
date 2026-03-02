@@ -236,12 +236,19 @@ local function SetAdminHighlight(ply, cmd, args)
 end
 concommand.Add("ttt_highlight_admins", SetAdminHighlight)
 
+local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
+
 local function PrintDamageLog(ply)
    local pr = GetPrintFn(ply)
 
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
       pr("*** Damage log:\n")
-      for k, txt in pairs(GAMEMODE.DamageLog) do
+
+      if not dmglog:GetBool() then
+         pr("Damage logging for console disabled. Enable with ttt_log_damage_for_console 1.")
+      end
+
+      for k, txt in ipairs(GAMEMODE.DamageLog) do
          pr(txt)
       end
 
@@ -254,9 +261,8 @@ local function PrintDamageLog(ply)
 end
 concommand.Add("ttt_print_damagelog", PrintDamageLog)
 
-local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
 function DamageLog(txt)
-   ServerLog(txt)
+   ServerLog(txt .. "\n")
 
    if dmglog:GetBool() then
       table.insert(GAMEMODE.DamageLog, txt)

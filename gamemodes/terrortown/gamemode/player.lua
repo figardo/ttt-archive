@@ -719,6 +719,8 @@ local function GetKillerSample(victim, attacker, dmg)
    return sample
 end
 
+local rag_collide = CreateConVar("ttt_ragdoll_collide", "0")
+
 -- Creates client or server ragdoll depending on settings
 local function MakeRagdoll(ply, attacker, dmginfo)
    if not GetConVar("ttt_server_ragdolls"):GetBool() then
@@ -736,7 +738,7 @@ local function MakeRagdoll(ply, attacker, dmginfo)
       rag:Activate()
 
       -- nonsolid to players, but can be picked up and shot
-      rag:SetCollisionGroup(COLLISION_GROUP_WEAPON)
+      rag:SetCollisionGroup(rag_collide:GetBool() and COLLISION_GROUP_WEAPON or COLLISION_GROUP_DEBRIS_TRIGGER)
 
       -- flag this ragdoll as being a player's
       rag.player_ragdoll = true
@@ -933,9 +935,9 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       if ValidEntity(attacker) and attacker:IsPlayer() then
          attacker:RecordKill(ply)
 
-         DamageLog(string.format("KILL:\t %s [%s] killed %s [%s]\n", attacker:Nick(), (attacker:GetTraitor() and "TRAITOR" or "innocent"), ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
+         DamageLog(Format("KILL:\t %s [%s] killed %s [%s]", attacker:Nick(), (attacker:GetTraitor() and "TRAITOR" or "innocent"), ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
       else
-         DamageLog(string.format("KILL:\t <something/world> killed %s [%s]\n", ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
+         DamageLog(Format("KILL:\t <something/world> killed %s [%s]", ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
       end
 
       
@@ -1137,8 +1139,8 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          dmginfo:SetDamage(0)
       end
    elseif ent:IsPlayer() then
-      if IsValid(att) and ent != att and att:IsPlayer() and rs == ROUND_ACTIVE then
-         DamageLog(string.format("DMG:\t %s [%s] damaged %s [%s] for %d dmg\n", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
+      if IsValid(att) and ent != att and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
+         DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
       end
 
       -- scale phys damage
@@ -1158,6 +1160,22 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
                dmginfo:SetAttacker(ent.ignite_info.att)
                dmginfo:SetInflictor(ent.ignite_info.infl)
             end
+         end
+      end
+
+      -- try to work out if this was push-induced leech-water damage (common on
+      -- some popular maps like dm_island17)
+      if ent.was_pushed and ent == att and dmginfo:GetDamageType() == DMG_GENERIC and (util.PointContents(dmginfo:GetDamagePosition()) & CONTENTS_WATER == CONTENTS_WATER) then
+         local t = math.max(ent.was_pushed.t or 0, ent.was_pushed.hurt or 0)
+         if t > CurTime() - 3 then
+            local push_att = ent.was_pushed.att
+            dmginfo:SetAttacker(push_att)
+
+            if IsValid(push_att) and push_att:IsPlayer() then
+               DamageLog(Format("DMG:\t %s [%s] caused %s [%s] to take %d dmg from water leeches", push_att:Nick(), (push_att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
+            end
+
+            ent.was_pushed.hurt = CurTime()
          end
       end
 

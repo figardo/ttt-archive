@@ -104,7 +104,7 @@ function GM:HUDAmmoPickedUp( itemname, amount )
    if itemname == "Pistol" then
       pickup.name = "PISTOL/M16 AMMO"
    elseif itemname == "SMG1" then
-      pickup.name = "MAC10 AMMO"
+      pickup.name = "SMG AMMO"
    elseif itemname == "Buckshot" then
       pickup.name = "SHOTGUN AMMO"
    elseif itemname == "357" then
