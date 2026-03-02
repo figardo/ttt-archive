@@ -156,7 +156,7 @@ if CLIENT then
       
       local alphafactor = self:GetIronsights() and sights_opacity:GetFloat() or 1
       
-      if self.Owner.is_traitor then
+      if self.Owner:IsTraitor() then
          surface.SetDrawColor( 255, 50, 50, 255 * alphafactor)
       else
          surface.SetDrawColor( 0, 255, 0, 255 * alphafactor)

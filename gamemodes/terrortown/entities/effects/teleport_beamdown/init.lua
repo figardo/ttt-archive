@@ -23,14 +23,17 @@ function EFFECT:Init(data)
 
    self.BeamDown = false
 
+   if IsValid(self.Owner) then
+      self.Dummy = ClientsideModel(self.Owner:GetModel(), RENDERGROUP_OPAQUE)
+      self.Dummy:SetPos(self.BasePos)
+      self.Dummy:SetAngles(data:GetAngle())
+      self.Dummy:AddEffects(EF_NODRAW)
 
-   self.Dummy = ClientsideModel(self.Owner:GetModel(), RENDERGROUP_OPAQUE)
-   self.Dummy:SetPos(self.BasePos)
-   self.Dummy:SetAngles(data:GetAngle())
-   self.Dummy:AddEffects(EF_NODRAW)
-
-   local s = self.Dummy:LookupSequence("idle_all")
-   self.Dummy:SetSequence(s)
+      local s = self.Dummy:LookupSequence("idle_all")
+      self.Dummy:SetSequence(s)
+   else
+      self.Dummy = nil
+   end
 
    WorldSound(loopsound, self:GetPos(), 50, 100)
 end
@@ -39,6 +42,10 @@ function EFFECT:Think()
    if self.EndTime < CurTime() then
       SafeRemoveEntity(self.Dummy)
       return
+   end
+
+   if not (IsValid(self.Owner) and IsValid(self.Dummy)) then
+      return false
    end
 
    -- first draw same effect as beamup

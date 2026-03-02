@@ -240,7 +240,7 @@ function plymeta:SendLastWords(dmginfo)
    umsg.End()
 
    -- any longer than this and you're out of luck
-   timer.Simple(1, self.ResetLastWords, self)
+   timer.Simple(2, self.ResetLastWords, self)
 end
 
 
