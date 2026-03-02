@@ -11,7 +11,24 @@ if CLIENT then
    SWEP.CSMuzzleFlashes = true
 end
 
---SWEP.Base = "weapon_cs_base"
+-- this must be set in derived weapons for weapon carrying limits to work properly
+SWEP.Kind = WEAPON_NONE
+
+-- if this table contains ROLE_TRAITOR and/or ROLE_DETECTIVE, those players are
+-- allowed to purchase it
+-- (just setting to nil here to document its existence)
+SWEP.CanBuy = nil
+
+if CLIENT then
+   -- if this is a buyable weapon (ie. CanBuy is not nil) this table must
+   -- contain some information to show in the Equipment Menu. See equipment
+   -- weapons for examples.
+   SWEP.EquipMenuData = nil
+
+   -- this sets the icon shown for the weapon in the DNA sampler, search window,
+   -- equipment menu (if buyable), etc
+   SWEP.Icon = "VGUI/ttt/icon_nades" -- most generic icon
+end
 
 SWEP.Category           = "TTT"
 SWEP.Spawnable          = false

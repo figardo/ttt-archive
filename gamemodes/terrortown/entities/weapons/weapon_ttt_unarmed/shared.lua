@@ -1,17 +1,13 @@
-if ( SERVER ) then
-
-	AddCSLuaFile( "shared.lua" )
-	SWEP.HoldType			= "normal"
-	
+if SERVER then
+   AddCSLuaFile( "shared.lua" )
+   SWEP.HoldType			= "normal"
 end
 
-if ( CLIENT ) then
-
-	SWEP.PrintName			= "Holstered"
-	SWEP.Instructions		= "I got nothin', see?"
-	SWEP.Slot				= 5
-	SWEP.SlotPos			= 0
-	SWEP.IconLetter			= "u"
+if CLIENT then
+   SWEP.PrintName			= "Holstered"
+   SWEP.Instructions		= "I got nothin', see?"
+   SWEP.Slot				= 5
+   SWEP.SlotPos			= 0
 
    SWEP.ViewModelFOV = 10
 end
@@ -28,6 +24,8 @@ SWEP.Secondary.ClipSize		= -1
 SWEP.Secondary.DefaultClip	= -1
 SWEP.Secondary.Automatic	= false
 SWEP.Secondary.Ammo		= "none"
+
+SWEP.Kind = WEAPON_UNARMED
 
 SWEP.AllowDelete = false
 SWEP.AllowDrop = false

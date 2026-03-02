@@ -11,7 +11,7 @@ if CLIENT then
    SWEP.Slot				= 0
    SWEP.SlotPos			= 0
    SWEP.IconLetter			= "u"
-   
+   SWEP.Icon = "VGUI/ttt/icon_cbar"   
    SWEP.ViewModelFOV = 54
 end
 
@@ -33,6 +33,9 @@ SWEP.Secondary.DefaultClip	= -1
 SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
 SWEP.Secondary.Delay = 5
+
+SWEP.Kind = WEAPON_MELEE
+SWEP.WeaponID = AMMO_CROWBAR
 
 SWEP.AutoSpawnable = false
 

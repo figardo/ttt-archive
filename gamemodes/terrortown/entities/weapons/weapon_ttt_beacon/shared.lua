@@ -10,6 +10,14 @@ if CLIENT then
    SWEP.SlotPos			= 0
 
    SWEP.ViewModelFOV = 10
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/props_lab/reciever01b.mdl",
+      desc="Broadcasts a location to everyone.\n\nUse to warn or group innocents."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_beacon"
 end
 
 SWEP.Base = "weapon_tttbase"
@@ -34,8 +42,12 @@ SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 1.0
 
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
+SWEP.LimitedStock = true -- only buyable once
+SWEP.WeaponID = AMMO_BEACON
 
-SWEP.IsEquipment = true
+
 SWEP.AllowDrop = false
 
 function SWEP:Initialize()

@@ -14,6 +14,8 @@ if CLIENT then
    SWEP.SlotPos			= 0
    SWEP.IconLetter			= "l"
 
+   SWEP.Icon = "VGUI/ttt/icon_m249"
+
    SWEP.ViewModelFlip		= false
 end
 
@@ -22,6 +24,9 @@ SWEP.Base				= "weapon_tttbase"
 
 SWEP.Spawnable = true
 SWEP.AdminSpawnable = true
+
+SWEP.Kind = WEAPON_HEAVY
+SWEP.WeaponID = AMMO_M249
 
 
 SWEP.Primary.Damage = 9

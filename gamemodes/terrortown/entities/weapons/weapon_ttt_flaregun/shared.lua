@@ -1,19 +1,28 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-	
+   
    SWEP.HoldType			= "pistol"
 end
 
-if ( CLIENT ) then
+if CLIENT then
 
-	SWEP.PrintName			= "Flare gun"
-	SWEP.Author				= "TTT"
-	SWEP.Slot				= 6
-	SWEP.SlotPos			= 0
+   SWEP.PrintName			= "Flare gun"
+   SWEP.Author				= "TTT"
+   SWEP.Slot				= 6
+   SWEP.SlotPos			= 0
 
-	SWEP.ViewModelFOV		= 54
-	SWEP.ViewModelFlip		= false
+   SWEP.ViewModelFOV		= 54
+   SWEP.ViewModelFlip		= false
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/weapons/w_357.mdl",
+      desc="Can be used to burn corpses so that\nthey are never found. Limited ammo.\n\nBurning a corpse makes a distinct\nsound."
+   }
+
+
+   SWEP.Icon = "VGUI/ttt/icon_flare"
 end
 
 SWEP.Base = "weapon_tttbase"
@@ -26,11 +35,16 @@ SWEP.Primary.Automatic = false
 SWEP.Primary.DefaultClip = 4
 SWEP.Primary.ClipMax = 4
 
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
+SWEP.LimitedStock = true -- only buyable once
+SWEP.WeaponID = AMMO_FLARE
+
 -- if I run out of ammo types, this weapon is one I could move to a custom ammo
 -- handling strategy, because you never need to pick up ammo for it
 SWEP.Primary.Ammo = "AR2AltFire"
 
-SWEP.IsEquipment = true
+
 
 SWEP.ViewModel			= "models/weapons/v_357.mdl"
 SWEP.WorldModel			= "models/weapons/w_357.mdl"
@@ -112,7 +126,7 @@ end
 function SWEP:SecondaryAttack()
 end
 
- -- DEBUG
+-- DEBUG
 --function SWEP:Reload()
 --   return false
 --end

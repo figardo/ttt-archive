@@ -9,7 +9,14 @@ if CLIENT then
    SWEP.Author				= "TTT"
    SWEP.Slot				= 6
    SWEP.SlotPos			= 0
-   SWEP.IconLetter			= "u"
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/weapons/w_pist_usp.mdl",
+      desc="Low-noise handgun, uses normal pistol\nammo.\n\nVictims will not scream when killed."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_silenced"
 end
 
 SWEP.Base = "weapon_tttbase"
@@ -23,7 +30,10 @@ SWEP.Primary.DefaultClip = 16
 SWEP.Primary.ClipMax = 80
 SWEP.Primary.Ammo = "Pistol"
 
-SWEP.IsEquipment = true
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
+SWEP.WeaponID = AMMO_SIPISTOL
+
 SWEP.IsSilent = true
 
 SWEP.ViewModel			= "models/weapons/v_pist_usp.mdl"

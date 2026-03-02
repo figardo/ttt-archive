@@ -1,16 +1,17 @@
 
-if ( SERVER ) then
+if SERVER then
    AddCSLuaFile( "shared.lua" )
    
    SWEP.HoldType			= "grenade"
 end
 
-if ( CLIENT ) then
+if CLIENT then
    SWEP.PrintName			= "Smoke grenade"
    SWEP.Instructions		= "Smoke."
    SWEP.Slot				= 3
    SWEP.SlotPos			= 0
-   SWEP.IconLetter			= "u"
+
+   SWEP.Icon = "VGUI/ttt/icon_nades"
 end
 
 SWEP.Base				= "weapon_tttbasegrenade"
@@ -18,6 +19,8 @@ SWEP.Base				= "weapon_tttbasegrenade"
 SWEP.Spawnable = true
 SWEP.AdminSpawnable = true
 
+SWEP.WeaponID = AMMO_SMOKE
+SWEP.Kind = WEAPON_NADE
 
 SWEP.ViewModel			= "models/weapons/v_eq_smokegrenade.mdl"
 SWEP.WorldModel			= "models/weapons/w_eq_smokegrenade.mdl"

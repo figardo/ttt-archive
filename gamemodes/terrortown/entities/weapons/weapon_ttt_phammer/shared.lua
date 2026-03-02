@@ -12,6 +12,14 @@ if CLIENT then
    
    SWEP.ViewModelFlip = false
    SWEP.ViewModelFOV = 54
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/Items/combine_rifle_ammo01.mdl",
+      desc="Plants thumpers on objects to shove\nthem around violently.\n\nThe energy bursts damage people in\nclose proximity."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_polter"
 end
 
 SWEP.Base = "weapon_tttbase"
@@ -24,7 +32,11 @@ SWEP.Primary.ClipMax = 6
 SWEP.Primary.Ammo = "Gravity"
 SWEP.Primary.Automatic = false
 
-SWEP.IsEquipment = true
+
+
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
+SWEP.WeaponID = AMMO_POLTER
 
 SWEP.ViewModel	= "models/weapons/v_IRifle.mdl"
 SWEP.WorldModel	= "models/weapons/w_IRifle.mdl"

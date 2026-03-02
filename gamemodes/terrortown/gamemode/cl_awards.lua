@@ -7,6 +7,20 @@
 local table = table
 local pairs = pairs
 
+-- a common pattern
+local function FindHighest(tbl)
+   local m_num = 0
+   local m_id = nil
+   for id, num in pairs(tbl) do
+      if num > m_num then
+         m_id = id
+         m_num = num
+      end
+   end
+
+   return m_id, m_num
+end
+
 local function FirstSuicide(events, scores, players, traitors)
    local fs = nil
    local fnum = 0
@@ -237,14 +251,7 @@ local function Headshots(events, scores, players, traitors)
    if table.Count(hs) == 0 then return nil end
 
    -- find the one with the most shots
-   local m_num = 0
-   local m_id = nil
-   for id, shots in pairs(hs) do
-      if shots > m_num then
-         m_id = id
-         m_num = shots
-      end
-   end
+   local m_id, m_num = FindHighest(hs)
 
    if not m_id then return nil end
 
@@ -279,14 +286,7 @@ local function UsedAmmoMost(events, ammotype)
 
    if table.Count(user) == 0 then return nil end
 
-   local m_num = 0
-   local m_id = nil
-   for id, shots in pairs(user) do
-      if shots > m_num then
-         m_id = id
-         m_num = shots
-      end
-   end
+   local m_id, m_num = FindHighest(user)
 
    if not m_id then return nil end
 
@@ -619,14 +619,7 @@ local function Burner(events, scores, players, traitors)
    if table.Count(brn) == 0 then return nil end
 
    -- find the one with the most burnings
-   local m_num = 0
-   local m_id = nil
-   for id, kills in pairs(brn) do
-      if kills > m_num then
-         m_id = id
-         m_num = kills
-      end
-   end
+   local m_id, m_num = FindHighest(brn)
 
    if not m_id then return nil end
 
@@ -661,14 +654,7 @@ local function Coroner(events, scores, players, traitors)
 
    if table.Count(finders) == 0 then return end
 
-   local m_num = 0
-   local m_id = nil
-   for id, bodies in pairs(finders) do
-      if bodies > m_num then
-         m_id = id
-         m_num = bodies
-      end
-   end
+   local m_id, m_num = FindHighest(finders)
 
    if not m_id then return nil end
 
@@ -693,10 +679,39 @@ local function Coroner(events, scores, players, traitors)
    return award
 end
 
+local function CreditFound(events, scores, players, traitors)
+   local finders = {}
+   for k, e in pairs(events) do
+      if e.id == EVENT_CREDITFOUND then
+         finders[e.uid] = (finders[e.uid] or 0) + e.cr
+      end
+   end
+
+   if table.Count(finders) == 0 then return end
+
+   local m_id, m_num = FindHighest(finders)
+
+   if not m_id then return nil end
+
+   local nick = players[m_id]
+   if not nick then return nil end
+
+   local award = {nick=nick}
+   if m_num > 1 then
+      award.title = "Recycler"
+      award.text = "scrounged up " .. m_num .. " leftover credits from corpses." 
+      award.priority = m_num + math.random(0, m_num)
+   else
+      return nil
+   end
+
+   return award
+end
+
 
 local function TestAward(events, scores, players)
    return {title="A bag full of testing", nick="A guy with a pretty long name", text="a sentence that is also pretty long in order to describe things well.", priority=1}
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User, M16User }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User, M16User, CreditFound }

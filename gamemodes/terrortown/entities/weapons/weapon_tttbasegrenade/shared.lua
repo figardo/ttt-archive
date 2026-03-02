@@ -16,12 +16,14 @@ if CLIENT then
    SWEP.Instructions		= "Burn."
    SWEP.Slot				= 3
    SWEP.SlotPos			= 0
-   SWEP.IconLetter			= "u"
-   
-   --	SWEP.ViewModelFOV = 54
+
+
+   SWEP.Icon = "VGUI/ttt/icon_nades"
 end
 
 SWEP.Base				= "weapon_tttbase"
+
+SWEP.Kind = WEAPON_NADE
 
 SWEP.ViewModel			= "models/weapons/v_eq_flashbang.mdl"
 SWEP.WorldModel			= "models/weapons/w_eq_flashbang.mdl"

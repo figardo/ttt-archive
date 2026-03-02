@@ -16,6 +16,9 @@ ENT.Weaponised = false
 ENT.CanHavePrints = true
 ENT.IsSilent = true
 
+-- considered a knife swep for some purposes, like client display
+ENT.WeaponID = AMMO_KNIFE
+
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
    

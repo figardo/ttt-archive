@@ -28,6 +28,7 @@ local right_icon = Material("gui/silkicons/check_on")
 local shield_icon = Material("gui/silkicons/shield")
 local star_icon = Material("gui/silkicons/star")
 local app_icon = Material("gui/silkicons/application")
+local refresh_icon = Material("gui/silkicons/arrow_refresh")
 
 surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 
@@ -89,6 +90,8 @@ function CLSCORE:TextForEvent(e)
       return fmt("%s planted C4", e.ni)
    elseif e.id == EVENT_C4EXPLODE then
       return fmt("The C4 planted by %s exploded", e.ni)
+   elseif e.id == EVENT_CREDITFOUND then
+      return fmt("%s found %d credit(s) on the corpse of %s", e.ni, e.cr, e.b)
    elseif e.id == EVENT_GAME then
       if e.state == ROUND_ACTIVE then
          return "The round began"
@@ -145,6 +148,8 @@ function CLSCORE:IconForEvent(e)
       return bomb_icon, "C4 planted"
    elseif e.id == EVENT_C4EXPLODE then
       return bomb_icon, "C4 exploded"
+   elseif e.id == EVENT_CREDITFOUND then
+      return refresh_icon, "Credit found"
    end
 
    return nil

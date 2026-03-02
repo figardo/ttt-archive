@@ -13,12 +13,17 @@ if CLIENT then
    SWEP.Slot				= 2
    SWEP.SlotPos			= 1
    SWEP.IconLetter			= "w"
+
+   SWEP.Icon = "VGUI/ttt/icon_m16"
 end
 
 
 SWEP.Base				= "weapon_tttbase"
 SWEP.Spawnable = true
 SWEP.AdminSpawnable = true
+
+SWEP.Kind = WEAPON_HEAVY
+SWEP.WeaponID = AMMO_M16
 
 SWEP.Primary.Delay			= 0.2
 SWEP.Primary.Recoil			= 1.9

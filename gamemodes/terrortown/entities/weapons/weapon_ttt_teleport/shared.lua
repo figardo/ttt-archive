@@ -13,6 +13,14 @@ if CLIENT then
    SWEP.SlotPos			= 0
 
    SWEP.ViewModelFOV = 10
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/props_lab/miniteleport.mdl",
+      desc="Teleport to a previously marked spot.\n\nTeleporting makes noise, and the\nnumber of uses is limited."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_tport"
 end
 
 SWEP.Base = "weapon_tttbase"
@@ -36,8 +44,12 @@ SWEP.Secondary.Automatic    = false
 SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 1.0
 
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
+SWEP.WeaponID = AMMO_TELEPORT
+
 -- This is traitor equipment
-SWEP.IsEquipment = true
+
 
 SWEP.AllowDrop = true
 

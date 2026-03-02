@@ -1,58 +1,18 @@
 
 ---- Weapon system, pickup limits, etc
 
-WEAPON_NONE = 0
-WEAPON_MELEE = 1
-WEAPON_PISTOL = 2
-WEAPON_HEAVY = 3
-WEAPON_NADE = 4
-WEAPON_CARRY = 5
-WEAPON_EQUIP = 6
-
-wep2type = {
-   ["weapon_ttt_unarmed"] = WEAPON_NONE,
-
-   ["weapon_zm_carry"] = WEAPON_CARRY,
-
-   ["weapon_zm_improvised"] = WEAPON_MELEE,
-
-   ["weapon_zm_pistol"] = WEAPON_PISTOL,
-   ["weapon_zm_revolver"] = WEAPON_PISTOL,
-
-   ["weapon_zm_mac10"] = WEAPON_HEAVY,
-   ["weapon_zm_shotgun"] = WEAPON_HEAVY,
-   ["weapon_zm_rifle"] = WEAPON_HEAVY,
-   ["weapon_zm_sledge"] = WEAPON_HEAVY,
-   ["weapon_ttt_m16"] = WEAPON_HEAVY,
-
-   ["weapon_zm_molotov"] = WEAPON_NADE,
-   ["weapon_ttt_smokegrenade"] = WEAPON_NADE,
-   ["weapon_ttt_confgrenade"] = WEAPON_NADE,
-
-   ["weapon_ttt_c4"] = WEAPON_EQUIP,
-   ["weapon_ttt_sipistol"] = WEAPON_EQUIP,
-   ["weapon_ttt_flaregun"] = WEAPON_EQUIP,
-   ["weapon_ttt_phammer"] = WEAPON_EQUIP,
-   ["weapon_ttt_knife"] = WEAPON_EQUIP,
-   ["weapon_ttt_radio"] = WEAPON_EQUIP,
-   ["weapon_ttt_defuser"] = WEAPON_EQUIP,
-   ["weapon_ttt_wtester"] = WEAPON_EQUIP,
-   ["weapon_ttt_beacon"] = WEAPON_EQUIP,
-   ["weapon_ttt_health_station"] = WEAPON_EQUIP,
-   ["weapon_ttt_binoculars"] = WEAPON_EQUIP,
-   ["weapon_ttt_teleport"] = WEAPON_EQUIP
-};
-
 function TypeForWeapon(class)
-   return wep2type[class]
+   local tbl = weapons.Get(class)
+   return tbl and tbl.Kind or WEAPON_NONE
 end
 
 -- Define what weapons are allowed given a set of carried weapons
 function CanCarryWeapon(wep, carried)
-   local weptype = wep2type[wep]
-   
+   if not wep then return false end
+
+   local weptype = wep.Kind
    for k, v in pairs(carried) do
-      if wep2type[v:GetClass()] == weptype then
+      if v.Kind == weptype then
 --         Msg(v:GetClass() .. " is the same type as " .. wep .. "\n")
          return false
       end
@@ -65,13 +25,12 @@ end
 function GM:PlayerCanPickupWeapon(ply, wep)
    if not ValidEntity(wep) and not ValidEntity(ply) then return end
 
-   local wepclass = wep:GetClass()
    -- Disallow picking up for ammo
-   if ply:HasWeapon(wepclass) then
+   if ply:HasWeapon(wep:GetClass()) then
       return false
-   elseif not CanCarryWeapon(wepclass, ply:GetWeapons()) then
+   elseif not CanCarryWeapon(wep, ply:GetWeapons()) then
       return false
-   elseif (wep2type[wepclass] == WEAPON_EQUIP) and wep.IsDropped and not ply:KeyDown(IN_USE) then
+   elseif (wep.Kind == WEAPON_EQUIP) and wep.IsDropped and not ply:KeyDown(IN_USE) then
       return false
    end
 
@@ -151,47 +110,22 @@ concommand.Add("ttt_dropweapon", DropActiveWeapon)
 
 -- List of equipment ids traitors are allowed to buy. Necessary to make sure
 -- they don't buy detective-only stuff and vice versa.
+-- Previously both items and weapons had to be in here. Now it's only items.
 local traitor_whitelist = {
    -- items
    EQUIP_ARMOR,
    EQUIP_RADAR,
    EQUIP_DISGUISE,
 
-   -- weapons
-   "weapon_ttt_c4",
-   "weapon_ttt_sipistol",
-   "weapon_ttt_flaregun",
-   "weapon_ttt_phammer",
-   "weapon_ttt_knife",
-   "weapon_ttt_radio",
-   "weapon_ttt_teleport"
+   -- weapons now define this themselves in their CanBuy table
 };
 
 local detective_whitelist = {
    -- item
    EQUIP_RADAR,
 --   EQUIP_FOOTSTEPS,
-
-   -- weapons
-   "weapon_ttt_defuser",
-   "weapon_ttt_wtester",
---   "weapon_ttt_teleport",
-   "weapon_ttt_health_station",
-   "weapon_ttt_binoculars",
-   "weapon_ttt_beacon"
 };
 
--- You used to be able to only buy 1 of each weapon. Now only the weapons in
--- this list are limited.
-local limited_items = {
-   "weapon_ttt_knife",
-   "weapon_ttt_radio",
-   "weapon_ttt_flaregun",
-   "weapon_ttt_beacon",
-   "weapon_ttt_health_station"
-};
-
----- Traitor equipment
 function OrderEquipment(ply, cmd, args)
    if not ValidEntity(ply) or #args != 1 then return end
 
@@ -206,24 +140,32 @@ function OrderEquipment(ply, cmd, args)
    local id = args[1]
    local is_item = tonumber(id)
 
-   if table.HasValue(limited_items, id) and ply:HasBought(id) then
-      TraitorMsg(ply, "THIS ITEM IS OUT OF STOCK: YOU ALREADY BOUGHT IT EARLIER THIS ROUND!")
-      return
-   end
+   -- we use weapons.GetStored to save time on an unnecessary copy, we will not
+   -- be modifying it
+   local swep_table = (not is_item) and weapons.GetStored(id) or nil
 
-   local whitelist = (ply:GetTraitor() and traitor_whitelist) or (ply:GetDetective() and detective_whitelist) or nil
-
-   if not whitelist then return end
-
-   if not table.HasValue(whitelist, is_item or id) then
-      TraitorMsg(ply, "YOU ARE NOT ALLOWED TO BUY THIS ITEM.")
-      print(ply, "tried to buy item not on whitelist for his class.")
+   -- some weapons can only be bought once per player per round, this used to be
+   -- defined in a table here, but is now in the SWEP's table
+   if swep_table and swep_table.LimitedStock and ply:HasBought(id) then
+      TraitorMsg(ply, "THIS WEAPON IS OUT OF STOCK: YOU ALREADY BOUGHT IT EARLIER THIS ROUND!")
       return
    end
 
    local received = false
 
    if is_item then
+      -- item whitelist check
+      local whitelist = (ply:GetTraitor() and traitor_whitelist) or (ply:GetDetective() and detective_whitelist) or nil
+
+      if not whitelist then return end
+
+      if not table.HasValue(whitelist, is_item or id) then
+         TraitorMsg(ply, "YOU ARE NOT ALLOWED TO BUY THIS ITEM.")
+         print(ply, "tried to buy item not buyable for his class.")
+         return
+      end
+
+      -- ownership check and finalise
       id = tonumber(id)
       if id and EQUIP_NONE < id and id < EQUIP_MAX then
          if not ply:HasEquipmentItem(id) then
@@ -242,35 +184,40 @@ function OrderEquipment(ply, cmd, args)
             TraitorMsg(ply, "YOU ALREADY OWN THIS EQUIPMENT ITEM!")
          end
       end
-   else
-      if wep2type[id] == WEAPON_EQUIP then
+   elseif swep_table then
+      -- weapon whitelist check
+      if not table.HasValue(swep_table.CanBuy, ply:GetRole()) then
+         TraitorMsg(ply, "YOU ARE NOT ALLOWED TO BUY THIS.")
+         print(ply, "tried to buy weapon his role is not permitted to buy")
+         return
+      end
 
-         if not ply:HasEquipmentWeapon() then
-            local w = ply:Give(id)
+      -- no longer restricted to only WEAPON_EQUIP weapons, just anything that
+      -- is whitelisted and carryable
+      if CanCarryWeapon(swep_table, ply:GetWeapons()) then
+         local w = ply:Give(id)
 
-            if not ValidEntity(w) then
-               -- Give failed for some reason, most likely Source being whiny
-               -- about the player's location, so try and spawn it manually.
-               w = ents.Create(id)
-               if ValidEntity(w) then
-                  w:SetPos(ply:GetShootPos())
-                  w:Spawn()
-               end
+         if not ValidEntity(w) then
+            -- Give failed for some reason, most likely Source being whiny
+            -- about the player's location, so try and spawn it manually.
+            w = ents.Create(id)
+            if ValidEntity(w) then
+               w:SetPos(ply:GetShootPos())
+               w:Spawn()
             end
-
-            received = true
-
-
-            -- extra ammo for silenced pistol
-            if id == "weapon_ttt_sipistol" then
-               ply:GiveAmmo( 16, "Pistol" )
-            elseif id == "weapon_ttt_beacon" and IsValid(w) then
-               w:SetClip1(w:Clip1() + 2)
-            end
-         else
-            TraitorMsg(ply, "YOU ARE ALREADY CARRYING A SPECIAL WEAPON!")
-            return
          end
+
+         received = true
+
+
+         -- extra ammo for silenced pistol
+         if id == "weapon_ttt_sipistol" then
+            ply:GiveAmmo( 16, "Pistol" )
+         elseif id == "weapon_ttt_beacon" and IsValid(w) then
+            w:SetClip1(w:Clip1() + 2)
+         end
+      else
+         TraitorMsg(ply, "YOU ARE ALREADY CARRYING A WEAPON OF THIS TYPE!")
       end
    end
 
@@ -293,7 +240,7 @@ local function DestroyEquipment(ply, cmd, args)
       ply:SetEquipmentItem(EQUIP_NONE)
    else
       for _, wep in pairs(ply:GetWeapons()) do
-         if ValidEntity(wep) and wep.IsEquipment then
+         if ValidEntity(wep) and wep.Kind == WEAPON_EQUIP then
             wep:Remove()
          end
       end

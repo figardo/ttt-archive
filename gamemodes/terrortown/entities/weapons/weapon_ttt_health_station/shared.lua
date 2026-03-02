@@ -10,6 +10,14 @@ if CLIENT then
    SWEP.SlotPos			= 0
 
    SWEP.ViewModelFOV = 10
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/props/cs_office/microwave.mdl",
+      desc="Allows people to heal when placed.\n\nSlow recharge. Anyone can use it, and\nit can be damaged. Can be checked for\nDNA samples of its users."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_health"
 end
 
 SWEP.Base = "weapon_tttbase"
@@ -35,7 +43,12 @@ SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 1.0
 
 -- This is special equipment
-SWEP.IsEquipment = true
+
+
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
+SWEP.LimitedStock = true -- only buyable once
+SWEP.WeaponID = AMMO_HEALTHSTATION
 
 SWEP.AllowDrop = false
 

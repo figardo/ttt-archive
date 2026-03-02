@@ -13,6 +13,14 @@ if CLIENT then
    SWEP.SlotPos			= 0
 
    SWEP.ViewModelFOV = 10
+
+   SWEP.EquipMenuData = {
+      type="Weapon + Active use item",
+      model="models/props/cs_office/radio.mdl",
+      desc="Plays sounds to distract or deceive.\n\nPlace the radio somewhere, and then\nplay sounds on it using the Radio tab\nin this menu."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_radio"
 end
 
 SWEP.Base = "weapon_tttbase"
@@ -37,8 +45,13 @@ SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 1.0
 
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
+SWEP.LimitedStock = true -- only buyable once
+SWEP.WeaponID = AMMO_RADIO
+
 -- This is traitor equipment
-SWEP.IsEquipment = true
+
 
 SWEP.AllowDrop = false
 

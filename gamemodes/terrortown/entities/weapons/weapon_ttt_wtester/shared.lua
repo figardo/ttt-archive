@@ -11,6 +11,14 @@ if CLIENT then
    SWEP.Slot				= 6
 
    SWEP.ViewModelFOV = 10
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/props_lab/eyescanner.mdl",
+      desc="Collect DNA samples from people\nand items. Match them to find who\nhas used the item."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_wtester"
 end
 
 SWEP.Base				= "weapon_tttbase"
@@ -33,7 +41,11 @@ SWEP.Secondary.Automatic	= false
 SWEP.Secondary.Ammo		= "none"
 SWEP.Secondary.Delay = 2
 
-SWEP.IsEquipment = true
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
+SWEP.WeaponID = AMMO_WTESTER
+
+
 SWEP.AllowDrop = true
 
 SWEP.Range = 175
@@ -490,7 +502,7 @@ if CLIENT then
                                ic:SetPlayer(ply)
                                ic:SetIconSize(64)
                                ic:SetAvatarSize(24)
-                               ic:SetIcon(basedir .. WeaponToIcon[wtype])
+                               ic:SetIcon(EnumToIcon(wtype))
 
                                local tip = "DNA sample found on " .. EnumToWep(wtype) .. " (ID #" .. v:EntIndex() .. ")."
                                if IsValid(ply) and ply:IsPlayer() then

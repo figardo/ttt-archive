@@ -15,7 +15,14 @@ if CLIENT then
    SWEP.IconLetter			= "u"
   
    SWEP.ViewModelFlip = false
---   SWEP.ViewModelFOV = 54
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/weapons/w_knife_t.mdl",
+      desc="Kills instantly and without a sound, but\nonly once.\n\nCan be thrown using alternate fire.\n"
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_knife"
 end
 
 SWEP.Base				= "weapon_tttbase"
@@ -38,7 +45,12 @@ SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
 SWEP.Secondary.Delay = 2
 
-SWEP.IsEquipment = true
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
+SWEP.LimitedStock = true -- only buyable once
+SWEP.WeaponID = AMMO_KNIFE
+
+
 SWEP.IsSilent = true
 
 function SWEP:PrimaryAttack()

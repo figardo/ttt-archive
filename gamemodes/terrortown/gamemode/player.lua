@@ -574,6 +574,9 @@ function ShowRagdollSearch(ply, rag, covert, long_range)
       ply:AddCredits(credits)
 
       rag:SetNWInt("credits", 0)
+
+      ServerLog(ply:Nick() .. " took " .. credits .. " from the body of " .. nick .. "\n")
+      SCORE:HandleCreditFound(ply, nick, credits)
    end
 
    -- identifier so we know whether a ttt_confirm_death was legit
@@ -1206,45 +1209,3 @@ function GM:PlayerLeaveVehicle(ply, vehicle)
       vehicle:SetNWEntity("ttt_driver", vehicle)
    end
 end
-
---function GM:SendFootStep(ply, pos, foot)
---   if self.FootStepRecv then
---      local fsnum = ply.fsnum
---      if ply.fsnum and fsnum > 0 then
---         ply.fsnum = fsnum - 1
---         return
---      end
---
---      ply.fsnum = 5
---
---      umsg.Start("tttfs", self.FootStepRecv)
---      umsg.Char(foot)
---      umsg.Vector(pos)
---      umsg.Angle(ply:GetAngles())
---      umsg.End()
---   end
---end
---
---function GM:CheckFootStep()
---   local recv = {}
---   for k,v in pairs(player.GetAll()) do
---      if v:Alive() and v:HasEquipmentItem(EQUIP_FOOTSTEPS) then
---         table.insert(recv, v)
---      end
---   end
---
---   if #recv > 0 then
---      if not GAMEMODE.FootStepRecv then
---         GAMEMODE.FootStepRecv = RecipientFilter()
---      else
---         GAMEMODE.FootStepRecv:RemoveAllPlayers()
---      end
---
---      for k,v in pairs(recv) do
---         GAMEMODE.FootStepRecv:AddPlayer(v)
---      end
---   else
---      GAMEMODE.FootStepRecv = nil
---   end
---end
-

@@ -10,7 +10,7 @@ if CLIENT then
    SWEP.Instructions = "Pick things up with this."
    SWEP.Slot            = 4
    SWEP.SlotPos         = 1
-   SWEP.IconLetter      = "k"
+
    
    --SWEP.ViewModelFOV = 54
 end
@@ -38,6 +38,8 @@ SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 0.1
 
+SWEP.Kind = WEAPON_CARRY
+
 SWEP.AllowDelete = false
 SWEP.AllowDrop = false
 
@@ -49,6 +51,14 @@ SWEP.PrevOwner = nil
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
 local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "8000")
 
+-- Allowing weapon pickups can allow players to cause a crash in the physics
+-- system (ie. not fixable). Tuning the range seems to make this more
+-- difficult. Not sure why. It's that kind of crash.
+local allow_wep = CreateConVar("ttt_weapon_carrying", "0")
+local wep_range = CreateConVar("ttt_weapon_carrying_range", "70")
+
+-- not customizable via convars as some objects rely on not being carryable for
+-- gameplay purposes
 CARRY_WEIGHT_LIMIT = 45
 
 function SWEP:reset()
@@ -158,6 +168,25 @@ function SWEP:MoveObject(phys, pdir, maxforce, is_ragdoll)
    phys:ApplyForceCenter(pdir)
 end
 
+function SWEP:GetRange(target)
+   if IsValid(target) and target:IsWeapon() and allow_wep:GetBool() then
+      return wep_range:GetFloat()
+   else
+      return 100
+   end
+end
+
+function SWEP:AllowPickup(target)
+   local phys = target:GetPhysicsObject()
+   local ply = self:GetOwner()
+
+   return (IsValid(phys) and IsValid(ply) and
+           phys:GetMass() < CARRY_WEIGHT_LIMIT and
+           ply:GetGroundEntity() != target and
+           (target:GetClass() != "prop_ragdoll" or allow_rag:GetBool()) and
+           ((not target:IsWeapon()) or allow_wep:GetBool()))
+end
+
 function SWEP:DoAttack(pickup)
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
    self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
@@ -183,10 +212,10 @@ function SWEP:DoAttack(pickup)
 
       if pickup then
          --print("attempting pickup")
-         if (ply:EyePos() - trace.HitPos):Length() < 90 then --110
+         if (ply:EyePos() - trace.HitPos):Length() < self:GetRange(ent) then
             --print("target is in range")
 
-            if phys:GetMass() < CARRY_WEIGHT_LIMIT and (trace.Entity:GetClass() != "prop_ragdoll" or allow_rag:GetBool()) and ply:GetGroundEntity() != trace.Entity then
+            if self:AllowPickup(ent) then
 
                --print("target is valid, picking up", trace.Entity)
                self:Pickup()
@@ -201,8 +230,6 @@ function SWEP:DoAttack(pickup)
                -- pull heavy stuff
                local ent = trace.Entity
                local phys = ent:GetPhysicsObject()
-
-               --local pdir = (trace.StartPos - ent:GetPos()):GetNormalized()
                local pdir = trace.Normal * -1
 
                if is_ragdoll then

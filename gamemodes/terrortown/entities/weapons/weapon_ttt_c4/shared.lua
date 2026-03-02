@@ -12,9 +12,22 @@ if CLIENT then
    SWEP.Slot				= 6
    SWEP.SlotPos			= 0
    SWEP.IconLetter			= "u"
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/weapons/w_c4_planted.mdl",
+      name="C4",
+      desc="Powerful timed explosive. Press USE\non a placed bomb to arm it.\n\nOther traitors will see an armed C4\nindicator on their HUD."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_c4"
 end
 
 SWEP.Base = "weapon_tttbase"
+
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
+SWEP.WeaponID = AMMO_C4
 
 SWEP.Spawnable          = true
 SWEP.AdminSpawnable     = false
@@ -38,7 +51,7 @@ SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 1.0
 
 -- This is traitor equipment
-SWEP.IsEquipment = true
+
 
 local throwsound = Sound( "Weapon_SLAM.SatchelThrow" )
 

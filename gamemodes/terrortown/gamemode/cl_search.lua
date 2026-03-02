@@ -51,32 +51,6 @@ local function DmgToMat(d)
    end
 end
 
--- global, also used to display weapons elsewhere
-WeaponToIcon = {
-   [AMMO_PISTOL]="pistol",
-   [AMMO_MAC10]="mac",
-   [AMMO_SHOTGUN]="shotgun",
-   [AMMO_RIFLE]="scout",
-   [AMMO_DEAGLE]="deagle",
-   [AMMO_CROWBAR]="cbar",
-   [AMMO_SIPISTOL]="silenced",
-   [AMMO_C4]="c4",
-   [AMMO_KNIFE]="knife",
-   [AMMO_M249]="m249",
-   [AMMO_M16]="m16",
-   [AMMO_DISCOMB]="nades",
-   [AMMO_MOLOTOV]="nades",
-   [AMMO_SMOKE]="nades",
-   [AMMO_FLARE]="flare",
-   [AMMO_POLTER]="polter",
-   [AMMO_TELEPORT]="tport",
-   [AMMO_RADIO]="radio",
-   [AMMO_DEFUSER]="defuser",
-   [AMMO_WTESTER]="wtester",
-   [AMMO_BEACON]="beacon",
-   [AMMO_HEALTHSTATION]="health"
-}
-
 local TypeToMat = {
    nick="id",
    words="halp",
@@ -87,7 +61,7 @@ local TypeToMat = {
    role={[ROLE_TRAITOR]="traitor", [ROLE_DETECTIVE]="det", [ROLE_INNOCENT]="inno"},
    code="code",
    dmg=DmgToMat,
-   wep=WeaponToIcon,
+   wep=EnumToIcon,
    head="head",
    dtime="time",
    lastid="lastid",
@@ -109,7 +83,13 @@ local function IconForInfoType(t, data)
       mat = TypeToMat["nick"]
    end
 
-   return base .. mat
+   -- ugly special casing for weapons, because they are more likely to be
+   -- customized and hence need more freedom in their icon filename
+   if t != "wep" then
+      return base .. mat
+   else
+      return mat
+   end
 end
 
 function PreprocSearch(raw)

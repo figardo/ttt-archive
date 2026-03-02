@@ -55,7 +55,7 @@ function GM:InitPostEntity()
       timer.Create("idlecheck", 5, 0, CheckIdle)
    end
 
-   -- player class extensions are not always loaded yet
+   -- player class extensions are not always loaded yet?
    if IsValid(LocalPlayer()) and LocalPlayer().GetTraitor then
       ClearClientState()
    end

@@ -113,6 +113,10 @@ function SCORE:HandleC4Explosion(planter, arm_time, exp_time)
    self:AddEvent({id=EVENT_C4EXPLODE, ni=planter:Nick()}, exp_time)
 end
 
+function SCORE:HandleCreditFound(finder, found_nick, credits)
+   self:AddEvent({id=EVENT_CREDITFOUND, ni=finder:Nick(), uid=finder:UniqueID(), b=found_nick, cr=credits})
+end
+
 function SCORE:ApplyEventLogScores()
    local scores = {}
    local traitors = {}

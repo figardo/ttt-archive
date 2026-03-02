@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "130410 alpha"
+GM.Version = "170410 alpha"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -43,6 +43,7 @@ EVENT_SELECTED = 5
 EVENT_BODYFOUND = 6
 EVENT_C4PLANT = 7
 EVENT_C4EXPLODE = 8
+EVENT_CREDITFOUND = 9
 
 WIN_NONE = 1
 WIN_TRAITOR = 2
@@ -73,8 +74,18 @@ AMMO_BEACON = 63
 AMMO_HEALTHSTATION = 64
 AMMO_MOLOTOV = 65
 AMMO_SMOKE = 66
+AMMO_BINOCULARS = 67
 
--- Keep weapon ids within 1 byte range please, future me.
+-- Keep weapon ids within 1 byte range please, future me (and everyone else).
+
+-- Weapon categories, you can only carry one of each
+WEAPON_NONE = 0
+WEAPON_MELEE = 1
+WEAPON_PISTOL = 2
+WEAPON_HEAVY = 3
+WEAPON_NADE = 4
+WEAPON_CARRY = 5
+WEAPON_EQUIP = 6
 
 -- Kill types discerned by last words
 KILL_NORMAL = 0
@@ -136,82 +147,60 @@ end
 
 -- Kill footsteps on player and client
 function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
---   if SERVER then
---      GAMEMODE:SendFootStep(ply, pos, foot)
---   end
-
    if ValidEntity(ply) and (ply:Crouching() or ply:GetMaxSpeed() < 150) then
       -- do not play anything, just prevent normal sounds from playing
       return true
    end
 end
 
-local e2w = {
-   [AMMO_PISTOL] = "pistol",
-   [AMMO_MAC10] = "MAC10",
-   [AMMO_SHOTGUN] = "shotgun",
-   [AMMO_RIFLE] = "rifle",
-   [AMMO_DEAGLE] = "deagle",
-   [AMMO_CROWBAR] = "crowbar",
-   [AMMO_SIPISTOL] = "silenced pistol",
-   [AMMO_C4] = "bomb",
-   [AMMO_KNIFE] = "knife",
-   [AMMO_M249] = "H.U.G.E",
-   [AMMO_DISCOMB] = "discombobulator",
-   [AMMO_M16] = "M16",
-   [AMMO_FLARE] = "flare gun",
-   [AMMO_POLTER] = "Poltergeist",
-   [AMMO_TELEPORT] = "teleporter",
-   [AMMO_RADIO] = "radio",
-   [AMMO_DEFUSER] = "bomb defuser",
-   [AMMO_WTESTER] = "DNA sampler",
-   [AMMO_BEACON] = "beacon",
-   [AMMO_HEALTHSTATION] = "health station",
-   [AMMO_SMOKE] = "smoke grenade",
-   [AMMO_MOLOTOV] = "incendiary grenade"
-};
+local WeaponNames = nil
+function GetWeaponClassNames()
+   if not WeaponNames then
+      local tbl = {}
+      for k,v in pairs(weapons.GetList()) do
+         if v and v.WeaponID then
+            tbl[v.WeaponID] = v.Classname
+         end
+      end
 
--- something the client can display
-function EnumToWep(ammo)
-   return e2w[ammo] or nil
+      WeaponNames = tbl
+   end
+
+   return WeaponNames
 end
 
--- could just smack these ids on the SWEPs... oh well
-local w2e = {
-   weapon_zm_pistol    = AMMO_PISTOL,
-   weapon_zm_shotgun   = AMMO_SHOTGUN,
-   weapon_zm_rifle     = AMMO_RIFLE,
-   weapon_zm_revolver  = AMMO_DEAGLE,
-   weapon_zm_mac10     = AMMO_MAC10,
-   weapon_zm_improvised= AMMO_CROWBAR,
-   weapon_ttt_sipistol = AMMO_SIPISTOL,
-   weapon_ttt_c4       = AMMO_C4,
-   weapon_ttt_knife    = AMMO_KNIFE,
-   ttt_knife_proj      = AMMO_KNIFE,
-   weapon_ttt_flaregun = AMMO_FLARE,
-   weapon_zm_sledge    = AMMO_M249,
-   weapon_ttt_confgrenade = AMMO_DISCOMB,
-   weapon_ttt_m16      = AMMO_M16,
-   weapon_ttt_wtester  = AMMO_WTESTER,
-   weapon_ttt_radio    = AMMO_RADIO,
-   weapon_ttt_health_station = AMMO_HEALTHSTATION,
-   weapon_ttt_beacon   = AMMO_BEACON,
-   weapon_ttt_teleport = AMMO_TELEPORT,
-   weapon_ttt_defuser  = AMMO_DEFUSER,
-   weapon_ttt_phammer  = AMMO_POLTER,
-   weapon_ttt_smokegrenade = AMMO_SMOKE,
-   weapon_zm_molotov   = AMMO_MOLOTOV
-};
+-- reverse lookup from enum to SWEP table
+function EnumToSWEP(ammo)
+   local e2w = GetWeaponClassNames() or {}
+   if e2w[ammo] then
+      return weapons.GetStored(e2w[ammo])
+   else
+      return nil
+   end
+end
+
+function EnumToSWEPKey(ammo, key)
+   local swep = EnumToSWEP(ammo)
+   return swep and swep[key]
+end
+
+-- something the client can display
+-- This used to be done with a big table of AMMO_ ids to names, now we just use
+-- the weapon PrintNames. This means it is no longer usable from the server (not
+-- used there anyway), and means capitalization is slightly less pretty.
+function EnumToWep(ammo)
+   return EnumToSWEPKey(ammo, "PrintName")
+end
+
+function EnumToIcon(ammo)
+   return EnumToSWEPKey(ammo, "Icon")
+end
+
+-- weapon AMMO_ id definitions have been moved into SWEPs
 
 -- something cheap to send over the network
 function WepToEnum(wep)
    if not ValidEntity(wep) then return -1 end
 
-   local cls = wep:GetClass()
-   local e = w2e[cls]
-   if e then
-      return e
-   else
-      return -1
-   end
+   return wep.WeaponID or -1
 end

@@ -13,6 +13,7 @@ if CLIENT then
    SWEP.Slot				= 1
    SWEP.SlotPos			= 1
    SWEP.IconLetter			= "f"
+   SWEP.Icon = "VGUI/ttt/icon_deagle"
 end
 
 SWEP.Base				= "weapon_tttbase"
@@ -20,6 +21,8 @@ SWEP.Base				= "weapon_tttbase"
 SWEP.Spawnable = true
 SWEP.AdminSpawnable = true
 
+SWEP.Kind = WEAPON_PISTOL
+SWEP.WeaponID = AMMO_DEAGLE
 
 SWEP.Primary.Ammo       = "AlyxGun" -- hijack an ammo type we don't use otherwise
 SWEP.Primary.Recoil			= 6

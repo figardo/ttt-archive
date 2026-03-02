@@ -6,106 +6,39 @@
 -- spawn menu style icon can be used.
 local mat_dir = "VGUI/ttt/"
 
+-- Previously all buyable things were specified in a big table here. Now all
+-- weapons have their information set in their SWEP table, which is pulled in
+-- here. All non-weapon items are still here.
+
 -- stick to around 35 chars per description line
 local traitor_items = {
    -- body armor
    {  id=EQUIP_ARMOR,
       type="Passive effect item",
       model="models/player/t_phoenix.mdl",
-      material="icon_armor",
+      material= mat_dir .. "icon_armor",
       name="Body Armor",
       desc="Reduces bullet damage by 20% when\nyou get hit.\n\nThe effect is automatic and always-on."
    },
-
-
-   -- c4
-   {  id="weapon_ttt_c4",
-      type="Weapon",
-      model="models/weapons/w_c4_planted.mdl",
-      material="icon_c4",
-      name="C4",
-      desc="Powerful timed explosive. Press USE\non a placed bomb to arm it.\n\nOther traitors will see an armed C4\nindicator on their HUD."
-   },
-
-   -- flare
-   {  id="weapon_ttt_flaregun",
-      type="Weapon",
-      model="models/weapons/w_357.mdl",
-      material="icon_flare",
-      limited=true,
-      name="Flare Gun",
-      desc="Can be used to burn corpses so that\nthey are never found. Limited ammo.\n\nBurning a corpse makes a distinct\nsound."
-   },
-
 
    -- radar
    {  id=EQUIP_RADAR,
       type="Active use item",
       model="models/props_lab/eyescanner.mdl",
-      material="icon_radar",
+      material= mat_dir .. "icon_radar",
       name="Radar",
       desc="Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
-   },
-
-   -- phammer
-   {  id="weapon_ttt_phammer",
-      type="Weapon",
-      model="models/Items/combine_rifle_ammo01.mdl",
-      material="icon_polter",
-      name="Poltergeist",
-      desc="Plants thumpers on objects to shove\nthem around violently.\n\nThe energy bursts damage people in\nclose proximity."
-   },
-
-   -- Silenced pistol
-   {  id="weapon_ttt_sipistol",
-      type="Weapon",
-      model="models/weapons/w_pist_usp.mdl",
-      material="icon_silenced",
-      name="Silenced Pistol",
-      desc="Low-noise handgun, uses normal pistol\nammo.\n\nVictims will not scream when killed."
    },
 
    -- Identity hider
    {  id=EQUIP_DISGUISE,
       type="Active use item",
       model="models/props/cs_office/projector_remote.mdl",
-      material="icon_disguise",
+      material= mat_dir .. "icon_disguise",
       name="Disguiser",
       desc="Hides your ID info while on. Also avoids\nbeing seen last by a victim.\n\nToggle in the Disguise tab of this menu\nor press Numpad Enter."
-   },
-
-   -- Teleport
-   {  id="weapon_ttt_teleport",
-      type="Weapon",
-      model="models/props_lab/miniteleport.mdl",
-      material="icon_tport",
-      name="Teleporter",
-      desc="Teleport to a previously marked spot.\n\nTeleporting makes noise, and the\nnumber of uses is limited."
-   },
-
-
-   -- knife
-   {  id="weapon_ttt_knife",
-      type="Weapon",
-      model="models/weapons/w_knife_t.mdl",
-      material="icon_knife",
-      limited=true,
-      name="Knife",
-      desc="Kills instantly and without a sound, but\nonly once.\n\nCan be thrown using alternate fire.\n"
-   },
-
-   -- Distraction radio
-   {  id="weapon_ttt_radio",
-      type="Weapon + Active use item",
-      model="models/props/cs_office/radio.mdl",
-      material="icon_radio",
-      limited=true,
-      name="Radio",
-      desc="Plays sounds to distract or deceive.\n\nPlace the radio somewhere, and then\nplay sounds on it using the Radio tab\nin this menu."
    }
 };
-
-
 
 --- Detective stuff, some of it same as traitors
 local detective_items = {
@@ -113,76 +46,57 @@ local detective_items = {
    {  id=EQUIP_RADAR,
       type="Active use item",
       model="models/props_lab/eyescanner.mdl",
-      material="icon_radar",
+      material= mat_dir .. "icon_radar",
       name="Radar",
       desc="Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
-   },
-
-   -- Defusal kit
-   {  id="weapon_ttt_defuser",
-      type="Weapon",
-      model="models/weapons/w_defuser.mdl",
-      material="icon_defuser",
-      name="Defuser",
-      desc="Instantly defuse a C4 explosive.\n\nUnlimited uses. C4 will be easier to\nnotice if you carry this."
-   },
-
-   {  id="weapon_ttt_wtester",
-      type="Weapon",
-      model="models/props_lab/eyescanner.mdl",
-      material="icon_wtester",
-      name="DNA sampler",
-      desc="Collect DNA samples from people\nand items. Match them to find who\nhas used the item."
-   },
-
-   {  id="weapon_ttt_binoculars",
-      type="Weapon",
-      model="models/props/cs_office/paper_towels.mdl",
-      material="icon_binoc",
-      name="Binoculars",
-      desc="Zoom in on corpses and identify them\nfrom a long distance away.\n\nUnlimited uses, but identification\ntakes a few seconds."
-   },
-
-   {  id="weapon_ttt_beacon",
-      type="Weapon",
-      model="models/props_lab/reciever01b.mdl",
-      material="icon_beacon",
-      name="Beacon",
-      limited=true,
-      desc="Broadcasts a location to everyone.\n\nUse to warn or group innocents."
-   },
-
-   {  id="weapon_ttt_health_station",
-      type="Weapon",
-      model="models/props/cs_office/microwave.mdl",
-      material="icon_health",
-      name="Health Station",
-      limited=true,
-      desc="Allows people to heal when placed.\n\nSlow recharge. Anyone can use it, and\nit can be damaged. Can be checked for\nDNA samples of its users."
-   },
-
-   -- Disabled until a better implementation is found. The effect system is
-   -- unable to support a sufficient number of footsteps. Things were changed
-   -- such that only one in X steps created a footstep, but this made it
-   -- useless.
---   {  id=EQUIP_FOOTSTEPS,
---      type="Passive effect item",
---      model="models/props_lab/eyescanner.mdl",
---      material="icon_foot",
---      name="Footstep Scanner",
---      desc="Shows footsteps of all players."
---   },
-
-   -- Teleport
-   -- Disabled now that binoculars exist, a weapon with similar aims and unique to Ds
---   {  id="weapon_ttt_teleport",
---      type="Weapon",
---      model="models/props_lab/miniteleport.mdl",
---      material="icon_tport",
---      name="Teleporter",
---      desc="Teleport to a previously marked spot.\n\nTeleporting makes noise, and the\nnumber of uses is limited."
---   }
+   }
 };
+
+
+local Equipment = nil
+function GetEquipmentForRole(role)
+   -- need to build equipment cache?
+   if not Equipment then
+      -- start with all the non-weapon goodies
+      local tbl = {
+         [ROLE_TRAITOR] = traitor_items,
+         [ROLE_DETECTIVE] = detective_items
+      };
+
+      -- find buyable weapons to load info from
+      for k, v in pairs(weapons.GetList()) do
+         if v and v.CanBuy then
+            if not v.PrintName then
+               PrintTable(v)
+            end
+
+            local data = v.EquipMenuData or {}
+            local base = {
+               id = v.Classname,
+               name = v.PrintName or "Unnamed",
+               limited = v.LimitedStock,
+               material = v.Icon or "VGUI/ttt/icon_id",
+               -- the below should be specified in EquipMenuData, in which case
+               -- these values are overridden
+               type="Type not specified",
+               model="models/weapons/w_bugbait.mdl", 
+               desc="No description specified."
+            };
+
+            table.Merge(base, data)
+
+            -- add this buyable weapon to all relevant equipment tables
+            for _, r in pairs(v.CanBuy) do
+               table.insert(tbl[r], base)
+            end
+         end
+      end
+
+      Equipment = tbl
+   end
+
+   return Equipment and Equipment[role] or {}
+end
 
 
 local function ItemIsWeapon(item) return not tonumber(item.id) end
@@ -214,7 +128,7 @@ local function PreqLabels(form)
                      end
 
    tbl.bought = vgui.Create("DLabel", form)
-   tbl.bought:SetToolTip("You can only buy one of each item per round.")
+   tbl.bought:SetToolTip("Of certain items you can only buy one per round.")
    tbl.bought.Check = function(s, sel)
                          if sel.limited and LocalPlayer():HasBought(tostring(sel.id)) then
                             return false, "This item is no longer in stock."
@@ -248,9 +162,6 @@ function TraitorMenuPopup()
       return 
    end
 
-   -- traitor or detective?
-   local is_traitor = ply:GetTraitor()
-
    -- Close any existing traitor menu
    if eqframe and ValidPanel(eqframe) then eqframe:Close() end
 
@@ -281,7 +192,7 @@ function TraitorMenuPopup()
    -- Determine if we already have equipment
    local owned_ids = {}
    for _, wep in pairs(ply:GetWeapons()) do
-      if ValidEntity(wep) and wep.IsEquipment then
+      if ValidEntity(wep) and wep.Kind == WEAPON_EQUIP then
          table.insert(owned_ids, wep:GetClass())
       end
    end
@@ -298,8 +209,9 @@ function TraitorMenuPopup()
    dlist:EnableVerticalScrollbar(true)
    dlist:EnableHorizontal(true)
    dlist:SetPadding(4)
-   
-   local items = is_traitor and traitor_items or detective_items
+
+   local items = GetEquipmentForRole(ply:GetRole())
+
    local to_select = nil
    for k, item in pairs(items) do
       local ic = nil
@@ -307,7 +219,7 @@ function TraitorMenuPopup()
       if item.material then
          ic = vgui.Create("SimpleIcon", dlist)
          ic:SetIconSize(64)
-         ic:SetIcon(mat_dir .. item.material)
+         ic:SetIcon(item.material)
       elseif item.model then
          ic = vgui.Create("SpawnIcon", dlist)
          ic:SetModel(item.model)
@@ -316,6 +228,8 @@ function TraitorMenuPopup()
       end
 
       ic.item = item
+
+      if not item.name then PrintTable(item) end
 
       local tip = item.name .. " (" .. item.type .. ")"
       ic:SetTooltip(tip)

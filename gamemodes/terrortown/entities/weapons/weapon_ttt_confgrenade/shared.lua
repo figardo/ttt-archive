@@ -10,10 +10,14 @@ if CLIENT then
    SWEP.Instructions = "Disorients and pushes."
    SWEP.Slot = 3
    SWEP.SlotPos	= 0
-   SWEP.IconLetter = "u"
+
+   SWEP.Icon = "VGUI/ttt/icon_nades"
 end
 
 SWEP.Base				= "weapon_tttbasegrenade"
+
+SWEP.WeaponID = AMMO_DISCOMB
+SWEP.Kind = WEAPON_NADE
 
 SWEP.Spawnable = true
 SWEP.AdminSpawnable = true

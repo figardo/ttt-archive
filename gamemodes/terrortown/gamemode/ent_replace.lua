@@ -228,7 +228,7 @@ function GetSpawnableSWEPs()
    if not SpawnableSWEPs then
       local tbl = {}
       for k,v in pairs(weapons.GetList()) do
-         if v and not v.IsEquipment and v.AutoSpawnable then
+         if v and v.Kind != WEAPON_EQUIP and v.AutoSpawnable then
             table.insert(tbl, v)
          end
       end

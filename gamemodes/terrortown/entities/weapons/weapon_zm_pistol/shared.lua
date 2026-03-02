@@ -12,11 +12,15 @@ if CLIENT then
    SWEP.Author				= "TTT"
    SWEP.Slot				= 1
    SWEP.SlotPos			= 1
-   SWEP.IconLetter			= "u"
+
+   SWEP.Icon = "VGUI/ttt/icon_pistol"
 end
 
 SWEP.Spawnable = true
 SWEP.AdminSpawnable = true
+
+SWEP.Kind = WEAPON_PISTOL
+SWEP.WeaponID = AMMO_PISTOL
 
 SWEP.Base = "weapon_tttbase"
 SWEP.Primary.Recoil	= 1.9

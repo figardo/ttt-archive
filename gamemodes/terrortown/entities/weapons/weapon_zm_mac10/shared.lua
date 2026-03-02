@@ -12,7 +12,8 @@ if CLIENT then
    SWEP.Author				= "TTT"
    SWEP.Slot				= 2
    SWEP.SlotPos			= 1
-   SWEP.IconLetter			= "l"
+
+   SWEP.Icon = "VGUI/ttt/icon_mac"
 end
 
 
@@ -21,6 +22,8 @@ SWEP.Base				= "weapon_tttbase"
 SWEP.Spawnable = true
 SWEP.AdminSpawnable = true
 
+SWEP.Kind = WEAPON_HEAVY
+SWEP.WeaponID = AMMO_MAC10
 
 SWEP.Primary.Damage = 12
 SWEP.Primary.Delay = 0.065

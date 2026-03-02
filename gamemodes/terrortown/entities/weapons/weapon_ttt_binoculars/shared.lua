@@ -10,6 +10,14 @@ if CLIENT then
    SWEP.SlotPos			= 0
 
    SWEP.ViewModelFOV = 10
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/props/cs_office/paper_towels.mdl",
+      desc="Zoom in on corpses and identify them\nfrom a long distance away.\n\nUnlimited uses, but identification\ntakes a few seconds."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_binoc"
 end
 
 SWEP.Base = "weapon_tttbase"
@@ -34,8 +42,11 @@ SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 0.2
 
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
+SWEP.WeaponID = AMMO_BINOCULARS
 
-SWEP.IsEquipment = true
+
 SWEP.AllowDrop = true
 
 SWEP.ZoomLevels = {

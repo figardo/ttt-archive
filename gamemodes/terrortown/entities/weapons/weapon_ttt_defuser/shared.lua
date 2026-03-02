@@ -11,6 +11,14 @@ if CLIENT then
    SWEP.Slot				= 6
 
    SWEP.ViewModelFOV = 10
+
+   SWEP.EquipMenuData = {
+      type="Weapon",
+      model="models/weapons/w_defuser.mdl",
+      desc="Instantly defuse a C4 explosive.\n\nUnlimited uses. C4 will be easier to\nnotice if you carry this."
+   };
+
+   SWEP.Icon = "VGUI/ttt/icon_defuser"
 end
 
 SWEP.Base				= "weapon_tttbase"
@@ -33,7 +41,11 @@ SWEP.Secondary.Automatic	= true
 SWEP.Secondary.Ammo		= "none"
 SWEP.Secondary.Delay = 2
 
-SWEP.IsEquipment = true
+SWEP.Kind = WEAPON_EQUIP
+SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
+SWEP.WeaponID = AMMO_DEFUSER
+
+
 --SWEP.AllowDrop = false
 
 local defuse = Sound("c4.disarmfinish")
