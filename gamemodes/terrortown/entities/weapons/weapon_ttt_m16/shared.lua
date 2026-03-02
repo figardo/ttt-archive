@@ -57,11 +57,10 @@ end
 
 -- Add some zoom to ironsights for this gun
 function SWEP:SecondaryAttack()
-
-   if ( !self.IronSightsPos ) then return end
-   if ( self.Weapon:GetNextSecondaryFire() > CurTime() ) then return end
+   if not self.IronSightsPos then return end
+   if self.Weapon:GetNextSecondaryFire() > CurTime() then return end
    
-   bIronsights = !self.Weapon:GetNetworkedBool( "Ironsights", false )
+   bIronsights = not self:GetIronsights()
    
    self:SetIronsights( bIronsights )
    
@@ -70,7 +69,6 @@ function SWEP:SecondaryAttack()
    end
    
    self.Weapon:SetNextSecondaryFire(CurTime() + 0.3)
-   
 end
 
 function SWEP:PreDrop()

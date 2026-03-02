@@ -46,6 +46,8 @@ SWEP.reloadtimer = 0
 
 function SWEP:SetupDataTables()
    self:DTVar("Bool", 0, "reloading")
+
+   return self.BaseClass.SetupDataTables(self)
 end
 
 function SWEP:Reload()

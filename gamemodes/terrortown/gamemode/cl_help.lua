@@ -96,7 +96,7 @@ function HELPSCRN:Show()
 
    -- For some reason this one defaulted to on, unlike other checkboxes, so
    -- force it to the actual value of the cvar (which defaults to off)
-   local mute = dplay:CheckBox("Mute Innocent players", "ttt_mute_team_check")
+   local mute = dplay:CheckBox("Mute living players", "ttt_mute_team_check")
    mute:SetValue(GetConVar("ttt_mute_team_check"):GetBool())
    
    dplay:CopyWidth(dgui)

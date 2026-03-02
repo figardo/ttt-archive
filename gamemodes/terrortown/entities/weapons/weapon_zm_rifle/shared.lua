@@ -60,11 +60,10 @@ end
 
 -- Add some zoom to ironsights for this gun
 function SWEP:SecondaryAttack()
-
     if not self.IronSightsPos then return end
     if self.Weapon:GetNextSecondaryFire() > CurTime() then return end
     
-    bIronsights = not self.Weapon:GetNetworkedBool( "Ironsights", false )
+    bIronsights = not self:GetIronsights()
     
     self:SetIronsights( bIronsights )
     
@@ -73,7 +72,6 @@ function SWEP:SecondaryAttack()
     end
     
     self.Weapon:SetNextSecondaryFire( CurTime() + 0.3)
-    
 end
 
 function SWEP:PreDrop()
@@ -96,18 +94,8 @@ function SWEP:Holster()
 end
 
 if CLIENT then
---   local scopearc = surface.GetTextureID("sprites/scope_arc")
---   local scopemat = Material("sprites/scope_arc")
---
    function SWEP:DrawHUD()
-      if self.Weapon:GetNetworkedBool( "Ironsights" ) then
---         local wh = math.ceil(ScrW() / 2)
---         local hh = math.ceil(ScrH() / 2)
---         local wo = math.ceil(wh / 2)
---         local ho = math.ceil(hh / 2)
---
---         local fix = math.floor(ho / 100)
-
+      if self:GetIronsights() then
          surface.SetDrawColor( 0, 0, 0, 255 )
          
          local x = ScrW() / 2.0
@@ -135,12 +123,9 @@ if CLIENT then
          surface.DrawLine( x + length, y, x + gap, y )
          surface.DrawLine( x, y - length, x, y - gap )
          surface.DrawLine( x, y + length, x, y + gap )
-         
-         return
+      else
+         return self.BaseClass.DrawHUD(self)
       end
-
-
-      return self.BaseClass.DrawHUD(self)
    end
 
 end

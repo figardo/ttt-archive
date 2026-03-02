@@ -50,7 +50,7 @@ SWEP.IronSightsAng = Vector( -1.5, 0.35, 2 )
 --SWEP.DeploySpeed = 3
 
 function SWEP:ShootBullet( dmg, recoil, numbul, cone )
-   local sights = self.Weapon:GetNWBool("Ironsights", false)
+   local sights = self:GetIronsights()
 
    numbul = numbul or 1
    cone   = cone   or 0.01

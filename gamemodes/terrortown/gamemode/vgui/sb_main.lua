@@ -13,8 +13,8 @@ local logo = surface.GetTextureID("VGUI/ttt/score_logo")
 local PANEL = {}
 
 local function UntilMapChange()
-   local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - GetGlobalInt("ttt_rounds_played", 0))
-   local time_left = math.floor(math.max(0, ((GetConVar("ttt_time_limit_minutes"):GetInt() or 60) * 60) - CurTime()))
+   local rounds_left = math.max(0, GetGlobalInt("ttt_rounds_left", 6))
+   local time_left = math.floor(math.max(0, ((GetGlobalInt("ttt_time_limit_minutes") or 60) * 60) - CurTime()))
 
    local h = math.floor(time_left / 3600)
    time_left = time_left - math.floor(h * 3600)

@@ -14,6 +14,7 @@ local mat_dir = "VGUI/ttt/"
 local traitor_items = {
    -- body armor
    {  id=EQUIP_ARMOR,
+      custom=false,
       type="Passive effect item",
       model="models/player/t_phoenix.mdl",
       material= mat_dir .. "icon_armor",
@@ -23,6 +24,7 @@ local traitor_items = {
 
    -- radar
    {  id=EQUIP_RADAR,
+      custom=false,
       type="Active use item",
       model="models/props_lab/eyescanner.mdl",
       material= mat_dir .. "icon_radar",
@@ -32,6 +34,7 @@ local traitor_items = {
 
    -- Identity hider
    {  id=EQUIP_DISGUISE,
+      custom=false,
       type="Active use item",
       model="models/props/cs_office/projector_remote.mdl",
       material= mat_dir .. "icon_disguise",
@@ -44,6 +47,7 @@ local traitor_items = {
 local detective_items = {
    -- radar
    {  id=EQUIP_RADAR,
+      custom=false,
       type="Active use item",
       model="models/props_lab/eyescanner.mdl",
       material= mat_dir .. "icon_radar",
@@ -52,6 +56,23 @@ local detective_items = {
    }
 };
 
+-- Weapons that come with TTT. Weapons that are not in this list will get a
+-- little marker on their icon showing they are custom and unique to the server.
+local default_weapons = {
+   "weapon_ttt_binoculars",
+   "weapon_ttt_c4",
+   "weapon_ttt_defuser",
+   "weapon_ttt_flaregun",
+   "weapon_ttt_health_station",
+   "weapon_ttt_knife",
+   "weapon_ttt_phammer",
+   "weapon_ttt_push",
+   "weapon_ttt_radio",
+   "weapon_ttt_sipistol",
+   "weapon_ttt_stungun",
+   "weapon_ttt_teleport",
+   "weapon_ttt_wtester"
+};
 
 local Equipment = nil
 function GetEquipmentForRole(role)
@@ -68,15 +89,16 @@ function GetEquipmentForRole(role)
          if v and v.CanBuy then
             local data = v.EquipMenuData or {}
             local base = {
-               id = v.Classname,
-               name = v.PrintName or "Unnamed",
-               limited = v.LimitedStock,
+               id       = v.Classname,
+               custom   = not table.HasValue(default_weapons, v.Classname),
+               name     = v.PrintName or "Unnamed",
+               limited  = v.LimitedStock,
                material = v.Icon or "VGUI/ttt/icon_id",
                -- the below should be specified in EquipMenuData, in which case
-               -- these values are overridden
-               type="Type not specified",
-               model="models/weapons/w_bugbait.mdl", 
-               desc="No description specified."
+               -- these values are overwritten
+               type     = "Type not specified",
+               model    = "models/weapons/w_bugbait.mdl", 
+               desc     = "No description specified."
             };
 
             -- Force material to nil so that model key is used when we are
@@ -221,7 +243,25 @@ function TraitorMenuPopup()
       local ic = nil
 
       if item.material then
-         ic = vgui.Create("SimpleIcon", dlist)
+         if item.custom then
+            ic = vgui.Create("LayeredIcon", dlist)
+
+            local marker = vgui.Create("DImage")
+            marker:SetImage("VGUI/ttt/custom_marker")
+            marker.PerformLayout = function(s)
+                                      s:AlignBottom(2)
+                                      s:AlignRight(2)
+                                      s:SetSize(16, 16)
+                                   end
+            marker:SetTooltip("Custom item added by this server.")
+
+            ic:AddLayer(marker)
+
+            ic:EnableMousePassthrough(marker)
+         else
+            ic = vgui.Create("SimpleIcon", dlist)
+         end
+
          ic:SetIconSize(64)
          ic:SetIcon(item.material)
       elseif item.model then

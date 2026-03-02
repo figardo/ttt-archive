@@ -6,8 +6,9 @@ end
 
 ---- TTT SPECIAL EQUIPMENT FIELDS
 
--- This must be set in derived weapons for weapon carrying limits to work
--- properly. See /gamemode/shared.lua for all possible weapon categories.
+-- This must be set to one of the WEAPON_ types in TTT weapons for weapon
+-- carrying limits to work properly. See /gamemode/shared.lua for all possible
+-- weapon categories.
 SWEP.Kind = WEAPON_NONE
 
 -- If CanBuy is a table that contains ROLE_TRAITOR and/or ROLE_DETECTIVE, those
@@ -20,7 +21,7 @@ SWEP.CanBuy = nil
 if CLIENT then
    -- If this is a buyable weapon (ie. CanBuy is not nil) EquipMenuData must be
    -- a table containing some information to show in the Equipment Menu. See
-   -- equipment weapons for real-world examples.
+   -- default equipment weapons for real-world examples.
    SWEP.EquipMenuData = nil
 
    -- Example data:
@@ -51,7 +52,11 @@ if CLIENT then
 
    -- Open one of TTT's icons with VTFEdit to see what kind of settings to use
    -- when exporting to VTF. Once you have a VTF and VMT, you can
-   -- resource.AddFile them here.
+   -- resource.AddFile("materials/VGUI/...") them here. GIVE YOUR ICON A UNIQUE
+   -- FILENAME, or it WILL be overwritten by other servers! Gmod does not check
+   -- if the files are different, it only looks at the name. I recommend you
+   -- create your own directory so that this does not happen,
+   -- eg. /materials/VGUI/ttt/mycoolserver/mygun.vmt
 end
 
 ---- MISC TTT-SPECIFIC BEHAVIOUR CONFIGURATION
@@ -65,7 +70,7 @@ end
 -- random weapon by a ttt_random_weapon entity.
 SWEP.Autospawnable = false
 
--- Set to true if weapon can be dropped by players
+-- Set to true if weapon can be manually dropped by players (with Q)
 SWEP.AllowDrop = true
 
 -- Set to true if weapon kills silently (no death scream)
@@ -73,7 +78,7 @@ SWEP.IsSilent = false
 
 -- If this weapon should be given to players upon spawning, set a table of the
 -- roles this should happen for here
---SWEP.InLoadoutFor = { ROLE_TRAITOR, ROLE_DETECTIVE, ROLE_INNOCENT }
+--  SWEP.InLoadoutFor = { ROLE_TRAITOR, ROLE_DETECTIVE, ROLE_INNOCENT }
 
 -- DO NOT set SWEP.WeaponID. Only the standard TTT weapons can have it. Custom
 -- SWEPs do not need it for anything.
@@ -125,6 +130,9 @@ SWEP.DeploySpeed = 1.4
 SWEP.PrimaryAnim = ACT_VM_PRIMARYATTACK
 SWEP.ReloadAnim = ACT_VM_RELOAD
 
+AccessorFuncDT(SWEP, "ironsights", "Ironsights")
+
+
 SWEP.fingerprints = {}
 
 local sparkle = CLIENT and CreateConVar("ttt_crazy_sparks", "0", FCVAR_ARCHIVE)
@@ -146,7 +154,7 @@ if CLIENT then
       local LastShootTime = self.Weapon:GetNetworkedFloat( "LastShootTime", 0 )
       scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
       
-      local alphafactor = self.Weapon:GetNWBool("Ironsights", false) and sights_opacity:GetFloat() or 1
+      local alphafactor = self:GetIronsights() and sights_opacity:GetFloat() or 1
       
       if self.Owner.is_traitor then
          surface.SetDrawColor( 255, 50, 50, 255 * alphafactor)
@@ -232,7 +240,7 @@ local function Sparklies(attacker, tr, dmginfo)
 end
 
 function SWEP:ShootBullet( dmg, recoil, numbul, cone )
-   local sights = self.Weapon:GetNWBool("Ironsights", false)
+   local sights = self:GetIronsights()
 
    numbul = numbul or 1
    cone   = cone   or 0.01
@@ -278,24 +286,6 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
 end
 
 function SWEP:DrawWeaponSelection() end
-
-function SWEP:SetIronsights( b )
-   if ValidEntity(self.Weapon) then
-      self.Weapon:SetNetworkedBool( "Ironsights", b )
-
-      -- Obsessive optimization: cache ironsight state so server can get at it
-      -- faster
-      self.sighting = b
-   end
-end
-
-function SWEP:GetIronsights()
-   if SERVER then
-      return self.sighting
-   else
-      return self.Weapon:GetNWBool("Ironsights", false)
-   end
-end
 
 function SWEP:SecondaryAttack()
    if not self.IronSightsPos then return end
@@ -387,11 +377,21 @@ end
 function SWEP:WasBought(buyer)
 end
 
+-- Set up ironsights dt bool. Weapons using their own DT vars will have to make
+-- sure they call this.
+function SWEP:SetupDataTables()
+   -- Put it in the last slot, least likely to interfere with derived weapon's
+   -- own stuff.
+   self:DTVar("Bool", 3, "ironsights")
+end
+
 function SWEP:Initialize()
    if CLIENT and self.Weapon:Clip1() == -1 then
       self.Weapon:SetClip1(self.Primary.DefaultClip)
    elseif SERVER then
       self.fingerprints = {}
+
+      self:SetIronsights(false)
    end
 
    self:SetDeploySpeed(self.DeploySpeed)
@@ -400,11 +400,6 @@ function SWEP:Initialize()
    if self.SetWeaponHoldType then
       self:SetWeaponHoldType(self.HoldType or "pistol")
    end
-
-   -- can avoid this nwbool for some guns
-   if self.NoSights != true then
-      self.Weapon:SetNetworkedBool( "Ironsights", false )
-   end
 end
 
 function SWEP:Think()
@@ -412,7 +407,7 @@ end
 
 function SWEP:DyingShot()
    local fired = false
-   if self.Weapon:GetNWBool("Ironsights", false) then
+   if self:GetIronsights() then
       self:SetIronsights(false)
 
       if self.Weapon:GetNextPrimaryFire() > CurTime() then
@@ -447,7 +442,7 @@ local IRONSIGHT_TIME = 0.25
 function SWEP:GetViewModelPosition( pos, ang )
    if not self.IronSightsPos then return pos, ang end
 
-   local bIron = self.Weapon:GetNetworkedBool( "Ironsights" )
+   local bIron = self:GetIronsights()
    
    if bIron != self.bLastIron then
       self.bLastIron = bIron 

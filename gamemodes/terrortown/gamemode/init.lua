@@ -137,9 +137,12 @@ function GM:Initialize()
    SetGlobalFloat("ttt_haste_end", -1)
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
    SetGlobalBool("ttt_haste", ttt_haste:GetBool())
-   SetGlobalInt("ttt_rounds_played", 0)
+   -- I wish convar replication would work
    SetGlobalInt("ttt_idle_limit", GetConVar("ttt_idle_limit"):GetInt())
+   SetGlobalInt("ttt_rounds_left", GetConVar("ttt_round_limit"):GetInt())
+   SetGlobalInt("ttt_time_limit_minutes", GetConVar("ttt_time_limit_minutes"):GetInt())
    SetGlobalBool("ttt_adminhl", true)
+   SetGlobalBool("ttt_locational_voice", GetConVar("ttt_locational_voice"):GetBool())
 
    KARMA.InitState()
 
@@ -571,10 +574,9 @@ function EndRound(type)
    StopWinChecks()
 
    -- Check for mapswitch
-   local rounds_played = GetGlobalInt("ttt_rounds_played", 0) + 1
-   SetGlobalInt("ttt_rounds_played", rounds_played)
+   local rounds_left = math.max(0, GetGlobalInt("ttt_rounds_left", 6) - 1)
+   SetGlobalInt("ttt_rounds_left", rounds_left)
 
-   local rounds_left = math.max(0, GetConVar("ttt_round_limit"):GetInt() - rounds_played)
    local time_left = math.max(0, (GetConVar("ttt_time_limit_minutes"):GetInt() * 60) - CurTime())
    local switchmap = false
    local nextmap = string.upper(game.GetMapNext())

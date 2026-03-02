@@ -75,6 +75,8 @@ SWEP.NextCharge = 0
 function SWEP:SetupDataTables()
    self:DTVar("Int", 0, "charge")
    self:DTVar("Bool", 0, "repeating")
+
+   return self.BaseClass.SetupDataTables(self)
 end
 
 function SWEP:Initialize()

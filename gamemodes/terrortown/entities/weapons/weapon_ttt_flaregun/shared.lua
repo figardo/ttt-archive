@@ -57,10 +57,13 @@ SWEP.Tracer = "AR2Tracer"
 
 
 function IgniteTarget(att, path, dmginfo)
-   if SERVER and path.Hit and path.HitNonWorld and ValidEntity(path.Entity) then
+   if SERVER and IsValid(path.Entity) then
       local ent = path.Entity
 
       local dur = ent:IsPlayer() and 5 or 10
+
+      -- disallow if prep or post round
+      if ent:IsPlayer() and (not GAMEMODE:AllowPVP()) then return end
 
       ent:Ignite(dur, 100)
 
@@ -78,7 +81,13 @@ function IgniteTarget(att, path, dmginfo)
          local mid = ent:LocalToWorld(ent:OBBCenter())
          mid.z = mid.z + 25
          util.PaintDown(mid, "Scorch", ent)
-         SafeRemoveEntityDelayed(ent, 5)
+
+         timer.Simple(5, function()
+                            if IsValid(ent) then
+                               ent:SetNotSolid(true)
+                               ent:Remove()
+                            end
+                         end)
       end
    end
 end

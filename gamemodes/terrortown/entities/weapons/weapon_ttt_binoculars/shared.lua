@@ -63,6 +63,8 @@ function SWEP:SetupDataTables()
    self:DTVar("Bool", 0, "processing")
    self:DTVar("Float", 0, "start_time")
    self:DTVar("Int", 1, "zoom")
+
+   return self.BaseClass.SetupDataTables(self)
 end
 
 

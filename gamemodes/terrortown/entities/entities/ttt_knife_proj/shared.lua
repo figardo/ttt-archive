@@ -98,6 +98,8 @@ function ENT:HitPlayer(other, tr)
                            end
 
                            constraint.Weld(rag, knife, bone, 0, 0, true)
+
+                           rag:CallOnRemove("ttt_knife_cleanup", function() SafeRemoveEntity(knife) end)
                         end
 
 

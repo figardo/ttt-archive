@@ -1,18 +1,16 @@
 
 if SERVER then
-   
    AddCSLuaFile( "shared.lua" )
 end
-	
-SWEP.HoldType			= "melee"
+    
+SWEP.HoldType = "melee"
 
 if CLIENT then
 
-   SWEP.PrintName			= "Knife"
-   SWEP.Instructions		= "Cut and tear"
-   SWEP.Slot				= 6
-   SWEP.SlotPos			= 0
-   SWEP.IconLetter			= "u"
+   SWEP.PrintName    = "Knife"
+   SWEP.Instructions = "Cut and tear"
+   SWEP.Slot         = 6
+   SWEP.SlotPos      = 0
   
    SWEP.ViewModelFlip = false
 
@@ -24,25 +22,25 @@ if CLIENT then
    SWEP.Icon = "VGUI/ttt/icon_knife"
 end
 
-SWEP.Base				= "weapon_tttbase"
-SWEP.Spawnable			= true
-SWEP.AdminSpawnable		= true
-SWEP.ViewModel			= "models/weapons/v_knife_t.mdl"
-SWEP.WorldModel			= "models/weapons/w_knife_t.mdl"
-SWEP.Weight			= 5
-SWEP.AutoSwitchTo		= false
-SWEP.AutoSwitchFrom		= false
-SWEP.DrawCrosshair		= false
-SWEP.Primary.ClipSize		= -1
-SWEP.Primary.DefaultClip	= -1
-SWEP.Primary.Automatic		= true
-SWEP.Primary.Delay = 1.25
-SWEP.Primary.Ammo		= "none"
-SWEP.Secondary.ClipSize		= -1
-SWEP.Secondary.DefaultClip	= -1
-SWEP.Secondary.Automatic	= true
-SWEP.Secondary.Ammo		= "none"
-SWEP.Secondary.Delay = 2
+SWEP.Base               = "weapon_tttbase"
+SWEP.Spawnable          = true
+SWEP.AdminSpawnable     = true
+SWEP.ViewModel          = "models/weapons/v_knife_t.mdl"
+SWEP.WorldModel         = "models/weapons/w_knife_t.mdl"
+SWEP.Weight         = 5
+SWEP.AutoSwitchTo       = false
+SWEP.AutoSwitchFrom     = false
+SWEP.DrawCrosshair      = false
+SWEP.Primary.ClipSize       = -1
+SWEP.Primary.DefaultClip    = -1
+SWEP.Primary.Automatic      = true
+SWEP.Primary.Delay = 0.5
+SWEP.Primary.Ammo       = "none"
+SWEP.Secondary.ClipSize     = -1
+SWEP.Secondary.DefaultClip  = -1
+SWEP.Secondary.Automatic    = true
+SWEP.Secondary.Ammo     = "none"
+SWEP.Secondary.Delay = 0.2
 
 SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
@@ -120,7 +118,7 @@ function SWEP:PrimaryAttack()
          local retr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT_HULL})
 
          -- if that fails, just trace to worldcenter so we have SOMETHING
-         if not retr.Entity == hitEnt then
+         if retr.Entity != hitEnt then
             local center = hitEnt:LocalToWorld(hitEnt:OBBCenter())
             retr = util.TraceLine({start=spos, endpos=center, filter=self.Owner, mask=MASK_SHOT_HULL})
          end
@@ -137,8 +135,9 @@ function SWEP:PrimaryAttack()
          local prints = self.fingerprints
          local ignore = self.Owner
 
-         hitEnt.effect_fn = function(rag)
+         local dbgent = retr.Entity
 
+         hitEnt.effect_fn = function(rag)
                                -- we might find a better location
                                local rtr = util.TraceLine({start=pos, endpos=pos + norm * 40, filter=ignore, mask=MASK_SHOT_HULL})
 
@@ -148,6 +147,7 @@ function SWEP:PrimaryAttack()
                                   ang = Angle(-28,0,0) + rtr.Normal:Angle()
                                   ang:RotateAroundAxis(ang:Right(), -90)
                                   pos = pos - (ang:Forward() * 10)
+
                                end
 
                                local knife = ents.Create("prop_physics")
@@ -160,13 +160,15 @@ function SWEP:PrimaryAttack()
 
                                knife:Spawn()
 
-                               --knife:SetSolid(SOLID_NONE)
                                local phys = knife:GetPhysicsObject()
                                if IsValid(phys) then
                                   phys:EnableCollisions(false)
                                end
 
                                constraint.Weld(rag, knife, bone, 0, 0, true)
+
+                               -- need to close over knife in order to keep a valid ref to it
+                               rag:CallOnRemove("ttt_knife_cleanup", function() SafeRemoveEntity(knife) end)
                             end
 
 

@@ -143,28 +143,48 @@ function MuteForRestart(state)
    mute_all = state
 end
 
+
+local loc_voice = CreateConVar("ttt_locational_voice", "0")
+
 -- Of course voice has to be limited as well
 function GM:PlayerCanHearPlayersVoice( listener, speaker )
-   if mute_all then return false end
+   -- Enforced silence
+   if mute_all then
+      return false, false
+   end
 
-   if not ValidEntity(speaker) or not ValidEntity(listener) then
-      return false
+   if (not IsValid(speaker)) or (not IsValid(listener)) or (listener == speaker) then
+      return false, false
    end
 
    -- limited if specific convar is on, or we're in detective mode
    local limit = DetectiveMode() or GetConVar("ttt_limit_spectator_voice"):GetBool()
-   if speaker:IsSpec() and not listener:IsSpec() and limit and GetRoundState() == ROUND_ACTIVE then
-      return false
-   elseif listener.mute_team == speaker:Team() then
-      return false
+
+   -- Spectators should not be heard by living players during round
+   if speaker:IsSpec() and (not listener:IsSpec()) and limit and GetRoundState() == ROUND_ACTIVE then
+      return false, false
+   end
+   
+   -- Specific mute
+   if listener.mute_team == speaker:Team() then
+      return false, false
    end
 
-   -- traitors "team"chat by default
+   -- Specs should not hear each other locationally
+   if speaker:IsSpec() and listener:IsSpec() then
+      return true, false
+   end
+
+   -- Traitors "team"chat by default, non-locationally
    if speaker:IsActiveTraitor() then
-      return listener:IsActiveTraitor() or speaker.traitor_gvoice
+      if speaker.traitor_gvoice then
+         return true, loc_voice:GetBool()
+      elseif listener:IsActiveTraitor() then
+         return true, false
+      end
    end
 
-   return true
+   return true, loc_voice:GetBool()
 end
 
 local function SendTraitorVoiceState(speaker, state)
@@ -187,7 +207,6 @@ local function TraitorGlobalVoice(ply, cmd, args)
    ply.traitor_gvoice = (state == 1)
 
    SendTraitorVoiceState(ply, ply.traitor_gvoice)
-   --MsgN("V: Received tvog " .. tostring(ply.traitor_gvoice) .. " from " .. tostring(ply))
 end
 concommand.Add("tvog", TraitorGlobalVoice)
 

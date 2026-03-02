@@ -135,6 +135,14 @@ function RADAR:Draw(client)
       end
    end
 
+   if client:GetTraitor() then
+      for _, p in pairs(player.GetAll()) do
+         if p:IsActiveTraitor() and p != client then
+            DrawTraitorIndicatorScreen(p)
+         end
+      end
+   end
+
    -- Player radar
    if (not self.enable) or (not client:IsActiveSpecial()) then return end
 
@@ -150,7 +158,7 @@ function RADAR:Draw(client)
          if ply:IsTraitor() then
             surface.SetDrawColor(255, 0, 0, alpha)
             surface.SetTextColor(255, 0, 0, alpha)
-         elseif ply:IsDetective() then
+         elseif (ply:IsDetective() and client:IsDetective()) then
             surface.SetDrawColor(0, 0, 255, alpha)
             surface.SetTextColor(0, 0, 255, alpha)
          else
@@ -158,7 +166,7 @@ function RADAR:Draw(client)
             surface.SetTextColor(0, 255, 0, alpha)
          end
 
-         DrawTarget(tgt, 32)
+         DrawTarget(tgt, 24)
       end
    end
 
@@ -268,6 +276,7 @@ end
 local indicator_mat = Material("VGUI/ttt/sprite_traitor")
 local indicator_col = Color(255, 255, 255, 75)
 
+-- UNUSED until gmod peeps give Pre/PostPlayerDraw render scope
 local function DrawTraitorIndicator(ply)
    if not IsValid(ply) then return end
    local client = LocalPlayer()
@@ -280,6 +289,27 @@ local function DrawTraitorIndicator(ply)
       render.DrawQuadEasy(pos, client:GetForward() * -1, 8, 8, indicator_col, 180)
    end
 end
--- An undocumented hook! I'm so excited!
-hook.Add( "PrePlayerDraw", "TTTTraitorIndicator", DrawTraitorIndicator)
+--hook.Add( "PrePlayerDraw", "TTTTraitorIndicator", DrawTraitorIndicatorScreen)
+
+local indicator_tex = surface.GetTextureID("VGUI/ttt/sprite_traitor")
+function DrawTraitorIndicatorScreen(ply)
+   if not IsValid(ply) then return end
+
+   surface.SetTexture(indicator_tex)
+   surface.SetDrawColor(255, 255, 255, 150)
+
+   local pos = ply:GetPos()
+   pos.z = pos.z + 72
+   local scrpos = pos:ToScreen()
+
+   if IsOffScreen(scrpos) then return end
+
+   local sz = 8
+
+   scrpos.x = math.Clamp(scrpos.x, sz, ScrW() - sz)
+   scrpos.y = math.Clamp(scrpos.y, sz, ScrH() - sz)
+
+   surface.DrawTexturedRect(scrpos.x - sz, scrpos.y - sz, sz * 2, sz * 2)
+end
+
 

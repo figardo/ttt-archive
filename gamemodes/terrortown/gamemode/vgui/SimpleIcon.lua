@@ -9,14 +9,14 @@ local PANEL = {}
 AccessorFunc( PANEL, "m_iIconSize",         "IconSize" )
 
 function PANEL:Init()
-
    self.Icon = vgui.Create( "DImage", self )
    self.Icon:SetMouseInputEnabled( false )
    self.Icon:SetKeyboardInputEnabled( false )
-   
+
    self.animPress = Derma_Anim( "Press", self, self.PressedAnim )
-   
+
    self:SetIconSize(64)
+
 end
 
 function PANEL:OnMousePressed( mcode )
@@ -61,7 +61,7 @@ end
 
 function PANEL:PerformLayout()
 
-   self:SetSize( self.m_iIconSize, self.m_iIconSize )   
+   self:SetSize( self.m_iIconSize, self.m_iIconSize )
    self.Icon:StretchToParent( 0, 0, 0, 0 )
 
 end
@@ -86,7 +86,7 @@ function PANEL:PressedAnim( anim, delta, data )
 
    if anim.Started then
    end
-   
+
    if anim.Finished then
       self.Icon:StretchToParent( 0, 0, 0, 0 )
       return
@@ -99,75 +99,99 @@ end
 
 vgui.Register( "SimpleIcon", PANEL, "Panel" )
 
-
-
+---
 
 local PANEL = {}
 
-AccessorFunc( PANEL, "AvatarSize",         "AvatarSize" )
-
 function PANEL:Init()
-   self.Icon = vgui.Create( "DImage", self )
-   self.Icon:SetMouseInputEnabled( false )
-   self.Icon:SetKeyboardInputEnabled( false )
+   self.Layers = {}
+end
 
-   self.imgAvatar = vgui.Create( "AvatarImage", self )
-   self.imgAvatar:SetMouseInputEnabled( false )
-   self.imgAvatar:SetKeyboardInputEnabled( false )   
+-- Add a panel to this icon. Most recent addition will be the top layer.
+function PANEL:AddLayer(pnl)
+   if not ValidPanel(pnl) then return end
 
-   self.animPress = Derma_Anim( "Press", self, self.PressedAnim )
-   
-   self:SetIconSize(64)
+   pnl:SetParent(self)
 
-   self:SetAvatarSize(32)
+   pnl:SetMouseInputEnabled(false)
+   pnl:SetKeyboardInputEnabled(false)
 
+   table.insert(self.Layers, pnl)
 end
 
 function PANEL:PerformLayout()
-   local avsz = self:GetAvatarSize()
-   self.imgAvatar:SetSize( avsz, avsz )
-   self.imgAvatar:Center()
-
-   self:SetSize( self.m_iIconSize, self.m_iIconSize )   
+   self:SetSize( self.m_iIconSize, self.m_iIconSize )
    self.Icon:StretchToParent( 0, 0, 0, 0 )
+
+   for _, p in ipairs(self.Layers) do
+      p:SetPos(0, 0)
+   end
+end
+
+function PANEL:EnableMousePassthrough(pnl)
+   for _, p in pairs(self.Layers) do
+      if p == pnl then
+         p.OnMousePressed  = function(s, mc) s:GetParent():OnMousePressed(mc) end
+         p.OnCursorEntered = function(s) s:GetParent():OnCursorEntered() end
+         p.OnCursorExited  = function(s) s:GetParent():OnCursorExited() end
+
+         p:SetMouseInputEnabled(true)
+      end
+   end
+end
+
+vgui.Register("LayeredIcon", PANEL, "SimpleIcon")
+
+-- Avatar icon
+local PANEL = {}
+
+function PANEL:Init()
+   self.imgAvatar = vgui.Create( "AvatarImage", self )
+   self.imgAvatar:SetMouseInputEnabled( false )
+   self.imgAvatar:SetKeyboardInputEnabled( false )
+   self.imgAvatar.PerformLayout = function(s) s:Center() end
+
+   self:SetAvatarSize(32)
+
+   self:AddLayer(self.imgAvatar)
+
+   --return self.BaseClass.Init(self)
+end
+
+function PANEL:SetAvatarSize(s)
+   self.imgAvatar:SetSize(s, s)
 end
 
 function PANEL:SetPlayer(ply)
    self.imgAvatar:SetPlayer(ply)
 end
 
-vgui.Register( "SimpleIconAvatar", PANEL, "SimpleIcon" )
+vgui.Register( "SimpleIconAvatar", PANEL, "LayeredIcon" )
 
 
-
+--- Labelled icon
 
 local PANEL = {}
 
 AccessorFunc(PANEL, "IconText", "IconText")
 
 function PANEL:Init()
-   self.Icon = vgui.Create( "DImage", self )
-   self.Icon:SetMouseInputEnabled( false )
-   self.Icon:SetKeyboardInputEnabled( false )
-
-   self:SetIconSize(64)
    self:SetIconText("")
 
    -- DPanelSelect loves to overwrite its children's PaintOver hooks and such,
    -- so have to use a dummy panel to do some custom painting.
    self.FakeLabel = vgui.Create("Panel", self)
-   self.FakeLabel:SetMouseInputEnabled( false )
-   self.FakeLabel:SetKeyboardInputEnabled( false )
+   self.FakeLabel.PerformLayout = function(s) s:StretchToParent(0,0,0,0) end
 
+   self:AddLayer(self.FakeLabel)
+
+   return self.BaseClass.Init(self)
 end
 
 function PANEL:PerformLayout()
-   self:SetSize( self.m_iIconSize, self.m_iIconSize )   
-   self.Icon:StretchToParent( 0, 0, 0, 0 )
-
-   self.FakeLabel:StretchToParent(0,0,0,0)
-
    self:SetLabelText(self:GetIconText())
+
+   return self.BaseClass.PerformLayout(self)
 end
 
 function PANEL:SetLabelText(txt)
@@ -180,5 +204,4 @@ function PANEL:SetLabelText(txt)
    end
 end
 
-vgui.Register("SimpleIconLabelled", PANEL, "SimpleIcon")
-
+vgui.Register("SimpleIconLabelled", PANEL, "LayeredIcon")

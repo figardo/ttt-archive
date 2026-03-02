@@ -1090,13 +1090,18 @@ end
 
 local ttt_postdm = CreateConVar("ttt_postround_dm", "0", FCVAR_NOTIFY)
 
+function GM:AllowPVP()
+   local rs = GetRoundState()
+   return not (rs == ROUND_PREP or (rs == ROUND_POST and not ttt_postdm:GetBool()))
+end
+
 -- No damage during prep, etc
 function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
    if not ValidEntity(ent) then return end
 
    local rs = GetRoundState()
 
-   if rs == ROUND_PREP or (rs == ROUND_POST and not ttt_postdm:GetBool()) then
+   if not GAMEMODE:AllowPVP() then
       -- if player vs player damage, or if damage versus a prop, then zero
       if (ent:IsExplosive() or (ent:IsPlayer() and ValidEntity(att) and att:IsPlayer())) then
          dmginfo:ScaleDamage(0)
@@ -1120,7 +1125,7 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       if ent.ignite_info and dmginfo:IsDamageType(DMG_DIRECT) then
          local datt = dmginfo:GetAttacker()
          if not ValidEntity(datt) or not datt:IsPlayer() then
-            if ValidEntity(ent.ignite_info.att) and ValidEntity(ent.ignite_info.infl)then
+            if ValidEntity(ent.ignite_info.att) and ValidEntity(ent.ignite_info.infl )then
                dmginfo:SetAttacker(ent.ignite_info.att)
                dmginfo:SetInflictor(ent.ignite_info.infl)
             end

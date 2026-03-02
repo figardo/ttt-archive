@@ -39,20 +39,22 @@ local col_dark = {
 };
 
 -- Draw a bar in the style of the the weapon pickup ones
+local round = math.Round
 function WSWITCH:DrawBarBg(x, y, w, h, c)
-   local rx = math.Round(x - 4)
-   local ry = math.Round(y - (h / 2)-4)
-   local rw = math.Round(w + 9)
-   local rh = math.Round(h + 8)
+   local rx = round(x - 4)
+   local ry = round(y - (h / 2)-4)
+   local rw = round(w + 9)
+   local rh = round(h + 8)
 
    local b = 8 --bordersize
+   local bh = b / 2
 
    -- Draw the colour tip
    surface.SetTexture(barcorner)
 
    surface.SetDrawColor(clr(c.tip))
-   surface.DrawTexturedRectRotated( rx + b/2 , ry + b/2, b, b, 0 ) 
-   surface.DrawTexturedRectRotated( rx + b/2 , ry + rh -b/2, b, b, 90 ) 
+   surface.DrawTexturedRectRotated( rx + bh , ry + bh, b, b, 0 ) 
+   surface.DrawTexturedRectRotated( rx + bh , ry + rh -bh, b, b, 90 ) 
    surface.DrawRect( rx, ry+b, b, rh-b*2 )
    surface.DrawRect( rx+b, ry, h - 4, rh )
    
@@ -62,25 +64,23 @@ function WSWITCH:DrawBarBg(x, y, w, h, c)
    surface.SetDrawColor(clr(c.bg))
 
    surface.DrawRect( rx+b+h-4, ry,  rw - (h - 4) - b*2,  rh )
-   surface.DrawTexturedRectRotated( rx + rw - b/2 , ry + rh - b/2, b, b, 180 ) 
-   surface.DrawTexturedRectRotated( rx + rw - b/2 , ry + b/2, b, b, 270 ) 
+   surface.DrawTexturedRectRotated( rx + rw - bh , ry + rh - bh, b, b, 180 ) 
+   surface.DrawTexturedRectRotated( rx + rw - bh , ry + bh, b, b, 270 ) 
    surface.DrawRect( rx+rw-b,  ry+b,  b,  rh-b*2 )
 
 end
 
 function WSWITCH:DrawWeapon(x, y, c, wep)
-   local tm = 2
-
    if not ValidEntity(wep) then return end
 
-   local name = wep:GetPrintName()
+   local name = wep:GetPrintName() or wep.PrintName
    local cl1, am1 = wep:Clip1(), wep:Ammo1()
    local ammo = false
 
    -- Clip1 will be -1 if a melee weapon
    -- Ammo1 will be false if weapon has no owner (was just dropped)
    if cl1 != -1 and am1 != false then
-      ammo = string.format("%i + %02i", cl1, am1)
+      ammo = Format("%i + %02i", cl1, am1)
    end
 
    -- Slot
@@ -88,10 +88,12 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
    draw.Text(spec)
 
    -- Name
-   local spec = {text=name, font="TimeLeft", pos={x+8+tm+height, y}, xalign=0, yalign=TEXT_ALIGN_CENTER, color=c.text}
+   spec.text  = name
+   spec.font  = "TimeLeft"
+   spec.pos[1] = x + 10 + height
    draw.Text(spec)
 
-   if ammo != false then
+   if ammo then
       local col = c.text
 
       if wep:Clip1() == 0 and wep:Ammo1() == 0 then
@@ -99,7 +101,10 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
       end
 
       -- Ammo
-      spec = {text=ammo, font="TimeLeft", pos={ScrW() - margin*3, y}, xalign=TEXT_ALIGN_RIGHT, yalign=TEXT_ALIGN_CENTER, color=col}
+      spec.text   = ammo
+      spec.pos[1]  = ScrW() - margin*3
+      spec.xalign = TEXT_ALIGN_RIGHT
+      spec.color  = col
       draw.Text(spec)
    end
 end
@@ -158,7 +163,7 @@ function WSWITCH:SelectNext()
    self:Enable()
 
    local s = self.Selected + 1
-   if s > table.Count(LocalPlayer():GetWeapons()) then
+   if s > #self.WeaponCache then
       s = 1
    end
    self:SetSelected(s)
@@ -172,7 +177,7 @@ function WSWITCH:SelectPrev()
 
    local s = self.Selected - 1
    if s < 1 then
-      s = table.Count(LocalPlayer():GetWeapons())
+      s = #self.WeaponCache
    end
 
    self:SetSelected(s)

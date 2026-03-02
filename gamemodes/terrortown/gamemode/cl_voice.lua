@@ -309,6 +309,8 @@ local function RadioComplete(cmd, arg)
 end
 concommand.Add("ttt_radio", RadioCommand, RadioComplete)
 
+
+
 local MutedState = nil
 
 -- voice popups, copied from base gamemode and modified
@@ -327,6 +329,16 @@ local function PositionVoicePanelList()
       g_VoicePanelList:SetPos(ScrW() - 250, 100)
       g_VoicePanelList:SetBottomUp(true)
    end
+end
+
+-- 255 at 100
+-- 5 at 5000
+local function VoiceNotifyThink(pnl)
+   if not (ValidPanel(pnl) and LocalPlayer() and IsValid(pnl.Player)) then return end
+
+   local d = LocalPlayer():GetPos():Distance(pnl.Player:GetPos())
+
+   pnl:SetAlpha(math.max(-0.1 * d + 255, 15))
 end
 
 local PlayerVoicePanels = {}
@@ -352,6 +364,11 @@ function GM:PlayerStartVoice( ply )
    local pnl = vgui.Create("VoiceNotify")
    pnl:Setup(ply)
 
+   if GetGlobalBool("ttt_locational_voice", false) and (not ply:IsSpec()) and (ply != client) then
+      pnl.Player = ply
+      pnl.Think = VoiceNotifyThink
+   end
+
    if client:IsActiveTraitor() then
       if ply == client then
          if not client.traitor_gvoice then
@@ -360,6 +377,9 @@ function GM:PlayerStartVoice( ply )
       elseif ply:IsActiveTraitor() then
          if not ply.traitor_gvoice then
             pnl.Color = Color(200, 0, 0, 255)
+
+            -- unhook locational fade think
+            pnl.Think = nil
          end
       end
    end

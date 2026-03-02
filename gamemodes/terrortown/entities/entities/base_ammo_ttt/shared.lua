@@ -8,7 +8,6 @@ ENT.Type = "anim"
 --ENT.Base = ""
 
 -- Override these values
-ENT.AmmoForWeapon = nil
 ENT.AmmoType = "Pistol"
 ENT.AmmoAmount = 1
 ENT.AmmoMax = 10
@@ -67,23 +66,31 @@ function ENT:PlayerCanPickup(ply)
    return tr.Fraction == 1.0
 end
 
-function ENT:CheckForWeapon(ply, weps)
-   if type(weps) == "table" then
-      for _, w in pairs(weps) do
-         if ply:HasWeapon(w) then
-            return true
+function ENT:CheckForWeapon(ply)
+   if not self.CachedWeapons then
+      -- create a cache of what weapon classes use this ammo
+      local tbl = {}
+      for k,v in pairs(weapons.GetList()) do
+         if v and v.AmmoEnt == self:GetClass() then
+            table.insert(tbl, v.Classname)
          end
       end
-   else
-      return ply:HasWeapon(weps)
+
+      self.CachedWeapons = tbl
    end
 
+   -- Check if player has a weapon that we know needs us. This is called in
+   -- Touch, which is called many a time, so we use the cache here to avoid
+   -- looping through every weapon the player has to check their AmmoEnt.
+   for _, w in pairs(self.CachedWeapons) do
+      if ply:HasWeapon(w) then return true end
+   end
    return false
 end
 
 function ENT:Touch(ent)
    if SERVER and self.taken != true then
-      if (ent:IsValid() and ent:IsPlayer() and self:CheckForWeapon(ent, self.AmmoForWeapon) and self:PlayerCanPickup(ent)) then
+      if (ent:IsValid() and ent:IsPlayer() and self:CheckForWeapon(ent) and self:PlayerCanPickup(ent)) then
 
          local ammo = ent:GetAmmoCount(self.AmmoType)
          -- need clipmax info and room for at least 1/4th

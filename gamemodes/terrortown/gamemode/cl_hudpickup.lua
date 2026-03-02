@@ -102,7 +102,7 @@ function GM:HUDAmmoPickedUp( itemname, amount )
 
    -- Manually convert itemname to perferred ammo name
    if itemname == "Pistol" then
-      pickup.name = "PISTOL/M16 AMMO"
+      pickup.name = "9MM AMMO"
    elseif itemname == "SMG1" then
       pickup.name = "SMG AMMO"
    elseif itemname == "Buckshot" then

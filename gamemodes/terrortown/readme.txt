@@ -59,6 +59,9 @@ installed. If the issues persist despite making sure the CS:S content is there,
 try moving the "cstrike" directory into the "orangebox" one, so you get
 \servername\orangebox\cstrike\.
 
+You'll also want to turn off sv_alltalk if it's on. It will override TTT's
+voice handling, and let dead people talk to living players during a round (bad).
+
 Note that in order to run the game in "Sherlock mode" (ie. extra detective-
 like gameplay elements such as hiding who died until the body has been found)
 you should enable GMod's ScriptEnforcer functionality. Without it, cheating

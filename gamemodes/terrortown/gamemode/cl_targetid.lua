@@ -80,14 +80,14 @@ function GM:HUDDrawTargetID()
    DrawPropSpecLabels(client)
 
    local trace = client:GetEyeTrace(MASK_SHOT)
-   if (not trace.Hit) or (not trace.HitNonWorld) then return end
+   local ent = trace.Entity
+   if not IsValid(ent) then return end
 
    local target_traitor = false
    local target_detective = false
    local text = nil
    local color = COLOR_WHITE
 
-   local ent = trace.Entity
    -- if a vehicle, we identify the driver instead
    if IsValid(ent:GetNWEntity("ttt_driver", nil)) then
       ent = ent:GetNWEntity("ttt_driver", nil)
@@ -291,5 +291,17 @@ function DrawPropSpecLabels(client)
    end
 end
 
+local function DebugTargetID()
+   local out = ""
 
+   local trace = LocalPlayer():GetEyeTrace(MASK_SHOT)
+   local ent = trace.Entity
+
+   if IsValid(ent) then
+      print(ent:GetClass(), ent:GetCollisionGroup(), ent:GetSolid(), ent.search_result and ent.search_result.dtime or -1)
+   else
+      print(ent)
+   end
+end
+concommand.Add("ttt_dbg_targetid", DebugTargetID)
 

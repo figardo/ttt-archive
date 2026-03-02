@@ -161,9 +161,9 @@ function SWEP:PrimaryAttack()
             -- does not work on players rah
             --util.Decal("Blood", tr_main.HitPos + tr_main.HitNormal, tr_main.HitPos - tr_main.HitNormal)
 
-            -- OH GOD NOT AGAIN but blood decals on players just won't work
-            -- otherwise, and at least with players we can be very certain it won't
-            -- randomly pass through etc
+            -- do a bullet just to make blood decals work sanely
+            -- need to disable lagcomp because firebullets does its own
+            self.Owner:LagCompensation(false)
             self.Owner:FireBullets({Num=1, Src=spos, Dir=self.Owner:GetAimVector(), Spread=Vector(0,0,0), Tracer=0, Force=1, Damage=0})
          else
             util.Effect("Impact", edata)
