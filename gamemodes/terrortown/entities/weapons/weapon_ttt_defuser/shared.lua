@@ -7,15 +7,14 @@ end
 SWEP.HoldType			= "slam"
 
 if CLIENT then
-   SWEP.PrintName = "Defuser"
+   SWEP.PrintName = "defuser_name"
    SWEP.Slot = 7
 
    SWEP.ViewModelFOV = 10
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/weapons/w_defuser.mdl",
-      desc="Instantly defuse a C4 explosive.\n\nUnlimited uses. C4 will be easier to\nnotice if you carry this."
+      type = "item_weapon",
+      desc = "defuser_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_defuser"
@@ -26,7 +25,7 @@ SWEP.Base = "weapon_tttbase"
 SWEP.ViewModel = "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel = "models/weapons/w_defuser.mdl"
 
-SWEP.DrawCrosshair		= true
+SWEP.DrawCrosshair		= false
 SWEP.Primary.ClipSize		= -1
 SWEP.Primary.DefaultClip	= -1
 SWEP.Primary.Automatic		= true
@@ -74,10 +73,10 @@ end
 
 
 if CLIENT then
-   local hudtxt = {text="Left click to defuse targeted C4", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
-   function SWEP:DrawHUD()
-      hudtxt.pos = {ScrW() - 80, ScrH() - 80}
-      draw.TextShadow(hudtxt, 2)
+   function SWEP:Initialize()
+      self:AddHUDHelp("defuser_help", nil, true)
+
+      return self.BaseClass.Initialize(self)
    end
 
    function SWEP:DrawWorldModel()

@@ -5,12 +5,12 @@ end
 SWEP.HoldType = "physgun"
 
 if CLIENT then
-   SWEP.PrintName	= "Newton launcher"
-   SWEP.Slot		= 7
+   SWEP.PrintName = "newton_name"
+   SWEP.Slot = 7
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      desc="Push people from a safe distance.\n\nInfinite ammo, but slow to fire."
+      type = "item_weapon",
+      desc = "newton_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_launch"

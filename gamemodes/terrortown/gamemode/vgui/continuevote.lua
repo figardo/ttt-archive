@@ -3,13 +3,13 @@ local PANEL = {}
 
 PANEL.Votes = {
    {
-      txt = "Continue playing this",
+      txt = "contvote_continue",
       keytxt = "[NUMPAD 1]",
       want = false
    },
 
    {
-      txt = "Start a vote",
+      txt = "contvote_change",
       keytxt = "[NUMPAD 2]",
       want = true
    }     
@@ -36,12 +36,14 @@ function PANEL:Init()
       Derma_Hook( lbl, "ApplySchemeSettings", "Scheme", "GamemodeButton" )
       Derma_Hook( lbl, "PerformLayout", "Layout", "GamemodeButton" )
 
-      lbl:SetText(data.keytxt .. "  " .. data.txt)
+      lbl:SetText(data.keytxt .. "  " .. LANG.GetTranslation(data.txt))
 
       lbl:SetTall( 24 )
       lbl:SetWide( 300 )
       lbl:SetZPos(10)
 
+      lbl.keytxt = data.keytxt
+      lbl.txt = data.txt
       lbl.want = data.want
       lbl.numvotes = 0
 
@@ -139,6 +141,11 @@ end
 
 function PANEL:Show()
    self:ResetPeeps()
+
+   for _, pnl in pairs(self.ctrlList:GetItems()) do
+      pnl:SetText(pnl.keytxt .. "  " .. LANG.GetTranslation(pnl.txt))
+   end
+
    self:SetVisible(true)
 end
 

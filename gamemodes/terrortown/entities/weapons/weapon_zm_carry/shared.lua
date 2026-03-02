@@ -7,7 +7,7 @@ end
 SWEP.HoldType           = "pistol"
 
 if CLIENT then
-   SWEP.PrintName       = "Magneto-stick"
+   SWEP.PrintName       = "magnet_name"
    SWEP.Slot            = 4
 end
 
@@ -568,6 +568,11 @@ function SWEP:OnDrop()
 end
 
 if CLIENT then
+   local draw = draw
+   local util = util
+
+   local PT = LANG.GetParamTranslation
+   local key_params = {primaryfire = Key("+attack", "LEFT MOUSE")}
    function SWEP:DrawHUD()
       self.BaseClass.DrawHUD(self)
 
@@ -580,7 +585,7 @@ if CLIENT then
                                     mask   = MASK_SOLID})
 
          if tr.HitWorld and (not tr.HitSky) then
-            draw.SimpleText("Left click to attach to surface.", "TabLarge", ScrW() / 2, ScrH() / 2 - 50, COLOR_RED, TEXT_ALIGN_CENTER)
+            draw.SimpleText(PT("magnet_help", key_params), "TabLarge", ScrW() / 2, ScrH() / 2 - 50, COLOR_RED, TEXT_ALIGN_CENTER)
          end
       end
    end

@@ -300,5 +300,27 @@ function plymeta:Spectate(type)
    oldSpectate(self, type)
    if type == OBS_MODE_ROAMING then
       self:SetMoveType(MOVETYPE_NOCLIP)
+
+--      self:SetParent(nil)
    end
 end
+
+--local oldSpectateEntity = plymeta.SpectateEntity
+--function plymeta:SpectateEntity(ent, no_parenting)
+--   oldSpectateEntity(self, ent)
+--
+--   if no_parenting then return end
+--
+--   self:SetParent(ent)
+--
+--   if IsValid(ent) then
+--      self:SetPos(ent:GetPos())
+--   end
+--end
+--
+--local oldUnSpectate = plymeta.UnSpectate
+--function plymeta:UnSpectate()
+--   oldUnSpectate(self)
+--   self:SetParent(nil)
+--end
+

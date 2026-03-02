@@ -11,7 +11,6 @@ SWEP.HoldType			= "ar2"
 if CLIENT then
 
    SWEP.PrintName			= "M16"			
-   SWEP.Author				= "TTT"
    SWEP.Slot				= 2
 
    SWEP.Icon = "VGUI/ttt/icon_m16"

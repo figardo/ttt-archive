@@ -7,15 +7,14 @@ SWEP.HoldType = "normal"
 
 
 if CLIENT then
-   SWEP.PrintName = "Health Station"
+   SWEP.PrintName = "hstation_name"
    SWEP.Slot = 6
 
    SWEP.ViewModelFOV = 10
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/props/cs_office/microwave.mdl",
-      desc="Allows people to heal when placed.\n\nSlow recharge. Anyone can use it, and\nit can be damaged. Can be checked for\nDNA samples of its users."
+      type = "item_weapon",
+      desc = "hstation_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_health"
@@ -26,7 +25,7 @@ SWEP.Base = "weapon_tttbase"
 SWEP.ViewModel          = "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel         = "models/props/cs_office/microwave.mdl"
 
-SWEP.DrawCrosshair      = true
+SWEP.DrawCrosshair      = false
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
 SWEP.Primary.Automatic      = true
@@ -112,10 +111,10 @@ function SWEP:OnRemove()
 end
 
 if CLIENT then
-   local hudtxt = {text="Click to place the health station", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
-   function SWEP:DrawHUD()
-      hudtxt.pos = {ScrW() - 80, ScrH() - 80}
-      draw.TextShadow(hudtxt, 2)
+   function SWEP:Initialize()
+      self:AddHUDHelp("hstation_help", nil, true)
+
+      return self.BaseClass.Initialize(self)
    end
 end
 

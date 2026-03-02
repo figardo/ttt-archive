@@ -5,10 +5,11 @@ local string = string
 local table = table
 local pairs = pairs
 
--- Basic status message to everyone
-function GameMsg(msg)
-   --PrintMessage(HUD_PRINTTALK, msg)
+-- NOTE: most uses of the Msg functions here have been moved to the LANG
+-- functions. These functions are essentially deprecated, though they won't be
+-- removed and can safely be used by SWEPs and the like.
 
+function GameMsg(msg)
    umsg.Start("game_msg")
    umsg.String(msg)
    umsg.Bool(false)
@@ -40,13 +41,14 @@ function TraitorMsg(ply_or_rfilter, msg)
 end
 
 -- Traitorchat
-local function RoleChatMsg(role, msg)
-   for k, v in pairs(player.GetAll()) do
-      if ValidEntity(v) and v:IsRole(role) then
-         v:ChatPrint(msg)
-      end
-   end
+local function RoleChatMsg(sender, role, msg)
+   umsg.Start("role_chat", GetRoleFilter(role))
+   umsg.Char(role)
+   umsg.Entity(sender)
+   umsg.String(msg)
+   umsg.End()
 end
+
 
 -- Round start info popup
 function ShowRoundStartPopup()
@@ -67,7 +69,6 @@ local function GetPlayerFilter(pred)
    return filter
 end
 
--- TODO: could roll this into a GetRoleFilter
 function GetTraitorFilter(alive_only)
    return GetPlayerFilter(function(p) return p:GetTraitor() and (not alive_only or p:Alive()) end)
 end
@@ -78,6 +79,10 @@ end
 
 function GetInnocentFilter(alive_only)
    return GetPlayerFilter(function(p) return (not p:IsTraitor()) and (not alive_only or p:Alive()) end)
+end
+
+function GetRoleFilter(role, alive_only)
+   return GetPlayerFilter(function(p) return p:IsRole(role) and (not alive_only or p:Alive()) end)
 end
 
 ---- Communication control
@@ -93,13 +98,11 @@ function GM:PlayerSay(ply, text, to_all)
    if not ValidEntity(ply) then return end
 
    if not to_all and ply:Team() != TEAM_SPEC and GetRoundState() == ROUND_ACTIVE then
-      if ply:IsTraitor() then
+      if ply:IsSpecial() then
          -- traitor chat handling
-         RoleChatMsg(ROLE_TRAITOR, "(TRAITOR) ".. ply:Nick() .. "\t" .. text)
-      elseif ply:IsDetective() then
-         RoleChatMsg(ROLE_DETECTIVE, "(DETECTIVE) ".. ply:Nick() .. "\t" .. text)
+         RoleChatMsg(ply, ply:GetRole(), text)
       else
-         ply:PrintMessage(HUD_PRINTTALK, "When innocent, use global chat to communicate.")
+         LANG.Msg(ply, "inno_globalchat_hint")
       end
 
       return ""
@@ -107,7 +110,7 @@ function GM:PlayerSay(ply, text, to_all)
 
    if to_all and GetRoundState() == ROUND_ACTIVE and ply:Team() == TEAM_SPEC then
       if DetectiveMode() then
-         ply:PrintMessage(HUD_PRINTTALK, "While a round is in progress, spectators cannot speak to living players. Use team chat to speak with fellow spectators.")
+         LANG.Msg(ply, "spec_teamchat_hint")
          return ""
       end
 
@@ -240,6 +243,19 @@ local LastWordContext = {
    [KILL_BURN] = " *crackle*"
 };
 
+local function LastWordsMsg(ply, words)
+   -- only append "--" if there's no ending interpunction
+   local final = string.match(words, "[\.\!\?]$") != nil
+
+   -- add optional context relating to death type
+   local context = LastWordContext[ply.death_type] or ""
+
+   umsg.Start("lastwords_msg")
+   umsg.Entity(ply)
+   umsg.String(words .. (final and "" or "--") .. context)
+   umsg.End()
+end
+
 local function LastWords(ply, cmd, args)
    if ValidEntity(ply) and (not ply:Alive()) and #args > 1 then
       local id = tonumber(args[1])
@@ -269,34 +285,15 @@ local function LastWords(ply, cmd, args)
          if string.len(words) < 2 then return end
 
          if ttt_lastwords:GetBool() or ply.death_type == KILL_FALL then
-            -- only append "--" if there's no ending interpunction
-            local final = string.match(words, "[\.\!\?]$") != nil
-
-            -- add optional context relating to death type
-            local context = LastWordContext[ply.death_type] or ""
-
-            -- turns out I need to know if this guy was detective so his name
-            -- can be blue
-            local role = ply:IsDetective() and "(D)" or "(I)"
-
-            -- somewhat readable even without clientside parsing
-            local text = "(LAST WORDS)" .. role .. ply:Nick() .. "\t" .. words .. (final and "" or "--") .. context
-            PrintMessage(HUD_PRINTTALK, text)
+            LastWordsMsg(ply, words)
          end
 
          if rag and (not rag.last_words) then
             rag.last_words = words
          end
       else
-         -- the only way we might get an invalid id is by a cunt trying to be
-         -- clever in abusing this feature, so we won't let him have another
-         -- go. Hey if you were thinking about trying that and you're reading
-         -- this trying to find SWEETT HAX: you are a pathetic loser.
          ply.last_words_id = nil
       end
    end
 end
 concommand.Add("_deathrec", LastWords)
-
-
-

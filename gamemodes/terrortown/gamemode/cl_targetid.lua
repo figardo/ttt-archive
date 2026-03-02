@@ -1,64 +1,20 @@
 
-local healthcolors = {
-   healthy = Color(0,255,0,255),
-   hurt    = Color(170,230,10,255),
-   wounded = Color(230,215,10,255),
-   badwound= Color(255,140,0,255),
-   death   = Color(255,0,0,255),
-   rag     = Color(200,200,200,255)
-}
+local util = util
+local surface = surface
+local draw = draw
 
-local function HealthToString(health)
-   if health > 90 then
-      return "Healthy", healthcolors.healthy
-   elseif health > 70 then
-      return "Hurt", healthcolors.hurt
-   elseif health > 45 then
-      return "Wounded", healthcolors.wounded
-   elseif health > 20 then
-      return "Badly Wounded", healthcolors.badwound
-   else
-      return "Near Death", healthcolors.death
-   end
-end
+local GetPTranslation = LANG.GetParamTranslation
+local GetRaw = LANG.GetRawTranslation
 
-local karmacolors_greenred = {
-   max  = Color(0,255,0,180),
-   high = Color(170,230,10,180),
-   med  = Color(230,215,10,180),
-   low  = Color(255,140,0,180),
-   min  = Color(255,0,0,180),
-};
-
-local karmacolors_yellows = {
-   max  = Color(255,255,255,255),
-   high = Color(255,240,135,255),
-   med  = Color(245,220,60,255),
-   low  = Color(255,180,0,255),
-   min  = Color(255,130,0,255),
-};
-
-local karmacolors = karmacolors_yellows
-
-local function KarmaToString(karma)
-   if karma > 890 then
-      return "Reputable", karmacolors.max
-   elseif karma > 800 then
-      return "Crude", karmacolors.high
-   elseif karma > 650 then
-      return "Trigger-happy", karmacolors.med
-   elseif karma > 500 then
-      return "Dangerous", karmacolors.low
-   else
-      return "Liability", karmacolors.min
-   end   
-end
-
+local key_params = {usekey = Key("+use", "USE"), walkkey = Key("+walk", "WALK")}
 
 local ClassHint = {
    prop_ragdoll = {
-      name="Corpse",
-      hint= Format("Press %s to search. %s + %s to search covertly.", Key("+use", "USE"), Key("+walk", "WALK"), Key("+use", "USE"))}
+      name= "corpse",
+      hint= "corpse_hint",
+
+      fmt = function(ent, txt) return GetPTranslation(txt, key_params) end
+   }
 };
 
 -- Basic access for servers to add/modify hints. They override hints stored on
@@ -103,8 +59,14 @@ local minimalist = CreateConVar("ttt_minimal_targetid", "0", FCVAR_ARCHIVE)
 local magnifier = surface.GetTextureID("gui/silkicons/magnifier")
 local ring_tex = surface.GetTextureID("effects/select_ring")
 
+local rag_color = Color(200,200,200,255)
+
+local GetLang = LANG.GetUnsafeLanguageTable
+
 function GM:HUDDrawTargetID()
    local client = LocalPlayer()
+
+   local L = GetLang()
 
    DrawPropSpecLabels(client)
 
@@ -136,7 +98,7 @@ function GM:HUDDrawTargetID()
          client.last_id = nil
 
          if client:IsTraitor() or client:IsSpec() then
-            text = ent:Nick() .. "(DISGUISED)"
+            text = ent:Nick() .. L.target_disg
          else
             -- Do not show anything
             return
@@ -150,7 +112,7 @@ function GM:HUDDrawTargetID()
 
       -- in minimalist targetID, colour nick with health level
       if minimal then
-         _, color = HealthToString(ent:Health())
+         _, color = util.HealthToString(ent:Health())
       end
 
       if client:IsTraitor() and GAMEMODE.round_state == ROUND_ACTIVE then
@@ -168,7 +130,7 @@ function GM:HUDDrawTargetID()
       if CORPSE.GetFound(ent, false) or not DetectiveMode() then
          text = CORPSE.GetPlayerNick(ent, "A Terrorist")
       else
-         text = "Unidentified body"
+         text  = L.target_unid
          color = COLOR_YELLOW
       end
    elseif not hint then
@@ -223,11 +185,14 @@ function GM:HUDDrawTargetID()
    if minimal then return end
    
    -- Draw subtitle: health or type
-   local clr = healthcolors.rag
+   local clr = rag_color
    if ent:IsPlayer() then
-      text, clr = HealthToString(ent:Health())
+      text, clr = util.HealthToString(ent:Health())
+
+      -- HealthToString returns a string id, need to look it up
+      text = L[text]
    elseif hint then
-      text = hint.name
+      text = GetRaw(hint.name) or hint.name
    else
       return
    end
@@ -245,7 +210,9 @@ function GM:HUDDrawTargetID()
 
    -- Draw second subtitle: karma
    if ent:IsPlayer() and KARMA.IsEnabled() then
-      text, clr = KarmaToString(ent:GetBaseKarma())
+      text, clr = util.KarmaToString(ent:GetBaseKarma())
+
+      text = L[text]
 
       w, h = surface.GetTextSize( text )
       y = y + h + 5
@@ -258,7 +225,7 @@ function GM:HUDDrawTargetID()
    -- Draw key hint
    if hint and hint.hint then
       if not hint.fmt then
-         text = hint.hint
+         text = GetRaw(hint.hint) or hint.hint
       else
          text = hint.fmt(ent, hint.hint)
       end
@@ -273,16 +240,16 @@ function GM:HUDDrawTargetID()
    text = nil
 
    if target_traitor then
-      text = "FELLOW TRAITOR"
+      text = L.target_traitor
       clr = COLOR_RED
    elseif target_detective then
-      text = "DETECTIVE"
+      text = L.target_detective
       clr = COLOR_BLUE
    elseif ent.sb_tag and ent.sb_tag.txt != nil then
-      text = ent.sb_tag.txt
+      text = L[ ent.sb_tag.txt ]
       clr = ent.sb_tag.color
    elseif target_corpse and client:IsActiveTraitor() and CORPSE.GetCredits(ent, 0) > 0 then
-      text = "Search to receive unspent credits."
+      text = L.target_credits
       clr = COLOR_YELLOW
    end
 

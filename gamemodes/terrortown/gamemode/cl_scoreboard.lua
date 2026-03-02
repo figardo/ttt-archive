@@ -13,11 +13,16 @@ local namecolor = {
 include("vgui/sb_main.lua")
 
 sboard_panel = nil
-function GM:ScoreboardCreate()
+local function ScoreboardRemove()
    if sboard_panel then
       sboard_panel:Remove()
       sboard_panel = nil
    end
+end
+hook.Add("TTTLanguageChanged", "RebuildScoreboard", ScoreboardRemove)
+
+function GM:ScoreboardCreate()
+   ScoreboardRemove()
 
    sboard_panel = vgui.Create("TTTScoreboard")
 end

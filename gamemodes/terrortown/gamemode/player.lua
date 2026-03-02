@@ -82,7 +82,6 @@ function GM:PlayerReconnected(ply)
    -- karma loading used to happen here, now in ply:InitKarma
 end
 
-
 function GM:PlayerSpawn(ply)
    -- Some spawns may be tilted
    ply:ResetViewRoll()
@@ -511,7 +510,7 @@ local function CheckCreditAward(victim, attacker)
          end
       end
 
-      TraitorMsg(GetDetectiveFilter(true), "DETECTIVES, YOU HAVE BEEN AWARDED " .. amt .. " EQUIPMENT CREDIT" .. (amt > 1 and "S" or "") .. " FOR YOUR PERFORMANCE.")
+      LANG.Msg(GetDetectiveFilter(true), "credit_det_all", {num = amt})
    end
 
 
@@ -547,7 +546,7 @@ local function CheckCreditAward(victim, attacker)
 
          -- If size is 0, awards are off
          if amt > 0 then
-            TraitorMsg(GetTraitorFilter(true), "TRAITORS, YOU HAVE BEEN AWARDED " .. amt .. " EQUIPMENT CREDIT" .. (amt > 1 and "S" or "") .. " FOR YOUR PERFORMANCE.")
+            LANG.Msg(GetTraitorFilter(true), "credit_tr_all", {num = amt})
 
             for _, ply in pairs(player.GetAll()) do
                if ply:IsActiveTraitor() then
@@ -647,7 +646,8 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       if reward > 0 then
          attacker:AddCredits(reward)
 
-         TraitorMsg(attacker, "YOU HAVE RECEIVED " ..  reward .. ((reward == 1) and " CREDIT" or "CREDITS") .. " FOR KILLING A " .. string.upper(ply:GetRoleString()) .. ".")
+         LANG.Msg(attacker, "credit_kill", {num = reward,
+                                            role = LANG.NameParam(ply:GetRoleString())})
       end
    end
 end
@@ -668,15 +668,6 @@ function GM:PlayerDeath( victim, infl, attacker)
    victim:Flashlight(false)
 
    victim:Extinguish()
-
-   -- Generic message
-   if GetConVar("ttt_announce_deaths"):GetBool() and not DetectiveMode() then
-      if victim:GetTraitor() then
-         GameMsg("A TRAITOR HAS DIED!")
-      else
-         GameMsg("AN INNOCENT TERRORIST HAS DIED!")
-      end
-   end
 
    SendUserMessage("plydied", victim)
 
@@ -705,6 +696,8 @@ function GM:PlayerDeathThink(ply)
       elseif (m == OBS_MODE_IN_EYE and clicked) or elapsed > to_chase then
          ply:Spectate(OBS_MODE_CHASE)
       end
+
+      if not IsValid(ply.server_ragdoll) then ply:SetRagdollSpec(false) end
 
    elseif ply:GetMoveType() < MOVETYPE_NOCLIP and ply:GetMoveType() > 0 or ply:GetMoveType() == MOVETYPE_LADDER then
       ply:Spectate(OBS_MODE_ROAMING)
@@ -870,6 +863,7 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          dmginfo:IsDamageType(DMG_CRUSH) and
          IsValid(ent:GetPhysicsAttacker()) then
 
+         dmginfo:SetAttacker(ent:GetPhysicsAttacker())
          dmginfo:ScaleDamage(0)
          dmginfo:SetDamage(0)
       end
@@ -878,8 +872,6 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
 
       dmginfo:SetDamage(0)
    end
-
-   --print("TD: ", ent, att, dmginfo:GetDamage(), dmginfo:GetBaseDamage())
 end
 
 function GM:PlayerTakeDamage(ent, infl, att, amount, dmginfo)

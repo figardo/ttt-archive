@@ -2,7 +2,15 @@
 if SERVER then
    AddCSLuaFile("shared.lua")
 else
-   ENT.TargetIDHint = {name="Visualizer", hint= "Press " .. Key("+use", "USE") .. " to pick up (Detectives only)."}
+   local GetPTranslation = LANG.GetParamTranslation
+   local hint_params = {usekey = Key("+use", "USE")}
+
+   ENT.TargetIDHint = {
+      name = "vis_name",
+      hint = "vis_hint",
+      fmt  = function(ent, txt) return GetPTranslation(txt, hint_params) end
+   };
+
 end
 
 ENT.Type = "anim"

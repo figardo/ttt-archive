@@ -34,48 +34,63 @@ local mat_dir = "VGUI/ttt/"
 
 EquipmentItems = {
    [ROLE_DETECTIVE] = {
+
       -- body armor
       {  id       = EQUIP_ARMOR,
          loadout  = true, -- default equipment for detectives
-         type     = "Passive effect item",
+         type     = "item_passive",
          material = mat_dir .. "icon_armor",
-         name     = "Body Armor",
-         desc     = "Reduces bullet damage by 30% when\nyou get hit.\n\nDefault equipment for Detectives."
+         name     = "item_armor",
+         desc     = "item_armor_desc"
       },
 
       -- radar
       {  id       = EQUIP_RADAR,
-         type     = "Active use item",
+         type     = "item_active",
          material = mat_dir .. "icon_radar",
-         name     = "Radar",
-         desc     = "Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
+         name     = "item_radar",
+         desc     = "item_radar_desc"
       }
+
+
+      -- The default TTT equipment uses the language system to allow
+      -- translation. Below is an example of how the type, name and desc fields
+      -- would look with explicit non-localized text (which is probably what you
+      -- want when modding).
+
+--      {  id       = EQUIP_ARMOR,
+--         loadout  = true, -- default equipment for detectives
+--         type     = "Passive effect item",
+--         material = mat_dir .. "icon_armor",
+--         name     = "Body Armor",
+--         desc     = "Reduces bullet damage by 30% when\nyou get hit."
+--      },
    };
 
 
    [ROLE_TRAITOR] = {
       -- body armor
       {  id       = EQUIP_ARMOR,
-         type     = "Passive effect item",
+         type     = "item_passive",
          material = mat_dir .. "icon_armor",
-         name     = "Body Armor",
-         desc     = "Reduces bullet damage by 30% when\nyou get hit.\n\nThe effect is automatic and always-on."
+         name     = "item_armor",
+         desc     = "item_armor_desc"
       },
 
       -- radar
       {  id       = EQUIP_RADAR,
-         type     = "Active use item",
+         type     = "item_active",
          material = mat_dir .. "icon_radar",
-         name     = "Radar",
-         desc     = "Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
+         name     = "item_radar",
+         desc     = "item_radar_desc"
       },
 
       -- disguiser
       {  id       = EQUIP_DISGUISE,
-         type     = "Active use item",
+         type     = "item_active",
          material = mat_dir .. "icon_disguise",
-         name     = "Disguiser",
-         desc     = "Hides your ID info while on. Also avoids\nbeing seen last by a victim.\n\nToggle in the Disguise tab of this menu\nor press Numpad Enter."
+         name     = "item_disg",
+         desc     = "item_disg_desc"
       }
    };
 };

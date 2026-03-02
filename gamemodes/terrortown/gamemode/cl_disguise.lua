@@ -1,21 +1,23 @@
 
 DISGUISE = {}
 
+local trans = LANG.GetTranslation
+
 function DISGUISE.CreateMenu(parent)
    local dform = vgui.Create("DForm", parent)
-   dform:SetName("Disguise control")
+   dform:SetName(trans("disg_menutitle"))
    dform:StretchToParent(0,0,0,0)
    dform:SetAutoSize(false)
 
    local owned = LocalPlayer():HasEquipmentItem(EQUIP_DISGUISE)
 
    if not owned then
-      dform:Help("You are not carrying a disguise!")
+      dform:Help(trans("disg_not_owned"))
       return dform
    end
 
    local dcheck = vgui.Create("DCheckBoxLabel", dform)
-   dcheck:SetText("Enable disguise")
+   dcheck:SetText(trans("disg_enable"))
    dcheck:SetIndent(5)
    dcheck:SetValue(LocalPlayer():GetNWBool("disguised", false))
    dcheck.OnChange = function(s, val)
@@ -23,9 +25,9 @@ function DISGUISE.CreateMenu(parent)
                      end
    dform:AddItem(dcheck)
 
-   dform:Help("When your disguise is active, your name, health and karma do not show when someone looks at you. In addition, you will be hidden from a Detective's radar.")
+   dform:Help(trans("disg_help1"))
 
-   dform:Help("Press Numpad Enter to toggle the disguise without using the menu. You can also bind a different key to \"ttt_toggle_disguise\" using the console.")
+   dform:Help(trans("disg_help2"))
 
    dform:SetVisible(true)
 
@@ -33,13 +35,13 @@ function DISGUISE.CreateMenu(parent)
 end
 
 function DISGUISE.Draw(client)
-   if not client or not client:IsActiveTraitor() then return end
+   if (not client) or (not client:IsActiveTraitor()) then return end
    if not client:GetNWBool("disguised", false) then return end
 
    surface.SetFont("TabLarge")
    surface.SetTextColor(255, 0, 0, 230)
 
-   local text = "Disguised. Your name is hidden."
+   local text = trans("disg_hud")
    local w, h = surface.GetTextSize(text)
 
    surface.SetTextPos(36, ScrH() - 160 - h)

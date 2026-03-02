@@ -6,15 +6,14 @@ end
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName = "Binoculars"
+   SWEP.PrintName = "binoc_name"
    SWEP.Slot = 7
 
    SWEP.ViewModelFOV = 10
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/props/cs_office/paper_towels.mdl",
-      desc="Zoom in on corpses and identify them\nfrom a long distance away.\n\nUnlimited uses, but identification\ntakes a few seconds."
+      type  = "item_weapon",
+      desc  = "binoc_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_binoc"
@@ -175,17 +174,14 @@ function SWEP:OnRemove()
 end
 
 if CLIENT then
-   local hudtxt = {
-      {text="Primary fire to identify a body.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT},
-      {text="Secondary fire cycle zoom levels.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
-   };
-   function SWEP:DrawHUD()
-      local x = ScrW() - 80
-      hudtxt[1].pos = {x, ScrH() - 80}
-      draw.TextShadow(hudtxt[1], 2)
+   function SWEP:Initialize()
+      self:AddHUDHelp("binoc_help_pri", "binoc_help_sec", true)
 
-      hudtxt[2].pos = {x, ScrH() - 60}
-      draw.TextShadow(hudtxt[2], 2)
+      return self.BaseClass.Initialize(self)
+   end
+
+   function SWEP:DrawHUD()
+      self:DrawHelp()
 
       local length = 40
       local gap = 10

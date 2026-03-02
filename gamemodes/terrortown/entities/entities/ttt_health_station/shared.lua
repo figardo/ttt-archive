@@ -5,15 +5,20 @@ if SERVER then AddCSLuaFile("shared.lua") end
 if CLIENT then
    -- this entity can be DNA-sampled so we need some display info
    ENT.Icon = "VGUI/ttt/icon_health"
-   ENT.PrintName = "Health Station"
+   ENT.PrintName = "hstation_name"
+
+   local GetPTranslation = LANG.GetParamTranslation
 
    ENT.TargetIDHint = {
-      name="Health Station",
-      hint= "Press " .. Key("+use", "USE") .. " to receive health. Charge: %d.",
-      fmt=function(ent, str)
-             return Format(str, IsValid(ent) and ent:GetStoredHealth() or 0)
-          end
+      name = "hstation_name",
+      hint = "hstation_hint",
+      fmt  = function(ent, txt)
+                return GetPTranslation(txt,
+                                       { usekey = Key("+use", "USE"),
+                                         num    = ent:GetStoredHealth() or 0 } )
+             end
    };
+
 end
 
 ENT.Type = "anim"
@@ -91,11 +96,9 @@ function ENT:GiveHealth(ply)
             table.insert(self.fingerprints, ply)
          end
       else
-         ply:ChatPrint("Your health is full.")
          self:EmitSound(failsound)
       end
    else
-      ply:ChatPrint("The health station is empty!")
       self:EmitSound(failsound)
    end
 end
@@ -117,7 +120,7 @@ function ENT:OnTakeDamage(dmginfo)
       WorldSound(zapsound, self:GetPos())
 
       if IsValid(self:GetOwner()) then
-         TraitorMsg(self:GetOwner(), "YOUR HEALTH STATION HAS BEEN DESTROYED!")
+         LANG.Msg(self:GetOwner(), "hstation_broken")
       end
    end
 end

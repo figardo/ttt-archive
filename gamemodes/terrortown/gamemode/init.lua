@@ -15,10 +15,10 @@ AddCSLuaFile("equip_items_shd.lua")
 AddCSLuaFile("cl_help.lua")
 AddCSLuaFile("cl_scoreboard.lua")
 AddCSLuaFile("cl_tips.lua")
-AddCSLuaFile("cl_tips_text.lua")
 AddCSLuaFile("cl_voice.lua")
 AddCSLuaFile("scoring_shd.lua")
 AddCSLuaFile("util.lua")
+AddCSLuaFile("lang_shd.lua")
 AddCSLuaFile("corpse_shd.lua")
 AddCSLuaFile("player_ext_shd.lua")
 AddCSLuaFile("weaponry_shd.lua")
@@ -169,7 +169,6 @@ function GM:Initialize()
    math.randomseed(os.time())
 
    WaitForPlayers()
-   GameMsg("GAME HAS LOADED, WAITING FOR PLAYERS...")
 
    -- Show some warnings in common cases of bad server configuration
    if server_settings.Int("sv_scriptenforcer", 0) == 0 then
@@ -282,7 +281,6 @@ local function WinChecker()
       else
          local win = CheckForWin()
          if win != WIN_NONE then
-            Msg("Checked for win at " .. CurTime() .. " and there is a winner ("..win..")\n")
             EndRound(win)
             return
          end
@@ -396,7 +394,7 @@ end
 -- preparations so we'll call this numerous times
 local function CheckForAbort()
    if not EnoughPlayers() then
-      GameMsg("NOT ENOUGH PLAYERS TO START A NEW ROUND...")
+      LANG.Msg("round_minplayers")
       StopRoundTimers()
 
       WaitForPlayers()
@@ -420,7 +418,8 @@ function PrepareRound()
    end
 
    if hook.Call("TTTDelayRoundStartForVote", GAMEMODE) then
-      GameMsg("VOTE IN PROGRESS, DELAYING NEW ROUND BY 30 SECONDS...")
+      LANG.Msg("round_voting", {num = 30})
+
       timer.Create("delayedprep", 30, 1, PrepareRound)
       return
    end
@@ -457,7 +456,7 @@ function PrepareRound()
    -- related to traitor's mics cutting off for a second when they're selected.
    timer.Create("selectmute", ptime - 1, 1, MuteForRestart, true)
 
-   GameMsg("A NEW ROUND BEGINS IN " .. ptime .. " SECONDS. PREPARE YOURSELF.")
+   LANG.Msg("round_begintime", {num = ptime})
    SetRoundState(ROUND_PREP)
 
    -- Delay spawning until next frame to avoid ent overload
@@ -499,7 +498,7 @@ function TellTraitorsAboutTraitors()
    for k,v in pairs(player.GetAll()) do
       if v:IsTraitor() then
          if #traitornicks < 2 then
-            TraitorMsg(v, "TRAITOR, YOU STAND ALONE.")
+            LANG.Msg(v, "round_traitors_one")
             return
          else
             local names = ""
@@ -509,7 +508,7 @@ function TellTraitorsAboutTraitors()
                end
             end
             names = string.sub(names, 1, -3)
-            TraitorMsg(v, "TRAITOR, THESE ARE YOUR ALLIES: " .. names)
+            LANG.Msg(v, "round_traitors_more", {names = names})
          end
       end
    end
@@ -605,7 +604,7 @@ function BeginRound()
    -- Select traitors & co
    SelectRoles()
 
-   GameMsg("THE TRAITORS HAVE BEEN SELECTED.")
+   LANG.Msg("round_selected")
    SendFullStateUpdate()
 
    -- Edge case where a player joins just as the round starts and is picked as
@@ -632,7 +631,7 @@ function BeginRound()
 
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)
-   GameMsg("THE ROUND HAS BEGUN!")
+   LANG.Msg("round_started")
    ServerLog("Round proper has begun...\n")
 
    GAMEMODE:UpdatePlayerLoadouts() -- needs to happen when round_active
@@ -650,16 +649,15 @@ function EndRound(type)
    ServerLog("Round ended.\n")
 
    if type == WIN_TIMELIMIT then
-      GameMsg("TIME HAS RUN OUT. THE TRAITORS LOSE.")
+      LANG.Msg("win_time")
       ServerLog("Result: timelimit reached, traitors lose.")
    elseif type == WIN_TRAITOR then
-      GameMsg("THE TRAITORS HAVE WON!")
+      LANG.Msg("win_traitor")
       ServerLog("Result: traitors win.")
    elseif type == WIN_INNOCENT then
-      GameMsg("THE TRAITORS HAVE BEEN DEFEATED!")
+      LANG.Msg("win_innocent")
       ServerLog("Result: innocent win.")
    else
-      GameMsg("SOMETHING HAPPENED! THE ROUND IS OVER!")
       ServerLOG("Result: unknown victory condition!")
    end
 
@@ -667,7 +665,7 @@ function EndRound(type)
    SetRoundState(ROUND_POST)
 
    local ptime = math.max(5, GetConVar("ttt_posttime_seconds"):GetInt())
-   GameMsg("LET'S LOOK AT THE ROUND REPORT FOR " .. ptime .. " SECONDS.")
+   LANG.Msg("win_showreport", {num = ptime})
    timer.Create("end2prep", ptime, 1, PrepareRound)
 
    timer.Create("restartmute", ptime - 1, 1, MuteForRestart, true)
@@ -685,16 +683,16 @@ function EndRound(type)
 
    if ShouldMapSwitch() then
       if rounds_left <= 0 then
-         GameMsg("ROUND LIMIT REACHED. ".. nextmap .." LOADING SOON.")
+         LANG.Msg("limit_round", {mapname = nextmap})
          switchmap = true
       elseif time_left <= 0 then
-         GameMsg("TIME LIMIT REACHED. ".. nextmap .. " LOADING SOON.")
+         LANG.Msg("limit_time", {mapname = nextmap})
          switchmap = true
       end
    else
       -- we only get here if fretta_voting is on and always_use_mapcycle off
       if rounds_left <= 0 or time_left <= 0 then
-         GameMsg("ROUND OR TIME LIMIT REACHED, VOTING TIME!")
+         LANG.Msg("limit_vote")
 
          GAMEMODE:StartFrettaVote()
       end
@@ -705,8 +703,9 @@ function EndRound(type)
       timer.Stop("end2prep")
       timer.Simple(15, game.LoadNextMap)
    elseif ShouldMapSwitch() then
-      local rtext = rounds_left > 1 and "ROUNDS" or "ROUND"
-      GameMsg(rounds_left .. " " .. rtext .. " OR " .. math.ceil(time_left / 60) .. " MINUTES REMAINING BEFORE MAP CHANGES TO " .. nextmap)
+      LANG.Msg("limit_left", {num = rounds_left,
+                              time = math.ceil(time_left / 60),
+                              mapname = nextmap})
    end
 
    -- Show unobtrusive vote window (only if fretta voting enabled and only if
@@ -886,7 +885,7 @@ end
 local function ForceRoundRestart(ply, command, args)
    -- ply is nil on dedicated server console
    if (not IsValid(ply)) or ply:IsAdmin() or ply:IsSuperAdmin() or server_settings.Bool("sv_cheats", 0) then
-      GameMsg("THE ROUND HAS BEEN FORCED TO RESTART BY WAY OF THE CONSOLE.")
+      LANG.Msg("round_restart")
 
       StopRoundTimers()
 

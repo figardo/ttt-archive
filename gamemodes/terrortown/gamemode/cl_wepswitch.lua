@@ -93,10 +93,11 @@ function WSWITCH:DrawBarBg(x, y, w, h, col)
 
 end
 
+local TryTranslation = LANG.TryTranslation
 function WSWITCH:DrawWeapon(x, y, c, wep)
    if not ValidEntity(wep) then return false end
 
-   local name = wep:GetPrintName() or wep.PrintName or "..."
+   local name = TryTranslation(wep:GetPrintName() or wep.PrintName or "...")
    local cl1, am1 = wep:Clip1(), wep:Ammo1()
    local ammo = false
 
@@ -107,7 +108,7 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
    end
 
    -- Slot
-   local spec = {text=wep.Slot+1, font="Trebuchet22", pos={x+4, y}, xalign=0, yalign=TEXT_ALIGN_CENTER, color=c.text}
+   local spec = {text=wep.Slot+1, font="Trebuchet22", pos={x+4, y}, yalign=TEXT_ALIGN_CENTER, color=c.text}
    draw.TextShadow(spec, 1, c.shadow)
 
    -- Name

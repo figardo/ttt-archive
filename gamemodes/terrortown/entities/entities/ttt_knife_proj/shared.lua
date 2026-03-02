@@ -3,7 +3,7 @@
 if SERVER then
    AddCSLuaFile("shared.lua")
 else
-   ENT.PrintName = "Thrown knife"
+   ENT.PrintName = "knife_thrown"
    ENT.Icon = "VGUI/ttt/icon_knife"
 end
 
@@ -29,13 +29,7 @@ function ENT:Initialize()
    
    self.Entity:PhysicsInit(SOLID_VPHYSICS)
 
---   self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
---   self.Entity:SetSolid(SOLID_VPHYSICS)
---   self.Entity:SetCollisionGroup(COLLISION_GROUP_INTERACTIVE)
-
    if SERVER then
---      self.Entity:SetMoveCollide(MOVECOLLIDE_FLY_CUSTOM)
-
       self:SetGravity(0.4)
       self:SetFriction(1.0)
       self:SetElasticity(0.45)

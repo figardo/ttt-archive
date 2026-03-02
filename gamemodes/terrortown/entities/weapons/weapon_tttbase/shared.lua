@@ -177,6 +177,57 @@ if CLIENT then
       surface.DrawLine( x, y - length, x, y - gap )
       surface.DrawLine( x, y + length, x, y + gap )
 
+      if self.HUDHelp then
+         self:DrawHelp()
+      end
+   end
+
+   local GetTranslation  = LANG.GetTranslation
+   local GetPTranslation = LANG.GetParamTranslation
+
+   -- Many non-gun weapons benefit from some help
+   local help_spec = {text = "", font = "TabLarge", xalign = TEXT_ALIGN_CENTER}
+   function SWEP:DrawHelp()
+      local data = self.HUDHelp
+
+      local translate = data.translatable
+      local primary   = data.primary
+      local secondary = data.secondary
+
+      if translate then
+         primary   = primary   and GetPTranslation(primary,   data.translate_params)
+         secondary = secondary and GetPTranslation(secondary, data.translate_params)
+      end
+
+      help_spec.pos  = {ScrW() / 2.0, ScrH() - 40}
+      help_spec.text = secondary or primary
+      draw.TextShadow(help_spec, 2)
+
+      -- if no secondary exists, primary is drawn at the bottom and no top line
+      -- is drawn
+      if secondary then
+         help_spec.pos[2] = ScrH() - 60
+         help_spec.text = primary
+         draw.TextShadow(help_spec, 2)         
+      end
+   end
+
+   -- mousebuttons are enough for most weapons
+   local default_key_params = {
+      primaryfire   = Key("+attack",  "LEFT MOUSE"),
+      secondaryfire = Key("+attack2", "RIGHT MOUSE"),
+      usekey        = Key("+use",     "USE")
+   };
+
+   function SWEP:AddHUDHelp(primary_text, secondary_text, translate, extra_params)
+      extra_params = extra_params or {}
+
+      self.HUDHelp = {
+         primary = primary_text,
+         secondary = secondary_text,
+         translatable = translate,
+         translate_params = table.Merge(extra_params, default_key_params)
+      };
    end
 end
 

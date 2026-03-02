@@ -43,6 +43,8 @@ function GM:Initialize()
 
    GAMEMODE.round_state = ROUND_WAIT
 
+   LANG.Init()
+
    self.BaseClass:Initialize()
 end
 
@@ -69,6 +71,8 @@ function GM:InitPostEntity()
    end
 
    timer.Create("cache_ents", 1, 0, GAMEMODE.DoCacheEnts)
+
+   RunConsoleCommand("_ttt_request_serverlang")
 end
 
 function GM:DoCacheEnts()
@@ -94,20 +98,23 @@ local function RoundStateChange(o, n)
 
       -- show warning to spec mode players
       if GetConVar("ttt_spectator_mode"):GetBool() and IsValid(LocalPlayer())then
-         LocalPlayer():ChatPrint("You are in Spectator Mode and will not spawn when a round starts. To disable this mode, press F1, go to Settings and uncheck \"Spectate-only mode\".")
+         LANG.Msg("spec_mode_warning")
       end
 
+      -- reset cached server language in case it has changed
+      RunConsoleCommand("_ttt_request_serverlang")
    elseif n == ROUND_ACTIVE then
       -- round starts
       VOICE.CycleMuteState(MUTE_NONE)
 
       CLSCORE:ClearPanel()
 
+      -- people may have died and been searched during prep
       for _, p in pairs(player.GetAll()) do
-         if IsValid(p) then
-            p.search_result = nil
-         end
+         p.search_result = nil
       end
+
+      GAMEMODE.StartingPlayers = #util.GetAlivePlayers()
    elseif n == ROUND_POST then
       RunConsoleCommand("ttt_cl_traitorpopup_close")
    end
@@ -129,6 +136,9 @@ local function RoundStateChange(o, n)
       v.traitor_gvoice = false
    end
 end
+
+
+concommand.Add("ttt_print_playercount", function() print(GAMEMODE.StartingPlayers) end)
 
 --- optional sound cues on round start and end
 CreateConVar("ttt_cl_soundcues", "0")
@@ -195,7 +205,7 @@ local function ReceiveRoundState(um)
       RoundStateChange(o, GAMEMODE.round_state)
    end
 
-   Msg("Round state: " .. FormatRoundState() .. "\n")
+   MsgN("Round state: " .. GAMEMODE.round_state)
 end
 usermessage.Hook("round_state", ReceiveRoundState)
 
@@ -367,7 +377,7 @@ function CheckIdle()
                            end)
       elseif CurTime() > (idle.t + (idle_limit / 2)) then
          -- will repeat
-         MSTACK:AddMessage("WARNING: YOU APPEAR TO BE IDLE/AFK, AND WILL BE MADE TO SPECTATE UNLESS YOU SHOW ACTIVITY!")
+         LANG.Msg("idle_warning")
       end
    end
 end

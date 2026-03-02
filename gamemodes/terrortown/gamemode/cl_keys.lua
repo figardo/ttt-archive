@@ -84,7 +84,7 @@ function GM:PlayerBindPress(ply, bind, pressed)
       end
    elseif bind == "messagemode" and pressed and ply:IsSpec() then
       if GAMEMODE.round_state == ROUND_ACTIVE and DetectiveMode() then
-         ply:ChatPrint("HINT: As spectator, use team chat to talk during an active round!")
+         LANG.Msg("spec_teamchat_hint")
          return true
       end
    elseif bind == "noclip" and pressed then

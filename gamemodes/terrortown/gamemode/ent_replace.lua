@@ -148,8 +148,7 @@ local function ReplaceOnCreated(s, ent)
    end
 end
 
-local function noop()
-end
+local noop = util.noop
 
 GM.OnEntityCreated = ReplaceOnCreated
 

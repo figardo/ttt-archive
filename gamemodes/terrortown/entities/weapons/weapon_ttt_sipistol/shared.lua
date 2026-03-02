@@ -6,15 +6,12 @@ end
 SWEP.HoldType			= "pistol"
 
 if CLIENT then
-   SWEP.PrintName			= "Silenced Pistol"
-   SWEP.Author				= "TTT"
-   SWEP.Slot				= 6
-   SWEP.SlotPos			= 0
+   SWEP.PrintName = "sipistol_name"
+   SWEP.Slot = 6
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/weapons/w_pist_usp.mdl",
-      desc="Low-noise handgun, uses normal pistol\nammo.\n\nVictims will not scream when killed."
+      type = "item_weapon",
+      desc = "sipistol_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_silenced"

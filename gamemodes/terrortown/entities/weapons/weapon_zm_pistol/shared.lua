@@ -7,7 +7,7 @@ SWEP.HoldType = "pistol"
    
 
 if CLIENT then
-   SWEP.PrintName = "Pistol"
+   SWEP.PrintName = "pistol_name"
    SWEP.Slot = 1
 
    SWEP.Icon = "VGUI/ttt/icon_pistol"

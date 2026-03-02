@@ -1,6 +1,11 @@
 
 ---- Player info panel, based on sandbox scoreboard's infocard
 
+local vgui = vgui
+
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
+
 
 --- Base stuff
 local PANEL = {}
@@ -42,7 +47,7 @@ function PANEL:Init()
    self.Scroll = vgui.Create("DHorizontalScroller", self.List)
 
    self.Help = vgui.Create("DLabel", self)
-   self.Help:SetText("Search this player's body, and you can review the results here.")
+   self.Help:SetText(GetTranslation("sb_info_help"))
    self.Help:SetFont("treb_small")
    self.Help:SetVisible(false)
 end
@@ -126,11 +131,11 @@ vgui.Register("TTTScorePlayerInfoSearch", PANEL, "TTTScorePlayerInfoBase")
 --- Living player, tags etc
 
 local tags = {
-   {txt="FRIEND", color=COLOR_GREEN},
-   {txt="SUSPECT", color=COLOR_YELLOW},
-   {txt="AVOID", color=Color(255, 150, 0, 255)},
-   {txt="KILL", color=COLOR_RED},
-   {txt="MISSING", color=Color(130, 190, 130, 255)}
+   {txt="sb_tag_friend", color=COLOR_GREEN},
+   {txt="sb_tag_susp",   color=COLOR_YELLOW},
+   {txt="sb_tag_avoid",  color=Color(255, 150, 0, 255)},
+   {txt="sb_tag_kill",   color=COLOR_RED},
+   {txt="sb_tag_miss",   color=Color(130, 190, 130, 255)}
 };
 
 local PANEL = {}
@@ -220,7 +225,7 @@ function PANEL:ApplySchemeSettings()
 end
 
 function PANEL:PerformLayout()
-   self:SetText(self.Tag and self.Tag.txt or "")
+   self:SetText(self.Tag and GetTranslation(self.Tag.txt) or "")
    self:SizeToContents()
    self:SetContentAlignment(5)
    self:SetSize(self:GetWide() + 10, self:GetTall() + 3)

@@ -5,7 +5,7 @@ if SERVER then AddCSLuaFile("shared.lua") end
 if CLIENT then
    -- this entity can be DNA-sampled so we need some display info
    ENT.Icon = "VGUI/ttt/icon_radio"
-   ENT.PrintName = "Radio"
+   ENT.PrintName = "radio_name"
 end
 
 ENT.Type = "anim"
@@ -71,7 +71,7 @@ function ENT:OnTakeDamage(dmginfo)
       WorldSound(zapsound, self:GetPos())
 
       if IsValid(self:GetOwner()) then
-         TraitorMsg(self:GetOwner(), "YOUR RADIO HAS BEEN DESTROYED!")
+         LANG.Msg(self:GetOwner(), "radio_broken")
       end
    end
 end

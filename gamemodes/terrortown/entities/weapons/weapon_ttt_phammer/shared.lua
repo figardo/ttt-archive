@@ -6,16 +6,15 @@ end
 SWEP.HoldType			= "ar2"
 
 if CLIENT then
-   SWEP.PrintName			= "Poltergeist"
-   SWEP.Slot				= 7
+   SWEP.PrintName = "Poltergeist"
+   SWEP.Slot = 7
    
    SWEP.ViewModelFlip = false
    SWEP.ViewModelFOV = 54
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/Items/combine_rifle_ammo01.mdl",
-      desc="Plants thumpers on objects to shove\nthem around violently.\n\nThe energy bursts damage people in\nclose proximity."
+      type = "item_weapon",
+      desc = "polter_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_polter"

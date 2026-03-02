@@ -1,29 +1,33 @@
 -- Body search popup
 
+local T = LANG.GetTranslation
+local PT = LANG.GetParamTranslation
+
+
 -- "From his body you can tell XXX"
 local function DmgToText(d)
    if (d & DMG_CRUSH == DMG_CRUSH) then
-      return "the impact of a heavy object killed him"
+      return T("search_dmg_crush")
    elseif (d & DMG_BULLET == DMG_BULLET) then
-      return "he was shot to death"
+      return T("search_dmg_bullet")
    elseif (d & DMG_FALL == DMG_FALL) then
-      return "he fell to his death"
+      return T("search_dmg_fall")
    elseif (d & DMG_BLAST == DMG_BLAST) then
-      return "an explosion caused his end"
+      return T("search_dmg_boom")
    elseif (d & DMG_CLUB == DMG_CLUB) then
-      return "he was clubbed to death like a baby seal"
+      return T("search_dmg_club")
    elseif (d & DMG_DROWN == DMG_DROWN) then
-      return "he drowned"
+      return T("search_dmg_drown")
    elseif (d & DMG_SLASH == DMG_SLASH) then
-      return "he was stabbed"
+      return T("search_dmg_stab")
    elseif (d & DMG_BURN == DMG_BURN) or (d & DMG_DIRECT == DMG_DIRECT) then
-      return "he burned to death"
+      return T("search_dmg_burn")
    elseif (d & DMG_SONIC == DMG_SONIC) then
-      return "he was telefragged"
+      return T("search_dmg_tele")
    elseif (d & DMG_VEHICLE == DMG_VEHICLE) then
-      return "he was run over"
+      return T("search_dmg_car")
    else
-      return "he was hurt, but nothing specific"
+      return T("search_dmg_other")
    end
 end
 
@@ -104,16 +108,16 @@ function PreprocSearch(raw)
       search[t] = {img=nil, text="", p=10}
 
       if t == "nick" then
-         search[t].text = "This is the body of " .. d .. "."
+         search[t].text = PT("search_nick", {player = d})
          search[t].p = 1
          search[t].nick = d
       elseif t == "role" then
          if d == ROLE_TRAITOR then
-            search[t].text = "This person was a traitor!"
+            search[t].text = T("search_role_t")
          elseif d == ROLE_DETECTIVE then
-            search[t].text = "This person was a detective."
+            search[t].text = T("search_role_d")
          else
-            search[t].text = "This person was an innocent terrorist."
+            search[t].text = T("search_role_i")
          end
 
          search[t].p = 2
@@ -122,47 +126,47 @@ function PreprocSearch(raw)
             -- only append "--" if there's no ending interpunction
             local final = string.match(d, "[\.\!\?]$") != nil
 
-            search[t].text = "Something tells you some of this person's last words were: \"" .. d .. (final and "" or "--.") .. "\""
+            search[t].text = PT("search_words", {lastwords = d .. (final and "" or "--.")})
          end
       elseif t == "eq_armor" then
          if d then
-            search[t].text = "He was wearing nonstandard body armor."
+            search[t].text = T("search_armor")
             search[t].p = 17
          end
       elseif t == "eq_disg" then
          if d then
-            search[t].text = "He was carrying a device that could hide his identity."
+            search[t].text = T("search_disg")
             search[t].p = 18
          end
       elseif t == "eq_radar" then
          if d then
-            search[t].text = "He was carrying some sort of radar. It is no longer functioning."
+            search[t].text = T("search_radar")
 
             search[t].p = 19
          end
       elseif t == "c4" then
          if d > 0 then
-            search[t].text="In a pocket you found a note. It states that cutting wire ".. d .. " will safely disarm the bomb."
+            search[t].text= PT("search_c4", {num = d})
          end
       elseif t == "dmg" then
-         search[t].text = "From his wounds you could tell " .. DmgToText(d) .. "."
+         search[t].text = DmgToText(d)
          search[t].p = 12
       elseif t == "wep" then
          local wep = util.WeaponForClass(d)
-         local wname = wep and wep.PrintName
+         local wname = wep and LANG.TryTranslation(wep.PrintName)
 
          if wname then
-            search[t].text = "It appeared a " .. wname .. " was used to kill him."
+            search[t].text = PT("search_weapon", {weapon = wname})
          end
       elseif t == "head" then
          if d then
-            search[t].text = "The fatal wound was a headshot."
+            search[t].text = T("search_head")
          end
          search[t].p = 15
       elseif t == "dtime" then
          if d != 0 then
             local ftime = string.FormattedTime(d, "%02i:%02i")
-            search[t].text = "He died roughly " .. ftime .. " before you conducted the search."
+            search[t].text = PT("search_time", {time = ftime})
 
             search[t].text_icon = ftime
 
@@ -171,7 +175,7 @@ function PreprocSearch(raw)
       elseif t == "stime" then
          if d > 0 then
             local ftime = string.FormattedTime(d, "%02i:%02i")
-            search[t].text = "Retrieve a sample of the killer's DNA with a DNA Scanner. The DNA sample will decay " .. ftime .. " from now."
+            search[t].text = PT("search_dna", {time = ftime})
 
             search[t].text_icon = ftime            
          end
@@ -181,17 +185,17 @@ function PreprocSearch(raw)
             local vic = Entity(d[1])
             local dc = d[1] == -1 -- disconnected
             if dc or (IsValid(vic) and vic:IsPlayer()) then
-               search[t].text = "You found a list of kills that confirms the death of " .. (dc and "<Disconnected>" or vic:Nick()) .. "."
+               search[t].text = PT("search_kills1", {player = (dc and "<Disconnected>" or vic:Nick())})
             end
          elseif num > 1 then
-            local txt = "You found a list of kills with the names:\n"
+            local txt = T("search_kills2") .. "\n"
 
             local nicks = {}
             for k, idx in pairs(d) do
                local vic = Entity(idx)
                local dc = idx == -1
                if dc or (IsValid(vic) and vic:IsPlayer()) then
-                  table.insert(nicks, (dc and "<disconnected>" or vic:Nick()))
+                  table.insert(nicks, (dc and "<Disconnected>" or vic:Nick()))
                end
             end
 
@@ -205,7 +209,7 @@ function PreprocSearch(raw)
          if d and d.idx != -1 then
             local ent = Entity(d.idx)
             if IsValid(ent) and ent:IsPlayer() then
-               search[t].text = "Using your detective skills, you identified the last person he saw: " .. ent:Nick() .. ". The killer, or a coincidence?"
+               search[t].text = PT("search_eyes", {player = ent:Nick()})
 
                search[t].ply = ent
             end
@@ -275,7 +279,7 @@ local function ShowSearchScreen(search_raw)
    local dframe = vgui.Create("DFrame")
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Body Search Results: " .. search_raw.nick or "???")
+   dframe:SetTitle(T("search_title") .. " - " .. search_raw.nick or "???")
    dframe:SetVisible(true)
    dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
@@ -307,7 +311,7 @@ local function ShowSearchScreen(search_raw)
    dscroll:StretchToParent(3,3,3,3)
 
    local ddesc = vgui.Create("DForm", dcont)
-   ddesc:SetName("Information")
+   ddesc:SetName(T("search_info"))
    ddesc:SetPos(descx, descy)
    ddesc:SetSize(descw, desch)
    ddesc:SetPadding(10)
@@ -331,7 +335,7 @@ local function ShowSearchScreen(search_raw)
    local dident = vgui.Create("DButton", dcont)
    dident:SetPos(m, by)
    dident:SetSize(bw,bh)
-   dident:SetText("Confirm Death")
+   dident:SetText(T("search_confirm"))
    local id = search_raw.eidx + search_raw.dtime
    dident.DoClick = function() RunConsoleCommand("ttt_confirm_death", search_raw.eidx, id) end
    dident:SetDisabled(client:IsSpec() or (not client:KeyDownLast(IN_WALK)))
@@ -339,7 +343,7 @@ local function ShowSearchScreen(search_raw)
    local dcall = vgui.Create("DButton", dcont)
    dcall:SetPos(m*2 + bw, by)
    dcall:SetSize(bw, bh)
-   dcall:SetText("Call Detective")
+   dcall:SetText(T("search_call"))
    dcall.DoClick = function(s)
                       client.called_corpses = client.called_corpses or {}
                       table.insert(client.called_corpses, search_raw.eidx)
@@ -353,7 +357,7 @@ local function ShowSearchScreen(search_raw)
    local dconfirm = vgui.Create("DButton", dcont)
    dconfirm:SetPos(rw - m - bw, by)
    dconfirm:SetSize(bw, bh)
-   dconfirm:SetText("Close")
+   dconfirm:SetText(T("close"))
    dconfirm.DoClick = function() dframe:Close() end
 
 
@@ -443,7 +447,6 @@ local function ReceiveRagdollSearch(um)
    search.eq_armor = eq & EQUIP_ARMOR == EQUIP_ARMOR
    search.eq_radar = eq & EQUIP_RADAR == EQUIP_RADAR
    search.eq_disg = eq & EQUIP_DISGUISE == EQUIP_DISGUISE
---   search.eq_foot = eq & EQUIP_FOOTSTEPS == EQUIP_FOOTSTEPS
 
    -- Traitor things
    search.role = um:ReadChar()

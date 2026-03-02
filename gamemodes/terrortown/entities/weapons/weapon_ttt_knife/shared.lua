@@ -7,14 +7,14 @@ SWEP.HoldType = "knife"
 
 if CLIENT then
 
-   SWEP.PrintName    = "Knife"
+   SWEP.PrintName    = "knife_name"
    SWEP.Slot         = 6
   
    SWEP.ViewModelFlip = false
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      desc="Kills wounded targets instantly and\nsilently, but only has a single use.\n\nCan be thrown using alternate fire.\n"
+      type = "item_weapon",
+      desc = "knife_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_knife"

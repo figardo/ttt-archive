@@ -1,14 +1,14 @@
 
 --- Credit transfer tab for equipment menu
-
+local GetTranslation = LANG.GetTranslation
 function CreateTransferMenu(parent)
    local dform = vgui.Create("DForm", parent)
-   dform:SetName("Transfer credits")
+   dform:SetName(GetTranslation("xfer_menutitle"))
    dform:StretchToParent(0,0,0,0)
    dform:SetAutoSize(false)
 
    if LocalPlayer():GetCredits() <= 0 then
-      dform:Help("You have no credits to give!")
+      dform:Help(GetTranslation("xfer_no_credits"))
       return dform
    end
 
@@ -16,7 +16,7 @@ function CreateTransferMenu(parent)
    local dsubmit = vgui.Create("DButton", dform)
    dsubmit:SetSize(bw, bh)
    dsubmit:SetDisabled(true)
-   dsubmit:SetText("Send a credit")
+   dsubmit:SetText(GetTranslation("xfer_send"))
    
    local selected_uid = nil
 
@@ -55,7 +55,7 @@ function CreateTransferMenu(parent)
 
    dform:AddItem(dpick, dsubmit)
 
-   dform:Help("You can only transfer credits to fellow " .. (LocalPlayer():IsTraitor() and "Traitors" or "Detectives") .. ".")
+   dform:Help(LANG.GetParamTranslation("xfer_help", {role = LocalPlayer():GetRoleString()}))
 
    return dform
 end

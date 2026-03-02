@@ -7,6 +7,10 @@
 local table = table
 local pairs = pairs
 
+-- so much text here I'm using shorter names than usual
+local T = LANG.GetTranslation
+local PT = LANG.GetParamTranslation
+
 -- a common pattern
 local function FindHighest(tbl)
    local m_num = 0
@@ -38,11 +42,11 @@ local function FirstSuicide(events, scores, players, traitors)
       if not award.nick then return nil end
 
       if fnum > 1 then
-         award.title = "Suicide Cult Leader"
-         award.text = "showed the other suiciders how to do it by being the first to go."
+         award.title = T("aw_sui1_title")
+         award.text =  T("aw_sui1_text")
       else
-         award.title = "Lonely and Depressed"
-         award.text = "was the only one who killed himself."
+         award.title = T("aw_sui2_title")
+         award.text = T("aw_sui2_text")
       end
 
       -- only high interest if many people died this way
@@ -62,7 +66,7 @@ local function ExplosiveGrant(events, scores, players, traitors)
       end
    end
 
-   local award = {title="Explosives Research Grant"}
+   local award = {title= T("aw_exp1_title")}
 
    if table.Count(bombers) > 0 then
       for uid, num in pairs(bombers) do
@@ -71,7 +75,7 @@ local function ExplosiveGrant(events, scores, players, traitors)
             award.nick = players[uid]
             if not award.nick then return nil end -- if player disconnected or something
 
-            award.text = "was recognized for his research on explosions. " .. num .. " test subjects helped out."
+            award.text = PT("aw_exp1_text", {num = num})
 
             -- rare award, high interest
             award.priority = 10 + num
@@ -87,7 +91,7 @@ end
 local function ExplodedSelf(events, scores, players, traitors)
    for k, e in pairs(events) do
       if e.id == EVENT_KILL and (e.dmg.t & DMG_BLAST == DMG_BLAST) and e.att.uid == e.vic.uid then
-         return {title="Field Research", text="tested his own resistance to explosions. It was not high enough.", nick=e.vic.ni, priority=math.random(1, 4)}
+         return {title=T("aw_exp2_title"), text=T("aw_exp2_text"), nick=e.vic.ni, priority=math.random(1, 4)}
       end
    end
 
@@ -101,17 +105,17 @@ local function FirstBlood(events, scores, players, traitors)
          if not award.nick or award.nick == "" then return nil end
 
          if e.att.tr and not e.vic.tr then -- traitor legit k
-            award.title = "First Blood"
-            award.text = "delivered the first innocent death at a traitor's hands."
+            award.title = T("aw_fst1_title")
+            award.text = T("aw_fst1_text")
          elseif e.att.tr and e.vic.tr then -- traitor tk
-            award.title = "First Bloody Stupid Kill"
-            award.text = "scored the first kill by shooting a fellow traitor. Good job."
+            award.title = T("aw_fst2_title")
+            award.text = T("aw_fst2_text")
          elseif not e.att.tr and not e.vic.tr then -- inno tk
-            award.title = "First Blooper"
-            award.text = "was the first to kill. Too bad it was an innocent comrade."
+            award.title = T("aw_fst3_title")
+            award.text = T("aw_fst3_text")
          else -- inno legit k
-            award.title = "First Blow"
-            award.text = "struck the first blow for the innocent terrorists by making the first death a traitor's."
+            award.title = T("aw_fst4_title")
+            award.text = T("aw_fst4_text")
          end
 
          -- more interesting if there were many players and therefore many kills
@@ -141,7 +145,7 @@ local function AllKills(events, scores, players, traitors)
          local killer = players[id]
          if not killer then return nil end
          
-         return {nick=killer, title="Deadliest Among Equals", text="was responsible for every kill made by the innocent this round.", priority=math.random(0, table.Count(players))}
+         return {nick=killer, title=T("aw_all1_title"), text=T("aw_all1_text"), priority=math.random(0, table.Count(players))}
       end
    end
 
@@ -151,7 +155,7 @@ local function AllKills(events, scores, players, traitors)
          local killer = players[id]
          if not killer then return nil end
 
-         return {nick=killer, title="Lone Wolf", text="was responsible for every kill made by a traitor this round.", priority=math.random(0, table.Count(players))}
+         return {nick=killer, title=T("aw_all2_title"), text=T("aw_all2_text"), priority=math.random(0, table.Count(players))}
       end
    end
 
@@ -178,15 +182,15 @@ local function NumKills_Traitor(events, scores, players, traitors)
 
       local kills = scores[uid].innos
       if kills == 1 then
-         return {title="I Got One, Boss!", nick=nick, text="managed to kill a single innocent. Sweet!", priority=0}
+         return {title=T("aw_nkt1_title"), nick=nick, text=T("aw_nkt1_text"), priority=0}
       elseif kills == 2 then
-         return {title="A Bullet For Two", nick=nick, text="showed the first one was not a lucky shot by killing another.", priority=1}
+         return {title=T("aw_nkt2_title"), nick=nick, text=T("aw_nkt2_text"), priority=1}
       elseif kills == 3 then
-         return {title="Serial Traitor", nick=nick, text="ended three innocent lives of terrorism today.", priotity=kills}
+         return {title=T("aw_nkt3_title"), nick=nick, text=T("aw_nkt3_text"), priority=kills}
       elseif kills >= 4 and kills < 7 then
-         return {title="Wolf Among More Sheep-Like Wolves", nick=nick, text="eats innocent terrorists for dinner. A dinner of ".. kills .. " courses.", priority=kills + 2}
+         return {title=T("aw_nkt4_title"), nick=nick, text=PT("aw_nkt4_text", {num = kills}), priority=kills + 2}
       elseif kills >= 7 then
-         return {title="Counter-Terrorism Operative", nick=nick, text="gets paid per kill. Can now buy another luxury yacht.", priotity=kills + 5}
+         return {title=T("aw_nkt5_title"), nick=nick, text=T("aw_nkt5_text"), priority=kills + 5}
       end
    else
       return nil
@@ -213,13 +217,13 @@ local function NumKills_Inno(events, scores, players, traitors)
 
       local kills = scores[uid].traitors
       if kills == 1 then
-         return {title="Betray This", nick=nick, text="found a traitor. Shot a traitor. Easy.", priority = 0}
+         return {title=T("aw_nki1_title"), nick=nick, text=T("aw_nki1_text"), priority = 0}
       elseif kills == 2 then
-         return {title="Applied to the Justice Squad", nick=nick, text="escorted two traitors to the great beyond.", priority = 1}
+         return {title=T("aw_nki2_title"), nick=nick, text=T("aw_nki2_text"), priority = 1}
       elseif kills == 3 then
-         return {title="Do Traitors Dream Of Traitorous Sheep?", nick=nick, text="put three traitors to rest.", priority= 5}
+         return {title=T("aw_nki3_title"), nick=nick, text=T("aw_nki3_text"), priority= 5}
       elseif kills >= 4 then
-         return {title="Internal Affairs Employee", nick=nick, text="gets paid per kill. Can now order his fifth swimming pool.", priority=kills + 10}
+         return {title=T("aw_nki4_title"), nick=nick, text=T("aw_nki4_text"), priority=kills + 10}
       end
    else
       return nil
@@ -230,9 +234,9 @@ local function FallDeath(events, scores, players, traitors)
    for k, e in pairs(events) do
       if e.id == EVENT_KILL and (e.dmg.t & DMG_FALL == DMG_FALL) then
          if e.att.ni != "" then
-            return {title="No Mr. Bond, I Expect You To Fall", nick=e.att.ni, text="pushed someone off a great height.", priority=math.random(7, 15)}
+            return {title=T("aw_fal1_title"), nick=e.att.ni, text=T("aw_fal1_text"), priority=math.random(7, 15)}
          else
-            return {title="Floored", nick=e.vic.ni, text="let his body hit the floor after falling from a significant altitude.", priority=math.random(1, 5)}
+            return {title=T("aw_fal2_title"), nick=e.vic.ni, text=T("aw_fal2_text"), priority=math.random(1, 5)}
          end
       end
    end
@@ -244,7 +248,7 @@ local function FallKill(events, scores, players, traitors)
    for k, e in pairs(events) do
       if e.id == EVENT_KILL and (e.dmg.t & DMG_CRUSH == DMG_CRUSH) and (e.dmg.t & DMG_PHYSGUN == DMG_PHYSGUN) then
          if e.att.ni != "" then
-            return {title="The Human Meteorite", nick=e.att.ni, text="crushed a man by falling on him from a great height.", priority=math.random(10, 15)}
+            return {title=T("aw_fal3_title"), nick=e.att.ni, text=T("aw_fal3_text"), priority=math.random(10, 15)}
          end
       end
    end
@@ -270,14 +274,14 @@ local function Headshots(events, scores, players, traitors)
 
    local award = {nick=nick, priority=m_num / 2}
    if m_num > 1 and m_num < 4 then
-      award.title = "Efficiency"
-      award.text = "discovered the joy of headshots and made ".. m_num .."."
+      award.title = T("aw_hed1_title")
+      award.text = PT("aw_hed1_text", {num = m_num})
    elseif m_num >= 4 and m_num < 6 then
-      award.title = "Neurology"
-      award.text = "removed the brains from " .. m_num .. " heads for a closer examination."
+      award.title = T("aw_hed2_title")
+      award.text = PT("aw_hed2_text", {num = m_num})
    elseif m_num >= 6 then
-      award.title = "Videogames Made Me Do It"
-      award.text = "applied his murder simulation training and headshotted ".. m_num .. " foes."
+      award.title = T("aw_hed3_title")
+      award.text = PT("aw_hed3_text", {num = m_num})
       award.priority = m_num + 5
    else
       return nil
@@ -312,12 +316,12 @@ local function CrowbarUser(events, scores, players, traitors)
 
    local award = {nick=nick, priority=most.kills + math.random(0, 4)}
    local kills = most.kills
-   if kills > 1 and kills < 4 then
-      award.title = "Thunk Thunk Thunk"
-      award.text = "has a mean swing with the crowbar, as " .. kills .. " victims found out."
-   elseif kills >= 4 then
-      award.title = "Freeman"
-      award.text = "covered his crowbar in the brains of no less than " .. kills .. " people."
+   if kills > 1 and kills < 3 then
+      award.title = T("aw_cbr1_title")
+      award.text = PT("aw_cbr1_text", {num = kills})
+   elseif kills >= 3 then
+      award.title = T("aw_cbr2_title")
+      award.text = PT("aw_cbr2_text", {num = kills})
       award.priority = kills + math.random(5, 10)
    else
       return nil
@@ -336,11 +340,11 @@ local function PistolUser(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 4 then
-      award.title = "Persistent Little Bugger"
-      award.text = "scored " .. kills .. " kills using the pistol. Then he went on to hug someone to death."
+      award.title = T("aw_pst1_title")
+      award.text = PT("aw_pst1_text", {num = kills})
    elseif kills >= 4 then
-      award.title = "Small Caliber Slaughter"
-      award.text = "killed a small army of " .. kills .. " with the pistol. Presumably installed a tiny shotgun inside the barrel."
+      award.title = T("aw_pst2_title")
+      award.text = PT("aw_pst2_text", {num = kills})
       award.priority = award.priority + math.random(0, 5)
    else
       return nil
@@ -359,12 +363,12 @@ local function ShotgunUser(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 4 then
-      award.title = "Easy Mode"
-      award.text = "applies the buckshot where it hurts, murdering ".. kills .." targets."
+      award.title = T("aw_sgn1_title")
+      award.text = PT("aw_sgn1_text", {num = kills})
       award.priority = math.Round(kills / 2)
    elseif kills >= 4 then
-      award.title = "A Thousand Little Pellets"
-      award.text = "didn't really like his buckshot, so he gave it all away. " .. kills .. " recipients did not live to enjoy it."
+      award.title = T("aw_sgn2_title")
+      award.text = PT("aw_sgn2_text", {num = kills})
    else
       return nil
    end
@@ -382,12 +386,12 @@ local function RifleUser(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 4 then
-      award.title = "Point and Click"
-      award.text = "shows all you need for " .. kills .. " kills is a rifle and a steady hand."
+      award.title = T("aw_rfl1_title")
+      award.text = PT("aw_rfl1_text", {num = kills})
       award.priority = math.Round(kills / 2)
    elseif kills >= 4 then
-      award.title = "I Can See Your Head From Here"
-      award.text = "knows his rifle. Now " .. kills .. " other people know his rifle too."
+      award.title = T("aw_rfl2_title")
+      award.text = PT("aw_rfl2_text", {num = kills})
    else
       return nil
    end
@@ -405,12 +409,12 @@ local function DeagleUser(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 4 then
-      award.title = "It's Like A Tiny Rifle"
-      award.text = "is getting the hang of the Desert Eagle and killed " .. kills .. " people."
+      award.title = T("aw_dgl1_title")
+      award.text = PT("aw_dgl1_text", {num = kills})
       award.priority = math.Round(kills / 2)
    elseif kills >= 4 then
-      award.title = "Eagle Master"
-      award.text = "blew away ".. kills .." people with the deagle."
+      award.title = T("aw_dgl2_title")
+      award.text = PT("aw_dgl2_text", {num = kills})
       award.priority = kills + math.random(2, 6)
    else
       return nil
@@ -429,12 +433,12 @@ local function MAC10User(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 4 then
-      award.title = "Pray and Slay"
-      award.text = "killed ".. kills .." people with the MAC10, but won't say how much ammo he needed."
+      award.title = T("aw_mac1_title")
+      award.text = PT("aw_mac1_text", {num = kills})
       award.priority = math.Round(kills / 2)
    elseif kills >= 4 then
-      award.title = "Mac and Cheese"
-      award.text = "wonders what would happen if he could wield two MAC10s. " .. kills .. " times two?"
+      award.title = T("aw_mac2_title")
+      award.text = PT("aw_mac2_text", {num = kills})
    else
       return nil
    end
@@ -452,11 +456,11 @@ local function SilencedPistolUser(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 3 then
-      award.title = "Be Quiet"
-      award.text = "shut ".. kills .. " people up with the silenced pistol."
+      award.title = T("aw_sip1_title")
+      award.text = PT("aw_sip1_text", {num = kills})
    elseif kills >= 3 then
-      award.title = "Silenced Assassin"
-      award.text = "killed ".. kills .." people who did not hear themselves die."
+      award.title = T("aw_sip2_title")
+      award.text = PT("aw_sip2_text", {num = kills})
    else
       return nil
    end
@@ -476,20 +480,20 @@ local function KnifeUser(events, scores, players, traitors)
 
    if kills == 1 then
       if table.HasValue(traitors, most.uid) then
-         award.title = "Knife Knowing You"
-         award.text = "stabbed someone in the face over the internet."
+         award.title = T("aw_knf1_title")
+         award.text = PT("aw_knf1_text", {num = kills})
          award.priority = 0
       else
-         award.title = "Where Did You Get That From?"
-         award.text = "was not a Traitor, but still killed someone with a knife."
+         award.title = T("aw_knf2_title")
+         award.text = PT("aw_knf2_text", {num = kills})
          award.priority = 5
       end
    elseif kills > 1 and kills < 4 then
-      award.title = "Such A Knife Man"
-      award.text = "found ".. kills .. " knives lying around, and made use of them."
+      award.title = T("aw_knf3_title")
+      award.text = PT("aw_knf3_text", {num = kills})
    elseif kills >= 4 then
-      award.title = "World's Knifest Man"
-      award.text = "killed ".. kills .." people with a knife. Don't ask me how."
+      award.title = T("aw_knf4_title")
+      award.text = PT("aw_knf4_text", {num = kills})
    else
       return nil
    end
@@ -507,11 +511,11 @@ local function FlareUser(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 3 then
-      award.title = "To The Rescue"
-      award.text = "used his flares to signal for ".. kills .. " deaths."
+      award.title = T("aw_flg1_title")
+      award.text = PT("aw_flg1_text", {num = kills})
    elseif kills >= 3 then
-      award.title = "Flare Indicates Fire"
-      award.text = "taught ".. kills .." men about the danger of wearing flammable clothing."
+      award.title = T("aw_flg2_title")
+      award.text = PT("aw_flg2_text", {num = kills})
    else
       return nil
    end
@@ -529,11 +533,11 @@ local function M249User(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 4 then
-      award.title = "A H.U.G.E Spread"
-      award.text = "was in tune with his H.U.G.E, somehow managing to make his bullets hit ".. kills .. " people."
+      award.title = T("aw_hug1_title")
+      award.text = PT("aw_hug1_text", {num = kills})
    elseif kills >= 4 then
-      award.title = "A Patient Para"
-      award.text = "just kept firing, and saw his H.U.G.E patience rewarded with ".. kills .." kills."
+      award.title = T("aw_hug2_title")
+      award.text = PT("aw_hug2_text", {num = kills})
    else
       return nil
    end
@@ -551,11 +555,11 @@ local function M16User(events, scores, players, traitors)
    local award = {nick=nick, priority=most.kills}
    local kills = most.kills
    if kills > 1 and kills < 4 then
-      award.title = "Putt Putt Putt"
-      award.text = "picked off ".. kills .. " people with the M16."
+      award.title = T("aw_msx1_title")
+      award.text = PT("aw_msx1_text", {num = kills})
    elseif kills >= 4 then
-      award.title = "Mid-range Madness"
-      award.text = "knows how to take down targets with the M16, scoring ".. kills .." kills."
+      award.title = T("aw_msx2_title")
+      award.text = PT("aw_msx2_text", {num = kills})
    else
       return nil
    end
@@ -594,30 +598,30 @@ local function TeamKiller(events, scores, players, traitors)
    local kills = (was_traitor and scores[tker].traitors > 0 and scores[tker].traitors) or (scores[tker].innos > 0 and scores[tker].innos) or 0
    local award = {nick=nick, priority=kills}
    if kills == 1 then
-      award.title = "Made An Oopsie"
-      award.text = "had his finger slip just when he was aiming at a buddy."
+      award.title = T("aw_tkl1_title")
+      award.text =  T("aw_tkl1_text")
       award.priority = 0
    elseif kills == 2 then
-      award.title = "Double-Oops"
-      award.text = "thought he got a Traitor twice, but he was wrong both times."
+      award.title = T("aw_tkl2_title")
+      award.text =  T("aw_tkl2_text")
    elseif kills == 3 then
-      award.title = "Karma-conscious"
-      award.text = "couldn't stop after killing two teammates. Three is his lucky number."
+      award.title = T("aw_tkl3_title")
+      award.text =  T("aw_tkl3_text")
    elseif pct >= 1.0 then
-      award.title = "Teamkiller"
-      award.text = "murdered the entirety of his team. OMGBANBANBAN."
+      award.title = T("aw_tkl4_title")
+      award.text =  T("aw_tkl4_text")
       award.priority = kills + math.random(3, 6)
    elseif pct >= 0.75 and not was_traitor then
-      award.title = "Roleplayer"
-      award.text = "was roleplaying a madman, honest. That's why he killed most of his team."
+      award.title = T("aw_tkl5_title")
+      award.text =  T("aw_tkl5_text")
       award.priority = kills + 10
    elseif pct > 0.5 then
-      award.title = "Moron"
-      award.text = "couldn't figure out which side he was on, and killed over half of his comrades."
+      award.title = T("aw_tkl6_title")
+      award.text =  T("aw_tkl6_text")
       award.priority = kills + math.random(2, 7)
    elseif pct >= 0.25 then
-      award.title = "Redneck"
-      award.text = "protected his turf real good by killing over a quarter of his teammates."
+      award.title = T("aw_tkl7_title")
+      award.text =  T("aw_tkl7_text")
    else
       return nil
    end
@@ -644,14 +648,14 @@ local function Burner(events, scores, players, traitors)
 
    local award = {nick=nick, priority=m_num * 2}
    if m_num > 1 and m_num < 4 then
-      award.title = "Like Grandma Used To Make Them"
-      award.text = "fried several people to a nice crisp."
+      award.title = T("aw_brn1_title")
+      award.text =  T("aw_brn1_text")
    elseif m_num >= 4 and m_num < 7 then
-      award.title = "Pyroid"
-      award.text = "was heard cackling loudly after burning one of his many victims."
+      award.title = T("aw_brn2_title")
+      award.text =  T("aw_brn2_text")
    elseif m_num >= 7 then
-      award.title = "Pyrrhic Victory"
-      award.text = "burned them all, but is now all out of incendiary grenades! How will he cope!"
+      award.title = T("aw_brn3_title")
+      award.text =  T("aw_brn3_text")
       award.priority = m_num + math.random(0, 4)
    else
       return nil
@@ -679,14 +683,14 @@ local function Coroner(events, scores, players, traitors)
 
    local award = {nick=nick, priority=m_num}
    if m_num > 2 and m_num < 6 then
-      award.title = "Coroner"
-      award.text = "found ".. m_num .." bodies lying around."
+      award.title =  T("aw_fnd1_title")
+      award.text =  PT("aw_fnd1_text", {num = m_num})
    elseif m_num >= 6 and m_num < 10 then
-      award.title = "Gotta Catch Em All"
-      award.text = "found ".. m_num .. " corpses for his collection."
+      award.title = T("aw_fnd2_title")
+      award.text = PT("aw_fnd2_text", {num = m_num})
    elseif m_num >= 10 then
-      award.title = "Death Scent"
-      award.text = "keeps stumbling on random corpses, " .. m_num .. " times this round." 
+      award.title = T("aw_fnd3_title")
+      award.text = PT("aw_fnd3_text", {num = m_num})
       award.priority = m_num + math.random(0, 4)
    else
       return nil
@@ -713,9 +717,9 @@ local function CreditFound(events, scores, players, traitors)
    if not nick then return nil end
 
    local award = {nick=nick}
-   if m_num > 1 then
-      award.title = "Recycler"
-      award.text = "scrounged up " .. m_num .. " leftover credits from corpses." 
+   if m_num > 2 then
+      award.title = T("aw_crd1_title")
+      award.text = PT("aw_crd1_text", {num = m_num})
       award.priority = m_num + math.random(0, m_num)
    else
       return nil
@@ -745,16 +749,16 @@ local function TimeOfDeath(events, scores, players, traitors)
             e.t > time_near_end and e.vic.tr == traitor_win then
             return {
                nick  = e.vic.ni,
-               title = "Pyrrhic Victory",
-               text  = "died only seconds before his team won the round.",
+               title = T("aw_tod1_title"),
+               text  = T("aw_tod1_text"),
                priority = (e.t - time_near_end) * 2
             };
 
          elseif e.t < time_near_start then
             return {
                nick  = e.vic.ni,
-               title = "I Hate This Game",
-               text  = "died right after the start of the round.",
+               title = T("aw_tod2_title"),
+               text  = T("aw_tod2_text"),
                priority = (time_near_start - e.t) * 2
             };
          end
@@ -763,9 +767,6 @@ local function TimeOfDeath(events, scores, players, traitors)
 end
 
 
-local function TestAward(events, scores, players)
-   return {title="A bag full of testing", nick="A guy with a pretty long name", text="a sentence that is also pretty long in order to describe things well.", priority=1}
-end
-
--- new award functions must be added to this to be used by CLSCORE
+-- New award functions must be added to this to be used by CLSCORE.
+-- Note that AWARDS is global. You can just go: table.insert(AWARDS, myawardfn) in your SWEPs.
 AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User, M16User, CreditFound, FallKill, TimeOfDeath }

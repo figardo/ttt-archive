@@ -1,13 +1,18 @@
 -- Some popup window stuff
 
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
+
 ---- Round start
 
 local function GetTextForRole(role)
+   local menukey = Key("+menu_context", "C")
+
    if role == ROLE_INNOCENT then
-      return "You are an innocent Terrorist! But there are traitors around...\nWho can you trust, and who is out to fill you with bullets?\n\nWatch your back and work with your comrades to get out of this alive!"
+      return GetTranslation("info_popup_innocent")
 
    elseif role == ROLE_DETECTIVE then
-      return "You are a Detective! Terrorist HQ has given you special resources to find the traitors.\nUse them to help the innocent survive, but be careful: the traitors will be looking to take you down first!\n\nPress ".. Key("+menu_context", "C") .." ('Context Menu') to receive your equipment!"
+      return GetPTranslation("info_popup_detective", {menukey = Key("+menu_context", "C")})
 
    else
       local traitors = {}
@@ -17,28 +22,21 @@ local function GetTextForRole(role)
          end
       end
 
-      local text = "You are a TRAITOR!"
+      local text
       if #traitors > 1 then
-         text = text .. " Work with fellow traitors to kill all others to win.\n"
-         local w = string.len(text)
+         local traitorlist = ""
 
-         text = text .. "But take care, or your treason may be discovered...\n\n"
-         text = text .. "These are your comrades:\n"
-         
-         local spacing = 42
          for k, ply in pairs(traitors) do
             if ply != LocalPlayer() then
-               local nick = ply:Nick()
-               local nw = string.len(nick)
-               
-               text = text .. string.rep(" ", spacing) .. nick  .. "\n"
+               traitorlist = traitorlist .. string.rep(" ", 42) .. ply:Nick()  .. "\n"
             end
          end
-      else
-         text = text .. " You have no fellow traitors this round.\n\nKill all others to win!"
-      end
 
-      text = text .. "\n\nPress ".. Key("+menu_context", "C") .." ('Context Menu') to receive special equipment!"
+         text = GetPTranslation("info_popup_traitor",
+                                {menukey = menukey, traitorlist = traitorlist})
+      else
+         text = GetPTranslation("info_popup_traitor_alone", {menukey = menukey})
+      end
 
       return text
    end
@@ -106,7 +104,7 @@ local function IdlePopup()
 
    local text = vgui.Create("DLabel", inner)
    text:SetWrap(true)
-   text:SetText("You were idle for " .. idle_limit .. " seconds and were moved into Spectator-only mode as a result. While you are in this mode, you will not spawn when a new round starts.\n\nYou can toggle Spectator-only mode at any time by pressing " .. Key("gm_showhelp", "F1") .. " and (un)checking the box in the Settings tab. You can also choose to disable it right now.")
+   text:SetText(GetPTranslation("idle_popup", {num = idle_limit, helpkey = Key("gm_showhelp", "F1")}))
    text:SetTextColor(COLOR_WHITE)
    text:StretchToParent(10,5,10,5)
 
@@ -114,13 +112,13 @@ local function IdlePopup()
    local cancel = vgui.Create("DButton", dframe)
    cancel:SetPos(10, h - 40)
    cancel:SetSize(bw, bh)
-   cancel:SetText("Do nothing")
+   cancel:SetText(GetTranslation("idle_popup_close"))
    cancel.DoClick = function() dframe:Close() end
 
    local disable = vgui.Create("DButton", dframe)
    disable:SetPos(w - 185, h - 40)
    disable:SetSize(175, bh)
-   disable:SetText("Disable Spectator-only mode now")
+   disable:SetText(GetTranslation("idle_popup_off"))
    disable.DoClick = function()
                         RunConsoleCommand("ttt_spectator_mode", "0")
                         dframe:Close()

@@ -5,6 +5,11 @@
 local surface = surface
 local draw = draw
 local math = math
+local string = string
+local vgui = vgui
+
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
 
 include("sb_team.lua")
 
@@ -28,7 +33,7 @@ local function UntilMapChange()
    time_left = time_left - floor(m * 60)
    local s = floor(time_left)
 
-   return rounds_left, h, m, s
+   return rounds_left, string.format("%02i:%02i:%02i", h, m, s)
 end
 
 
@@ -66,7 +71,7 @@ end
 function PANEL:Init()
 
    self.hostdesc = vgui.Create("Label", self)
-   self.hostdesc:SetText("You are playing on...")
+   self.hostdesc:SetText(GetTranslation("sb_playing"))
    self.hostdesc:SetContentAlignment(9)
 
    self.hostname = vgui.Create( "Label", self )
@@ -78,9 +83,10 @@ function PANEL:Init()
    self.mapchange:SetContentAlignment(9)
 
    self.mapchange.Think = function (sf)
-                             local r, h, m, s = UntilMapChange()
+                             local r, t = UntilMapChange()
    
-                             sf:SetText(string.format("Map changes in %d rounds or in %02i:%02i:%02i", r, h, m, s))
+                             sf:SetText(GetPTranslation("sb_mapchange",
+                                                        {num = r, time = t}))
                              sf:SizeToContents()
                           end
 
@@ -90,37 +96,37 @@ function PANEL:Init()
    self.ply_groups = {}
 
    local t = vgui.Create("TTTScoreGroup", self.ply_frame:GetCanvas())
-   t:SetGroupInfo("Terrorists", Color(0,200,0,100), GROUP_TERROR)
+   t:SetGroupInfo(GetTranslation("terrorists"), Color(0,200,0,100), GROUP_TERROR)
    self.ply_groups[GROUP_TERROR] = t
 
    t = vgui.Create("TTTScoreGroup", self.ply_frame:GetCanvas())
-   t:SetGroupInfo("Spectators", Color(200, 200, 0, 100), GROUP_SPEC)
+   t:SetGroupInfo(GetTranslation("spectators"), Color(200, 200, 0, 100), GROUP_SPEC)
    self.ply_groups[GROUP_SPEC] = t
 
    if DetectiveMode() then
       t = vgui.Create("TTTScoreGroup", self.ply_frame:GetCanvas())
-      t:SetGroupInfo("Missing In Action", Color(130, 190, 130, 100), GROUP_NOTFOUND)
+      t:SetGroupInfo(GetTranslation("sb_mia"), Color(130, 190, 130, 100), GROUP_NOTFOUND)
       self.ply_groups[GROUP_NOTFOUND] = t
 
       t = vgui.Create("TTTScoreGroup", self.ply_frame:GetCanvas())
-      t:SetGroupInfo("Confirmed Dead", Color(130, 170, 10, 100), GROUP_FOUND)
+      t:SetGroupInfo(GetTranslation("sb_confirmed"), Color(130, 170, 10, 100), GROUP_FOUND)
       self.ply_groups[GROUP_FOUND] = t
    end
 
    -- the various score column headers
    self.cols = {}
    self.cols[1] = vgui.Create( "Label", self )
-   self.cols[1]:SetText( "Ping" )
+   self.cols[1]:SetText( GetTranslation("sb_ping") )
    
    self.cols[2] = vgui.Create( "Label", self )
-   self.cols[2]:SetText( "Deaths" )
+   self.cols[2]:SetText( GetTranslation("sb_deaths") )
    
    self.cols[3] = vgui.Create( "Label", self )
-   self.cols[3]:SetText( "Score" )
+   self.cols[3]:SetText( GetTranslation("sb_score") )
 
    if KARMA.IsEnabled() then
       self.cols[4] = vgui.Create("Label", self)
-      self.cols[4]:SetText("Karma")
+      self.cols[4]:SetText(GetTranslation("sb_karma"))
    end
 
    self:UpdateScoreboard()
@@ -238,8 +244,6 @@ end
 
 function PANEL:UpdateScoreboard( force )
    if not force and not self:IsVisible() then return end
-   
---   print(CurTime(), "SB update")
 
    local layout = false
 

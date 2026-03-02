@@ -13,7 +13,7 @@ local propspec_max = CreateConVar("ttt_spec_prop_maxbonus", "16")
 
 function PROPSPEC.Start(ply, ent)
    ply:Spectate(OBS_MODE_CHASE)
-   ply:SpectateEntity(ent)
+   ply:SpectateEntity(ent, true)
 
    local bonus = math.Clamp(math.ceil(ply:Frags() / 2), propspec_min:GetInt(), propspec_max:GetInt())
 

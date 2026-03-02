@@ -11,7 +11,7 @@ local function RadarScan(ply, cmd, args)
       if ply:HasEquipmentItem(EQUIP_RADAR) then
 
          if ply.radar_charge > CurTime() then
-            ply:ChatPrint("Your radar is still charging!")
+            LANG.Msg(ply, "radar_charging")
             return
          end
 
@@ -64,7 +64,7 @@ local function RadarScan(ply, cmd, args)
          umsg.End()
 
       else
-         ply:ChatPrint("You do not have a radar!")
+         LANG.Msg(ply, "radar_not_owned")
       end
    end
 end

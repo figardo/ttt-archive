@@ -4,7 +4,6 @@
 
 include("sb_row.lua")
 
-
 local function CompareScore(pa, pb)
    if not ValidPanel(pa) then return false end
    if not ValidPanel(pb) then return true end

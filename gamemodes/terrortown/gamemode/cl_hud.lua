@@ -4,6 +4,12 @@ local table = table
 local surface = surface
 local draw = draw
 local math = math
+local string = string
+
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
+local GetLang = LANG.GetUnsafeLanguageTable
+local interp = string.Interp
 
 -- Fonts
 surface.CreateFont("Trebuchet24", 28, 1000, true, false, "TraitorState")
@@ -73,21 +79,11 @@ local function PaintBar(x, y, w, h, colors, value)
 end
 
 local roundstate_string = {
-   [ROUND_WAIT]   = "Waiting...",
-   [ROUND_PREP]   = "Preparing...",
-   [ROUND_ACTIVE] = "In progress...",
-   [ROUND_POST]   = "Round over"
+   [ROUND_WAIT]   = "round_wait",
+   [ROUND_PREP]   = "round_prep",
+   [ROUND_ACTIVE] = "round_active",
+   [ROUND_POST]   = "round_post"
 };
-
-function FormatRoundState() return roundstate_string[GAMEMODE.round_state] end
-
-local role_string = {
-   [ROLE_INNOCENT] = "INNOCENT",
-   [ROLE_TRAITOR]  = "TRAITOR",
-   [ROLE_DETECTIVE]= "DETECTIVE"
-};
-
-function RoleToString(ply) return role_string[ply:GetRole()] or "NONE" end
 
 -- Returns player's ammo information
 local function GetAmmo(ply)
@@ -112,8 +108,6 @@ local function DrawBg(x, y, width, height, client)
 
    -- main bg area, invariant
    -- encompasses entire area
---   surface.SetDrawColor(clr(bg_colors.background_main))
---   surface.DrawRect(x, y, width, height)
    draw.RoundedBox(8, x, y, width, height, bg_colors.background_main)
    
    -- main border, traitor based
@@ -139,13 +133,47 @@ local function ShadowedText(text, font, x, y, color, xalign, yalign)
    dr.SimpleText(text, font, x, y, color, xalign, yalign)
 end
 
+local margin = 10
+
+-- Paint punch-o-meter
+local function PunchPaint(client)
+   local L = GetLang()
+   local punch = client:GetNWFloat("specpunches", 0)
+
+   local width, height = 200, 25
+   local x = ScrW() / 2 - width/2
+   local y = margin/2 + height
+
+   PaintBar(x, y, width, height, ammo_colors, punch)
+
+   local color = bg_colors.background_main
+
+   dr.SimpleText(L.punch_title, "HealthAmmo", ScrW() / 2, y, color, TEXT_ALIGN_CENTER)
+
+   dr.SimpleText(L.punch_help, "TabLarge", ScrW() / 2, margin, COLOR_WHITE, TEXT_ALIGN_CENTER)
+
+   local bonus = client:GetNWInt("bonuspunches", 0)
+   if bonus != 0 then
+      local text
+      if bonus < 0 then
+         text = interp(L.punch_bonus, {num = bonus})
+      else
+         text = interp(L.punch_malus, {num = bonus})
+      end
+
+      dr.SimpleText(text, "TabLarge", ScrW() / 2, y * 2, COLOR_WHITE, TEXT_ALIGN_CENTER)
+   end
+end
+
+local key_params = { usekey = Key("+use", "USE") }
+
 local function SpecHUDPaint(client)
+   local L = GetLang() -- for fast direct table lookups
 
    -- Draw round state
-   local margin = 10
-   local x = margin
-   local height = 32
-   local width = 250
+   local x       = margin
+   local height  = 32
+   local width   = 250
    local round_y = ScrH() - height - margin
 
    -- move up a little on low resolutions to allow space for spectator hints
@@ -157,7 +185,7 @@ local function SpecHUDPaint(client)
    draw.RoundedBox(8, x, round_y, width, height, bg_colors.background_main)
    draw.RoundedBox(8, x, round_y, time_x - x, height, bg_colors.noround)
 
-   local text = roundstate_string[GAMEMODE.round_state]
+   local text = L[ roundstate_string[GAMEMODE.round_state] ]
    ShadowedText(text, "TraitorState", x + margin, round_y, COLOR_WHITE)
    
    -- Draw round time
@@ -171,35 +199,112 @@ local function SpecHUDPaint(client)
       ShadowedText(tgt:Nick(), "TimeLeft", ScrW() / 2, margin, COLOR_WHITE, TEXT_ALIGN_CENTER)
 
    elseif IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == client then
-      local punch = client:GetNWFloat("specpunches", 0)
-
-      width, height = 200, 25
-      x = ScrW() / 2 - width/2
-      --y = ScrH() - margin - height * 2
-      y = margin/2 + height
-
-      PaintBar(x, y, width, height, ammo_colors, punch)
-
-      local color = bg_colors.background_main
-
-      dr.SimpleText("PUNCH-O-METER", "HealthAmmo", ScrW() / 2, y, color, TEXT_ALIGN_CENTER)
-
-      dr.SimpleText("Move keys or jump: punch object. Crouch: leave object.", "TabLarge", ScrW() / 2, margin, COLOR_WHITE, TEXT_ALIGN_CENTER)
-
-      local bonus = client:GetNWInt("bonuspunches", 0)
-      if bonus != 0 then
-         local text
-         if bonus < 0 then
-            text = "Your bad score lowered your punch-o-meter limit by " .. bonus .. " :("
-         else
-            text = "Your good score increased your punch-o-meter limit by " .. bonus .. "!"
-         end
-
-         dr.SimpleText(text, "TabLarge", ScrW() / 2, y * 2, COLOR_WHITE, TEXT_ALIGN_CENTER)
-      end
+      PunchPaint(client)
    else
-      ShadowedText("Click to spectate players, or press USE on a physics object to possess it.", "TabLarge", ScrW() / 2, margin, COLOR_WHITE, TEXT_ALIGN_CENTER)
+      ShadowedText(interp(L.spec_help, key_params), "TabLarge", ScrW() / 2, margin, COLOR_WHITE, TEXT_ALIGN_CENTER)
    end
+end
+
+local ttt_health_label = CreateClientConVar("ttt_health_label", "0", true)
+
+local function InfoPaint(client)
+   local L = GetLang()
+
+   local width = 250
+   local height = 90
+   
+   local x = margin
+   local y = ScrH() - margin - height
+   
+   DrawBg(x, y, width, height, client)
+
+   local bar_height = 25
+   local bar_width = width - (margin*2)
+   
+   -- Draw health
+   local health = math.max(0, client:Health())
+   local health_y = y + margin
+
+   PaintBar(x + margin, health_y, bar_width, bar_height, health_colors, health/100)
+
+   ShadowedText(tostring(health), "HealthAmmo", bar_width, health_y, COLOR_WHITE, TEXT_ALIGN_RIGHT, TEXT_ALIGN_RIGHT)
+
+   if ttt_health_label:GetBool() then
+      local health_status = util.HealthToString(health)
+      draw.SimpleText(L[health_status], "TabLarge", x + margin*2, health_y + bar_height/2, COLOR_WHITE, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+   end
+
+   -- Draw ammo
+   if client:GetActiveWeapon().Primary then
+      local ammo_clip, ammo_max, ammo_inv = GetAmmo(client)
+      if ammo_clip != -1 then
+         local ammo_y = health_y + bar_height + margin
+         PaintBar(x+margin, ammo_y, bar_width, bar_height, ammo_colors, ammo_clip/ammo_max)
+         local text = string.format("%i + %02i", ammo_clip, ammo_inv)
+
+         ShadowedText(text, "HealthAmmo", bar_width, ammo_y, COLOR_WHITE, TEXT_ALIGN_RIGHT, TEXT_ALIGN_RIGHT)
+      end
+   end
+
+   -- Draw traitor state
+   local traitor_y = y - 30
+   local text = nil
+   if GAMEMODE.round_state == ROUND_ACTIVE then
+      text = L[ client:GetRoleStringRaw() ]
+   else
+      text = L[ roundstate_string[GAMEMODE.round_state] ]
+   end
+
+   ShadowedText(text, "TraitorState", x + margin + 73, traitor_y, COLOR_WHITE, TEXT_ALIGN_CENTER)
+   
+   -- Draw round time
+   if GAMEMODE.round_state == ROUND_ACTIVE then
+      local is_haste = HasteMode()
+      local is_traitor = client:IsActiveTraitor()
+
+      local endtime = GetGlobalFloat("ttt_round_end", 0) - CurTime()
+
+      local text
+      local font = "TimeLeft"
+      local color = COLOR_WHITE
+      local rx = x + margin + 170
+      local ry = traitor_y + 3
+
+      -- Time displays differently depending on whether haste mode is on,
+      -- whether the player is traitor or not, and whether it is overtime.
+      if is_haste then
+         local hastetime = GetGlobalFloat("ttt_haste_end", 0) - CurTime()
+         if hastetime < 0 then
+            if (not is_traitor) or (math.ceil(CurTime()) % 7 <= 2) then
+               -- innocent or blinking "overtime"
+               text = L.overtime
+               font = "Trebuchet19"
+            else
+               -- traitor and not blinking "overtime" right now, so standard endtime display
+               text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+               color = COLOR_RED
+            end
+         else
+            -- still in starting period
+            local t = hastetime
+            if is_traitor and math.ceil(CurTime()) % 6 < 2 then
+               t = endtime
+               color = COLOR_RED
+            end
+            text = string.FormattedTime(math.max(0, t), "%02i:%02i")
+         end
+      else
+         -- bog standard time when haste mode is off
+         text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+      end
+
+      ShadowedText(text, font, rx, ry, color)
+
+      if is_haste then
+         dr.SimpleText(L.hastemode, "TabLarge", x + margin + 165, traitor_y - 8)
+      end
+   end
+
 end
 
 -- Paints player status HUD element in the bottom left
@@ -226,97 +331,8 @@ function GM:HUDPaint()
 
    GAMEMODE:HUDDrawPickupHistory()
 
-   -- Draw bottom left info panel (ought to move into a class/fn...)
-
-   local margin = 10
-   local width = 250
-   local height = 90
-   
-   local x = margin
-   local y = ScrH() - margin - height
-   
-   DrawBg(x, y, width, height, client)
-
-   local bar_height = 25
-   local bar_width = width - (margin*2)
-   
-   -- Draw health
-   local health = math.max(0, client:Health())
-   local health_y = y + margin
-   PaintBar(x+margin, health_y, bar_width, bar_height, health_colors, health/100)
-   local text = string.format("%i", health)
-
-   ShadowedText(text, "HealthAmmo", bar_width, health_y, COLOR_WHITE, TEXT_ALIGN_RIGHT, TEXT_ALIGN_RIGHT)
-
-   -- Ammo
-   if client:GetActiveWeapon().Primary then
-      local ammo_clip, ammo_max, ammo_inv = GetAmmo(client)
-      if ammo_clip != -1 then
-         local ammo_y = health_y + bar_height + margin
-         PaintBar(x+margin, ammo_y, bar_width, bar_height, ammo_colors, ammo_clip/ammo_max)
-         local text = string.format("%i + %02i", ammo_clip, ammo_inv)
-
-         ShadowedText(text, "HealthAmmo", bar_width, ammo_y, COLOR_WHITE, TEXT_ALIGN_RIGHT, TEXT_ALIGN_RIGHT)
-      end
-   end
-
-   -- Draw traitor state
-   local traitor_y = y - 30
-   local text = nil
-   if GAMEMODE.round_state == ROUND_ACTIVE then
-      text = role_string[client:GetRole()]
-   else
-      text = roundstate_string[GAMEMODE.round_state]
-   end
-
-   ShadowedText(text, "TraitorState", x + margin + 73, traitor_y, COLOR_WHITE, TEXT_ALIGN_CENTER)
-   
-   -- Draw round time
-   if GAMEMODE.round_state == ROUND_ACTIVE then
-      local is_haste = HasteMode()
-      local is_traitor = client:IsActiveTraitor()
-
-      local endtime = GetGlobalFloat("ttt_round_end", 0) - CurTime()
-
-      local text
-      local font = "TimeLeft"
-      local color = COLOR_WHITE
-      local rx = x + margin + 170
-      local ry = traitor_y + 3
-
-
-      if is_haste then
-         local hastetime = GetGlobalFloat("ttt_haste_end", 0) - CurTime()
-         if hastetime < 0 then
-            if (not is_traitor) or (math.ceil(CurTime()) % 7 <= 2) then
-               -- innocent or blinking "overtime"
-               text = "OVERTIME"
-               font = "Trebuchet19"
-               pos  = {x+margin+167, traitor_y+6}
-            else
-               -- traitor and not blinking "overtime" right now, so standard endtime display
-               text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
-               color = COLOR_RED
-            end
-         else
-            -- still in starting period
-            local t = hastetime
-            if is_traitor and math.ceil(CurTime()) % 6 < 2 then
-               t = endtime
-               color = COLOR_RED
-            end
-            text = string.FormattedTime(math.max(0, t), "%02i:%02i")
-         end
-      else
-         text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
-      end
-
-      ShadowedText(text, font, rx, ry, color)
-
-      if is_haste then
-         dr.SimpleText("HASTE MODE", "TabLarge", x + margin + 165, traitor_y - 8)
-      end
-   end
+   -- Draw bottom left info panel
+   InfoPaint(client)
 end
 
 -- Hide the standard HUD stuff

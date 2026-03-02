@@ -7,8 +7,8 @@ end
 SWEP.HoldType			= "melee"
 
 if CLIENT then
-   SWEP.PrintName			= "Crowbar"
-   SWEP.Instructions		= "Bash heads. Open locked doors."
+   SWEP.PrintName			= "crowbar_name"
+
    SWEP.Slot				= 0
 
    SWEP.Icon = "VGUI/ttt/icon_cbar"   
@@ -88,7 +88,6 @@ function SWEP:OpenEnt(hitEnt)
       if openable == OPEN_DOOR or openable == OPEN_ROT then
          local unlock = CrowbarCanUnlock(openable)
          if unlock then
-            self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, door!")
             hitEnt:Fire("Unlock", nil, 0)
          end
 
@@ -102,7 +101,6 @@ function SWEP:OpenEnt(hitEnt)
          end
       elseif openable == OPEN_BUT then
          if CrowbarCanUnlock(openable) then
-            self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, button!")
             hitEnt:Fire("Unlock", nil, 0)
             hitEnt:Fire("Press", nil, 0)
          else
@@ -110,7 +108,6 @@ function SWEP:OpenEnt(hitEnt)
          end
       elseif openable == OPEN_NOTOGGLE then
          if CrowbarCanUnlock(openable) then
-            self.Owner:PrintMessage(HUD_PRINTTALK, "Take that, sliding door!")
             hitEnt:Fire("Open", nil, 0)
          else
             return OPEN_NO

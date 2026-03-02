@@ -6,7 +6,7 @@ end
 SWEP.HoldType           = "ar2"
 
 if CLIENT then
-   SWEP.PrintName          = "Rifle"
+   SWEP.PrintName          = "rifle_name"
 
    SWEP.Slot               = 2
 

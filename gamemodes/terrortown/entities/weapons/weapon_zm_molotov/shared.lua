@@ -7,10 +7,8 @@ end
 SWEP.HoldType			= "grenade"
 
 if CLIENT then
-   SWEP.PrintName			= "Incendiary grenade"
-   SWEP.Instructions		= "Burn."
-   SWEP.Slot				= 3
-   SWEP.SlotPos			= 0
+   SWEP.PrintName	 = "grenade_fire"
+   SWEP.Slot		 = 3
 
    SWEP.Icon = "VGUI/ttt/icon_nades"
 end

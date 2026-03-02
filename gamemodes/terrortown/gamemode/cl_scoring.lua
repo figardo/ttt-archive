@@ -1,5 +1,5 @@
 -- Game report
---require("datastream")
+
 require("glon")
 
 include("cl_awards.lua")
@@ -33,6 +33,10 @@ local wrench_icon = Material("gui/silkicons/wrench")
 
 surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 
+-- so much text here I'm using shorter names than usual
+local T = LANG.GetTranslation
+local PT = LANG.GetParamTranslation
+
 local fmt = string.format
 function CLSCORE:TextForEvent(e)
    if e.id == EVENT_KILL then
@@ -41,39 +45,39 @@ function CLSCORE:TextForEvent(e)
       local tool = dmg.n
       if tool == "" then tool = nil end
 
-      local txt = ""
+      local params = {victim = e.vic.ni, attacker = e.att.ni, trap = tool, tool = tool}
+
+      local txt = nil
 
       if e.att.uid == e.vic.uid then
          if (dmg.t & DMG_BLAST == DMG_BLAST) then
-            txt = fmt("%s got himself blown up", e.vic.ni)
-            if tool then
-               txt = txt .. " by " .. tool
-            end
-            return txt
+            
+            txt = tool and "ev_blowup_trap" or "ev_blowup"
+
          elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
-            return fmt("%s telefragged himself", e.vic.ni)
+            txt = "ev_tele_self"
          else
-            txt = fmt("%s couldn't take it and killed himself", e.vic.ni)
-            if tool then
-               txt = txt .. " using " .. tool
-            end
-            return txt
+            txt = tool and "ev_sui_using" or "ev_sui"
          end
+      end
+
+      -- txt will be nonnil if it was a suicide, don't need to do any of the rest
+      if txt then
+         return PT(txt, params)
       end
 
       local ply_attacker = true
       if e.att.ni == "" then
          ply_attacker = false
 
-         e.att.ni = tool or "something"
+         e.att.ni = tool or T("something")
       end
 
       if (dmg.t & DMG_FALL == DMG_FALL) then
          if e.att.uid != -1 then
-            -- don't return right away: a tool can be used for pushes now
-            txt = fmt("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
+            txt = ply_attacker and "ev_fall_pushed_using" or "ev_fall_pushed"
          else
-            return fmt("%s fell to his death", e.vic.ni)
+            txt = "ev_fall"
          end
       elseif (dmg.t & DMG_BULLET == DMG_BULLET) then
          local gun = dmg.g
@@ -89,71 +93,61 @@ function CLSCORE:TextForEvent(e)
             wname = wep and wep.PrintName
          end
 
-         if wname then
-            return fmt("%s was killed by %s using a %s", e.vic.ni, e.att.ni, wname)
-         else
-            return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
-         end
+         params.weapon = LANG.TryTranslation(wname)
+         txt = wname and "ev_shot_using" or "ev_shot"
+
       elseif (dmg.t & DMG_DROWN == DMG_DROWN) then
-         txt = fmt("%s was drowned by %s", e.vic.ni, e.att.ni)
+         txt = "ev_drown"
       elseif (dmg.t & DMG_BLAST == DMG_BLAST) then
-         txt = fmt("%s was exploded by %s", e.vic.ni, e.att.ni)
-      elseif (dmg.t & DMG_BURN == DMG_BURN) then
-         txt = fmt("%s was fried by %s", e.vic.ni, e.att.ni)
-      elseif (dmg.t & DMG_DIRECT == DMG_DIRECT) then
-         txt = fmt("%s was slowly burned by %s", e.vic.ni, e.att.ni)
+         txt = "ev_boom"
+      elseif (dmg.t & DMG_BURN == DMG_BURN) or (dmg.t & DMG_DIRECT == DMG_DIRECT) then
+         txt = "ev_burn"
       elseif (dmg.t & DMG_CLUB == DMG_CLUB) then
-         txt = fmt("%s was beaten up by %s", e.vic.ni, e.att.ni)
+         txt = "ev_club"
       elseif (dmg.t & DMG_SLASH == DMG_SLASH) then
-         txt = fmt("%s was stabbed to death by %s", e.vic.ni, e.att.ni)
+         txt = "ev_slash"
       elseif (dmg.t & DMG_SONIC == DMG_SONIC) then
-         txt = fmt("%s was telefragged by %s", e.vic.ni, e.att.ni)
+         txt = "ev_tele"
       elseif (dmg.t & DMG_PHYSGUN == DMG_PHYSGUN) then
-         txt = fmt("%s was crushed by the bulk of %s", e.vic.ni, e.att.ni)
+         txt = "ev_goomba"
+         tool = nil
       elseif (dmg.t & DMG_CRUSH == DMG_CRUSH) then
-         txt = fmt("%s was crushed by %s", e.vic.ni, e.att.ni)
+         txt = "ev_crush"
       else
-         txt = fmt("%s was killed by %s", e.vic.ni, e.att.ni)
+         txt = "ev_other"
       end
 
-      if ply_attacker and tool then
-         txt = txt .. " using " .. tool
+      if ply_attacker and tool and (not params.weapon) then
+         txt = txt .. "_using"
       end
 
-      return txt
+      return PT(txt, params)
+
    elseif e.id == EVENT_SPAWN then
       --return fmt("%s joined the fun", e.ni)
       return nil -- do not show these
    elseif e.id == EVENT_BODYFOUND then
-      return fmt("%s found the corpse of %s", e.ni, e.b)
+      return PT("ev_body", {finder = e.ni, victim = e.b})
    elseif e.id == EVENT_C4PLANT then
-      return fmt("%s planted C4", e.ni)
+      return PT("ev_c4_plant", {player = e.ni})
    elseif e.id == EVENT_C4EXPLODE then
-      return fmt("The C4 planted by %s exploded", e.ni)
+      return PT("ev_c4_boom", {player = e.ni})
    elseif e.id == EVENT_C4DISARM then
-      local txt = e.ni or "Someone"
-      txt = txt .. (e.s and " disarmed" or " failed to disarm")
-      txt = txt .. " C4" .. (e.own and fmt(" planted by %s", e.own) or ".")
-      return txt
+      return PT(e.s and "ev_c4_disarm1" or "ev_c4_disarm2", 
+                {player = e.ni, owner = e.own or "aliens"})
    elseif e.id == EVENT_CREDITFOUND then
-      return fmt("%s found %d credit(s) on the corpse of %s", e.ni, e.cr, e.b)
+      return PT("ev_credit", {finder = e.ni, num = e.cr, player = e.b})
    elseif e.id == EVENT_GAME then
       if e.state == ROUND_ACTIVE then
-         return "The round began"
-      elseif e.state == ROUND_PREP then
-         return nil -- "The preparation phase started"
-      elseif e.state == ROUND_POST then
-         return nil --"The post-round fun got going"
+         return T("ev_start")
       end
    elseif e.id == EVENT_FINISH then
       if e.win == WIN_TRAITOR then
-         return "The dastardly traitors won the round!"
+         return T("ev_win_traitor")
       elseif e.win == WIN_INNOCENT then
-         return "The lovable and innocent terrorists won the round!"
+         return T("ev_win_inno")
       elseif e.win == WIN_TIMELIMIT then
-         return "The traitors lost when the timelimit was reached!"
-      else
-         return "The round ended"
+         return T("ev_win_time")
       end
    end
 
@@ -173,10 +167,8 @@ function CLSCORE:IconForEvent(e)
       else
          return shield_icon, "Innocent killed traitor"
       end
-   elseif e.id == EVENT_SPAWN then
-      return join_icon, "Player joined"
    elseif e.id == EVENT_GAME then
-      return app_icon, "Game status changed"
+      return app_icon, "Game"
    elseif e.id == EVENT_FINISH then
       if e.win == WIN_TRAITOR then
          return star_icon, "Traitors won"
@@ -246,9 +238,9 @@ function CLSCORE:BuildEventLogPanel(dpanel)
    dlist:SetSortable(true)
    dlist:SetMultiSelect(false)
 
-   local timecol = dlist:AddColumn("Time")
+   local timecol = dlist:AddColumn(T("col_time"))
    local iconcol = dlist:AddColumn("")
-   local eventcol = dlist:AddColumn("Event")
+   local eventcol = dlist:AddColumn(T("col_event"))
 
    iconcol:SetFixedWidth(16)
    timecol:SetFixedWidth(40)
@@ -272,13 +264,14 @@ function CLSCORE:BuildScorePanel(dpanel)
    dlist:SetSortable(true)
    dlist:SetMultiSelect(false)
 
-   local colnames = {"", "Player", "Role", "Innocent kills", "Traitor kills", "Points", "Team bonus", "Total points"}
+   local colnames = {"", "col_player", "col_role", "col_kills1", "col_kills2", "col_points", "col_team", "col_total"}
    for k, name in pairs(colnames) do
-      local c = dlist:AddColumn(name)
-
-      -- size for icon
       if name == "" then
+         -- skull icon column
+         local c = dlist:AddColumn("")
          c:SetFixedWidth(22)
+      else
+         dlist:AddColumn(T(name))
       end
    end
 
@@ -289,13 +282,13 @@ function CLSCORE:BuildScorePanel(dpanel)
    for id, s in pairs(scores) do
       if id != -1 then
          local was_traitor = s.was_traitor
-         local role = was_traitor and "Traitor" or (s.was_detective and "Detective" or "")
+         local role = was_traitor and T("traitor") or (s.was_detective and T("detective") or "")
 
          local surv = ""
          if s.deaths > 0 then
             surv = vgui.Create("DImage", dlist)
             surv:SetMaterial(skull_icon)
-            surv:SetTooltip("Died")
+            surv:SetTooltip("Dead")
             surv:SetKeepAspect(true)
             surv:SetSize(16,16)
          end
@@ -365,8 +358,8 @@ local function ValidAward(a)
 end
 
 local wintitle = {
-   [WIN_TRAITOR] = {txt = "THE TRAITORS WIN", c = Color(190, 5, 5, 255)},
-   [WIN_INNOCENT] = {txt = "THE INNOCENT WIN", c = Color(5, 190, 5, 255)}
+   [WIN_TRAITOR] = {txt = "hilite_win_traitors", c = Color(190, 5, 5, 255)},
+   [WIN_INNOCENT] = {txt = "hilite_win_innocent", c = Color(5, 190, 5, 255)}
 }
 
 function CLSCORE:BuildHilitePanel(dpanel)
@@ -399,7 +392,7 @@ function CLSCORE:BuildHilitePanel(dpanel)
 
    local winlbl = vgui.Create("DLabel", dpanel)
    winlbl:SetFont("WinHuge")
-   winlbl:SetText(title.txt)
+   winlbl:SetText( T(title.txt) )
    winlbl:SetTextColor(COLOR_WHITE)
    winlbl:SizeToContents()
    local xwin = (w - winlbl:GetWide())/2
@@ -413,15 +406,15 @@ function CLSCORE:BuildHilitePanel(dpanel)
    local ysubwin = ywin + winlbl:GetTall()
    local partlbl = vgui.Create("DLabel", dpanel)
 
-   local plytxt = numply .. " players took part, " .. numtr .. " were traitors."
-   if numtr < 2 then plytxt = numply .. " players took part, one of them a traitor." end
+   local plytxt = PT(numtr == 1 and "hilite_players2" or "hilite_players1",
+                     {numplayers = numply, numtraitors = numtr})
 
    partlbl:SetText(plytxt)
    partlbl:SizeToContents()
    partlbl:SetPos(xwin, ysubwin + 8)
 
    local timelbl = vgui.Create("DLabel", dpanel)
-   timelbl:SetText("The round lasted " .. string.FormattedTime(roundtime, "%02i:%02i") .. ".")
+   timelbl:SetText(PT("hilite_duration", {time= string.FormattedTime(roundtime, "%02i:%02i")}))
    timelbl:SizeToContents()
    timelbl:SetPos(xwin + winlbl:GetWide() - timelbl:GetWide(), ysubwin + 8)
 
@@ -473,7 +466,7 @@ function CLSCORE:ShowPanel()
    local w, h = 700, 500
    dpanel:SetSize(700, 500)
    dpanel:Center()
-   dpanel:SetTitle("Round report")
+   dpanel:SetTitle(T("report_title"))
    dpanel:SetVisible(true)
    dpanel:ShowCloseButton(true)
    dpanel:SetMouseInputEnabled(true)
@@ -488,14 +481,14 @@ function CLSCORE:ShowPanel()
    local bw, bh = 100, 25
    dbut:SetSize(bw, bh)
    dbut:SetPos(w - bw - margin, h - bh - margin/2)
-   dbut:SetText("Close")
+   dbut:SetText(T("close"))
    dbut.DoClick = function() dpanel:Close() end
 
    local dsave = vgui.Create("DButton", dpanel)
    dsave:SetSize(bw,bh)
    dsave:SetPos(margin, h - bh - margin/2)
-   dsave:SetText("Save Log .txt")
-   dsave:SetTooltip("Saves the Event Log to a text file")
+   dsave:SetText(T("report_save"))
+   dsave:SetTooltip(T("report_save_tip"))
    dsave:SetConsoleCommand("ttt_save_events")
 
    local dtabsheet = vgui.Create("DPropertySheet", dpanel)
@@ -510,7 +503,7 @@ function CLSCORE:ShowPanel()
    dtabhilite:StretchToParent(padding,padding,padding,padding)
    self:BuildHilitePanel(dtabhilite)
 
-   dtabsheet:AddSheet("Highlights", dtabhilite, "gui/silkicons/star", false, false, "Round highlights")
+   dtabsheet:AddSheet(T("report_tab_hilite"), dtabhilite, "gui/silkicons/star", false, false, T("report_tab_hilite_tip"))
 
    -- Event log tab
    local dtabevents = vgui.Create("DPanel", dtabsheet)
@@ -518,7 +511,7 @@ function CLSCORE:ShowPanel()
    dtabevents:StretchToParent(padding, padding, padding, padding)
    self:BuildEventLogPanel(dtabevents)
 
-   dtabsheet:AddSheet("Events", dtabevents, "gui/silkicons/application_view_detail", false, false, "Log of the events that happened this round")
+   dtabsheet:AddSheet(T("report_tab_events"), dtabevents, "gui/silkicons/application_view_detail", false, false, T("report_tab_events_tip"))
 
    -- Score tab
    local dtabscores = vgui.Create("DPanel", dtabsheet)
@@ -526,7 +519,7 @@ function CLSCORE:ShowPanel()
    dtabscores:StretchToParent(padding, padding, padding, padding)
    self:BuildScorePanel(dtabscores)
 
-   dtabsheet:AddSheet("Scores", dtabscores, "gui/silkicons/user", false, false, "Points scored by each player in this round alone")
+   dtabsheet:AddSheet(T("report_tab_scores"), dtabscores, "gui/silkicons/user", false, false, T("report_tab_scores_tip"))
 
    dpanel:MakePopup()
 
@@ -549,7 +542,7 @@ end
 
 function CLSCORE:SaveLog()
    if self.Events and #self.Events <= 0 then
-      chat.AddText(COLOR_WHITE, "No Event Log data to save.")
+      chat.AddText(COLOR_WHITE, T("report_save_error"))
       return
    end
 
@@ -569,7 +562,7 @@ function CLSCORE:SaveLog()
 
    file.Write(logname, log)
 
-   chat.AddText(COLOR_WHITE, "The Event Log has been saved to ", COLOR_GREEN, "/garrysmod/data/" .. logname)
+   chat.AddText(COLOR_WHITE, T("report_save_result"), COLOR_GREEN, " /garrysmod/data/" .. logname)
 end
 
 function CLSCORE:Reset()

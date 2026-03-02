@@ -35,16 +35,30 @@ derma.DefineControl("TipsButton", "Tip cycling button", PANEL, "DSysButton")
 
 --- Main tip panel
 
-include("cl_tips_text.lua")
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
 
 local tips_bg = Color(0, 0, 0, 200)
+
+local tip_ids = {}
+for i=1, 40 do
+   table.insert(tip_ids, i)
+end
+
+table.Shuffle(tip_ids)
+
+local tip_params = {
+   [1]  = {walkkey = Key("+walk", "WALK"), usekey = Key("+use", "USE")},
+   [24] = {helpkey = Key("+gm_showhelp", "F1")},
+   [28] = {mutekey = Key("+gm_showteam", "F2")},
+   [30] = {zoomkey = Key("+zoom", "the 'Suit Zoom' key")},
+   [31] = {duckkey = Key("+duck", "DUCK")},
+   [36] = {helpkey = Key("+gm_showhelp", "F1")},
+};
 
 PANEL = {}
 
 function PANEL:Init()
---   self.title = vgui.Create("Label", self)
---   self.title:SetText("Tips")
-
    self.IdealWidth = 450
    self.IdealHeight = 45
    self.BgColor = tips_bg
@@ -56,20 +70,18 @@ function PANEL:Init()
 
    self.tiptext = vgui.Create("Label", self)
    self.tiptext:SetContentAlignment(5)
-   self.tiptext:SetText("Tips")
+   self.tiptext:SetText(GetTranslation("tips_panel_title"))
 
    self.bwrap = vgui.Create("Panel", self)
 
    self.buttons = {}
    self.buttons.left = vgui.Create("TipsButton", self.bwrap)
    self.buttons.left:SetType("left")
-   self.buttons.left:SetTooltip("Previous tip")
 
    self.buttons.left.DoClick = function() self:PrevTip() end
 
    self.buttons.right = vgui.Create("TipsButton", self.bwrap)
    self.buttons.right:SetType("right")
-   self.buttons.right:SetTooltip("Next tip")
 
    self.buttons.right.DoClick = function() self:NextTip() end
 
@@ -77,38 +89,39 @@ function PANEL:Init()
    self.buttons.help:SetType("question")
    self.buttons.help:SetConsoleCommand("ttt_helpscreen")
 
-   self.buttons.help:SetTooltip("Show Help and Settings window")
-
    self.buttons.close = vgui.Create("TipsButton", self.bwrap)
    self.buttons.close:SetType("close")
    self.buttons.close:SetConsoleCommand("ttt_tips_hide")
 
-   self.buttons.close:SetTooltip("Hide tips (use the F1 settings to disable permanently)")
-
-   self.TipIndex = math.random(1, TIP_TEXT and #TIP_TEXT or 1)
+   self.TipIndex = math.random(1, #tip_ids)
    self:SetTip(self.TipIndex)
 end
 
 function PANEL:SetTip(idx)
-   if not TIP_TEXT then
+   if not idx then
       self:SetVisible(false)
       return
    end
 
    self.TipIndex = idx
-   self.tiptext:SetText("Tip: " .. TIP_TEXT[idx] or "")
+
+   local tip_id = tip_ids[idx]
+
+   local text = nil
+   if tip_params[tip_id] then
+      text = GetPTranslation("tip" .. tip_id, tip_params[tip_id])
+   else
+      text = GetTranslation("tip" .. tip_id)
+   end
+
+   self.tiptext:SetText(GetTranslation("tips_panel_tip") .. " " .. text)
 
    self:InvalidateLayout(true)
 end
 
 function PANEL:NextTip(auto)
-   if not TIP_TEXT then
-      self:SetVisible(false)
-      return
-   end
-
    local idx = self.TipIndex + 1
-   if idx > #TIP_TEXT then
+   if idx > #tip_ids then
       idx = 1
    end
 
@@ -118,14 +131,9 @@ function PANEL:NextTip(auto)
 end
 
 function PANEL:PrevTip(auto)
-   if not TIP_TEXT then
-      self:SetVisible(false)
-      return
-   end
-
    local idx = self.TipIndex - 1
    if idx < 1 then
-      idx = #TIP_TEXT
+      idx = #tip_ids
    end
 
    self:SetTip(idx)
@@ -180,10 +188,6 @@ function PANEL:PerformLayout()
    self:SetPos(x, y)
    self:SetSize(width, height)
 
---   self.title:SizeToContents()
---   self.title:SetPos(m, 0)
-
-   --self.bwrap:SetPos(width - self.bwrap:GetWide() - m, (height - self.bwrap:GetTall()) / 2)
    self.bwrap:SetPos(width - self.bwrap:GetWide() - m, height - self.bwrap:GetTall() - m)
 end
 
@@ -198,9 +202,6 @@ function PANEL:ApplySchemeSettings()
    self.tiptext:SetFont("DefaultBold")
    self.tiptext:SetFGColor(COLOR_WHITE)
    self.tiptext:SetWrap(true)
-
---   self.title:SetFont("TabLarge")
---   self.title:SetFGColor(COLOR_WHITE)
 end
 
 function PANEL:Paint()

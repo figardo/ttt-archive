@@ -6,14 +6,14 @@ end
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName = "Visualizer"
+   SWEP.PrintName = "vis_name"
    SWEP.Slot = 6
 
    SWEP.ViewModelFOV = 10
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      desc="Crime scene visualization device.\n\nAnalyzes a corpse to show how\nthe victim was killed, but only if\nhe died of gunshot wounds."
+      type = "item_weapon",
+      desc = "vis_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_cse"
@@ -24,7 +24,7 @@ SWEP.Base = "weapon_tttbase"
 SWEP.ViewModel  = Model("models/weapons/v_crowbar.mdl")
 SWEP.WorldModel = Model("models/Items/battery.mdl")
 
-SWEP.DrawCrosshair      = true
+SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
@@ -125,10 +125,10 @@ function SWEP:DropDevice()
 end
 
 if CLIENT then
-   local hudtxt = {text="Click to drop the Visualization Device", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
-   function SWEP:DrawHUD()
-      hudtxt.pos = {ScrW() - 80, ScrH() - 80}
-      draw.TextShadow(hudtxt, 2)
+   function SWEP:Initialize()
+      self:AddHUDHelp("vis_help_pri", nil, true)
+
+      return self.BaseClass.Initialize(self)
    end
 end
 

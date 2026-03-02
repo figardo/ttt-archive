@@ -43,7 +43,7 @@ function ENT:UseOverride(activator)
    if IsValid(activator) and self:GetOwner() == activator then
 
       if not activator:CanCarryType(self.WeaponKind or WEAPON_EQUIP2) then
-         TraitorMsg(activator, "YOU CANNOT CARRY THIS DECOY.")
+         LANG.Msg(activator, "decoy_no_room")
          return
       end
 
@@ -68,7 +68,7 @@ function ENT:OnTakeDamage(dmginfo)
       WorldSound(zapsound, self:GetPos())
 
       if IsValid(self:GetOwner()) then
-         TraitorMsg(self:GetOwner(), "YOUR DECOY HAS BEEN DESTROYED!")
+         LANG.Msg(self:GetOwner(), "decoy_broken")
       end
    end
 end

@@ -88,9 +88,10 @@ function util.GetNextAlivePlayer(ply)
 end
 
 -- Uppercases the first character only
-function util.Capitalize(str)
+function string.Capitalize(str)
    return string.upper(string.sub(str, 1, 1)) .. string.sub(str, 2)
 end
+util.Capitalize = string.Capitalize
 
 -- Color unpacking
 function clr(color) return color.r, color.g, color.b, color.a; end
@@ -167,6 +168,9 @@ function util.UnbridledHateForULX()
    util.SafeRemoveHook("PlayerSay", "ULXMeCheck")
 end
 
+function util.noop() end
+function util.passthrough(x) return x end
+
 -- Nice Fisher-Yates implementation, from Wikipedia
 local rand = math.random
 function table.Shuffle(t)
@@ -238,7 +242,14 @@ function table.CopyKeys(tbl, keys)
    return out
 end
 
-Warning = ErrorNoHalt
+local gsub = string.gsub
+-- Simple string interpolation:
+-- string.Interp("{killer} killed {victim}", {killer = "Bob", victim = "Joe"})
+-- returns "Bob killed Joe"
+-- No spaces or special chars in parameter name, just alphanumerics.
+function string.Interp(str, tbl)
+   return gsub(str, '{(%w+)}', tbl)
+end
 
 -- Short helper for input.LookupBinding, returns capitalised key or a default
 function Key(binding, default)
@@ -256,8 +267,10 @@ function math.ExponentialDecay(halflife, dt)
    return exp((-0.69314718 / halflife) * dt)
 end
 
+Warning = ErrorNoHalt
+
 function Dev(level, ...)
-   if server_settings.Int("developer", 0) >= level then
+   if server_settings and server_settings.Int("developer", 0) >= level then
       Msg("[TTT dev]")
       -- table.concat does not tostring, derp
 
@@ -267,5 +280,51 @@ function Dev(level, ...)
       end
 
       Msg("\n")
+   end
+end
+
+if CLIENT then
+   local healthcolors = {
+      healthy = Color(0,255,0,255),
+      hurt    = Color(170,230,10,255),
+      wounded = Color(230,215,10,255),
+      badwound= Color(255,140,0,255),
+      death   = Color(255,0,0,255)
+   };
+
+   function util.HealthToString(health)
+      if health > 90 then
+         return "hp_healthy", healthcolors.healthy
+      elseif health > 70 then
+         return "hp_hurt", healthcolors.hurt
+      elseif health > 45 then
+         return "hp_wounded", healthcolors.wounded
+      elseif health > 20 then
+         return "hp_badwnd", healthcolors.badwound
+      else
+         return "hp_death", healthcolors.death
+      end
+   end
+
+   local karmacolors = {
+      max  = Color(255,255,255,255),
+      high = Color(255,240,135,255),
+      med  = Color(245,220,60,255),
+      low  = Color(255,180,0,255),
+      min  = Color(255,130,0,255),
+   };
+
+   function util.KarmaToString(karma)
+      if karma > 890 then
+         return "karma_max", karmacolors.max
+      elseif karma > 800 then
+         return "karma_high", karmacolors.high
+      elseif karma > 650 then
+         return "karma_med", karmacolors.med
+      elseif karma > 500 then
+         return "karma_low", karmacolors.low
+      else
+         return "karma_min", karmacolors.min
+      end   
    end
 end

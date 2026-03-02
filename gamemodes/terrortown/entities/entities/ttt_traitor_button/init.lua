@@ -30,7 +30,7 @@ function ENT:Initialize()
    self:SetNextUseTime(0)
    self:SetLocked(self:HasSpawnFlags(2048))
 
-   self:SetDescription(self.RawDescription or "Function unknown")
+   self:SetDescription(self.RawDescription or "?")
    
    self.RawDelay = nil
    self.RawDescription = nil

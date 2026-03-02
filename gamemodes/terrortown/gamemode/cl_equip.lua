@@ -1,5 +1,8 @@
 ---- Traitor equipment menu
 
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
+
 -- Buyable weapons are loaded automatically. Buyable items are defined in
 -- equip_items_shd.lua
 
@@ -70,31 +73,31 @@ local function PreqLabels(form)
    local tbl = {}
 
    tbl.credits = vgui.Create("DLabel", form)
-   tbl.credits:SetToolTip("Every piece of equipment you buy costs 1 credit.")
+   tbl.credits:SetToolTip(GetTranslation("equip_help_cost"))
    tbl.credits.Check = function(s, sel)
                           local credits = LocalPlayer():GetCredits()
-                          return credits > 0, "You have " .. credits .. " credit(s) remaining."
+                          return credits > 0, GetPTranslation("equip_cost", {num = credits})
                        end
 
    tbl.owned = vgui.Create("DLabel", form)
-   tbl.owned:SetToolTip("You can only buy things for which you have room.")
+   tbl.owned:SetToolTip(GetTranslation("equip_help_carry"))
    tbl.owned.Check = function(s, sel)
                         if ItemIsWeapon(sel) and (not CanCarryWeapon(sel)) then
-                           return false, Format("You are already carrying a weapon in slot %d.", sel.slot)
+                           return false, GetPTranslation("equip_carry_slot", {slot = sel.slot})
                         elseif (not ItemIsWeapon(sel)) and LocalPlayer():HasEquipmentItem(sel.id) then
-                           return false, "You are already carrying this item."
+                           return false, GetTranslation("equip_carry_own")
                         else
-                           return true, "You can carry this equipment."
+                           return true, GetTranslation("equip_carry")
                         end
                      end
 
    tbl.bought = vgui.Create("DLabel", form)
-   tbl.bought:SetToolTip("Of certain items you can only buy one per round.")
+   tbl.bought:SetToolTip(GetTranslation("equip_help_stock"))
    tbl.bought.Check = function(s, sel)
                          if sel.limited and LocalPlayer():HasBought(tostring(sel.id)) then
-                            return false, "This item is no longer in stock."
+                            return false, GetTranslation("equip_stock_deny")
                          else
-                            return true, "This item is in stock."
+                            return true, GetTranslation("equip_stock_ok")
                          end
                       end
 
@@ -154,6 +157,8 @@ end
 vgui.Register("EquipPropertySheet", PANEL, "DPropertySheet")
 
 
+local SafeTranslate = LANG.TryTranslation
+
 local color_darkened = Color(255,255,255, 80)
 -- TODO: make set of global role colour defs, these are same as wepswitch
 local color_slot = {
@@ -178,7 +183,7 @@ local function TraitorMenuPopup()
    local w, h = 500, 350
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Equipment")
+   dframe:SetTitle(GetTranslation("equip_title"))
    dframe:SetVisible(true)
    dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
@@ -238,7 +243,7 @@ local function TraitorMenuPopup()
                                       s:AlignRight(2)
                                       s:SetSize(16, 16)
                                    end
-            marker:SetTooltip("Custom item added by this server.")
+            marker:SetTooltip(GetTranslation("equip_custom"))
 
             ic:AddLayer(marker)
 
@@ -278,7 +283,7 @@ local function TraitorMenuPopup()
 
       ic.item = item
 
-      local tip = item.name .. " (" .. item.type .. ")"
+      local tip = SafeTranslate(item.name) .. " (" .. SafeTranslate(item.type) .. ")"
       ic:SetTooltip(tip)
 
       -- If we cannot order this item, darken it
@@ -309,7 +314,7 @@ local function TraitorMenuPopup()
    dinfobg:SetPos(dlistw + m, 0)
 
    local dinfo = vgui.Create("DForm", dinfobg)
-   dinfo:SetName("Item specifications")
+   dinfo:SetName(GetTranslation("equip_spec_title"))
    dinfo:SetPos(0,0)
    dinfo:SetSize(diw, 140)
    dinfo:SetPadding(8)
@@ -317,13 +322,13 @@ local function TraitorMenuPopup()
    dinfo:SetAutoSize(false)
 
    local di_name = vgui.Create("DLabel", dinfo)
-   di_name:SetText("Name:")
+   di_name:SetText(GetTranslation("equip_spec_name"))
 
    local di_type = vgui.Create("DLabel", dinfo)
-   di_type:SetText("Type:")
+   di_type:SetText(GetTranslation("equip_spec_type"))
 
    local di_desc = vgui.Create("DLabel", dinfo)
-   di_desc:SetText("Description:")
+   di_desc:SetText(GetTranslation("equip_spec_desc"))
 
    local dfields = {}
    for _, k in pairs({"name", "type", "desc"}) do
@@ -339,7 +344,7 @@ local function TraitorMenuPopup()
    local iw, ih = dinfo:GetSize()
 
    local dhelp = vgui.Create("DForm", dinfobg)
-   dhelp:SetName("Ordering Status")
+   dhelp:SetName(GetTranslation("equip_status"))
    dhelp:SetPos(0, ih + m)
    dhelp:SetSize(diw, dih - ih - m*2)
    dhelp:SetSpacing(4)
@@ -353,32 +358,32 @@ local function TraitorMenuPopup()
    dconfirm:SetPos(0, dinfobg:GetTall() - bh*2 + m)
    dconfirm:SetSize(bw, bh)
    dconfirm:SetDisabled(true)
-   dconfirm:SetText("Buy Equipment")
+   dconfirm:SetText(GetTranslation("equip_confirm"))
 
 
-   dsheet:AddSheet("Order Equipment", dequip, "gui/silkicons/bomb", false, false, "Traitor equipment menu")
+   dsheet:AddSheet(GetTranslation("equip_tabtitle"), dequip, "gui/silkicons/bomb", false, false, "Traitor equipment menu")
 
    -- Item control
    if ply:HasEquipmentItem(EQUIP_RADAR) then
       local dradar = RADAR.CreateMenu(dsheet, dframe)
-      dsheet:AddSheet("Radar", dradar, "gui/silkicons/magnifier", false,false, "Radar control")
+      dsheet:AddSheet(GetTranslation("radar_name"), dradar, "gui/silkicons/magnifier", false,false, "Radar control")
    end
 
    if ply:HasEquipmentItem(EQUIP_DISGUISE) then
       local ddisguise = DISGUISE.CreateMenu(dsheet)
-      dsheet:AddSheet("Disguise", ddisguise, "gui/silkicons/user", false,false, "Disguise control")
+      dsheet:AddSheet(GetTranslation("disg_name"), ddisguise, "gui/silkicons/user", false,false, "Disguise control")
    end
    
    -- Weapon/item control
    if IsValid(ply.radio) or ply:HasWeapon("weapon_ttt_radio") then
       local dradio = TRADIO.CreateMenu(dsheet)
-      dsheet:AddSheet("Radio", dradio, "gui/silkicons/sound", false,false, "Radio control")
+      dsheet:AddSheet(GetTranslation("radio_name"), dradio, "gui/silkicons/sound", false,false, "Radio control")
    end
 
    -- Credit transferring
    if credits > 0 then
       local dtransfer = CreateTransferMenu(dsheet)
-      dsheet:AddSheet("Transfer", dtransfer, "gui/silkicons/folder_go", false,false, "Transfer credits")
+      dsheet:AddSheet(GetTranslation("xfer_name"), dtransfer, "gui/silkicons/folder_go", false,false, "Transfer credits")
    end
 
 
@@ -386,7 +391,7 @@ local function TraitorMenuPopup()
    dlist.OnActivePanelChanged = function(self, _, new)
                                    for k,v in pairs(new.item) do
                                       if dfields[k] then
-                                         dfields[k]:SetText(v)
+                                         dfields[k]:SetText(SafeTranslate(v))
                                          dfields[k]:SizeToContents()
                                       end
                                    end
@@ -428,7 +433,7 @@ local function TraitorMenuPopup()
    dcancel:SetPos(w - 10 - bw, h - bh - 14)
    dcancel:SetSize(bw, bh)
    dcancel:SetDisabled(false)
-   dcancel:SetText("Close")
+   dcancel:SetText(GetTranslation("close"))
    dcancel.DoClick = function() dframe:Close() end
 
    dframe:MakePopup()

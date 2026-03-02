@@ -6,15 +6,14 @@ end
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName			= "Decoy"
+   SWEP.PrintName			= "decoy_name"
    SWEP.Slot				= 7
 
    SWEP.ViewModelFOV = 10
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/props_lab/reciever01b.mdl",
-      desc="Shows a fake radar sign to detectives,\nand makes their DNA scanner show the\nDecoy's location if they scan for your\nDNA."
+      type = "item_weapon",
+      desc = "decoy_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_beacon"
@@ -25,7 +24,7 @@ SWEP.Base = "weapon_tttbase"
 SWEP.ViewModel          = "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel         = "models/props_lab/reciever01b.mdl"
 
-SWEP.DrawCrosshair      = true
+SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
 
 SWEP.Primary.ClipSize       = -1
@@ -129,9 +128,6 @@ function SWEP:DecoyStick()
             if tr_ent.HitWorld then
 
                local ang = tr_ent.HitNormal:Angle()
-               --ang:RotateAroundAxis(ang:Right(), -90)
-               --ang:RotateAroundAxis(ang:Up(), -180)
-               --ang:RotateAroundAxis(ang:Forward(), 90)
 
                decoy:SetPos(tr_ent.HitPos + ang:Forward() * 2.5)
                decoy:SetAngles(ang)
@@ -175,10 +171,10 @@ function SWEP:OnRemove()
 end
 
 if CLIENT then
-   local hudtxt = {text="Click to plant the decoy", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
-   function SWEP:DrawHUD()
-      hudtxt.pos = {ScrW() - 80, ScrH() - 80}
-      draw.TextShadow(hudtxt, 2)
+   function SWEP:Initialize()
+      self:AddHUDHelp("decoy_help_pri", nil, true)
+
+      return self.BaseClass.Initialize(self)
    end
 end
 

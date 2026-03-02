@@ -240,7 +240,7 @@ local function DropActiveWeapon(ply)
    local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 32, ply)
 
    if tr.HitWorld then
-      ply:ChatPrint("You have no room here to drop your weapon!")
+      LANG.Msg(ply, "drop_no_room")
       return
    end
 
@@ -294,10 +294,8 @@ local function OrderEquipment(ply, cmd, args)
 
    if not (ply:IsActiveTraitor() or ply:IsActiveDetective()) then return end
 
-   if ply:GetCredits() < 1 then
-      TraitorMsg(ply, "YOU HAVE NO CREDITS TO SPEND ON EQUIPMENT!")
-      return
-   end
+   -- no credits, can't happen when buying through menu as button will be off
+   if ply:GetCredits() < 1 then return end
 
    -- it's an item if the arg is an id instead of an ent name
    local id = args[1]
@@ -310,7 +308,7 @@ local function OrderEquipment(ply, cmd, args)
    -- some weapons can only be bought once per player per round, this used to be
    -- defined in a table here, but is now in the SWEP's table
    if swep_table and swep_table.LimitedStock and ply:HasBought(id) then
-      TraitorMsg(ply, "THIS WEAPON IS OUT OF STOCK: YOU ALREADY BOUGHT IT EARLIER THIS ROUND!")
+      LANG.Msg(ply, "buy_no_stock")
       return
    end
 
@@ -323,7 +321,6 @@ local function OrderEquipment(ply, cmd, args)
       local allowed = GetEquipmentItem(ply:GetRole(), id)
 
       if not allowed then
-         TraitorMsg(ply, "YOU ARE NOT ALLOWED TO BUY THIS ITEM.")
          print(ply, "tried to buy item not buyable for his class:", id)
          return
       end
@@ -342,14 +339,11 @@ local function OrderEquipment(ply, cmd, args)
                                     end
                                  end)
             end
-         else
-            TraitorMsg(ply, "YOU ALREADY OWN THIS EQUIPMENT ITEM!")
          end
       end
    elseif swep_table then
       -- weapon whitelist check
       if not table.HasValue(swep_table.CanBuy, ply:GetRole()) then
-         TraitorMsg(ply, "YOU ARE NOT ALLOWED TO BUY THIS.")
          print(ply, "tried to buy weapon his role is not permitted to buy")
          return
       end
@@ -357,7 +351,7 @@ local function OrderEquipment(ply, cmd, args)
       -- if we have a pending order because we are in a confined space, don't
       -- start a new one
       if HasPendingOrder(ply) then
-         TraitorMsg(ply, "YOU ALREADY HAVE AN ORDER PENDING.")
+         LANG.Msg(ply, "buy_pending")
          return
       end
 
@@ -367,39 +361,18 @@ local function OrderEquipment(ply, cmd, args)
          GiveEquipmentWeapon(ply:UniqueID(), id)
 
          received = true
-      else
-         TraitorMsg(ply, "YOU ARE ALREADY CARRYING A WEAPON OF THIS TYPE!")
       end
    end
 
    if received then
       ply:SubtractCredits(1)
-      TraitorMsg(ply, "YOU HAVE RECEIVED YOUR SPECIAL EQUIPMENT.")
+      LANG.Msg(ply, "buy_received")
 
       ply:AddBought(id)
    end
 end
 concommand.Add("ttt_order_equipment", OrderEquipment)
 
--- Destroy any equipment we have foreverrrr
-local function DestroyEquipment(ply, cmd, args)
-   if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
-
-   if not ply:HasEquipment() then return end
-
-   if ply:HasEquipmentItem() then
-      ply:SetEquipmentItem(EQUIP_NONE)
-   else
-      for _, wep in pairs(ply:GetWeapons()) do
-         if ValidEntity(wep) and wep:IsEquipment() then
-            wep:Remove()
-         end
-      end
-   end
-   
-   TraitorMsg(ply, "ALL YOUR SPECIAL EQUIPMENT HAS BEEN DESTROYED.")
-end
-concommand.Add("ttt_destroy_equipment", DestroyEquipment)
 
 local function SetDisguise(ply, cmd, args)
    if not ValidEntity(ply) or not ply:IsActiveTraitor() then return end
@@ -408,9 +381,7 @@ local function SetDisguise(ply, cmd, args)
       local state = #args == 1 and tobool(args[1])
 
       ply:SetNWBool("disguised", state)
-      ply:ChatPrint("Disguise " .. (state and "enabled!" or "disabled."))
-   else
-      ply:ChatPrint("You do not have a disguise!")      
+      LANG.Msg(ply, state and "disg_turned_on" or "disg_turned_off")
    end
 end
 concommand.Add("ttt_set_disguise", SetDisguise)
@@ -431,20 +402,20 @@ local function TransferCredits(ply, cmd, args)
    if uid and credits then
       local target = player.GetByUniqueID(uid)
       if (not IsValid(target)) or (not target:IsActiveSpecial()) or (target == ply) then
-         TraitorMsg(ply, "RECIPIENT NOT VALID, CREDIT TRANSFER FAILED.")
+         LANG.Msg(ply, "xfer_no_recip")
          return
       end
 
       if ply:GetCredits() < credits then
-         TraitorMsg(ply, "INSUFFICIENT CREDITS FOR TRANSFER.")
+         LANG.Msg(ply, "xfer_no_credits")
          return
       end
 
       ply:SubtractCredits(credits)
       target:AddCredits(credits)
 
-      TraitorMsg(ply, "CREDIT TRANSFER TO " .. target:Nick() .. " SUCCEEDED.")
-      TraitorMsg(target, ply:Nick() .. " HAS GIVEN YOU " .. credits .. " CREDIT" .. ((credits > 1) and "S." or "."))
+      LANG.Msg(ply, "xfer_success", {player=target:Nick()})
+      LANG.Msg(target, "xfer_received", {player = ply:Nick(), num = credits})
    end
 end
 concommand.Add("ttt_transfer_credits", TransferCredits)

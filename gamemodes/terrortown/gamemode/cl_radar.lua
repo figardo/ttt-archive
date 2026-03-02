@@ -60,9 +60,9 @@ function RADAR.CacheEnts()
    end
 end
 
-local function DrawTarget(tgt, size, offset)
+local function DrawTarget(tgt, size, offset, no_shrink)
    local scrpos = tgt.pos:ToScreen() -- sweet
-   local sz = IsOffScreen(scrpos) and size/2 or size
+   local sz = (IsOffScreen(scrpos) and (not no_shrink)) and size/2 or size
 
    scrpos.x = math.Clamp(scrpos.x, sz, ScrW() - sz)
    scrpos.y = math.Clamp(scrpos.y, sz, ScrH() - sz)
@@ -101,6 +101,10 @@ local indicator   = surface.GetTextureID("effects/select_ring")
 local c4warn      = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 local sample_scan = surface.GetTextureID("VGUI/ttt/sample_scan")
 local det_beacon  = surface.GetTextureID("VGUI/ttt/det_beacon")
+
+local GetPTranslation = LANG.GetParamTranslation
+local FormatTime = string.FormattedTime
+
 function RADAR:Draw(client)
    if not client then return end
 
@@ -113,7 +117,7 @@ function RADAR:Draw(client)
       surface.SetDrawColor(255, 255, 255, 200)
       
       for k, bomb in pairs(self.bombs) do
-         DrawTarget(bomb, 24)
+         DrawTarget(bomb, 24, nil, true)
       end
    end
 
@@ -135,7 +139,7 @@ function RADAR:Draw(client)
       surface.SetDrawColor(255, 255, 255, 240)
 
       for k, sample in pairs(self.samples) do
-         DrawTarget(sample, 16, 0.5)
+         DrawTarget(sample, 16, 0.5, true)
       end
    end
 
@@ -171,7 +175,7 @@ function RADAR:Draw(client)
    surface.SetFont("TabLarge")
    surface.SetTextColor(255, 0, 0, 230)
 
-   local text = string.FormattedTime(remaining, "Radar ready for next scan in: %02i:%02i")
+   local text = GetPTranslation("radar_hud", {time = FormatTime(remaining, "%02i:%02i")})
    local w, h = surface.GetTextSize(text)
 
    surface.SetTextPos(36, ScrH() - 140 - h)
@@ -223,25 +227,26 @@ local function ReceiveRadarScan(um)
 end
 usermessage.Hook("radar", ReceiveRadarScan)
 
+local GetTranslation = LANG.GetTranslation
 function RADAR.CreateMenu(parent, frame)
    local w, h = parent:GetSize()
 
    local dform = vgui.Create("DForm", parent)
-   dform:SetName("Scan control")
+   dform:SetName(GetTranslation("radar_menutitle"))
    dform:StretchToParent(0,0,0,0)
    dform:SetAutoSize(false)
 
    local owned = LocalPlayer():HasEquipmentItem(EQUIP_RADAR)
 
    if not owned then
-      dform:Help("You are not carrying a radar!")
+      dform:Help(GetTranslation("radar_not_owned"))
       return dform
    end
 
    local bw, bh = 100, 25
    local dscan = vgui.Create("DButton", dform)
    dscan:SetSize(bw, bh)
-   dscan:SetText("Perform scan")
+   dscan:SetText(GetTranslation("radar_scan"))
    dscan.DoClick = function(s)
                       s:SetDisabled(true)
                       RunConsoleCommand("ttt_radar_scan")
@@ -250,12 +255,13 @@ function RADAR.CreateMenu(parent, frame)
    dform:AddItem(dscan)
 
    local dlabel = vgui.Create("DLabel", dform)
-   dlabel:SetText("Scan results show for " .. RADAR.duration .. "s, after which the radar will have recharged and can be used again.")
+   dlabel:SetText(GetPTranslation("radar_help", {num = RADAR.duration}))
    dlabel:SetWrap(true)
+   dlabel:SetTall(50)
    dform:AddItem(dlabel)
 
    local dcheck = vgui.Create("DCheckBoxLabel", dform)
-   dcheck:SetText("Auto-repeat scan")
+   dcheck:SetText(GetTranslation("radar_auto"))
    dcheck:SetIndent(5)
    dcheck:SetValue(RADAR.repeating)
    dcheck.OnChange = function(s, val)

@@ -9,9 +9,8 @@ SWEP.HoldType			= "crossbow"
 if CLIENT then
 
    SWEP.PrintName			= "H.U.G.E-249"
-   SWEP.Author				= "TTT"
+
    SWEP.Slot				= 2
-   SWEP.SlotPos			= 0
 
    SWEP.Icon = "VGUI/ttt/icon_m249"
 

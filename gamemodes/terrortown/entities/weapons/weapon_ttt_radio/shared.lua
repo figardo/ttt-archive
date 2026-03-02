@@ -8,15 +8,14 @@ end
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName			= "Radio"
+   SWEP.PrintName			= "radio_name"
    SWEP.Slot				= 7
 
    SWEP.ViewModelFOV = 10
 
    SWEP.EquipMenuData = {
-      type="Weapon + Active use item",
-      model="models/props/cs_office/radio.mdl",
-      desc="Plays sounds to distract or deceive.\n\nPlace the radio somewhere, and then\nplay sounds on it using the Radio tab\nin this menu."
+      type = "item_weapon",
+      desc = "radio_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_radio"
@@ -26,7 +25,7 @@ SWEP.Base = "weapon_tttbase"
 
 SWEP.ViewModel          = "models/weapons/v_crowbar.mdl"
 SWEP.WorldModel         = "models/props/cs_office/radio.mdl"
-SWEP.DrawCrosshair      = true
+SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
@@ -160,12 +159,12 @@ function SWEP:OnRemove()
 end
 
 if CLIENT then
-   local hudtxt = {text="Click to place the radio", font="TabLarge", xalign=TEXT_ALIGN_RIGHT, pos={}}
-   function SWEP:DrawHUD()
-      hudtxt.pos[1] = ScrW() - 80
-      hudtxt.pos[2] = ScrH() - 80
-      draw.TextShadow(hudtxt, 2)
+   function SWEP:Initialize()
+      self:AddHUDHelp("radio_help_pri", nil, true)
+
+      return self.BaseClass.Initialize(self)
    end
+
 end
 -- Invisible, same hacks as holstered weapon
 

@@ -8,15 +8,14 @@ end
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName = "Teleporter"
+   SWEP.PrintName = "tele_name"
    SWEP.Slot = 7
 
    SWEP.ViewModelFOV = 10
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/props_lab/miniteleport.mdl",
-      desc="Teleport to a previously marked spot.\n\nTeleporting makes noise, and the\nnumber of uses is limited."
+      type = "item_weapon",
+      desc = "tele_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_tport"
@@ -224,13 +223,12 @@ local function DoTeleport(ply, teleport)
          TeleportPlayer(ply, teleport)
       else
          ply:Freeze(false)
-         TraitorMsg(ply, "TELEPORT FAILED: DESTINATION OBSTRUCTED!")
+         LANG.Msg(ply, "tele_failed")
       end
    elseif IsValid(ply) then
       -- should never happen, but at least unfreeze
       ply:Freeze(false)
-
-      TraitorMsg(ply, "TELEPORT FAILED.")
+      LANG.Msg(ply, "tele_failed")
    end
 end
 
@@ -273,12 +271,12 @@ function SWEP:TeleportRecall(ply)
          
          local g = ply:GetGroundEntity()
          if g != GetWorldEntity() and not IsValid(g) then
-            ply:ChatPrint("Cannot teleport unless standing on solid ground!")
+            LANG.Msg(ply, "tele_no_ground")
             return
          end
 
          if ply:Crouching() then
-            ply:ChatPrint("Cannot teleport while crouched!")
+            LANG.Msg(ply, "tele_no_crouch")
             return
          end
 
@@ -288,7 +286,7 @@ function SWEP:TeleportRecall(ply)
 
          timer.Simple(0.2, StartTeleport, ply, mark)
       else
-         TraitorMsg(ply, "NO LOCATION MARKED. MARK A DESTINATION BEFORE TELEPORTING.")
+         LANG.Msg(ply, "tele_no_mark")
       end
    end
 end
@@ -296,9 +294,9 @@ end
 local function CanStoreTeleportPos(ply, pos)
    local g = ply:GetGroundEntity()
    if g != GetWorldEntity() or (IsValid(g) and g:GetMoveType() != MOVETYPE_NONE) then
-      return false, "Cannot mark a teleport location unless standing on solid ground!"
+      return false, "tele_no_mark_ground"
    elseif ply:Crouching() then
-      return false, "Cannot mark a teleport location while crouched!"
+      return false, "tele_no_mark_crouch"
    end
 
    return true, nil
@@ -310,13 +308,13 @@ function SWEP:TeleportStore()
 
       local allow, msg = CanStoreTeleportPos(ply, self:GetPos())
       if not allow then
-         ply:ChatPrint(msg)
+         LANG.Msg(ply, msg)
          return
       end
 
       self:SetTeleportMark(ply:GetPos(), ply:EyeAngles())
 
-      TraitorMsg(ply, "TELEPORT LOCATION MARKED.")
+      LANG.Msg(ply, "tele_marked")
    end   
 end
 
@@ -328,17 +326,10 @@ end
 
 
 if CLIENT then
-   local hudtxt = {
-      {text="Primary fire to teleport.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT},
-      {text="Secondary fire to mark current location.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
-   };
-   function SWEP:DrawHUD()
-      local x = ScrW() - 80
-      hudtxt[1].pos = {x, ScrH() - 80}
-      draw.TextShadow(hudtxt[1], 2)
+   function SWEP:Initialize()
+      self:AddHUDHelp("tele_help_pri", "tele_help_sec", true)
 
-      hudtxt[2].pos = {x, ScrH() - 60}
-      draw.TextShadow(hudtxt[2], 2)
+      return self.BaseClass.Initialize(self)
    end
 end
 

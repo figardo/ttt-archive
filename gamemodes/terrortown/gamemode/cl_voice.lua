@@ -1,71 +1,65 @@
 ---- Voicechat popup, radio commands, text chat stuff
 
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
+local string = string
+
+local function LastWordsRecv(um)
+   local sender = um:ReadEntity()
+   local words  = um:ReadString()
+
+   local was_detective = IsValid(sender) and sender:IsDetective()
+   local nick = IsValid(sender) and sender:Nick() or "<Unknown>"
+
+   chat.AddText(Color( 150, 150, 150 ),
+                Format("(%s) ", string.upper(GetTranslation("last_words"))),
+                was_detective and Color(50, 200, 255) or Color(0, 200, 0),
+                nick,
+                COLOR_WHITE,
+                ": " .. words)
+end
+usermessage.Hook("lastwords_msg", LastWordsRecv)
+
+local function RoleChatRecv(um)
+   -- virtually always our role, but future equipment might allow listening in
+   local role = um:ReadChar()
+   local sender = um:ReadEntity()
+   if not IsValid(sender) then return end
+
+   local text = um:ReadString()
+
+   if role == ROLE_TRAITOR then
+      chat.AddText(Color( 255, 30, 40 ),
+                   Format("(%s) ", string.upper(GetTranslation("traitor"))),
+                   Color( 255, 200, 20),
+                   sender:Nick(),
+                   Color( 255, 255, 200),
+                   ": " .. text)
+
+   elseif role == ROLE_DETECTIVE then
+      chat.AddText(Color( 20, 100, 255 ),
+                   Format("(%s) ", string.upper(GetTranslation("detective"))),
+                   Color( 25, 200, 255),
+                   sender:Nick(),
+                   Color( 200, 255, 255),
+                   ": " .. text)
+   end
+end
+usermessage.Hook("role_chat", RoleChatRecv)
+
 -- special processing for certain special chat types
 function GM:ChatText(idx, name, text, type)
 
    if type == "joinleave" then
       if string.find(text, "Changed name during a round") then
-         chat.AddText("A player was automatically kicked for changing their name during a round.")
+         -- prevent nick from showing up
+         chat.AddText(LANG.GetTranslation("name_kick"))
          return true
       end
    end
 
    if idx == 0 and type == "none" then
-      if string.sub(text, 1, 9) == "(TRAITOR)" then
-         -- (TRAITOR) nickname<TAB>text 
-         local nick, text_only = string.match(text, "%(TRAITOR%) (.-)\t(.*)")
-
-         local tab = {
-            Color( 255, 30, 40 ),
-            "(TRAITOR) ",
-            Color( 255, 200, 20),
-            nick,
-            Color( 255, 255, 200),
-            ": " .. text_only
-         };
-
-         chat.AddText( unpack(tab) )
-
-         return true
-      elseif string.sub(text, 1, 11) == "(DETECTIVE)" then
-         -- (DETECTIVE) nickname<TAB>text 
-         local nick, text_only = string.match(text, "%(DETECTIVE%) (.-)\t(.*)")
-         
-         local tab = {
-            Color( 20, 100, 255 ),
-            "(DETECTIVE) ",
-            Color( 25, 250, 255),
-            nick,
-            Color( 200, 255, 255),
-            ": " .. text_only
-         };
-
-         chat.AddText( unpack(tab) )
-
-         return true
-      elseif string.sub(text, 1, 12) == "(LAST WORDS)" then
-         local tab = {}
-         
-         -- (LAST WORDS)(role)nickname<TAB>text 
-         local role, nick, text_only = string.match(text, "%(LAST WORDS%)%(([DI])%)(.-)\t(.*)")
-         
-         table.insert( tab, Color( 150, 150, 150 ))
-         table.insert( tab, "(LAST WORDS) ")
-         
-         if role == "D" then
-            table.insert( tab, Color(50, 200, 255))
-         else
-            table.insert( tab, Color(0, 200, 0))
-         end
-         table.insert( tab, nick)
-
-         table.insert( tab, Color( 255, 255, 255 ) )
-         table.insert( tab, ": ".. text_only )
-         
-         chat.AddText( unpack(tab) )
-
-         return true
-      elseif string.sub(text, 1, 6) == "(VOTE)" then
+      if string.sub(text, 1, 6) == "(VOTE)" then
          chat.AddText(Color(255, 180, 0), string.sub(text, 8))
 
          return true
@@ -122,15 +116,15 @@ RADIO.LastRadio = {msg="", t=0}
 
 -- [key] -> command
 RADIO.Commands = {
-   {cmd="yes", text="Yes.", format=false},
-   {cmd="no", text="No.", format=false},
-   {cmd="help", text="Help!", format=false},
-   {cmd="imwith", text="I'm with %s.", format=true},
-   {cmd="see", text="I see %s.", format=true},
-   {cmd="suspect", text="%s acts suspicious.", format=true},
-   {cmd="traitor", text="%s is the traitor!", format=true},
-   {cmd="innocent", text="%s is innocent.", format=true},
-   {cmd="check", text="Anyone still alive?", format=false}
+   {cmd="yes",      text="quick_yes", format=false},
+   {cmd="no",       text="quick_no", format=false},
+   {cmd="help",     text="quick_help", format=false},
+   {cmd="imwith",   text="quick_imwith", format=true},
+   {cmd="see",      text="quick_see", format=true},
+   {cmd="suspect",  text="quick_suspect", format=true},
+   {cmd="traitor",  text="quick_traitor", format=true},
+   {cmd="innocent", text="quick_inno", format=true},
+   {cmd="check",    text="quick_check", format=false}
 };
 
 local radioframe = nil
@@ -153,7 +147,7 @@ function RADIO:ShowRadioCommands(state)
          local w, h = 200, 300
 
          radioframe = vgui.Create("DForm")
-         radioframe:SetName("Quickchat keys")
+         radioframe:SetName(GetTranslation("quick_title"))
          radioframe:SetSize(w, h)
          radioframe:SetMouseInputEnabled(false)
          radioframe:SetKeyboardInputEnabled(false)
@@ -174,25 +168,27 @@ function RADIO:ShowRadioCommands(state)
          for key, command in pairs(self.Commands) do
             local dlabel = vgui.Create("DLabel", radioframe)
             local id = key .. ": "
-            local txt = id .. command.text
+            local txt = id
             if command.format then
-               dlabel:SetText(string.format(txt, "nobody"))
+               txt = txt .. GetPTranslation(command.text, {player = GetTranslation("quick_nobody")})
             else
-               dlabel:SetText(txt)
+               txt = txt .. GetTranslation(command.text)
             end
+
+            dlabel:SetText(txt)
             dlabel:SetFont("TabLarge")
             dlabel:SizeToContents()
 
             if command.format then
                dlabel.nick = ""
                dlabel.id = id
-               dlabel.txt = command.text
+               dlabel.txt = GetTranslation(command.text)
                dlabel.Think = function(s)
                                  local tgt, v = RADIO:GetTarget()
                                  if s.nick != tgt then
                                     s.nick = tgt
 
-                                    tgt = string.format(s.txt, tgt)
+                                    tgt = string.Interp(s.txt, {player = tgt})
                                     if v then
                                        tgt = util.Capitalize(tgt)
                                     end
@@ -244,16 +240,16 @@ function RADIO:GetTargetNick()
 
    if ent:IsPlayer() then
       if ent:GetNWBool("disguised", false) then
-         return "someone in disguise", true
+         return GetTranslation("quick_disg"), true
       else
          return ent:Nick(), false
       end
    elseif ent:GetClass() == "prop_ragdoll" and CORPSE.GetPlayerNick(ent, "") != "" then
 
       if DetectiveMode() and not CORPSE.GetFound(ent, false) then
-         return "an unidentified corpse", true
+         return GetTranslation("quick_corpse"), true
       else
-         return CORPSE.GetPlayerNick(ent, "A Terrorist") .. "'s corpse", false
+         return GetPTranslation("quick_corpse_id", {player = CORPSE.GetPlayerNick(ent, "A Terrorist")}), false
       end
    end
 end
@@ -270,7 +266,7 @@ function RADIO:GetTarget()
          return stored.nick, stored.vague
       end
    end
-   return "nobody", true
+   return GetTranslation("quick_nobody"), true
 end
 
 function RADIO:StoreTarget()
@@ -298,7 +294,7 @@ local function RadioCommand(ply, cmd, arg)
 
    for _, msg in pairs(RADIO.Commands) do
       if msg.cmd == type then
-         text = msg.format and Format(msg.text, target) or msg.text
+         text = msg.format and GetPTranslation(msg.text, {player=target}) or GetTranslation(msg.text)
          break
       end
    end
@@ -502,14 +498,14 @@ MUTE_SPEC = TEAM_SPEC
 local MuteStates = {MUTE_NONE, MUTE_TERROR, MUTE_SPEC}
 
 local MuteText = {
-   [MUTE_NONE] = "",
-   [MUTE_TERROR] = "LIVING PLAYERS MUTED",
-   [MUTE_SPEC] = "SPECTATORS MUTED"
+   [MUTE_NONE]   = "",
+   [MUTE_TERROR] = "mute_living",
+   [MUTE_SPEC]   = "mute_specs"
 };
 
 local function SetMuteState(state)
    if MutedState then
-      MutedState:SetText(MuteText[state])
+      MutedState:SetText(string.upper(GetTranslation(MuteText[state])))
       MutedState:SetVisible(state != MUTE_NONE)
    end
 end

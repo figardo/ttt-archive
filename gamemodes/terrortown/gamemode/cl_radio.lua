@@ -2,19 +2,19 @@
 
 TRADIO = {}
 
-local sounds = {
-   scream="Scream",
-   explosion="Explosion",
-   pistol="Pistol shots",
-   m16="M16 shots",
-   deagle="Deagle shots",
-   mac10="MAC10 burst",
-   shotgun="Shotgun shots",
-   rifle="Rifle shot",
-   huge="H.U.G.E burst",
-   beeps="C4 beeping",
-   burning="Burning",
-   footsteps="Footsteps"
+local sound_names = {
+   scream   ="radio_button_scream",
+   explosion="radio_button_expl",
+   pistol   ="radio_button_pistol",
+   m16      ="radio_button_m16",
+   deagle   ="radio_button_deagle",
+   mac10    ="radio_button_mac10",
+   shotgun  ="radio_button_shotgun",
+   rifle    ="radio_button_rifle",
+   huge     ="radio_button_huge",
+   beeps    ="radio_button_c4",
+   burning  ="radio_button_burn",
+   footsteps="radio_button_steps"
 };
 
 local smatrix = {
@@ -53,7 +53,7 @@ local function CreateSoundBoard(parent)
          local but = vgui.Create("DButton", b)
          but:SetPos(x, y)
          but:SetSize(bw, bh)
-         but:SetText(sounds[snd])
+         but:SetText(LANG.GetTranslation(sound_names[snd]))
          but.snd = snd
          but.DoClick = ButtonClickPlay
       end
@@ -77,7 +77,7 @@ function TRADIO.CreateMenu(parent)
 
    local dhelp = vgui.Create("DLabel", wrap)
    dhelp:SetFont("TabLarge")
-   dhelp:SetText("Click a button to make the radio play that sound.")
+   dhelp:SetText(LANG.GetTranslation("radio_help"))
    dhelp:SetTextColor(COLOR_WHITE)
 
    if IsValid(client.radio) then
@@ -85,7 +85,7 @@ function TRADIO.CreateMenu(parent)
       local board = CreateSoundBoard(wrap)
 
    elseif client:HasWeapon("weapon_ttt_radio") then
-      dhelp:SetText("You must place the radio to play sound on it.")
+      dhelp:SetText(LANG.GetTranslation("radio_notplaced"))
    end
 
    dhelp:SizeToContents()

@@ -51,17 +51,19 @@ local function IdentifyBody(ply, rag)
 
    -- Announce body
    if bodyfound:GetBool() and not CORPSE.GetFound(rag, false) then
-      local text = finder .. " FOUND THE BODY OF " .. nick .. "."
+      local roletext = nil
       local role = rag.was_role
       if role == ROLE_TRAITOR then
-         text = text .. " HE WAS A TRAITOR!"
+         roletext = "body_found_t"
       elseif role == ROLE_DETECTIVE then
-         text = text .. " HE WAS A DETECTIVE."
+         roletext = "body_found_d"
       else
-         text = text .. " HE WAS INNOCENT."
+         roletext = "body_found_i"
       end
 
-      GameMsg(text)
+      LANG.Msg("body_found", {finder = finder,
+                              victim = nick,
+                              role = LANG.Param(roletext)})
    end
 
    -- Register find
@@ -93,7 +95,7 @@ local function IdentifyBody(ply, rag)
 
       -- is this an unconfirmed dead?
       if ValidEntity(vic) and (not vic:GetNWBool("body_found", false)) then
-         GameMsg(finder .. " CONFIRMED THE DEATH OF " .. vic:Nick() .. ".")
+         LANG.Msg("body_confirm", {finder = finder, victim = vic:Nick()})
 
          -- update scoreboard status
          vic:SetNWBool("body_found", true)
@@ -127,8 +129,6 @@ local function IdentifyCommand(ply, cmd, args)
    if ValidEntity(rag) and rag:GetPos():Distance(ply:GetPos()) < 128 then
       if not CORPSE.GetFound(rag, false) then
          IdentifyBody(ply, rag)
-      else
-         ply:ChatPrint("The death of this player has already been confirmed!")
       end
    end
 end
@@ -149,9 +149,11 @@ local function CallDetective(ply, cmd, args)
          -- show indicator to detectives
          SendUserMessage("corpse_call", GetDetectiveFilter(true), rag:GetPos())
 
-         PrintMessage(HUD_PRINTTALK, Format("%s called a detective to the body of %s!", ply:Nick(), CORPSE.GetPlayerNick(rag, "someone")))
+         LANG.Msg("body_call", {player = ply:Nick(),
+                                victim = CORPSE.GetPlayerNick(rag, "someone")})
+
       else
-         ply:ChatPrint("You must confirm the death of this player first!")
+         LANG.Msg(ply, "body_call_error")
       end
    end
 end
@@ -162,19 +164,18 @@ function CORPSE.ShowSearch(ply, rag, covert, long_range)
    if not ValidEntity(ply) or not ValidEntity(rag) then return end
 
    if rag:IsOnFire() then
-      ply:ChatPrint("Ouch! This corpse is on fire!")
+      LANG.Msg(ply, "body_burning")
       return
    end
 
    -- init a heap of data we'll be sending
-   local nick = CORPSE.GetPlayerNick(rag)
+   local nick  = CORPSE.GetPlayerNick(rag)
    local traitor = (rag.was_role == ROLE_TRAITOR)
-   local role = rag.was_role
-   -- these might be nil
-   local eq = rag.equipment or EQUIP_NONE
-   local c4 = rag.bomb_wire or -1
-   local dmg = rag.dmgtype or DMG_GENERIC
-   local wep = rag.dmgwep or ""
+   local role  = rag.was_role
+   local eq    = rag.equipment or EQUIP_NONE
+   local c4    = rag.bomb_wire or -1
+   local dmg   = rag.dmgtype or DMG_GENERIC
+   local wep   = rag.dmgwep or ""
    local words = rag.last_words or ""
    local hshot = rag.was_headshot or false
    local dtime = rag.time or 0
@@ -191,8 +192,7 @@ function CORPSE.ShowSearch(ply, rag, covert, long_range)
 
    local credits = CORPSE.GetCredits(rag, 0)
    if ply:IsActiveSpecial() and credits > 0 and (not long_range) then
-      local text = "YOU FOUND " .. credits .. ((credits == 1) and " CREDIT" or " CREDITS") .. " ON THE BODY!"
-      TraitorMsg(ply, text)
+      LANG.Msg(ply, "body_credits", {num = credits})
       ply:AddCredits(credits)
 
       CORPSE.SetCredits(rag, 0)

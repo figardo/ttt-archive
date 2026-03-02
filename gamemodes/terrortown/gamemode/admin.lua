@@ -126,6 +126,7 @@ end
 concommand.Add("ttt_print_damagelog", PrintDamageLog)
 
 function DamageLog(txt)
+   txt = string.FormattedTime(CurTime(), "%02i:%02i - ") .. txt
    ServerLog(txt .. "\n")
 
    if dmglog:GetBool() then

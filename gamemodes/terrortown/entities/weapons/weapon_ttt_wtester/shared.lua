@@ -8,14 +8,14 @@ end
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName = "DNA scanner"
+   SWEP.PrintName = "dna_name"
    SWEP.Slot = 8
 
    SWEP.ViewModelFOV = 10
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      desc="Collect DNA samples from items\nand use them to find the DNA's owner.\n\nUse on fresh corpses to get the killer's DNA\nand track him down."
+      type = "item_weapon",
+      desc = "dna_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_wtester"
@@ -55,7 +55,6 @@ SWEP.Range = 175
 
 SWEP.ItemSamples = {}
 
-SWEP.ScanningSample = nil
 SWEP.NowRepeating = nil
 
 local MAX_ITEM = 30
@@ -70,11 +69,13 @@ local SAMPLE_ITEM   = 2
 
 AccessorFuncDT(SWEP, "charge", "Charge")
 AccessorFuncDT(SWEP, "repeating", "Repeating")
+AccessorFuncDT(SWEP, "last_scanned", "LastScanned")
 
 SWEP.NextCharge = 0
 
 function SWEP:SetupDataTables()
    self:DTVar("Int", 0, "charge")
+   self:DTVar("Int", 1, "last_scanned")
    self:DTVar("Bool", 0, "repeating")
 
    return self.BaseClass.SetupDataTables(self)
@@ -82,7 +83,12 @@ end
 
 function SWEP:Initialize()
    self:SetCharge(MAX_CHARGE)
-   self:SetRepeating(false)
+   self:SetRepeating(true)
+   self:SetLastScanned(-1)
+
+   if CLIENT then
+      self:AddHUDHelp("dna_help_primary", "dna_help_secondary", true)
+   end
 
    return self.BaseClass.Initialize(self)
 end
@@ -107,12 +113,12 @@ function SWEP:PrimaryAttack()
             if CORPSE.GetFound(ent, false) then
                self:GatherRagdollSample(ent)
             else
-               self:Report("Corpse must be identified to retrieve killer's DNA.")
+               self:Report("dna_identify")
             end
          elseif ent.fingerprints and #ent.fingerprints > 0 then
             self:GatherObjectSample(ent)
          else
-            self:Report("No DNA sample found on target.")
+            self:Report("dna_notfound")
          end
       end
    else
@@ -122,16 +128,6 @@ function SWEP:PrimaryAttack()
    end
 
    self.Owner:LagCompensation(false)
-end
-
-function SWEP:GatherPlayerSample(ent)
-   local added = self:AddPlayerSample(ent)
-   
-   if not added then
-      self:Report("Storage limit for human samples reached. Remove old human samples to add new ones.")
-   else
-      self:Report("Collected DNA sample from " .. ent:Nick() .. ".")
-   end
 end
 
 function SWEP:GatherRagdollSample(ent)
@@ -144,48 +140,45 @@ function SWEP:GatherRagdollSample(ent)
 
    if IsValid(ply) then
       if sample.t < CurTime() then
-         self:Report("DNA sample of the killer has decayed.")
+         self:Report("dna_decayed")
          return
       end
 
       local added = self:AddPlayerSample(ent, ply)
       
       if not added then
-         self:Report("Storage limit for samples reached. Remove old samples to add new ones.")
+         self:Report("dna_limit")
       else
-         self:Report("Collected a sample of the killer's DNA from the corpse!")
+         self:Report("dna_killer")
+
+         if self:GetRepeating() and self:GetCharge() == MAX_CHARGE then
+            self:PerformScan(#self.ItemSamples)
+         end
       end 
    elseif ply != nil then
       -- not valid but not nil -> disconnected?
-      self:Report("The DNA could not be retrieved (killer disconnected?).")
+      self:Report("dna_no_killer")
    else
-      self:Report("No fresh DNA sample found.")
+      self:Report("dna_notfound")
    end
 end
 
 function SWEP:GatherObjectSample(ent)
    if ent:GetClass() == "ttt_c4" and ent:GetArmed() then
-      self:Report("This bomb is live! Disarm it first!")
+      self:Report("dna_armed")
    else
       local collected, old, own = self:AddItemSample(ent)
 
       if collected == -1 then
-         self:Report("Storage limit for collected item samples reached. Remove old samples to add new ones.")
+         self:Report("dna_limit")
       else
-         local txt = "Collected " .. collected .. " new DNA sample" .. (collected == 1 and "" or "s") .. " from the object."
-
-         local ignored = old + own
-         if ignored > 0 then
-            txt = txt .. " Ignored " .. ignored .. " sample".. (ignored == 1 and "" or "s") ..": already collected or your own DNA."
-         end
-
-         self:Report(txt)
+         self:Report("dna_object", {num = collected})
       end
    end
 end
 
-function SWEP:Report(msg)
-   TraitorMsg(self.Owner, string.upper(msg))
+function SWEP:Report(msg, params)
+   LANG.Msg(self.Owner, msg, params)
 end
 
 function SWEP:AddPlayerSample(corpse, killer)
@@ -238,7 +231,7 @@ end
 
 function SWEP:RemoveItemSample(idx)
    if self.ItemSamples[idx] then
-      if self.ScanningSample == idx then
+      if self:GetLastScanned() == idx then
          self:ClearScanState()
       end
 
@@ -283,7 +276,7 @@ if SERVER then
    end
 
    function SWEP:ClearScanState()
-      self.ScanningSample = nil
+      self:SetLastScanned(-1)
       self.NowRepeating = nil
       self:SendScan(nil)
    end
@@ -299,7 +292,7 @@ if SERVER then
 
       local target = sample.ply
       if not IsValid(target) then
-         self:Report("DNA not detected in area. (Player disconnected?)")
+         self:Report("dna_gone")
          self:SetCharge(self:GetCharge() - 50)
 
          if repeated then self:ClearScanState() end
@@ -320,7 +313,7 @@ if SERVER then
 
       self:SendScan(pos)
       
-      self.ScanningSample = idx
+      self:SetLastScanned(idx)
       self.NowRepeating = self:GetRepeating()
 
       local dist = math.ceil(self.Owner:GetPos():Distance(pos))
@@ -336,7 +329,7 @@ if SERVER then
             self.NextCharge = CurTime() + CHARGE_DELAY
          end
       elseif self.NowRepeating and IsValid(self.Owner) then
-         self:PerformScan(self.ScanningSample, true)
+         self:PerformScan(self:GetLastScanned(), true)
       end
 
       return true
@@ -356,19 +349,8 @@ end
 
 
 if CLIENT then
-   local hudtxt = {
-      {text="Primary fire to collect a sample from target.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT},
-      {text="Secondary fire to open scan menu.", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
-   };
    function SWEP:DrawHUD()
-      local x = ScrW() - 80
-      hudtxt[1].pos = {x, ScrH() - 80}
-      --draw.Text(hudtxt[1])
-      draw.TextShadow(hudtxt[1], 2)
-
-      hudtxt[2].pos = {x, ScrH() - 60}
-      --draw.Text(hudtxt[2])
-      draw.TextShadow(hudtxt[2], 2)
+      self:DrawHelp()
 
       local spos = self.Owner:GetShootPos()
       local sdest = spos + (self.Owner:GetAimVector() * self.Range)
@@ -376,7 +358,7 @@ if CLIENT then
       local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT})
 
       local length = 20
-      local gap = 5
+      local gap = 6
 
       local can_sample = false
 
@@ -438,6 +420,9 @@ if CLIENT then
       return img, name
    end
 
+   local last_panel_selected = 1
+   local T = LANG.GetTranslation
+   local PT = LANG.GetParamTranslation
    local function ShowPrintsPopup(item_prints, tester)
       local m = 10
       local bw, bh = 100, 25
@@ -449,7 +434,7 @@ if CLIENT then
       dpanel:AlignRight(5)
       dpanel:AlignBottom(5)
 
-      dpanel:SetTitle("DNA scanning")
+      dpanel:SetTitle(T("dna_menu_title"))
       dpanel:SetVisible(true)
       dpanel:ShowCloseButton(true)
       dpanel:SetMouseInputEnabled(true)
@@ -464,6 +449,18 @@ if CLIENT then
       ilist:EnableHorizontal(true)
       ilist:SetSpacing(1)
       ilist:SetPadding(1)
+
+      ilist.OnActivePanelChanged = function(s, old, new)
+                                      last_panel_selected = new and new.key or 1
+                                   end
+
+      ilist.OnScan = function(s, scanned_pnl)
+                        for k, pnl in pairs(s:GetItems()) do
+                           pnl:SetIconColor(COLOR_LGRAY)
+                        end
+
+                        scanned_pnl:SetIconColor(COLOR_WHITE)
+                     end
 
       if ilist.VBar then 
          ilist.VBar:Remove()
@@ -488,6 +485,8 @@ if CLIENT then
 
                             s.Panels = {}
 
+                            local last_scan = tester and tester:GetLastScanned() or -1
+
                             for k, v in ipairs(tbl) do
                                local ic = vgui.Create("SimpleIcon", ilist)
 
@@ -497,7 +496,7 @@ if CLIENT then
 
                                ic:SetIcon(img)
 
-                               local tip = "DNA sample found on " .. (name or "???")
+                               local tip = PT("dna_menu_sample", {source = name or "???"})
 
                                ic:SetTooltip(tip)
 
@@ -510,6 +509,14 @@ if CLIENT then
 
                                ilist:AddPanel(ic)
                                s:AddPanel(ic)
+
+                               if k == last_panel_selected then
+                                  ilist:SelectPanel(ic)
+                               end
+
+                               if last_scan > 0 then
+                                  ic:SetIconColor(last_scan == k and COLOR_WHITE or COLOR_LGRAY)
+                               end
                             end
 
                             iscroll:InvalidateLayout()
@@ -525,7 +532,7 @@ if CLIENT then
       local delitem = vgui.Create("DButton", delwrap)
       delitem:SetPos(0,0)
       delitem:SetSize(bw, bh)
-      delitem:SetText("Remove selected")
+      delitem:SetText(T("dna_menu_remove"))
       delitem.DoClick = function()
                            if IsValid(ilist) and IsValid(ilist.SelectedPanel) then
                               local idx = ilist.SelectedPanel.key
@@ -543,7 +550,7 @@ if CLIENT then
 
       local delhlp = vgui.Create("DLabel", delwrap)
       delhlp:SetPos(bw + m, 0)
-      delhlp:SetText("These are DNA samples collected from items.")
+      delhlp:SetText(T("dna_menu_help1"))
       delhlp:SizeToContents()
 
 
@@ -572,12 +579,12 @@ if CLIENT then
       state:SetSize(0, 35)
       state:SetPos(10, 6)
       state:SetFont("Trebuchet22")
-      state:SetText("READY")
+      state:SetText(T("dna_menu_ready"))
       state:SetTextColor(COLOR_WHITE)
       state:SizeToContents()
 
       local scan = vgui.Create("DButton", mwrap)
-      scan:SetText("Scan")
+      scan:SetText(T("dna_menu_scan"))
       scan:SetSize(bw, bh)
       scan:SetPos(0, 40)
       scan:SetEnabled(false)
@@ -587,13 +594,15 @@ if CLIENT then
                             local i = ilist.SelectedPanel
                             if IsValid(i) then
                                RunConsoleCommand("ttt_wtester_scan", i.key)
+
+                               ilist:OnScan(i)
                             end
                          end
                       end
 
       local dcheck = vgui.Create("DCheckBoxLabel", mwrap)
       dcheck:SetPos(0, 70)
-      dcheck:SetText("Auto-repeat")
+      dcheck:SetText(T("dna_menu_repeat"))
       dcheck:SetIndent(7)
       dcheck:SizeToContents()
       dcheck:SetValue(tester and tester:GetRepeating())
@@ -603,7 +612,7 @@ if CLIENT then
 
       local scanhlp = vgui.Create("DLabel", mwrap)
       scanhlp:SetPos(bw + m, 40)
-      scanhlp:SetText("When charged, you can scan for the location of\nthe player the selected DNA sample belongs to.\nFinding distant targets drains more energy.")
+      scanhlp:SetText(T("dna_menu_help2"))
       scanhlp:SizeToContents()
 
       -- CLOSE
@@ -631,7 +640,7 @@ if CLIENT then
                            if charge < MAX_CHARGE then
                               bar:SetColor(COLOR_RED)
 
-                              state:SetText("CHARGING")
+                              state:SetText(T("dna_menu_charge"))
                               state:SizeToContents()
 
                               scan:SetEnabled(false)
@@ -641,10 +650,10 @@ if CLIENT then
                               if IsValid(ilist) and IsValid(ilist.SelectedPanel) then
                                  scan:SetEnabled(true)
 
-                                 state:SetText("READY")
+                                 state:SetText(T("dna_menu_ready"))
                                  state:SizeToContents()
                               else
-                                 state:SetText("SELECT SAMPLE")
+                                 state:SetText(T("dna_menu_select"))
                                  state:SizeToContents()
                                  scan:SetEnabled(false)
                               end

@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "20"
+GM.Version = "21"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -80,8 +80,8 @@ OPEN_ROT  = 2
 OPEN_BUT  = 3
 OPEN_NOTOGGLE = 4 --movelinear
 
-
 include("util.lua")
+include("lang_shd.lua") -- uses some of util
 include("equip_items_shd.lua")
 
 -- Install the Fretta bits and bobs we use, while overriding/removing the rest
@@ -182,6 +182,7 @@ DefaultEquipment = {
       "weapon_zm_revolver",
       "weapon_zm_rifle",
       "weapon_zm_shotgun",
-      "weapon_zm_sledge"      
+      "weapon_zm_sledge",
+      "weapon_ttt_glock"
    }
 };

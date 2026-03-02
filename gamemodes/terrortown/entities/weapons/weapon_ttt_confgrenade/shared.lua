@@ -9,7 +9,6 @@ SWEP.HoldType = "grenade"
 
 if CLIENT then
    SWEP.PrintName = "Discombobulator"
-   SWEP.Instructions = "Disorients and pushes."
    SWEP.Slot = 3
    SWEP.SlotPos	= 0
 

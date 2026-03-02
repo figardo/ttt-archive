@@ -153,6 +153,8 @@ local function force_spectate(ply, cmd, arg)
          ply:SetRole(ROLE_INNOCENT)
          ply:SetForceSpec(true)
          ply:Spawn()
+
+         ply:SetRagdollSpec(false) -- dying will enable this, we don't want it here
       end
    end
 end

@@ -6,7 +6,6 @@ SWEP.HoldType = "ar2"
 
 if CLIENT then
    SWEP.PrintName = "UMP Prototype"
-   SWEP.Author    = "TTT"
    SWEP.Slot      = 6
 
    SWEP.Icon = "VGUI/ttt/icon_ump"
@@ -14,8 +13,8 @@ if CLIENT then
    SWEP.ViewModelFOV = 72
 
    SWEP.EquipMenuData = {
-      type = "Weapon",
-      desc = "Experimental SMG that disorients\ntargets.\n\nUses standard SMG ammo."
+      type = "item_weapon",
+      desc = "ump_desc"
    };
 end
 

@@ -5,7 +5,7 @@ end
 SWEP.HoldType = "normal"
 
 if CLIENT then
-   SWEP.PrintName = "Holstered"
+   SWEP.PrintName = "unarmed_name"
    SWEP.Slot      = 5
 
    SWEP.ViewModelFOV = 10

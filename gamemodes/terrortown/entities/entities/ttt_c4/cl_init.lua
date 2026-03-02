@@ -6,6 +6,8 @@ local starttime = C4_MINIMUM_TIME
 
 local beep = Sound("weapons/c4/c4_click.wav")
 
+local T = LANG.GetTranslation
+local PT = LANG.GetParamTranslation
 
 ---- ARMING
 
@@ -15,7 +17,7 @@ function ShowC4Config(bomb)
    local w, h = 350, 270
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Arm Bomb")
+   dframe:SetTitle(T("c4_arm"))
    dframe:SetVisible(true)
    dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
@@ -31,7 +33,7 @@ function ShowC4Config(bomb)
    local dformtime = vgui.Create("DForm", bg)
    dformtime:SetPos(m, 0)
    dformtime:SetSize(w - m*4, h / 2)
-   dformtime:SetName("Timer")
+   dformtime:SetName(T("c4_arm_timer"))
 
    local dclock = vgui.Create("DLabel", dformtime)
    dclock:SetFont("TimeLeft")
@@ -45,7 +47,7 @@ function ShowC4Config(bomb)
 
    local dtime = vgui.Create("DNumSlider", dformtime)
    dtime:SetWide(w - m*4)
-   dtime:SetText("Seconds until detonation:")
+   dtime:SetText(T("c4_arm_seconds"))
    dtime:SetMin(C4_MINIMUM_TIME)
    dtime:SetMax(C4_MAXIMUM_TIME)
    dtime:SetDecimals(0)
@@ -66,10 +68,10 @@ function ShowC4Config(bomb)
    dwires:SetText("")
    dwires:SetWrap(true)
    dwires:SetTall(30)
-   dwires.Template = "In disarm attempts, %d of the " .. C4_WIRE_COUNT .. " wires will cause instant detonation when cut."
+
    local SafeWires = bomb.SafeWiresForTime
    dwires.Update = function(s, t)
-                      s:SetText(Format(s.Template, C4_WIRE_COUNT - SafeWires(t)))
+                      s:SetText(PT("c4_arm_attempts", {num = C4_WIRE_COUNT - SafeWires(t)}))
 
                       s:InvalidateLayout()
                    end
@@ -87,17 +89,17 @@ function ShowC4Config(bomb)
    dformmisc:SetPos(m, m + sh)
    dformmisc:SetSize(w - m*4, h / 2)
    dformmisc:SetPadding(20)
-   dformmisc:SetName("Removal")
+   dformmisc:SetName(T("c4_remove_title"))
 
    -- Buttons
    local by = 200
 
-   local bw, bh = 100, 25
+   local bw, bh = 110, 25
 
    local dgrab = vgui.Create("DButton", dformmisc)
    dgrab:SetPos(m*6, m*4)
    dgrab:SetSize(bw, bh)
-   dgrab:SetText("Pick Up C4")
+   dgrab:SetText(T("c4_remove_pickup"))
    dgrab:SetDisabled(false)
    dgrab.DoClick = function()
                       if not LocalPlayer() or not LocalPlayer():Alive() then return end
@@ -111,14 +113,14 @@ function ShowC4Config(bomb)
    local ddestroy = vgui.Create("DButton", dformmisc)
    ddestroy:SetPos(w - m*4 - bw - m*6, m*4)
    ddestroy:SetSize(bw, bh)
-   ddestroy:SetText("Destroy C4")
+   ddestroy:SetText(T("c4_remove_destroy1"))
    ddestroy:SetDisabled(false)
    ddestroy.Confirmed = false
    ddestroy.DoClick = function(s)
                          if not LocalPlayer() or not LocalPlayer():Alive() then return end
 
                          if not s.Confirmed then
-                            s:SetText("Confirm: destroy C4")
+                            s:SetText(T("c4_remove_destroy2"))
                             s.Confirmed = true
                          else
                             RunConsoleCommand("ttt_c4_destroy", bomb:EntIndex())
@@ -130,7 +132,7 @@ function ShowC4Config(bomb)
    local dconf = vgui.Create("DButton", bg)
    dconf:SetPos(m*2, m + by)
    dconf:SetSize(bw, bh)
-   dconf:SetText("Arm")
+   dconf:SetText(T("c4_arm"))
    dconf.DoClick = function()
                       if not LocalPlayer() or not LocalPlayer():Alive() then return end
                       local t = dtime:GetValue()
@@ -144,7 +146,7 @@ function ShowC4Config(bomb)
    local dcancel = vgui.Create("DButton", bg)
    dcancel:SetPos( w - m*4 - bw, m + by)
    dcancel:SetSize(bw, bh)
-   dcancel:SetText("Cancel")
+   dcancel:SetText(T("cancel"))
    dcancel.DoClick = function() dframe:Close() end
 
 
@@ -194,7 +196,7 @@ function PANEL:PaintOverHovered()
    surface.SetDrawColor(255, 255, 255, 255)
    surface.DrawTexturedRect(175, -20, 32, 32)
 
-   draw.SimpleText("Click to cut wire " .. self.Index, "UiBold", 85, -10, COLOR_WHITE, 0, 0)
+   draw.SimpleText(PT("c4_disarm_cut", {num = self.Index}), "UiBold", 85, -10, COLOR_WHITE, 0, 0)
 end
 
 PANEL.OnMousePressed = DButton.OnMousePressed
@@ -290,7 +292,7 @@ function ShowC4Disarm(bomb)
    local w, h = 420, 340
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Disarm C4")
+   dframe:SetTitle(T("c4_disarm"))
    dframe:SetVisible(true)
    dframe:ShowCloseButton(true)
    dframe:SetMouseInputEnabled(true)
@@ -337,7 +339,7 @@ function ShowC4Disarm(bomb)
                   end
 
    local dstatus = vgui.Create("DLabel", dright)
-   dstatus:SetText("ARMED")
+   dstatus:SetText(T("c4_status_armed"))
    dstatus:SetFont("HealthAmmo")
    dstatus:SetTextColor(Color(200, 0, 0, 255))
    dstatus:SetExpensiveShadow(1, COLOR_BLACK)
@@ -350,7 +352,7 @@ function ShowC4Disarm(bomb)
    dgrab:SetPos(m, right_h - m*2 - bh*2)
    dgrab:SetSize(bw, bh)
    dgrab:CenterHorizontal()
-   dgrab:SetText("Pick Up C4")
+   dgrab:SetText(T("c4_remove_pickup"))
    dgrab:SetDisabled(true)
    dgrab.DoClick = function()
                       if (not LocalPlayer():Alive()) then return end
@@ -362,14 +364,14 @@ function ShowC4Disarm(bomb)
    ddestroy:SetPos(m, right_h - m - bh)
    ddestroy:SetSize(bw, bh)
    ddestroy:CenterHorizontal()
-   ddestroy:SetText("Destroy C4")
+   ddestroy:SetText(T("c4_remove_destroy1"))
    ddestroy:SetDisabled(true)
    ddestroy.Confirmed = false
    ddestroy.DoClick = function(s)
                          if not LocalPlayer():Alive() then return end
 
                          if not s.Confirmed then
-                            s:SetText("Confirm: destroy")
+                            s:SetText(T("c4_remove_destroy2"))
                             s.Confirmed = true
                          else
                             RunConsoleCommand("ttt_c4_destroy", bomb:EntIndex())
@@ -386,11 +388,11 @@ function ShowC4Disarm(bomb)
    ddesc:SetSize(256, desc_h)
    ddesc:SetWrap(true)
    if LocalPlayer():IsTraitor() then
-      ddesc:SetText("Cut a wire to disarm the bomb. As you are Traitor, every wire is safe. Innocents don't have it so easy!")
+      ddesc:SetText(T("c4_disarm_t"))
    elseif LocalPlayer() == bomb:GetOwner() then
-      ddesc:SetText("Cut a wire to disarm the bomb. It's your bomb, so every wire will disarm it.")
+      ddesc:SetText(T("c4_disarm_owned"))
    else
-      ddesc:SetText("Cut a safe wire to disarm the bomb. It will explode if you get it wrong!")
+      ddesc:SetText(T("c4_disarm_other"))
    end
    ddesc:SetPos(m, m)
 
@@ -407,7 +409,7 @@ function ShowC4Disarm(bomb)
    dcancel:SetPos( w - bw - m, h - bh - m)
    dcancel:SetSize(bw, bh)
    dcancel:CenterHorizontal()
-   dcancel:SetText("Close")
+   dcancel:SetText(T("close"))
    dcancel.DoClick = function() 
                         dframe:Close() 
                      end
@@ -421,7 +423,7 @@ function ShowC4Disarm(bomb)
                        dtimer:SetTextColor(COLOR_GREEN)
 
                        dstatus:SetTextColor(COLOR_GREEN)
-                       dstatus:SetText("DISARMED")
+                       dstatus:SetText(T("c4_status_disarmed"))
                        dstatus:SizeToContents()
                        dstatus:CenterHorizontal()
 

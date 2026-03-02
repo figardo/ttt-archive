@@ -30,22 +30,22 @@ function plymeta:IsActiveDetective() return self:IsActiveRole(ROLE_DETECTIVE) en
 function plymeta:IsActiveSpecial() return self:IsSpecial() and self:IsActive() end
 
 local role_strings = {
-   [true] = {
-      [ROLE_TRAITOR]   = "TRAITOR",
-      [ROLE_INNOCENT]  = "Inno.",
-      [ROLE_DETECTIVE] = "Det.",
-   },
-
-   [false] = {
-      [ROLE_TRAITOR]   = "Traitor",
-      [ROLE_INNOCENT]  = "Innocent",
-      [ROLE_DETECTIVE] = "Detective"
-   }
+   [ROLE_TRAITOR]   = "traitor",
+   [ROLE_INNOCENT]  = "innocent",
+   [ROLE_DETECTIVE] = "detective"
 };
-      
-function plymeta:GetRoleString(short)
-   short = short or false
-   return role_strings[short][self:GetRole()] or "???"
+
+local GetRTranslation = CLIENT and LANG.GetRawTranslation or util.passthrough
+
+-- Returns printable role
+function plymeta:GetRoleString()
+   return GetRTranslation(role_strings[self:GetRole()]) or "???"
+end
+
+
+-- Returns role language string id, caller must translate if desired
+function plymeta:GetRoleStringRaw()
+   return role_strings[self:GetRole()]
 end
 
 function plymeta:GetBaseKarma() return self:GetNWFloat("karma", 1000) end

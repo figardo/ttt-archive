@@ -3,6 +3,11 @@
 
 include("sb_info.lua")
 
+
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
+
+
 SB_ROW_HEIGHT = 24 --16
 
 local PANEL = {}
@@ -15,17 +20,17 @@ function PANEL:Init()
 
    self.cols = {}
    self.cols[1] = vgui.Create("Label", self)
-   self.cols[1]:SetText("Ping")
+   self.cols[1]:SetText(GetTranslation("sb_ping"))
    
    self.cols[2] = vgui.Create("Label", self)
-   self.cols[2]:SetText("Deaths")
+   self.cols[2]:SetText(GetTranslation("sb_deaths"))
    
    self.cols[3] = vgui.Create("Label", self)
-   self.cols[3]:SetText("Score")
+   self.cols[3]:SetText(GetTranslation("sb_score"))
 
    if KARMA.IsEnabled() then
       self.cols[4] = vgui.Create("Label", self)
-      self.cols[4]:SetText("Karma")
+      self.cols[4]:SetText(GetTranslation("sb_karma"))
    end
 
    for _, c in ipairs(self.cols) do
@@ -156,7 +161,7 @@ function PANEL:UpdatePlayerData()
       ptag = nil
    end
 
-   self.tag:SetText(ptag and ptag.txt or "")
+   self.tag:SetText(ptag and GetTranslation(ptag.txt) or "")
    self.tag:SetFGColor(ptag and ptag.color or COLOR_WHITE)
 
    self.sresult:SetVisible(ply.search_result != nil)

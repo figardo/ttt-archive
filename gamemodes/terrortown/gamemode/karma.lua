@@ -229,15 +229,15 @@ function KARMA.ApplyKarmaAll()
 end
 
 function KARMA.NotifyPlayer(ply)
-   local text
    local df = ply:GetDamageFactor() or 1
+   local k = math.Round(ply:GetBaseKarma())
    if df > 0.99 then
-      text = Format("YOUR KARMA IS %d, SO YOU DEAL FULL DAMAGE THIS ROUND!", math.Round(ply:GetBaseKarma()))
+      LANG.Msg(ply, "karma_dmg_full", {amount = k})
    else
-      text = Format("YOUR KARMA IS %d, AS A RESULT DAMAGE YOU DEAL IS REDUCED BY %d%%", math.Round(ply:GetBaseKarma()), math.ceil((1 - df) * 100))
+      LANG.Msg(ply, "karma_dmg_other",
+               {amount = k,
+                num = math.ceil((1 - df) * 100)})
    end
-
-   PlayerMsg(ply, text, false)
 end
 
 -- These generic fns will be called at round end and start, so that stuff can

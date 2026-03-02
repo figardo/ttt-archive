@@ -12,7 +12,14 @@ if CLIENT then
    ENT.Icon = "VGUI/ttt/icon_c4"
    ENT.PrintName = "C4"
 
-   ENT.TargetIDHint = {name="C4", hint= "Press " .. Key("+use", "USE") .. " to arm or disarm."}
+   local GetPTranslation = LANG.GetParamTranslation
+   local hint_params = {usekey = Key("+use", "USE")}
+
+   ENT.TargetIDHint = {
+      name = "C4",
+      hint = "c4_hint",
+      fmt  = function(ent, txt) return GetPTranslation(txt, hint_params) end
+   };
 end
 
 C4_WIRE_COUNT   = 6
@@ -87,7 +94,7 @@ function ENT:UseOverride(activator)
       -- Traitors not allowed to disarm other traitor's C4 until he is dead
       local owner = self:GetOwner()
       if self:GetArmed() and owner != activator and activator:GetTraitor() and (IsValid(owner) and owner:Alive() and owner:GetTraitor()) then
-         TraitorMsg(activator, "YOU CANNOT DISARM ANOTHER TRAITOR'S C4 UNLESS HE IS DEAD.")
+         LANG.Msg(activator, "c4_no_disarm")
          return
       end
 
@@ -353,7 +360,13 @@ if SERVER then
    end
 
    function ENT:Disarm(ply)
-      SCORE:HandleC4Disarm(ply, self:GetOwner(), true)
+      local owner = self:GetOwner()
+
+      SCORE:HandleC4Disarm(ply, owner, true)
+
+      if ply != owner and IsValid(owner) then
+         LANG.Msg(owner, "c4_disarm_warn")
+      end
 
       self:SetExplodeTime(0)
       self:SetArmed(false)
@@ -390,13 +403,14 @@ if SERVER then
       if ValidEntity(bomb) and (not bomb:GetArmed()) then
 
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
-            PlayerMsg(ply, string.upper("You are too far from the bomb to arm it."), false)
+            -- These cases should never arise in normal play, so no messages
+            return
          elseif time < C4_MINIMUM_TIME or time > C4_MAXIMUM_TIME then
-            PlayerMsg(ply, string.upper("Failed to arm bom due to invalid time"), false)
+            return
          elseif ValidEntity(bomb:GetPhysicsObject()) and bomb:GetPhysicsObject():HasGameFlag(FVPHYSICS_PLAYER_HELD) then
-            PlayerMsg(ply, string.upper("You cannot arm the bomb while carrying it."))
+            return
          else
-            PlayerMsg(ply, string.upper("You have successfully armed the bomb."), false)
+            LANG.Msg(ply, "c4_armed")
 
             -- should move the below into a fn on ENT
             bomb:SetDetonateTimer(time)
@@ -459,9 +473,10 @@ if SERVER then
          if bomb.SafeWires[wire] or ply:IsTraitor() or ply == bomb:GetOwner() then
 
             if bomb:GetPos():Distance(ply:GetPos()) > 256 then
-               PlayerMsg(ply, string.upper("You are too far from the bomb to disarm it."), false)
+               return
             else
-               PlayerMsg(ply, string.upper("You have successfully disarmed the bomb."), false)
+               LANG.Msg(ply, "c4_disarmed")
+
                bomb:Disarm(ply)
 
                -- only case with success umsg
@@ -486,10 +501,9 @@ if SERVER then
 
       local bomb = ents.GetByIndex(idx)
       if ValidEntity(bomb) and bomb.GetArmed and (not bomb:GetArmed()) then
-         if bomb:GetPos():Distance(ply:GetPos()) > 256 then
-            PlayerMsg(ply, string.upper("You are too far from the bomb to take it."), false)
+         if bomb:GetPos():Distance(ply:GetPos()) > 256 then return
          elseif not ply:CanCarryType(WEAPON_EQUIP1) then
-            PlayerMsg(ply, string.upper("You cannot carry this C4."), false)
+            LANG.Msg(ply, "c4_no_room")
          else
             local prints = bomb.fingerprints or {}
 
@@ -515,8 +529,7 @@ if SERVER then
 
       local bomb = ents.GetByIndex(idx)
       if ValidEntity(bomb) and (not bomb:GetArmed()) then
-         if bomb:GetPos():Distance(ply:GetPos()) > 256 then
-            PlayerMsg(ply, string.upper("You are too far from the bomb to destroy it."), false)
+         if bomb:GetPos():Distance(ply:GetPos()) > 256 then return
          else
             bomb:Remove()
          end

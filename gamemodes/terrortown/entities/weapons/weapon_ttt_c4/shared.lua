@@ -8,14 +8,13 @@ end
 SWEP.HoldType			= "slam"
 
 if CLIENT then
-   SWEP.PrintName			= "C4 Explosive"
+   SWEP.PrintName			= "C4"
    SWEP.Slot				= 6
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/weapons/w_c4_planted.mdl",
-      name="C4",
-      desc="Powerful timed explosive. Press ".. Key("+use", "USE") .. "\non a placed bomb to arm it.\n\nOther traitors will see an armed C4\nindicator on their HUD."
+      type  = "item_weapon",
+      name  = "C4",
+      desc  = "c4_desc"
    };
 
    SWEP.Icon = "VGUI/ttt/icon_c4"

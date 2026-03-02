@@ -69,6 +69,11 @@ local size = 32
 local mid  = size / 2
 local focus_range = 25
 local range = 1024 ^ 2
+
+local use_key = Key("+use", "USE")
+
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
 function TBHUD:Draw(client)
    if self.buttons_count != 0 then
       surface.SetTexture(tbut_normal)
@@ -128,10 +133,6 @@ function TBHUD:Draw(client)
             surface.SetDrawColor(255, 255, 255, 200)
             surface.DrawTexturedRect(scrpos.x - mid, scrpos.y - mid, size, size)
 
-            -- rect around icon
-            --surface.SetDrawColor(255, 0, 0, 50)
-            --surface.DrawOutlinedRect(scrpos.x - sz, scrpos.y - sz, sz * 2, sz * 2)
-
             -- description
             surface.SetTextColor(255, 50, 50, 255)
             surface.SetFont("TabLarge")
@@ -144,16 +145,16 @@ function TBHUD:Draw(client)
             y = y + 12
             surface.SetTextPos(x, y)
             if focus_ent:GetDelay() < 0 then
-               surface.DrawText("Single use")
+               surface.DrawText(GetTranslation("tbut_single"))
             elseif focus_ent:GetDelay() == 0 then
-               surface.DrawText("Reusable")
+               surface.DrawText(GetTranslation("tbut_reuse"))
             else
-               surface.DrawText("Reusable after " .. focus_ent:GetDelay() .. " sec")
+               surface.DrawText(GetPTranslation("tbut_retime", {num = focus_ent:GetDelay()}))
             end
 
             y = y + 12
             surface.SetTextPos(x, y)
-            surface.DrawText("Press USE to activate")
+            surface.DrawText(GetPTranslation("tbut_help", {key = use_key}))
          end
       end         
    end

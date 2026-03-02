@@ -1,6 +1,7 @@
 ---- Help screen
 
---include("cl_help_text.lua")
+local GetTranslation = LANG.GetTranslation
+local GetPTranslation = LANG.GetParamTranslation
 
 CreateConVar("ttt_spectator_mode", "0")
 CreateConVar("ttt_mute_team_check", "0")
@@ -14,14 +15,14 @@ function HELPSCRN:Show()
    local w, h = 620, 470
    dframe:SetSize(w, h)
    dframe:Center()
-   dframe:SetTitle("Help and Settings")
+   dframe:SetTitle(GetTranslation("help_title"))
    dframe:ShowCloseButton(true)
 
    local dbut = vgui.Create("DButton", dframe)
    local bw, bh = 50, 25
    dbut:SetSize(bw, bh)
    dbut:SetPos(w - bw - margin, h - bh - margin/2)
-   dbut:SetText("Close")
+   dbut:SetText(GetTranslation("close"))
    dbut.DoClick = function() dframe:Close() end
 
 
@@ -39,70 +40,88 @@ function HELPSCRN:Show()
 
    self:CreateTutorial(tutparent)
 
-   dtabs:AddSheet("Tutorial", tutparent, "gui/silkicons/add", false, false, "How TTT works, in 6 steps")
+   dtabs:AddSheet(GetTranslation("help_tut"), tutparent, "gui/silkicons/add", false, false, GetTranslation("help_tut_tip"))
 
    local dfretta = vgui.Create("DPanel", dtabs)
    dfretta:StretchToParent(padding,padding,padding,padding)
    dfretta:SetPaintBackground(false)
    
-   dtabs:AddSheet("Fretta", dfretta, "gui/silkicons/page", false, false, "Pick what to do")
+   dtabs:AddSheet("Fretta", dfretta, "gui/silkicons/page", false, false, GetTranslation("help_fretta_tip"))
 
-   local dsettings = vgui.Create("Panel", dtabs)
+   local dsettings = vgui.Create("DPanelList", dtabs)
    dsettings:StretchToParent(0,0,padding,0)   
+   dsettings:EnableVerticalScrollbar(true)
+   dsettings:SetPadding(10)
+   dsettings:SetSpacing(10)
+
+   --- Interface area
 
    local dgui = vgui.Create("DForm", dsettings)
-   dgui:StretchToParent(padding,padding,padding,padding)
-   dgui:SetName("Interface settings")
+   dgui:SetName(GetTranslation("set_title_gui"))
 
    local cb = nil
 
-   dgui:CheckBox("Show gameplay tips at the bottom of the screen while spectating", "ttt_tips_enable")
+   dgui:CheckBox(GetTranslation("set_tips"), "ttt_tips_enable")
 
-   dgui:CheckBox("Show voicechat indicators in the top-left", "ttt_voicechat_topleft")
+   dgui:CheckBox(GetTranslation("set_voice"), "ttt_voicechat_topleft")
 
-   cb = dgui:NumSlider("Start of round info popup duration", "ttt_startpopup_duration", 0, 60, 0)
-   cb:SetTooltip("When the round starts, a small popup appears at the bottom of your screen for a few seconds. Change the time it displays for here.")
+   cb = dgui:NumSlider(GetTranslation("set_startpopup"), "ttt_startpopup_duration", 0, 60, 0)
 
-   dgui:NumSlider("Crosshair opacity while using ironsights", "ttt_ironsights_crosshair_opacity", 0, 1, 1)
+   cb:SetTooltip(GetTranslation("set_startpopup_tip"))
 
-   dgui:CheckBox("Disable crosshair completely", "ttt_disable_crosshair")
+   dgui:NumSlider(GetTranslation("set_cross_opacity"), "ttt_ironsights_crosshair_opacity", 0, 1, 1)
 
-   dgui:CheckBox("Minimalist Target ID under crosshair (no karma text, hints, etc)", "ttt_minimal_targetid")
+   dgui:CheckBox(GetTranslation("set_cross_disable"), "ttt_disable_crosshair")
 
-   cb = dgui:CheckBox("Lower weapon when using ironsights", "ttt_ironsights_lowered")
-   cb:SetTooltip("Enable to position the weapon model lower on the screen while using ironsights. This will make it easier to see your target, but it will look less realistic.")
+   dgui:CheckBox(GetTranslation("set_minimal_id"), "ttt_minimal_targetid")
 
-   cb = dgui:CheckBox("Fast weapon switch", "ttt_weaponswitcher_fast")
-   cb:SetTooltip("Enable to cycle through weapons when you scroll without opening the weapon switcher menu.")
+   dgui:CheckBox(GetTranslation("set_healthlabel"), "ttt_health_label")
 
-   cb = dgui:CheckBox("Disable weapon switch menu auto-closing", "ttt_weaponswitcher_stay")
-   cb:SetTooltip("By default the weapon switcher automatically closes a few seconds after you last scroll. Enable this to make it stay up.")
+   cb = dgui:CheckBox(GetTranslation("set_lowsights"), "ttt_ironsights_lowered")
+   cb:SetTooltip(GetTranslation("set_lowsights_tip"))
 
-   cb = dgui:CheckBox("Play sound cue when a round begins or ends", "ttt_cl_soundcues")
+   cb = dgui:CheckBox(GetTranslation("set_fastsw"), "ttt_weaponswitcher_fast")
+   cb:SetTooltip(GetTranslation("set_fastsw_tip"))
 
-   --cb = dgui:CheckBox("Use fire graphics fallback", "ttt_fire_fallback")
-   --cb:SetTooltip("Fire sometimes doesn't work on old graphics cards. This option will at least let you void walking into it if fire is invisible to you.")
+   cb = dgui:CheckBox(GetTranslation("set_wswitch"), "ttt_weaponswitcher_stay")
+   cb:SetTooltip(GetTranslation("set_wswitch_tip"))
 
-   dgui:PerformLayout()
+   cb = dgui:CheckBox(GetTranslation("set_cues"), "ttt_cl_soundcues")
 
-   local gw, gh = dgui:GetSize()
+   dsettings:AddItem(dgui)
+
+   --- Gameplay area
 
    local dplay = vgui.Create("DForm", dsettings)
-   dplay:SetPos(padding, gh + padding)
-   dplay:SetName("Gameplay settings")
+   dplay:SetName(GetTranslation("set_title_play"))
 
-   cb = dplay:CheckBox("Spectate-only mode (always stay spectator)", "ttt_spectator_mode")
-   cb:SetTooltip("Spectate-only mode will prevent you from respawning when a new round starts, instead you stay Spectator.")
+   cb = dplay:CheckBox(GetTranslation("set_specmode"), "ttt_spectator_mode")
+   cb:SetTooltip(GetTranslation("set_specmode_tip"))
 
    -- For some reason this one defaulted to on, unlike other checkboxes, so
    -- force it to the actual value of the cvar (which defaults to off)
-   local mute = dplay:CheckBox("Mute living players when dead", "ttt_mute_team_check")
+   local mute = dplay:CheckBox(GetTranslation("set_mute"), "ttt_mute_team_check")
    mute:SetValue(GetConVar("ttt_mute_team_check"):GetBool())
-   mute:SetTooltip("Enable to mute living players while you are dead/spectator.")
+   mute:SetTooltip(GetTranslation("set_mute_tip"))
 
-   dplay:CopyWidth(dgui)
+   dsettings:AddItem(dplay)
 
-   dtabs:AddSheet("Settings", dsettings, "gui/silkicons/wrench", false, false, "Client-side settings")
+   --- Language area
+   local dlanguage = vgui.Create("DForm", dsettings)
+   dlanguage:SetName(GetTranslation("set_title_lang"))
+
+   local dlang = dlanguage:MultiChoice(GetTranslation("set_lang"), "ttt_language")
+   dlang:SetEditable(false)
+
+   dlang:AddChoice("Server default", "auto")
+   for _, lang in pairs(LANG.GetLanguages()) do
+      dlang:AddChoice(string.Capitalize(lang), lang)
+   end
+
+
+   dsettings:AddItem(dlanguage)
+
+   dtabs:AddSheet(GetTranslation("help_settings"), dsettings, "gui/silkicons/wrench", false, false, GetTranslation("help_settings_tip"))
 
    local dform_fretta = vgui.Create("DForm", dfretta)
    dform_fretta:SetName("Fretta")
@@ -110,7 +129,7 @@ function HELPSCRN:Show()
 
    local dmodevote = vgui.Create("DButton", dform_fretta)
    dmodevote:SetFont("Trebuchet22")
-   dmodevote:SetText("Vote for change")
+   dmodevote:SetText(GetTranslation("help_vote"))
    dmodevote:SizeToContents()
    dmodevote:SetSize(dmodevote:GetWide() + margin * 2, dmodevote:GetTall() + margin*2)
    dmodevote.ApplySchemeSettings = function() end
@@ -126,7 +145,7 @@ function HELPSCRN:Show()
 
    dform_fretta:AddItem(dmodevote)
 
-   dform_fretta:Help("When sufficient people have voted for change, the server will either start a map vote or a gamemode vote, depending on its configuration.")
+   dform_fretta:Help(GetTranslation("help_vote_tip"))
    
    dframe:MakePopup()
 end
@@ -168,10 +187,8 @@ function HELPSCRN:CreateTutorial(parent)
    bg:SetTall(330)
    bg:SetColor(COLOR_BLACK)
 
-   --local tut = vgui.Create("HTML", parent)
    local tut = vgui.Create("DImage", parent)
    tut:StretchToParent(0, 0, 0, 0)
-   --tut:SetHTML(help.quick[1] or "Not found")
    tut:SetVerticalScrollbarEnabled(false)
 
    tut:SetImage(Format(imgpath, 1))
@@ -203,13 +220,13 @@ function HELPSCRN:CreateTutorial(parent)
    local bnext = vgui.Create("DButton", parent)
    bnext:SetFont("Trebuchet22")
    bnext:SetSize(bw, bh)
-   bnext:SetText("Next")
+   bnext:SetText(GetTranslation("next"))
    bnext:SetPos(w - bw - 10, 330)
 
    local bprev = vgui.Create("DButton", parent)
    bprev:SetFont("Trebuchet22")
    bprev:SetSize(bw, bh)
-   bprev:SetText("Previous")
+   bprev:SetText(GetTranslation("prev"))
    bprev:SetPos(0, 330)
 
    bnext.DoClick = function()

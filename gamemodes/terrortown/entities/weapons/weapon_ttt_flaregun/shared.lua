@@ -7,17 +7,16 @@ SWEP.HoldType = "pistol"
 
 if CLIENT then
 
-   SWEP.PrintName = "Flare gun"
+   SWEP.PrintName = "flare_name"
    SWEP.Slot = 6
 
    SWEP.ViewModelFOV  = 54
    SWEP.ViewModelFlip = false
 
    SWEP.EquipMenuData = {
-      type="Weapon",
-      model="models/weapons/w_357.mdl",
-      desc="Can be used to burn corpses so that\nthey are never found. Limited ammo.\n\nBurning a corpse makes a distinct\nsound."
-   }
+      type = "item_weapon",
+      desc = "flare_desc"
+   };
 
 
    SWEP.Icon = "VGUI/ttt/icon_flare"
@@ -207,8 +206,3 @@ end
 
 function SWEP:SecondaryAttack()
 end
-
--- DEBUG
---function SWEP:Reload()
---   return false
---end
