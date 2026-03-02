@@ -218,7 +218,7 @@ ttt_dyingshot (def. 0):
 Experimental. Enables a feature that causes a player who is using his ironsights
 and is killed (by a gun, and not a headshot) to fire an inaccurate dying shot.
 
-ttt_no_nade_during_prep (def. 0):
+ttt_no_nade_throw_during_prep (def. 0):
 Prevents the throwing of grenades during the preparation phase.
 
 ttt_weapon_carrying (def. 1):

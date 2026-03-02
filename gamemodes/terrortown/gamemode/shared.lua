@@ -4,8 +4,8 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "19-05-10"
-GM.VerboseVersion = "19th of May, 2010"
+GM.Version = "25-05-10"
+GM.VerboseVersion = "25th of May, 2010"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.

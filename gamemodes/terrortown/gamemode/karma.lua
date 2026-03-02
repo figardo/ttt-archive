@@ -18,6 +18,11 @@ KARMA.cv.tbonus = CreateConVar("ttt_karma_traitorkill_bonus", "40")
 KARMA.cv.tratio = CreateConVar("ttt_karma_traitordmg_ratio", "0.0003")
 KARMA.cv.debug = CreateConVar("ttt_karma_debugspam", "0")
 
+KARMA.cv.autokick = CreateConVar("ttt_karma_low_autokick", "0")
+KARMA.cv.kicklevel = CreateConVar("ttt_karma_low_amount", "400")
+KARMA.cv.autoban = CreateConVar("ttt_karma_low_ban", "1")
+KARMA.cv.bantime = CreateConVar("ttt_karma_low_ban_minutes", "60")
+
 local config = KARMA.cv
 
 local function IsDebug() return config.debug:GetBool() end
@@ -192,6 +197,12 @@ function KARMA.RoundEnd()
       -- if karma trend needs to be shown in round report, may want to delay
       -- rebase until start of next round
       KARMA.Rebase()
+
+      if config.autokick:GetBool() then
+         for _, ply in pairs(player.GetAll()) do
+            KARMA.CheckAutoKick(ply)
+         end
+      end
    end
 end
 
@@ -212,3 +223,17 @@ end
 function KARMA.Recall(ply)
    return KARMA.RememberedPlayers[ply:UniqueID()]
 end
+
+local reason = "Karma too low"
+function KARMA.CheckAutoKick(ply)
+   if ply:GetBaseKarma() <= config.kicklevel:GetInt() then
+      ServerLog(ply:Nick() .. " autokicked/banned for low karma.\n")
+
+      if config.autoban:GetBool() then
+         ply:Ban(config.bantime:GetInt(), reason)
+      end
+
+      ply:Kick(reason)
+   end
+end
+
