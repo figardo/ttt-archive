@@ -164,7 +164,7 @@ function GetSpawnEnts(shuffled, force_all)
          if ValidEntity(e) and (not e.BeingRemoved) then
             table.insert(tbl, e)
          end
-      end      
+      end
    end
 
    if shuffled then
@@ -178,7 +178,7 @@ end
 local function PointsAroundSpawn(spwn)
    if not ValidEntity(spwn) then return {} end
    local pos = spwn:GetPos()
-   
+
    local w, h = 36, 72 -- bit roomier than player hull
 
    -- all rigged positions
@@ -422,7 +422,7 @@ local function SpecUseKey(ply, cmd, arg)
          else
             PROPSPEC.Target(ply, tr.Entity)
          end
-      end      
+      end
    end
 end
 concommand.Add("ttt_spec_use", SpecUseKey)
@@ -447,7 +447,7 @@ function GM:PlayerDisconnected(ply)
    if KARMA.IsEnabled() then
       KARMA.Remember(ply)
    end
-   
+
    -- let fretta maintain disconnected player table
    self.BaseClass:PlayerDisconnected(ply)
 end
@@ -495,7 +495,7 @@ local deathsounds = {
 
 local function PlayDeathSound(victim)
    if not ValidEntity(victim) then return end
-   
+
    WorldSound(table.Random(deathsounds), victim:GetShootPos(), 90, 100)
 end
 
@@ -596,7 +596,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    -- Create ragdoll and hook up marking effects
    local rag = CORPSE.Create(ply, attacker, dmginfo)
    ply.server_ragdoll = rag -- nil if clientside
-   
+
    CreateDeathEffect(ply, false)
 
    util.StartBleeding(rag, dmginfo:GetDamage(), 15)
@@ -613,7 +613,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
          DamageLog(Format("KILL:\t <something/world> killed %s [%s]", ply:Nick(), ply:GetRoleString()))
       end
 
-      
+
       KARMA.Killed(attacker, ply, dmginfo)
    end
 
@@ -784,11 +784,11 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
          dmginfo:ScaleDamage(s)
       end
    elseif (hitgroup == HITGROUP_LEFTARM or
-           hitgroup == HITGROUP_RIGHTARM or 
+           hitgroup == HITGROUP_RIGHTARM or
            hitgroup == HITGROUP_LEFTLEG or
            hitgroup == HITGROUP_RIGHTLEG or
            hitgroup == HITGROUP_GEAR ) then
-      
+
       dmginfo:ScaleDamage(0.55)
    end
 
@@ -1156,3 +1156,8 @@ function GM:PlayerLeaveVehicle(ply, vehicle)
       vehicle:SetNWEntity("ttt_driver", vehicle)
    end
 end
+
+function GM:AllowPlayerPickup(ply, obj)
+   return false
+end
+
