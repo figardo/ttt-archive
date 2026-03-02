@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "25"
+GM.Version = "26"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -109,7 +109,7 @@ function GM:CreateTeams()
 end
 
 -- Everyone's model
-local ttt_playermodels = { 
+local ttt_playermodels = {
    Model("models/player/phoenix.mdl"),
    Model("models/player/arctic.mdl"),
    Model("models/player/guerilla.mdl"),

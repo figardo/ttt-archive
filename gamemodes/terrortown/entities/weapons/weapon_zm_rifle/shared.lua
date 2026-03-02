@@ -139,4 +139,8 @@ if CLIENT then
          return self.BaseClass.DrawHUD(self)
       end
    end
+
+   function SWEP:AdjustMouseSensitivity()
+      return (self:GetIronsights() and 0.2) or nil
+   end
 end

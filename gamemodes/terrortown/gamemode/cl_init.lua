@@ -196,7 +196,7 @@ local function ReceiveRoleList(um)
          if ply:IsTraitor() then
             ply.traitor_gvoice = false -- assume traitorchat by default
          end
-         
+
          --print(ply, "is", RoleToString(ply))
       end
    end
@@ -258,11 +258,14 @@ function GM:CleanUpMap()
       if ValidEntity(ent) and CORPSE.GetPlayerNick(ent, "") != "" then
          ent:SetNoDraw(true)
          ent:SetSolid(SOLID_NONE)
-         ent:SetCollisionGroup(COLLISION_GROUP_WORLD)
          ent:SetColor(0,0,0,0)
+
+         -- Horrible hack to make targetid ignore this ent, because we can't
+         -- modify the collision group clientside.
+         ent.NoTarget = true
       end
    end
-   
+
    -- This cleans up decals since GMod v100
    game.CleanUpMap()
 end
@@ -305,20 +308,20 @@ function GM:CalcView( ply, origin, angles, fov )
       end
    end
 
-   
+
    local wep = ply:GetActiveWeapon()
    if IsValid(wep) then
-      
+
       local func = wep.GetViewModelPosition
       if func then
          view.vm_origin,  view.vm_angles = func( wep, origin*1, angles*1 )
       end
-      
+
       func = wep.CalcView
       if func then
          view.origin, view.angles, view.fov = func( wep, ply, origin*1, angles*1, fov )
       end
-      
+
    end
 
    return view

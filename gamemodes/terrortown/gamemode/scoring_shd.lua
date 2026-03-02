@@ -44,7 +44,7 @@ function ScoreEvent(e, scores)
       end
    elseif e.id == EVENT_BODYFOUND then
       local uid = e.uid
-      if scores[uid] == nil then return end
+      if scores[uid] == nil or scores[uid].was_traitor then return end
 
       local find_bonus = scores[uid].was_detective and 3 or 1
       scores[uid].bonus = scores[uid].bonus + find_bonus

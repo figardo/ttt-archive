@@ -673,7 +673,7 @@ function GM:PlayerDeath( victim, infl, attacker)
 
    SendUserMessage("plydied", victim)
 
-   if HasteMode() then
+   if HasteMode() and GetRoundState() == ROUND_ACTIVE then
       IncRoundEnd(GetConVar("ttt_haste_minutes_per_death"):GetFloat() * 60)
    end
 end
@@ -1057,8 +1057,7 @@ function GM:PlayerTakeDamage(ent, infl, att, amount, dmginfo)
       -- process the effects of the damage on karma
       KARMA.Hurt(att, ent, dmginfo)
 
-      -- log to damagelog
-      DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), att:GetRoleString(), ent:Nick(), ent:GetRoleString(), math.Round(dmginfo:GetDamage())))
+      DamageLog(Format("DMG: \t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), att:GetRoleString(), ent:Nick(), ent:GetRoleString(), math.Round(dmginfo:GetDamage())))
    end
 
 end

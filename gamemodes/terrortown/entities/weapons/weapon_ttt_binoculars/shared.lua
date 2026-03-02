@@ -235,5 +235,9 @@ if CLIENT then
          self:DrawModel()
       end
    end
+
+   function SWEP:AdjustMouseSensitivity()
+      return 1 / self.dt.zoom
+   end
 end
 

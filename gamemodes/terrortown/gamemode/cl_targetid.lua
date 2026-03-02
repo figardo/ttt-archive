@@ -48,7 +48,7 @@ function GM:PostDrawTranslucentRenderables()
       dir = client:GetForward() * -1
 
       render.SetMaterial(indicator_mat)
-      
+
       for i=1, #plys do
          ply = plys[i]
          if ply:IsActiveTraitor() and ply != client then
@@ -153,7 +153,7 @@ function GM:HUDDrawTargetID()
 
    local trace = client:GetEyeTrace(MASK_SHOT)
    local ent = trace.Entity
-   if not IsValid(ent) then return end
+   if (not IsValid(ent)) or ent.NoTarget then return end
 
    -- some bools for caching what kind of ent we are looking at
    local target_traitor = false
@@ -245,10 +245,10 @@ function GM:HUDDrawTargetID()
       w, h = surface.GetTextSize( text )
 
       x = x - w / 2
-   
+
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
       draw.SimpleText( text, font, x, y, color )
-	
+
       -- for ragdolls searched by detectives, add icon
       if ent.search_result and client:IsDetective() then
          -- if I am detective and I know a search result for this corpse, then I
@@ -264,7 +264,7 @@ function GM:HUDDrawTargetID()
    -- Minimalist target ID only draws a health-coloured nickname, no hints, no
    -- karma, no tag
    if minimal then return end
-   
+
    -- Draw subtitle: health or type
    local clr = rag_color
    if ent:IsPlayer() then
@@ -278,11 +278,11 @@ function GM:HUDDrawTargetID()
       return
    end
    font = "TargetIDSmall2"
-	
+
    surface.SetFont( font )
    w, h = surface.GetTextSize( text )
    x = x_orig - w / 2
-   
+
    draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
    draw.SimpleText( text, font, x, y, clr )
 
@@ -298,7 +298,7 @@ function GM:HUDDrawTargetID()
       w, h = surface.GetTextSize( text )
       y = y + h + 5
       x = x_orig - w / 2
-      
+
       draw.SimpleText( text, font, x+1, y+1, COLOR_BLACK )
       draw.SimpleText( text, font, x, y, clr )
    end
