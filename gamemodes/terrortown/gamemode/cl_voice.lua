@@ -328,7 +328,8 @@ local function RadioComplete(cmd, arg)
 end
 concommand.Add("ttt_radio", RadioCommand, RadioComplete)
 
-
+--- voicechat stuff
+VOICE = {}
 
 local MutedState = nil
 
@@ -372,14 +373,18 @@ function GM:PlayerStartVoice( ply )
    if not IsValid(ply) then return end
 
    -- Tell server this is global
-   if client == ply and client:IsActiveTraitor() then
-      if (not client:KeyDown(IN_SPEED)) and (not client:KeyDownLast(IN_SPEED)) then
-         client.traitor_gvoice = true
-         RunConsoleCommand("tvog", "1")
-      else
-         client.traitor_gvoice = false
-         RunConsoleCommand("tvog", "0")
+   if client == ply then
+      if client:IsActiveTraitor() then
+         if (not client:KeyDown(IN_SPEED)) and (not client:KeyDownLast(IN_SPEED)) then
+            client.traitor_gvoice = true
+            RunConsoleCommand("tvog", "1")
+         else
+            client.traitor_gvoice = false
+            RunConsoleCommand("tvog", "0")
+         end
       end
+
+      VOICE.SetSpeaking(true)
    end
 
    local pnl = vgui.Create("VoiceNotify")
@@ -455,6 +460,10 @@ function GM:PlayerEndVoice(ply, no_reset)
       ply.traitor_gvoice = false
    end
 
+   if ply == LocalPlayer() then
+      VOICE.SetSpeaking(false)
+   end
+
    -- this was inactive due to a bug for a long time, and started causing
    -- problems when enabled, so now commented out
 --   local client = LocalPlayer()
@@ -499,7 +508,7 @@ local MuteText = {
    [MUTE_SPEC] = "SPECTATORS MUTED"
 };
 
-function SetMuteState(state)
+local function SetMuteState(state)
    if MutedState then
       MutedState:SetText(MuteText[state])
       MutedState:SetVisible(state != MUTE_NONE)
@@ -507,7 +516,7 @@ function SetMuteState(state)
 end
 
 local mute_state = MUTE_NONE
-function CycleMuteState(force_state)
+function VOICE.CycleMuteState(force_state)
    mute_state = force_state or next(MuteText, mute_state)
 
    if not mute_state then mute_state = MUTE_NONE end
@@ -515,4 +524,93 @@ function CycleMuteState(force_state)
    SetMuteState(mute_state)
 
    return mute_state
+end
+
+local battery_max = 100
+local battery_min = 10
+function VOICE.InitBattery()
+   LocalPlayer().voice_battery = battery_max
+end
+
+local function GetRechargeRate()
+   local r = GetGlobalFloat("ttt_voice_drain_recharge", 0.05)
+   if LocalPlayer().voice_battery < battery_min then
+      r = r / 2
+   end
+
+   return r
+end
+
+local function GetDrainRate()
+   if not GetGlobalBool("ttt_voice_drain", false) then return 0 end
+
+   if GetRoundState() != ROUND_ACTIVE then return 0 end
+   if LocalPlayer():IsSpec() then return 0 end
+
+   if LocalPlayer():IsAdmin() then
+      return GetGlobalFloat("ttt_voice_drain_admin", 0)
+   else
+      return GetGlobalFloat("ttt_voice_drain_normal", 0)
+   end
+end
+
+local function IsTraitorChatting(client)
+   return client:IsActiveTraitor() and (not client.traitor_gvoice)
+end
+
+function VOICE.Tick()
+   if not GetGlobalBool("ttt_voice_drain", false) then return end
+
+   local client = LocalPlayer()
+   if VOICE.IsSpeaking() and (not IsTraitorChatting(client)) then
+      client.voice_battery = client.voice_battery - GetDrainRate()
+
+      --print("speaking", client.voice_battery)
+
+      if not VOICE.CanSpeak() then
+         client.voice_battery = 0
+         RunConsoleCommand("-voicerecord")
+      end
+   elseif client.voice_battery < battery_max then
+      client.voice_battery = client.voice_battery + GetRechargeRate()
+   end
+end
+
+-- Player:IsSpeaking() does not work for localplayer
+function VOICE.IsSpeaking() return LocalPlayer().speaking end
+function VOICE.SetSpeaking(state) LocalPlayer().speaking = state end
+
+function VOICE.CanSpeak()
+   if not GetGlobalBool("ttt_voice_drain", false) then return true end
+
+   return LocalPlayer().voice_battery > battery_min or IsTraitorChatting(LocalPlayer())
+end
+
+local speaker = surface.GetTextureID("voice/icntlk_sv")
+function VOICE.Draw(client)
+   local b = client.voice_battery
+   if b >= battery_max then return end
+
+   local x = 25
+   local y = 10
+   local w = 200
+   local h = 6
+
+   if b < battery_min and CurTime() % 0.2 < 0.1 then
+      surface.SetDrawColor(200, 0, 0, 155)
+   else
+      surface.SetDrawColor(0, 200, 0, 255)
+   end
+   surface.DrawOutlinedRect(x, y, w, h)
+
+   surface.SetTexture(speaker)
+   surface.DrawTexturedRect(5, 5, 16, 16)
+
+   x = x + 1
+   y = y + 1
+   w = w - 2
+   h = h - 2
+
+   surface.SetDrawColor(0, 200, 0, 150)
+   surface.DrawRect(x, y, w * math.Clamp((client.voice_battery - 10) / 90, 0, 1), h)
 end

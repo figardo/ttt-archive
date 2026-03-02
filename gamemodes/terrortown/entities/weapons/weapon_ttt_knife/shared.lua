@@ -236,7 +236,7 @@ function SWEP:SecondaryAttack()
       local phys = knife:GetPhysicsObject()
       if ValidEntity(phys) then
          phys:SetVelocity(thr)
-         phys:AddAngleVelocity(Angle(0, 1500, 0))
+         phys:AddAngleVelocity(Vector(0, 1500, 0))
          phys:Wake()
       end
 

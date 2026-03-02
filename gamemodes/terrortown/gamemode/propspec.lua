@@ -116,10 +116,10 @@ function PROPSPEC.Key(ply, key)
    elseif key == IN_BACK then
       phys:ApplyForceCenter(aim * (mf * -1))
    elseif key == IN_MOVELEFT then
-      phys:AddAngleVelocity(Angle(0, 0, 120))
+      phys:AddAngleVelocity(Vector(0, 0, 200))
       phys:ApplyForceCenter(Vector(0,0, mf / 3))
    elseif key == IN_MOVERIGHT then
-      phys:AddAngleVelocity(Angle(0, 0, -120))
+      phys:AddAngleVelocity(Vector(0, 0, -200))
       phys:ApplyForceCenter(Vector(0,0, mf / 3))
    else
       return true -- eat other keys, and do not decrement punches

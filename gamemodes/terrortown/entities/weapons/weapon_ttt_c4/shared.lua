@@ -27,9 +27,8 @@ SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
 SWEP.WeaponID = AMMO_C4
 
-SWEP.ViewModel          = "models/weapons/v_c4.mdl"
-SWEP.WorldModel         = "models/weapons/w_c4.mdl" --w_c4_planted.mdl
-SWEP.Weight         = 50
+SWEP.ViewModel  = Model("models/weapons/v_c4.mdl")
+SWEP.WorldModel = Model("models/weapons/w_c4.mdl")
 
 SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false

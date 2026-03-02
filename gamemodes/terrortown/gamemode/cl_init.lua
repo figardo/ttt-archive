@@ -97,7 +97,7 @@ local function RoundStateChange(o, n)
 
    elseif n == ROUND_ACTIVE then
       -- round starts
-      CycleMuteState(MUTE_NONE)
+      VOICE.CycleMuteState(MUTE_NONE)
 
       CLSCORE:ClearPanel()
 
@@ -115,11 +115,11 @@ local function RoundStateChange(o, n)
    -- players, which hooking code may not expect
    if n == ROUND_PREP then
       -- can enter PREP from any phase due to ttt_roundrestart
-      hook.Call("TTTPrepareRound")
+      hook.Call("TTTPrepareRound", GAMEMODE)
    elseif (o == ROUND_PREP) and (n == ROUND_ACTIVE) then
-      hook.Call("TTTBeginRound")
+      hook.Call("TTTBeginRound", GAMEMODE)
    elseif (o == ROUND_ACTIVE) and (n == ROUND_POST) then
-      hook.Call("TTTEndRound")
+      hook.Call("TTTEndRound", GAMEMODE)
    end
 
    -- whatever round state we get, clear out the voice flags
@@ -127,6 +127,24 @@ local function RoundStateChange(o, n)
       v.traitor_gvoice = false
    end
 end
+
+--- optional sound cues on round start and end
+CreateConVar("ttt_cl_soundcues", "0")
+
+local cues = {
+   Sound("ttt/thump01e.mp3"),
+   Sound("ttt/thump02e.mp3")
+};
+local function PlaySoundCue()
+   if GetConVar("ttt_cl_soundcues"):GetBool() then
+      surface.PlaySound(table.Random(cues))
+   end
+end
+
+GM.TTTBeginRound = PlaySoundCue
+GM.TTTEndRound = PlaySoundCue
+
+--- usermessages
 
 local function ReceiveRole(um)
    local client = LocalPlayer()
@@ -194,6 +212,8 @@ function GM:ClearClientState()
    client.last_id = nil
    client.radio = nil
 
+   VOICE.InitBattery()
+
    for _, p in pairs(player.GetAll()) do
       if IsValid(p) then
          p.sb_tag = nil
@@ -202,7 +222,7 @@ function GM:ClearClientState()
       end
    end
 
-   CycleMuteState(MUTE_NONE)
+   VOICE.CycleMuteState(MUTE_NONE)
    RunConsoleCommand("ttt_mute_team_check", "0")
 
    if GAMEMODE.ForcedMouse then
@@ -242,15 +262,15 @@ end
 local function PlayerSpawn(um)
    local as_spec = um:ReadBool()
    if as_spec then
-      TipsShow()
+      TIPS.Show()
    else
-      TipsHide()
+      TIPS.Hide()
    end
 end
 usermessage.Hook("plyspawned", PlayerSpawn)
 
 local function PlayerDeath()
-   TipsShow()
+   TIPS.Show()
 end
 usermessage.Hook("plydied", PlayerDeath)
 
@@ -261,9 +281,13 @@ function GM:DrawDeathNotice() end
 
 function GM:Tick()
    local client = LocalPlayer()
-   if IsValid(client) and client:Alive() and client:Team() != TEAM_SPEC then
-      WSWITCH:Think()
-      RADIO:StoreTarget()
+   if IsValid(client) then
+      if client:Alive() and client:Team() != TEAM_SPEC then
+         WSWITCH:Think()
+         RADIO:StoreTarget()
+      end
+
+      VOICE.Tick()
    end
 end
 
@@ -304,18 +328,9 @@ function CheckIdle()
          idle.pos = client:GetPos()
          idle.t = CurTime()
       elseif CurTime() > (idle.t + idle_limit) then
-         RunConsoleCommand("say", "AUTOMATED MESSAGE: I have been moved to the Spectator team because I was idle/AFK.")
+         RunConsoleCommand("say", "[AUTOMATED MESSAGE]\tI have been moved to the Spectator team because I was idle/AFK.")
          RunConsoleCommand("ttt_spectator_mode", 1)
-         Derma_Query("You were idle for " .. idle_limit .. " seconds and were moved into Spectator-only mode as a result. While you are in this mode, you will not spawn when a new round starts.\nYou can toggle Spectator-only mode at any time by pressing F1 and (un)checking the box in the Settings tab. You can also choose to disable it right now.",
-                     "Idle",
-                     "OK, do nothing", function()
-                                          gui.EnableScreenClicker(false)
-                                       end,
-                     "OK, disable Spectator-only mode for me now", function()
-                                                                 RunConsoleCommand("ttt_spectator_mode", "0")
-                                                                 gui.EnableScreenClicker(false)
-                                                              end)
-         gui.EnableScreenClicker(true)
+         RunConsoleCommand("ttt_cl_idlepopup")
       elseif CurTime() > (idle.t + (idle_limit / 2)) then
          -- will repeat
          MSTACK:AddMessage("WARNING: YOU APPEAR TO BE IDLE/AFK, AND WILL BE MADE TO SPECTATE UNLESS YOU SHOW ACTIVITY!")

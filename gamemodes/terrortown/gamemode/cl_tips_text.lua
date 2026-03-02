@@ -1,5 +1,5 @@
 
-TIPS = {
+TIP_TEXT = {
    "Spectators can press F2 to cycle through muting other spectators or living players.",
 
    "Traitors can search a corpse silently, without confirming the death, by holding WALK and pressing USE on the corpse.",
@@ -79,4 +79,4 @@ TIPS = {
    "If it says 'HASTE MODE' above the round timer, the round will at first be only a few minutes long, but with every death the available time increases (like capturing a point in TF2). This mode puts the pressure on the traitors to keep things moving."
 };
 
-table.Shuffle(TIPS)
+table.Shuffle(TIP_TEXT)

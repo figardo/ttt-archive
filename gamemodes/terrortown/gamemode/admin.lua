@@ -88,7 +88,7 @@ local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
 local function PrintDamageLog(ply)
    local pr = GetPrintFn(ply)
 
-   if (not ValidEntity(ply)) or ply:IsSuperAdmin() or GetRoundState() == ROUND_POST then
+   if (not ValidEntity(ply)) or ply:IsSuperAdmin() or GetRoundState() != ROUND_ACTIVE then
       ServerLog(Format("%s used ttt_print_damagelog\n", IsValid(ply) and ply:Nick() or "console"))
       pr("*** Damage log:\n")
 

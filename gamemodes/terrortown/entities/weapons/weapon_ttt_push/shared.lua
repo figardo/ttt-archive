@@ -150,8 +150,11 @@ function SWEP:ChargedAttack()
    self:FirePulse(force_fwd, force_up)
 end
 
-function SWEP:PreDrop()
-   if self.IsCharging then
+function SWEP:PreDrop(death_drop)
+   if death_drop then
+      self.IsCharging = false
+      self:SetCharge(0)
+   elseif self.IsCharging then
       self:ChargedAttack()
    end
 end
@@ -167,8 +170,7 @@ function SWEP:Holster()
 end
 
 function SWEP:Think()
-   if self.IsCharging and IsValid(self.Owner)then
-
+   if self.IsCharging and IsValid(self.Owner) and self.Owner:Alive() then
       -- on client this is prediction
       if not self.Owner:KeyDown(IN_ATTACK2) then
          self:ChargedAttack()

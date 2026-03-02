@@ -220,12 +220,12 @@ concommand.Add("wepswitch", ForceWeaponSwitch)
 
 ---- Weapon dropping
 
-function WEPS.DropNotifiedWeapon(ply, wep)
+function WEPS.DropNotifiedWeapon(ply, wep, death_drop)
    if ValidEntity(ply) and ValidEntity(wep) then
       -- Hack to tell the weapon it's about to be dropped and should do what it
       -- must right now
       if wep.PreDrop then
-         wep:PreDrop()
+         wep:PreDrop(death_drop)
       end
 
       -- Tag this weapon as dropped, so that if it's a special weapon we do not
@@ -300,6 +300,10 @@ local function GiveEquipmentWeapon(uid, cls)
    end
 end
 
+local function HasPendingOrder(ply)
+   return timer.IsTimer("give_equipment" .. tostring(ply:UniqueID()))
+end
+
 -- Equipment buying
 local function OrderEquipment(ply, cmd, args)
    if not ValidEntity(ply) or #args != 1 then return end
@@ -363,6 +367,13 @@ local function OrderEquipment(ply, cmd, args)
       if not table.HasValue(swep_table.CanBuy, ply:GetRole()) then
          TraitorMsg(ply, "YOU ARE NOT ALLOWED TO BUY THIS.")
          print(ply, "tried to buy weapon his role is not permitted to buy")
+         return
+      end
+
+      -- if we have a pending order because we are in a confined space, don't
+      -- start a new one
+      if HasPendingOrder(ply) then
+         TraitorMsg(ply, "YOU ALREADY HAVE AN ORDER PENDING.")
          return
       end
 

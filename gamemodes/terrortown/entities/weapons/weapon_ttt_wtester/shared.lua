@@ -65,6 +65,9 @@ local CHARGE_DELAY = 0.1
 local CHARGE_RATE = 3
 local MAX_CHARGE = 1250
 
+local SAMPLE_PLAYER = 1
+local SAMPLE_ITEM   = 2
+
 AccessorFuncDT(SWEP, "charge", "Charge")
 AccessorFuncDT(SWEP, "repeating", "Repeating")
 
@@ -128,7 +131,7 @@ function SWEP:GatherPlayerSample(ent)
 end
 
 function SWEP:GatherRagdollSample(ent)
-   local sample = ent.killer_sample
+   local sample = ent.killer_sample or {t=0, killer=nil}
    local ply = sample.killer
 
    if IsValid(ply) then
@@ -176,7 +179,7 @@ end
 
 function SWEP:AddPlayerSample(corpse, killer)
    if #self.ItemSamples < self.MaxItemSamples then
-      local prnt = {source=corpse, ply=killer}
+      local prnt = {source=corpse, ply=killer, type=SAMPLE_PLAYER}
       if not table.HasTable(self.ItemSamples, prnt) then
          table.insert(self.ItemSamples, prnt)
 
@@ -195,7 +198,7 @@ function SWEP:AddItemSample(ent)
       local old = 0
       local own = 0
       for _, p in pairs(ent.fingerprints) do
-         local prnt = {source=ent, ply=p}
+         local prnt = {source=ent, ply=p, type=SAMPLE_ITEM}
 
          if p == self.Owner then
             own = own + 1
@@ -251,7 +254,8 @@ if SERVER then
       local tbl = {}
       for k,v in ipairs(self.ItemSamples) do
          -- we can't show invalid sources, so just remove them
-         if IsValid(v.source) then
+         -- samples from burned corpses should still work
+         if IsValid(v.source) or (v.type == SAMPLE_PLAYER and IsValid(v.ply)) then
             tbl[k] = v
          end
       end
@@ -262,7 +266,7 @@ if SERVER then
 
       umsg.Char(#self.ItemSamples)
       for k,v in ipairs(self.ItemSamples) do
-         umsg.Entity(v.source)
+         umsg.Entity(IsValid(v.source) and v.source or v.ply)
       end
 
       umsg.End()
@@ -356,11 +360,11 @@ if CLIENT then
    function SWEP:DrawHUD()
       local x = ScrW() - 80
       hudtxt[1].pos = {x, ScrH() - 80}
-      draw.Text(hudtxt[1])
+      --draw.Text(hudtxt[1])
       draw.TextShadow(hudtxt[1], 2)
 
       hudtxt[2].pos = {x, ScrH() - 60}
-      draw.Text(hudtxt[2])
+      --draw.Text(hudtxt[2])
       draw.TextShadow(hudtxt[2], 2)
 
       local spos = self.Owner:GetShootPos()
@@ -473,12 +477,18 @@ if CLIENT then
 
                                if v:GetClass() == "prop_ragdoll" then
                                   img = basedir .. "corpse"
-                                  name = CORPSE.GetPlayerNick(v)
+                                  name = "corpse of " .. CORPSE.GetPlayerNick(v, "a victim")
+                               elseif v:IsPlayer() then
+                                  img = basedir .. "corpse"
+                                  name = "corpse"
                                end
 
                                ic:SetIcon(img)
 
-                               local tip = "DNA sample found on " .. (name or "???") .. " (ID #" .. v:EntIndex() .. ")."
+                               local tip = "DNA sample found on " .. (name or "???")
+                               if not v:IsPlayer() then
+                                  tip = tip .. " (ID #" .. v:EntIndex() .. ")."
+                               end
 
                                ic:SetTooltip(tip)
 

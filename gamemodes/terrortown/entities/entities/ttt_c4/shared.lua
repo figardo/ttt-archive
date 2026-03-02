@@ -14,8 +14,9 @@ if CLIENT then
    ENT.TargetIDHint = {name="C4", hint="USE to arm or disarm."}
 end
 
-CODELENGTH = 3
-MINIMUM_TIME = 45
+C4_CODELENGTH = 3
+C4_MINIMUM_TIME = 45
+C4_MAXIMUM_TIME = 600
 
 ENT.Type = "anim"
 ENT.Model = Model("models/weapons/w_c4_planted.mdl")
@@ -40,6 +41,8 @@ AccessorFuncDT(ENT, "armed", "Armed")
 
 ENT.Beep = 0
 
+ENT.DisarmAttempts = 0
+
 ENT.DetectiveNearRadius = 300
 
 function ENT:SetupDataTables()
@@ -62,6 +65,7 @@ function ENT:Initialize()
    end
 
    self.Beep = 0
+   self.DisarmAttempts = 0
 
    self:SetTimerLength(0)
    self:SetExplodeTime(0)
@@ -279,7 +283,7 @@ function ENT:Think()
          ErrorNoHalt("ERROR CAUGHT: ttt_c4: " .. err .. "\n")
       end
    elseif self:GetArmed() and CurTime() > self.Beep then
-      local amp = 59
+      local amp = 55
 
       if self:IsDetectiveNear() then
          amp = 75
@@ -295,12 +299,21 @@ function ENT:Think()
             dlight.Decay = 500
             dlight.DieTime = CurTime() + 0.1
          end
+
+      elseif SERVER then
+         -- volume lower for long fuse times, bottoms at 50 at +5mins
+         amp = amp + math.max(0, 12 - (0.04 * self:GetTimerLength()))
+
+         -- increase volume with each failed disarm attempt
+         amp = amp + (self.DisarmAttempts ^ 2)
       end
 
       if SERVER then
          WorldSound(beep, self:GetPos(), amp, 100)
       end
-      self.Beep = CurTime() + 1.1 - (1 / (etime - CurTime()))
+
+      local btime = (etime - CurTime()) / 30
+      self.Beep = CurTime() + btime
    end
 end
 
@@ -351,7 +364,7 @@ if SERVER then
       if ValidEntity(bomb) and not bomb:GetArmed()then
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to arm it."), false)
-         elseif time < MINIMUM_TIME or time > 600 or string.len(code) != CODELENGTH then
+         elseif time < C4_MINIMUM_TIME or time > C4_MAXIMUM_TIME or string.len(code) != C4_CODELENGTH then
             PlayerMsg(ply, string.upper("Failed to arm bom due to invalid time or code."), false)
          elseif ValidEntity(bomb:GetPhysicsObject()) and bomb:GetPhysicsObject():HasGameFlag(FVPHYSICS_PLAYER_HELD) then
             PlayerMsg(ply, string.upper("You cannot arm the bomb while carrying it."))
@@ -367,6 +380,8 @@ if SERVER then
             bomb:WeldToGround(true)
             bomb:SetArmTime(CurTime())
 
+            bomb.DisarmAttempts = 0
+
             bomb:SendWarn(true)
          end
       end
@@ -377,7 +392,7 @@ if SERVER then
    local function SendDisarmResult(ply, idx, results)
       umsg.Start("c4_disarm_result", ply)
       umsg.Short(idx)
-      for i=1, CODELENGTH do
+      for i=1, C4_CODELENGTH do
          umsg.Bool(results[i])
       end
       umsg.End()
@@ -414,7 +429,7 @@ if SERVER then
                r[k] = (a == correct[k])
             end
 
-            if table.Count(r) == CODELENGTH then
+            if table.Count(r) == C4_CODELENGTH then
                SendDisarmResult(ply, idx, r)
             end
 
@@ -424,6 +439,8 @@ if SERVER then
                bomb:SetExplodeTime(bomb:GetExplodeTime() - penalty)
 
                bomb:SendWarn(true)
+
+               bomb.DisarmAttempts = bomb.DisarmAttempts + 1
             end
          end
 

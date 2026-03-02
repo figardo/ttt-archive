@@ -8,23 +8,16 @@ SWEP.HoldType           = "pistol"
 
 if CLIENT then
    SWEP.PrintName       = "Magneto-stick"
-   SWEP.Instructions = "Pick things up with this."
    SWEP.Slot            = 4
-   SWEP.SlotPos         = 1
-
-   
-   --SWEP.ViewModelFOV = 54
 end
 
 SWEP.Base = "weapon_tttbase"
-SWEP.Spawnable          = true
-SWEP.AdminSpawnable     = true
+
 SWEP.AutoSpawnable      = false
-SWEP.ViewModel          = "models/weapons/v_stunbaton.mdl"
-SWEP.WorldModel         = "models/weapons/w_stunbaton.mdl"
-SWEP.Weight         = 5
-SWEP.AutoSwitchTo       = false
-SWEP.AutoSwitchFrom     = false
+
+SWEP.ViewModel          = Model("models/weapons/v_stunbaton.mdl")
+SWEP.WorldModel         = Model("models/weapons/w_stunbaton.mdl")
+
 SWEP.DrawCrosshair      = false
 SWEP.ViewModelFlip      = false
 SWEP.Primary.ClipSize       = -1
@@ -56,6 +49,8 @@ SWEP.PrevOwner = nil
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
 local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9000")
 
+local prop_force = CreateConVar("ttt_prop_carrying_force", "50000")
+
 -- Allowing weapon pickups can allow players to cause a crash in the physics
 -- system (ie. not fixable). Tuning the range seems to make this more
 -- difficult. Not sure why. It's that kind of crash.
@@ -68,31 +63,34 @@ CARRY_WEIGHT_LIMIT = 45
 
 local SNAP_BONE = "ValveBiped.Bip01_Pelvis"
 
+
+local player = player
+local IsValid = IsValid
+local CurTime = CurTime
+
 function SWEP:reset()
    -- debug
    --print("called reset with carryhack/constr/entholding:", self.CarryHack, self.Constr, self.EntHolding)
 
-   if ValidEntity(self.CarryHack) then
+   if IsValid(self.CarryHack) then
       self.CarryHack:Remove()
    end
 
-   if ValidEntity(self.Constr) then
+   if IsValid(self.Constr) then
       self.Constr:Remove()
    end
 
-   if ValidEntity(self.EntHolding) then
+   if IsValid(self.EntHolding) then
       if not IsValid(self.PrevOwner) then
-         --print("resetting entholding owner to nil")
          self.EntHolding:SetOwner(nil)
       else
-         --print("resetting entholding owner to previous")
          self.EntHolding:SetOwner(self.PrevOwner)
       end
 
       local phys = self.EntHolding:GetPhysicsObject()
-      if ValidEntity(phys) then
-         --print("clearing physobj flags")
+      if IsValid(phys) then
          phys:ClearGameFlag(FVPHYSICS_PLAYER_HELD)
+         phys:AddGameFlag(FVPHYSICS_WAS_THROWN)
          phys:EnableCollisions(true)
       end
    end
@@ -104,7 +102,7 @@ end
 
 function SWEP:CheckValidity()
    
-   if not ValidEntity(self.EntHolding) or not ValidEntity(self.CarryHack) or not ValidEntity(self.Constr) then
+   if (not IsValid(self.EntHolding)) or (not IsValid(self.CarryHack)) or (not IsValid(self.Constr)) then
 
       -- if one of them is not valid but another is non-nil...
       if (self.EntHolding or self.CarryHack or self.Constr) then
@@ -118,33 +116,56 @@ function SWEP:CheckValidity()
    end   
 end
 
+local function PlayerStandsOn(ent)
+   for _, ply in pairs(player.GetAll()) do
+      if ply:GetGroundEntity() == ent and ply:IsTerror() then
+         return true
+      end
+   end
+
+   return false
+end
+
+if SERVER then
+
 local ent_diff = vector_origin
 local ent_diff_time = CurTime()
 
+local stand_time = 0
 function SWEP:Think()
-   if SERVER then
-      if not self:CheckValidity() then return end
+   if not self:CheckValidity() then return end
 
-      -- If we are too far from our object, force a drop. To avoid doing this
-      -- vector math extremely often (esp. when everyone is carrying something)
-      -- even though the occurrence is very rare, limited to once per
-      -- second. This should be plenty to catch the rare glitcher.
-      if CurTime() > ent_diff_time then
-         ent_diff = self:GetPos() - self.EntHolding:GetPos()
-         if ent_diff:Dot(ent_diff) > 20000 then
-            self:reset()
-            return
-         end
-         
-         ent_diff_time = CurTime() + 1
+   -- If we are too far from our object, force a drop. To avoid doing this
+   -- vector math extremely often (esp. when everyone is carrying something)
+   -- even though the occurrence is very rare, limited to once per
+   -- second. This should be plenty to catch the rare glitcher.
+   if CurTime() > ent_diff_time then
+      ent_diff = self:GetPos() - self.EntHolding:GetPos()
+      if ent_diff:Dot(ent_diff) > 20000 then
+         self:reset()
+         return
+      end
+      
+      ent_diff_time = CurTime() + 1
+   end
+
+   if CurTime() > stand_time then
+      
+      if PlayerStandsOn(self.EntHolding) then
+         self:reset()
+         return
       end
 
-      self.CarryHack:SetPos(self.Owner:EyePos() + self.Owner:GetAimVector() * 70)
-
-      self.CarryHack:SetAngles(self.Owner:GetAngles())
-
-      self.EntHolding:PhysWake()
+      stand_time = CurTime() + 0.1
    end
+
+   self.CarryHack:SetPos(self.Owner:EyePos() + self.Owner:GetAimVector() * 70)
+
+   self.CarryHack:SetAngles(self.Owner:GetAngles())
+
+   self.EntHolding:PhysWake()
+end
+
 end
 
 function SWEP:PrimaryAttack()
@@ -156,7 +177,7 @@ function SWEP:SecondaryAttack()
 end
 
 function SWEP:MoveObject(phys, pdir, maxforce, is_ragdoll)
-   if not ValidEntity(phys) then return end
+   if not IsValid(phys) then return end
    local speed = phys:GetVelocity():Length()
    
    -- remap speed from 0 -> 125 to force 1 -> 4000
@@ -192,18 +213,19 @@ function SWEP:AllowPickup(target)
    local ply = self:GetOwner()
 
    return (IsValid(phys) and IsValid(ply) and
+           (not phys:HasGameFlag(FVPHYSICS_NO_PLAYER_PICKUP)) and
            phys:GetMass() < CARRY_WEIGHT_LIMIT and
-              ply:GetGroundEntity() != target and
-              (target.CanPickup != false) and
-              (target:GetClass() != "prop_ragdoll" or allow_rag:GetBool()) and
-              ((not target:IsWeapon()) or allow_wep:GetBool()))
+           (not PlayerStandsOn(target)) and
+           (target.CanPickup != false) and
+           (target:GetClass() != "prop_ragdoll" or allow_rag:GetBool()) and
+           ((not target:IsWeapon()) or allow_wep:GetBool()))
 end
 
 function SWEP:DoAttack(pickup)
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
    self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
    
-   if ValidEntity(self.EntHolding) then
+   if IsValid(self.EntHolding) then
       --print("attacking with held item; dropping")
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
       self:Drop()
@@ -214,7 +236,7 @@ function SWEP:DoAttack(pickup)
    local ply = self.Owner
 
    local trace = ply:GetEyeTrace(MASK_SHOT)
-   if ValidEntity(trace.Entity) then
+   if IsValid(trace.Entity) then
       local ent = trace.Entity
       local phys = trace.Entity:GetPhysicsObject()
 
@@ -235,7 +257,7 @@ function SWEP:DoAttack(pickup)
       end
 
 
-      if not ValidEntity(phys) or not phys:IsMoveable() or phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
+      if not IsValid(phys) or not phys:IsMoveable() or phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
          return
       end
 
@@ -265,7 +287,7 @@ function SWEP:DoAttack(pickup)
                local pdir = trace.Normal * -1
 
                if is_ragdoll then
-                  --if ValidEntity(phys) then
+                  --if IsValid(phys) then
                   --   self:MoveObject(phys, pdir, 3000, is_ragdoll)   
                   --end
 
@@ -275,7 +297,7 @@ function SWEP:DoAttack(pickup)
                   --self.Weapon:SetNextSecondaryFire(CurTime() + 0.04)
                end
 
-               if ValidEntity(phys) then
+               if IsValid(phys) then
                   self:MoveObject(phys, pdir, 6000, is_ragdoll)
                   return
                end
@@ -284,8 +306,8 @@ function SWEP:DoAttack(pickup)
       else
          if (ply:EyePos() - trace.HitPos):Length() < 100 then
             local phys = trace.Entity:GetPhysicsObject()
-            if ValidEntity(phys) then
-               if ValidEntity(phys) then
+            if IsValid(phys) then
+               if IsValid(phys) then
                   local pdir = trace.Normal
                   self:MoveObject(phys, pdir, 6000, (trace.Entity:GetClass() == "prop_ragdoll"))
 
@@ -301,7 +323,7 @@ end
 
 -- Perform a pickup
 function SWEP:Pickup()
-   if CLIENT or ValidEntity(self.EntHolding) then return end
+   if CLIENT or IsValid(self.EntHolding) then return end
 
    local ply = self.Owner
    local trace = ply:GetEyeTrace(MASK_SHOT)
@@ -311,12 +333,12 @@ function SWEP:Pickup()
 
    --print("picking up", ent)
 
-   if ValidEntity(ent) and ValidEntity(entphys) then
+   if IsValid(ent) and IsValid(entphys) then
 
       --print("creating carry hack ent")
 
       self.CarryHack = ents.Create("prop_physics")
-      if ValidEntity(self.CarryHack) then
+      if IsValid(self.CarryHack) then
          self.CarryHack:SetPos(self.EntHolding:GetPos())
 
          self.CarryHack:SetModel("models/weapons/w_bugbait.mdl")
@@ -342,7 +364,7 @@ function SWEP:Pickup()
          self.EntHolding:SetOwner(ply)
 
          local phys = self.CarryHack:GetPhysicsObject()
-         if ValidEntity(phys) then
+         if IsValid(phys) then
             phys:SetMass(200)
             phys:SetDamping(0, 1000)
             phys:EnableGravity(false)
@@ -353,38 +375,28 @@ function SWEP:Pickup()
 
          entphys:AddGameFlag(FVPHYSICS_PLAYER_HELD)
          local bone = math.Clamp(trace.PhysicsBone, 0, 1)
+         local max_force = prop_force:GetInt()
 
          if ent:GetClass() == "prop_ragdoll" then
-            --self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, rag_force:GetInt(), true)
-
             -- this bone seems to work best in practice, so just clamp to it
             bone = ent:LookupBone(SNAP_BONE) or bone
-
-            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, rag_force:GetInt(), true)
-         else
-            --print("creating constraint between", self.CarryHack, self.EntHolding)
-
-            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
+            max_force = rag_force:GetInt()
          end
 
-         --print("pickup complete, carry/constr/held", self.CarryHack, self.Constr, self.EntHolding)
+         self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, max_force, true)
 
-         --entphys:EnableCollisions(false)
-         --timer.Simple(0, entphys.EnableCollisions, entphys, true)
       end
-      --      end
    end
-
 end
 
 local down = Vector(0, 0, -1)
 function SWEP:AllowEntityDrop()
    local ply = self.Owner
    local ent = self.CarryHack
-   if not ValidEntity(ply) or not ValidEntity(ent) then return false end
+   if (not IsValid(ply)) or (not IsValid(ent)) then return false end
 
    local ground = ply:GetGroundEntity()
-   if ground and (ground:IsWorld() or ValidEntity(ground)) then return true end
+   if ground and (ground:IsWorld() or IsValid(ground)) then return true end
 
    local diff = (ent:GetPos() - ply:GetShootPos()):Normalize()
 
@@ -402,14 +414,12 @@ function SWEP:Drop()
    if not self:AllowEntityDrop() then return end
 
    if SERVER then
-      --print("going to drop, carry/constr/holding", self.CarryHack, self.Constr, self.EntHolding)
-
       self.Constr:Remove()
       self.CarryHack:Remove()
       
       
       local phys = self.EntHolding:GetPhysicsObject()
-      if ValidEntity(phys) then
+      if IsValid(phys) then
          phys:EnableCollisions(true)
          phys:EnableGravity(true)
          phys:EnableDrag(true)
@@ -418,7 +428,7 @@ function SWEP:Drop()
          phys:ApplyForceCenter(self.Owner:GetAimVector() * 500)
 
          phys:ClearGameFlag(FVPHYSICS_PLAYER_HELD)
-         --phys:SetMass(self.OldMass)
+         phys:AddGameFlag(FVPHYSICS_WAS_THROWN)
       end
 
       -- Try to limit ragdoll slinging

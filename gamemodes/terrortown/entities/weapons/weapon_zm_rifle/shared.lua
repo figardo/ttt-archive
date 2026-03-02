@@ -101,38 +101,74 @@ function SWEP:Holster()
 end
 
 if CLIENT then
+
+   -- fml
+   local cx = ScrW() / 2.0 -- hope you don't change res in-game
+   local cy = ScrH() / 2.0
+   local sz = math.min(cx, cy)
+
+   local verts_tr = {
+      -- tl
+      { x = cx, y = cy - sz,
+        u = 0,  v = 1,
+      },
+      -- tr
+      { x = cx + sz, y = cy - sz,
+        u = 1,  v = 1,
+      },
+      -- br
+      { x = cx + sz, y = cy,
+        u = 1,  v = 0,
+      },
+      -- bl
+      { x = cx, y = cy,
+        u = 0,  v = 0,
+      },
+   }
+
+
+   local scope = surface.GetTextureID("sprites/scope")
    function SWEP:DrawHUD()
       if self:GetIronsights() then
          surface.SetDrawColor( 0, 0, 0, 255 )
          
          local x = ScrW() / 2.0
          local y = ScrH() / 2.0
+         local scope_size = ScrH()
 
-         local gap = 140
-         local length = 320
+         -- crosshair
+         local gap = 80
+         local length = scope_size
          surface.DrawLine( x - length, y, x - gap, y )
          surface.DrawLine( x + length, y, x + gap, y )
          surface.DrawLine( x, y - length, x, y - gap )
          surface.DrawLine( x, y + length, x, y + gap )
 
-         gap = 42
-         length = 120
+         gap = 0
+         length = 50
          surface.DrawLine( x - length, y, x - gap, y )
          surface.DrawLine( x + length, y, x + gap, y )
          surface.DrawLine( x, y - length, x, y - gap )
          surface.DrawLine( x, y + length, x, y + gap )
 
+
+         -- cover edges
+         local sh = scope_size / 2
+         local w = (x - sh) + 2
+         surface.DrawRect(0, 0, w, scope_size)
+         surface.DrawRect(x + sh - 2, 0, w, scope_size)
+
+         surface.SetDrawColor(255, 0, 0, 255)
+         surface.DrawLine(x, y, x + 1, y + 1)
+
+         -- scope
+         surface.SetTexture(scope)
          surface.SetDrawColor(255, 255, 255, 255)
 
-         gap = 2
-         length = 10
-         surface.DrawLine( x - length, y, x - gap, y )
-         surface.DrawLine( x + length, y, x + gap, y )
-         surface.DrawLine( x, y - length, x, y - gap )
-         surface.DrawLine( x, y + length, x, y + gap )
+         surface.DrawTexturedRectRotated(x, y, scope_size, scope_size, 0)
+
       else
          return self.BaseClass.DrawHUD(self)
       end
    end
-
 end

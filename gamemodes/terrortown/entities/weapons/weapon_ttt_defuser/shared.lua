@@ -50,7 +50,7 @@ function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
 
    local spos = self.Owner:GetShootPos()
-   local sdest = spos + (self.Owner:GetAimVector() * 60)
+   local sdest = spos + (self.Owner:GetAimVector() * 80)
 
    local tr = util.TraceLine({start=spos, endpos=sdest, filter=self.Owner, mask=MASK_SHOT})
 
@@ -74,7 +74,7 @@ end
 
 
 if CLIENT then
-   local hudtxt = {text="Click to defuse targeted C4", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
+   local hudtxt = {text="Left click to defuse targeted C4", font="TabLarge", xalign=TEXT_ALIGN_RIGHT}
    function SWEP:DrawHUD()
       hudtxt.pos = {ScrW() - 80, ScrH() - 80}
       draw.Text(hudtxt)

@@ -4,6 +4,8 @@ CreateConVar("ttt_tips_enable", "1", FCVAR_ARCHIVE)
 
 local draw = draw
 
+TIPS = {}
+
 --- Tip cycling button
 PANEL = {}
 
@@ -83,30 +85,30 @@ function PANEL:Init()
 
    self.buttons.close:SetTooltip("Hide tips (use the F1 settings to disable permanently)")
 
-   self.TipIndex = math.random(1, TIPS and #TIPS or 1)
+   self.TipIndex = math.random(1, TIP_TEXT and #TIP_TEXT or 1)
    self:SetTip(self.TipIndex)
 end
 
 function PANEL:SetTip(idx)
-   if not TIPS then
+   if not TIP_TEXT then
       self:SetVisible(false)
       return
    end
 
    self.TipIndex = idx
-   self.tiptext:SetText("Tip: " .. TIPS[idx] or "")
+   self.tiptext:SetText("Tip: " .. TIP_TEXT[idx] or "")
 
    self:InvalidateLayout(true)
 end
 
 function PANEL:NextTip(auto)
-   if not TIPS then
+   if not TIP_TEXT then
       self:SetVisible(false)
       return
    end
 
    local idx = self.TipIndex + 1
-   if idx > #TIPS then
+   if idx > #TIP_TEXT then
       idx = 1
    end
 
@@ -116,14 +118,14 @@ function PANEL:NextTip(auto)
 end
 
 function PANEL:PrevTip(auto)
-   if not TIPS then
+   if not TIP_TEXT then
       self:SetVisible(false)
       return
    end
 
    local idx = self.TipIndex - 1
    if idx < 1 then
-      idx = #TIPS
+      idx = #TIP_TEXT
    end
 
    self:SetTip(idx)
@@ -217,7 +219,7 @@ vgui.Register("TTTTips", PANEL, "Panel")
 --- Creation
 
 local tips_panel = nil
-function TipsCreate()
+function TIPS.Create()
    if ValidPanel(tips_panel) then
       tips_panel:Remove()
       tips_panel = nil
@@ -226,20 +228,20 @@ function TipsCreate()
    tips_panel = vgui.Create("TTTTips")
 
    -- workaround for layout oddities, give it a poke next tick
-   timer.Simple(0.1, TipsNext)
+   timer.Simple(0.1, TIPS.Next)
 end
 
-function TipsShow()
+function TIPS.Show()
    if not GetConVar("ttt_tips_enable"):GetBool() then return end
 
    if not tips_panel then
-      TipsCreate()
+      TIPS.Create()
    end
 
    tips_panel:SetVisible(true)
 end
 
-function TipsHide()
+function TIPS.Hide()
    if tips_panel then
       tips_panel:SetVisible(false)
    end
@@ -252,15 +254,15 @@ function TipsHide()
       GAMEMODE.ForcedMouse = false
    end
 end
-concommand.Add("ttt_tips_hide", TipsHide)
+concommand.Add("ttt_tips_hide", TIPS.Hide)
 
-function TipsNext()
+function TIPS.Next()
    if tips_panel then
       tips_panel:NextTip()
    end
 end
 
-function TipsPrev()
+function TIPS.Prev()
    if tips_panel then
       tips_panel:PrevTip()
    end
@@ -269,10 +271,10 @@ end
 local function TipsCallback(cv, prev, new)
    if tobool(new) then
       if LocalPlayer():IsSpec() then
-         TipsShow()
+         TIPS.Show()
       end
    else
-      TipsHide()
+      TIPS.Hide()
    end
 end
 cvars.AddChangeCallback("ttt_tips_enable", TipsCallback)

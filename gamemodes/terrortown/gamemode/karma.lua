@@ -8,18 +8,19 @@ KARMA.RememberedPlayers = {}
 -- Convars, more convenient access than GetConVar bla bla
 KARMA.cv = {}
 KARMA.cv.enabled     = CreateConVar("ttt_karma", "1")
+KARMA.cv.strict      = CreateConVar("ttt_karma_strict", "1")
 KARMA.cv.starting    = CreateConVar("ttt_karma_starting", "1000")
 KARMA.cv.max         = CreateConVar("ttt_karma_max", "1000")
 KARMA.cv.ratio       = CreateConVar("ttt_karma_ratio", "0.001")
 KARMA.cv.killpenalty = CreateConVar("ttt_karma_kill_penalty", "15")
 KARMA.cv.roundheal   = CreateConVar("ttt_karma_round_increment", "5")
-KARMA.cv.clean  = CreateConVar("ttt_karma_clean_bonus", "20")
+KARMA.cv.clean  = CreateConVar("ttt_karma_clean_bonus", "30")
 KARMA.cv.tbonus = CreateConVar("ttt_karma_traitorkill_bonus", "40")
 KARMA.cv.tratio = CreateConVar("ttt_karma_traitordmg_ratio", "0.0003")
 KARMA.cv.debug  = CreateConVar("ttt_karma_debugspam", "0")
 
 KARMA.cv.autokick  = CreateConVar("ttt_karma_low_autokick", "1")
-KARMA.cv.kicklevel = CreateConVar("ttt_karma_low_amount", "400")
+KARMA.cv.kicklevel = CreateConVar("ttt_karma_low_amount", "450")
 KARMA.cv.autoban   = CreateConVar("ttt_karma_low_ban", "1")
 KARMA.cv.bantime   = CreateConVar("ttt_karma_low_ban_minutes", "60")
 
@@ -72,7 +73,13 @@ function KARMA.ApplyKarma(ply)
    -- any karma at 1000 or over guarantees a df of 1, only when it's lower do we
    -- need the penalty curve
    if ply:GetBaseKarma() < 1000 then
-      df = 1 + -0.0000025 * ((ply:GetBaseKarma() - 1000)^2)
+      local k = ply:GetBaseKarma() - 1000
+      if config.strict:GetBool() then
+         -- this penalty curve sinks more quickly, less parabolic
+         df = 1 + (0.0007 * k) + (-0.000002 * (k^2))
+      else
+         df = 1 + -0.0000025 * (k^2)
+      end
    end
 
    ply:SetDamageFactor(math.Clamp(df, 0.1, 1.0))

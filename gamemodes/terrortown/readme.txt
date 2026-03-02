@@ -229,6 +229,7 @@ detective-like. Most importantly, when a player dies this is no longer
 immediately visible on the scoreboard. Rather, his body has to be found to
 confirm his death.
 
+
 ttt_traitor_pct (def. 0.25):
 Percentage of total players that will be a traitor. The number of players will
 be multiplied by this number, and then rounded down. If the result is less than
@@ -238,6 +239,7 @@ ttt_traitor_max (def. 32):
 Maximum number of traitors. Customize this if you want to finetune the number of
 traitors at your server's max playercount, for example to make sure there are
 max 3 traitors on a 16 player server. By default there is basically no max.
+
 
 ttt_detective_pct (def. 0.13):
 Percentage of total players that will be a detective (detective
@@ -255,6 +257,7 @@ ttt_detective_karma_min (def. 600):
 If a player's Karma falls below this point, his chances of being selected as
 detective are reduced.
 
+
 ttt_minimum_players (def. 2):
 Number of players that must be present before the round begins. This is checked
 before the preparation phase starts, and before the actual round begins.
@@ -270,6 +273,7 @@ and is killed (by a gun, and not a headshot) to fire an inaccurate dying shot.
 ttt_no_nade_throw_during_prep (def. 0):
 Prevents the throwing of grenades during the preparation phase.
 
+
 ttt_weapon_carrying (def. 1):
 Enables the carrying of weapons with the Magneto-stick. If you are experiencing
 crashes, try disabling this. When the pickup range is short, as it is by
@@ -278,6 +282,7 @@ default, crashes seem very rare.
 ttt_weapon_carrying_range (def. 50):
 Range at which weapons can be picked up for carrying with the Magneto-stick, see
 ttt_weapon_carrying.
+
 
 ttt_killer_dna_range (def. 550):
 Maximum range within which a DNA sample of the killer is planted on the corpse
@@ -290,6 +295,22 @@ time in seconds when the killer was 0 units away. The time is lower when the
 range was higher, via a falloff curve. Note that due to the shape of the curve
 the time can sink below 0 even if the killer is within range according to the
 ttt_killer_dna_range convar, if the basetime is too low.
+
+
+ttt_voice_drain (def. 0):
+Enables the voicechat battery feature. Voicechatting reduces a battery meter,
+when it's empty the player can't voicechat and must wait a few seconds for it to
+recharge.
+
+ttt_voice_drain_normal (def. 0.2):
+Battery drain per tick of voicechat for non-admin players.
+
+ttt_voice_drain_admin (def. 0.05):
+Battery drain per tick of voicechat for admins. Set to 0 to allow infinite mic
+usage.
+
+ttt_voice_drain_recharge (def. 0.05):
+Battery recharge rate per tick of not voicechatting.
 
 
 **** Karma convars:
@@ -322,6 +343,13 @@ will be low.
 See the other karma convars for more details.
 
 
+ttt_karma_strict (def. 1):
+If enabled, the damage penalty increases more quickly as karma goes down. When
+strict is off, the damage penalty is very low when people stay above
+800. Enabling strict mode makes karma play a larger role in discouraging any
+unnecessary kills, while disabling it results in a more "loose" game where karma
+only hurts players who constantly teamkill.
+
 ttt_karma_starting (def. 1000):
 Karma players start out with. If you want players to be able to "earn" a damage
 bonus, you could set this to 850 or so. Playing clean rounds will let them
@@ -345,7 +373,7 @@ headshot someone with a rifle, it would penalise you as if you dealt 200 damage.
 ttt_karma_round_increment (def. 5):
 The base amount by which everyone's karma is "healed" at the end of every round.
 
-ttt_karma_clean_bonus (def. 20):
+ttt_karma_clean_bonus (def. 30):
 If a player has not hurt or killed a teammate this round, he will be "healed" an
 extra 20 karma (for a total of 25, under default settings). So if you have bad
 karma it is rewarding to lie low.
@@ -361,7 +389,7 @@ Bonus karma for killing a traitor. Scaled by the traitordmg_ratio.
 ttt_karma_low_autokick (def. 1):
 Automatically kick players who get a low karma level at the end of a round.
 
-ttt_karma_low_amount (def. 400):
+ttt_karma_low_amount (def. 450):
 The karma threshold at which players get kicked.
 
 ttt_karma_low_ban (def. 1):

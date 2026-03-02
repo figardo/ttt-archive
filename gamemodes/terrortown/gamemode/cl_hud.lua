@@ -129,6 +129,16 @@ local function DrawBg(x, y, width, height, client)
    draw.RoundedBox(8, x, y, tw, th, col)
 end
 
+local sf = surface
+local dr = draw
+
+local function ShadowedText(text, font, x, y, color, xalign, yalign)
+
+   dr.SimpleText(text, font, x+2, y+2, COLOR_BLACK, xalign, yalign)
+
+   dr.SimpleText(text, font, x, y, color, xalign, yalign)
+end
+
 local function SpecHUDPaint(client)
 
    -- Draw round state
@@ -148,24 +158,18 @@ local function SpecHUDPaint(client)
    draw.RoundedBox(8, x, round_y, time_x - x, height, bg_colors.noround)
 
    local text = roundstate_string[GAMEMODE.round_state]
-
-   local spec = {text=text, font="TraitorState", pos={x+margin, round_y}, xalign=TEXT_ALIGN_LEFT, yalign=0, color=COLOR_WHITE}
-   draw.Text(spec)
-   draw.TextShadow(spec, 2, 255)
+   ShadowedText(text, "TraitorState", x + margin, round_y, COLOR_WHITE)
    
    -- Draw round time
    if GAMEMODE.round_state == ROUND_ACTIVE then
       local text = string.FormattedTime(GetGlobalFloat("ttt_round_end", 0) - CurTime(), "%02i:%02i")
-      local spec = {text=text, font="TimeLeft", pos={time_x+margin, time_y}, xalign=0, yalign=0, color=COLOR_WHITE}
-      draw.Text(spec)
-      draw.TextShadow(spec, 2, 255)
+      ShadowedText(text, "TimeLeft", time_x + margin, time_y, COLOR_WHITE)
    end
 
    local tgt = client:GetObserverTarget()
    if IsValid(tgt) and tgt:IsPlayer() then
-      local spec = {text=tgt:Nick(), font="TimeLeft", pos={ScrW() / 2, margin}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=COLOR_WHITE}
-      draw.Text(spec)
-      draw.TextShadow(spec, 2, 255)
+      ShadowedText(tgt:Nick(), "TimeLeft", ScrW() / 2, margin, COLOR_WHITE, TEXT_ALIGN_CENTER)
+
    elseif IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == client then
       local punch = client:GetNWFloat("specpunches", 0)
 
@@ -176,29 +180,25 @@ local function SpecHUDPaint(client)
 
       PaintBar(x, y, width, height, ammo_colors, punch)
 
-      local spec = {text="PUNCH-O-METER", font="HealthAmmo", pos={ScrW() / 2, y}, xalign=TEXT_ALIGN_CENTER, yalign=0, color=bg_colors.background_main}
-      draw.Text(spec)
+      local color = bg_colors.background_main
 
-      spec = {text="Move keys or jump: punch object. Crouch: leave object.", font="TabLarge", pos={ScrW() / 2, margin}, xalign=TEXT_ALIGN_CENTER}
-      draw.Text(spec)
+      dr.SimpleText("PUNCH-O-METER", "HealthAmmo", ScrW() / 2, y, color, TEXT_ALIGN_CENTER)
+
+      dr.SimpleText("Move keys or jump: punch object. Crouch: leave object.", "TabLarge", ScrW() / 2, margin, COLOR_WHITE, TEXT_ALIGN_CENTER)
 
       local bonus = client:GetNWInt("bonuspunches", 0)
       if bonus != 0 then
-         spec = {font="TabLarge", pos={ScrW() / 2, y*2}, xalign=TEXT_ALIGN_CENTER}
-
+         local text
          if bonus < 0 then
-            spec.text = "Your bad score lowered your punch-o-meter limit by " .. bonus .. " :("
+            text = "Your bad score lowered your punch-o-meter limit by " .. bonus .. " :("
          else
-            spec.text = "Your good score increased your punch-o-meter limit by " .. bonus .. "!"
+            text = "Your good score increased your punch-o-meter limit by " .. bonus .. "!"
          end
 
-         draw.Text(spec)
+         dr.SimpleText(text, "TabLarge", ScrW() / 2, y * 2, COLOR_WHITE, TEXT_ALIGN_CENTER)
       end
    else
-      local spec = {text="Click to spectate players, or press USE on a physics object to possess it.", font="TabLarge", pos={ScrW() / 2, margin}, xalign=TEXT_ALIGN_CENTER, yalign=0}
-
-      draw.Text(spec)
-      draw.TextShadow(spec, 2, 155)
+      ShadowedText("Click to spectate players, or press USE on a physics object to possess it.", "TabLarge", ScrW() / 2, margin, COLOR_WHITE, TEXT_ALIGN_CENTER)
    end
 end
 
@@ -207,20 +207,21 @@ function GM:HUDPaint()
    local client = LocalPlayer()
    
    GAMEMODE:HUDDrawTargetID()
+
+   MSTACK:Draw(client)
    
    if (not client:Alive()) or client:Team() == TEAM_SPEC then 
       SpecHUDPaint(client)
 
-      MSTACK:Draw(client)
       return 
    end
 
-   MSTACK:Draw(client)
 
    RADAR:Draw(client)
    TBHUD:Draw(client)
    WSWITCH:Draw(client)
 
+   VOICE.Draw(client)
    DISGUISE.Draw(client)
 
    GAMEMODE:HUDDrawPickupHistory()
@@ -244,9 +245,8 @@ function GM:HUDPaint()
    local health_y = y + margin
    PaintBar(x+margin, health_y, bar_width, bar_height, health_colors, health/100)
    local text = string.format("%i", health)
-   local spec = {text=text, font="HealthAmmo", pos={bar_width, health_y}, xalign=TEXT_ALIGN_RIGHT, yalign=TEXT_ALIGN_RIGHT, color=COLOR_WHITE}
-   draw.Text(spec)
-   draw.TextShadow(spec, 2, 255)
+
+   ShadowedText(text, "HealthAmmo", bar_width, health_y, COLOR_WHITE, TEXT_ALIGN_RIGHT, TEXT_ALIGN_RIGHT)
 
    -- Ammo
    if client:GetActiveWeapon().Primary then
@@ -255,9 +255,8 @@ function GM:HUDPaint()
          local ammo_y = health_y + bar_height + margin
          PaintBar(x+margin, ammo_y, bar_width, bar_height, ammo_colors, ammo_clip/ammo_max)
          local text = string.format("%i + %02i", ammo_clip, ammo_inv)
-         local spec = {text=text, font="HealthAmmo", pos={bar_width, ammo_y}, xalign=TEXT_ALIGN_RIGHT, yalign=TEXT_ALIGN_RIGHT, color=COLOR_WHITE}
-         draw.Text(spec)
-         draw.TextShadow(spec, 2, 255)
+
+         ShadowedText(text, "HealthAmmo", bar_width, ammo_y, COLOR_WHITE, TEXT_ALIGN_RIGHT, TEXT_ALIGN_RIGHT)
       end
    end
 
@@ -269,9 +268,8 @@ function GM:HUDPaint()
    else
       text = roundstate_string[GAMEMODE.round_state]
    end
-   local spec = {text=text, font="TraitorState", pos={x+margin+73, traitor_y}, xalign=TEXT_ALIGN_CENTER,  color=COLOR_WHITE}
-   draw.Text(spec)
-   draw.TextShadow(spec, 2, 255)
+
+   ShadowedText(text, "TraitorState", x + margin + 73, traitor_y, COLOR_WHITE, TEXT_ALIGN_CENTER)
    
    -- Draw round time
    if GAMEMODE.round_state == ROUND_ACTIVE then
@@ -280,53 +278,54 @@ function GM:HUDPaint()
 
       local endtime = GetGlobalFloat("ttt_round_end", 0) - CurTime()
 
-      local spec = {font="TimeLeft", color=COLOR_WHITE, pos={ x + margin + 170, traitor_y + 3}}
+      local text
+      local font = "TimeLeft"
+      local color = COLOR_WHITE
+      local rx = x + margin + 170
+      local ry = traitor_y + 3
+
 
       if is_haste then
          local hastetime = GetGlobalFloat("ttt_haste_end", 0) - CurTime()
          if hastetime < 0 then
             if (not is_traitor) or (math.ceil(CurTime()) % 7 <= 2) then
                -- innocent or blinking "overtime"
-               spec.text = "OVERTIME"
-               spec.font = "Trebuchet19"
-               spec.pos  = {x+margin+167, traitor_y+6}
+               text = "OVERTIME"
+               font = "Trebuchet19"
+               pos  = {x+margin+167, traitor_y+6}
             else
                -- traitor and not blinking "overtime" right now, so standard endtime display
-               spec.text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
-               spec.color = COLOR_RED
+               text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+               color = COLOR_RED
             end
          else
             -- still in starting period
             local t = hastetime
             if is_traitor and math.ceil(CurTime()) % 6 < 2 then
                t = endtime
-               spec.color = COLOR_RED
+               color = COLOR_RED
             end
-            spec.text = string.FormattedTime(math.max(0, t), "%02i:%02i")
+            text = string.FormattedTime(math.max(0, t), "%02i:%02i")
          end
-
-         draw.Text(spec)
-         draw.TextShadow(spec, 2, 255)
       else
-         spec.text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
-
-         draw.Text(spec)
-         draw.TextShadow(spec, 2, 255)
+         text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
       end
 
+      ShadowedText(text, font, rx, ry, color)
+
       if is_haste then
-         local spec = {text="HASTE MODE", font="TabLarge", pos={x+margin+165, traitor_y-8}, color=COLOR_WHITE}
-         draw.Text(spec)
+         dr.SimpleText("HASTE MODE", "TabLarge", x + margin + 165, traitor_y - 8)
       end
    end
 end
 
 -- Hide the standard HUD stuff
+local hud = {"CHudHealth", "CHudBattery", "CHudAmmo", "CHudSecondaryAmmo"}
 function GM:HUDShouldDraw(name)
-   for k, v in pairs({"CHudHealth", "CHudBattery", "CHudAmmo", "CHudSecondaryAmmo"}) do
-       if name == v then return false end
-    end
+   for k, v in pairs(hud) do
+      if name == v then return false end
+   end
 
-    return true
+   return true
 end
 

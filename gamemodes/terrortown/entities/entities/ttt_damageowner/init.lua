@@ -18,7 +18,7 @@ function ENT:AcceptInput(name, activator, caller, data)
       if not tostring(self.Damager) then return end
 
       if IsValid(activator) and activator:IsPlayer() then
-         for _, ent in pairs(ents.FindByName(self.Damager)) do
+         for _, ent in pairs(ents.FindByName(self.Damager) or {}) do
             if IsValid(ent) and ent.SetDamageOwner then
                ent:SetDamageOwner(activator)
 
@@ -30,7 +30,7 @@ function ENT:AcceptInput(name, activator, caller, data)
    elseif name == "ClearDamageOwner" then
       if not tostring(self.Damager) then return end
 
-      for _, ent in pairs(ents.FindByName(self.Damager)) do
+      for _, ent in pairs(ents.FindByName(self.Damager) or {}) do
          if IsValid(ent) and ent.SetDamageOwner then
             ent:SetDamageOwner(nil)
          end

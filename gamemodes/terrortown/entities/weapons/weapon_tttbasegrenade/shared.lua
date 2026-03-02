@@ -135,7 +135,7 @@ function SWEP:BlowInFace()
    local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())
    src = src + (ang:Right() * 10)
 
-   self:CreateGrenade(src, Angle(0,0,0), Vector(0,0,1), Angle(0,0,1), ply)
+   self:CreateGrenade(src, Angle(0,0,0), Vector(0,0,1), Vector(0,0,1), ply)
 
    self:SetThrowTime(0)
    self:Remove()
@@ -174,7 +174,7 @@ function SWEP:Throw()
 
       local thr = vfw * vel + ply:GetVelocity()
 
-      self:CreateGrenade(src, Angle(0,0,0), thr, Angle(600, math.random(-1200, 1200), 0), ply)
+      self:CreateGrenade(src, Angle(0,0,0), thr, Vector(600, math.random(-1200, 1200), 0), ply)
 
       self:SetThrowTime(0)
       self:Remove()

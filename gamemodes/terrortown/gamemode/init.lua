@@ -100,6 +100,11 @@ CreateConVar("ttt_time_limit_minutes", "75", FCVAR_NOTIFY + FCVAR_REPLICATED)
 
 CreateConVar("ttt_idle_limit", "180", FCVAR_NOTIFY)
 
+CreateConVar("ttt_voice_drain", "0", FCVAR_NOTIFY)
+CreateConVar("ttt_voice_drain_normal", "0.2", FCVAR_NOTIFY)
+CreateConVar("ttt_voice_drain_admin", "0.05", FCVAR_NOTIFY)
+CreateConVar("ttt_voice_drain_recharge", "0.05", FCVAR_NOTIFY)
+
 CreateConVar("ttt_namechange_kick", "1", FCVAR_NOTIFY)
 CreateConVar("ttt_namechange_bantime", "10")
 
@@ -179,7 +184,8 @@ function GM:InitPostEntity()
    GAMEMODE.Customized = WEPS.HasCustomEquipment()
 end
 
--- Convar replication is broken in gmod, so we do this
+-- Convar replication is broken in gmod, so we do this.
+-- I don't like it any more than you do, dear reader.
 function GM:SyncGlobals()
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
    SetGlobalBool("ttt_haste", ttt_haste:GetBool())
@@ -188,6 +194,10 @@ function GM:SyncGlobals()
    SetGlobalBool("ttt_locational_voice", GetConVar("ttt_locational_voice"):GetBool())
    SetGlobalInt("ttt_idle_limit", GetConVar("ttt_idle_limit"):GetInt())
 
+   SetGlobalBool("ttt_voice_drain", GetConVar("ttt_voice_drain"):GetBool())
+   SetGlobalFloat("ttt_voice_drain_normal", GetConVar("ttt_voice_drain_normal"):GetFloat())
+   SetGlobalFloat("ttt_voice_drain_admin", GetConVar("ttt_voice_drain_admin"):GetFloat())
+   SetGlobalFloat("ttt_voice_drain_recharge", GetConVar("ttt_voice_drain_recharge"):GetFloat())
 end
 
 function SendRoundState(state, ply)
@@ -716,7 +726,7 @@ function EndRound(type)
 
    -- server plugins might want to start a map vote here or something
    -- these hooks are not used by TTT internally
-   hook.Call("TTTEndRound")
+   hook.Call("TTTEndRound", GAMEMODE, type)
 
    ents.TTT.TriggerRoundStateOutputs(ROUND_POST, type)
 end

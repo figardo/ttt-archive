@@ -51,8 +51,8 @@ function ShowC4Config(bomb)
 --   dtime:SetPos(m*3, m*2 + ch)
    dtime:SetWide(w - m*4)
    dtime:SetText("Seconds until detonation:")
-   dtime:SetMin(MINIMUM_TIME)
-   dtime:SetMax(600)
+   dtime:SetMin(C4_MINIMUM_TIME)
+   dtime:SetMax(C4_MAXIMUM_TIME)
    dtime:SetDecimals(0)
    dtime:SetValue(starttime)
 
@@ -91,7 +91,7 @@ function ShowC4Config(bomb)
    dformcode:SetName("Encryption")
 
    local dcode = vgui.Create("DLabel", dformcode)
-   dcode:SetText(string.rep("*", CODELENGTH))
+   dcode:SetText(string.rep("*", C4_CODELENGTH))
    dcode:SetFont("TraitorState")
 
    local dpad = vgui.Create("DNumPad", dformcode)
@@ -108,7 +108,7 @@ function ShowC4Config(bomb)
                              -- add number to code
                              local code = string.TrimRight(dcode:GetValue(), "*")
                              if num < 10 then
-                                if string.len(code) < CODELENGTH then
+                                if string.len(code) < C4_CODELENGTH then
                                    code = code .. num
                                 end
                              else
@@ -116,8 +116,8 @@ function ShowC4Config(bomb)
                              end
 
                              local newlen = string.len(code)
-                             if newlen < CODELENGTH then
-                                code = code .. string.rep("*", CODELENGTH - newlen)
+                             if newlen < C4_CODELENGTH then
+                                code = code .. string.rep("*", C4_CODELENGTH - newlen)
                                 dconf:SetDisabled(true)
                              else
                                 dconf:SetDisabled(false)
@@ -152,7 +152,7 @@ function ShowC4Config(bomb)
                       local c = dcode:GetValue()
                       c = string.gsub(c, "[^%d]", "")
                       local t = dtime:GetValue()
-                      if t and tonumber(t) and c and tostring(c) and string.len(c) == CODELENGTH then
+                      if t and tonumber(t) and c and tostring(c) and string.len(c) == C4_CODELENGTH then
 
                          RunConsoleCommand("ttt_c4_config", bomb:EntIndex(), t, c)
                          dframe:Close()
@@ -218,7 +218,7 @@ function ShowC4Disarm(bomb)
    codebg:SetColor(Color(100, 40, 40, 255))
 
    local dcode = vgui.Create("DLabel", codebg)
-   dcode:SetText(string.rep("*", CODELENGTH))
+   dcode:SetText(string.rep("*", C4_CODELENGTH))
    dcode:SetFont("TraitorState")
    dcode:SizeToContents()
 
@@ -260,7 +260,7 @@ function ShowC4Disarm(bomb)
    local dcorrect = {}
    
    local corx, cory = 3, dch + 10
-   for i=1,CODELENGTH do
+   for i=1,C4_CODELENGTH do
       dcorrect[i] = vgui.Create("DLabel", rightside)
       dcorrect[i]:SetPos(corx, cory)
       dcorrect[i]:SetText("9")
@@ -289,7 +289,7 @@ function ShowC4Disarm(bomb)
 
                       local c = dcode:GetValue()
                       c = string.gsub(c, "[^%d]", "")
-                      if c and tostring(c) and string.len(c) == CODELENGTH then
+                      if c and tostring(c) and string.len(c) == C4_CODELENGTH then
                          -- indicate neutral checking state
                          codebg:SetColor(Color(50, 50, 50, 255))
                          dconf:SetDisabled(true)
@@ -323,7 +323,7 @@ function ShowC4Disarm(bomb)
                              -- add number to code
                              local code = string.TrimRight(dcode:GetValue(), "*")
                              if num < 10 then
-                                if string.len(code) < CODELENGTH then
+                                if string.len(code) < C4_CODELENGTH then
                                    code = code .. num
                                 end
                              else
@@ -331,8 +331,8 @@ function ShowC4Disarm(bomb)
                              end
 
                              local newlen = string.len(code)
-                             if newlen < CODELENGTH then
-                                code = code .. string.rep("*", CODELENGTH - newlen)
+                             if newlen < C4_CODELENGTH then
+                                code = code .. string.rep("*", C4_CODELENGTH - newlen)
                                 dconf:SetDisabled(true)
                              else
                                 dconf:SetDisabled(false)
@@ -389,7 +389,7 @@ function ShowC4Disarm(bomb)
                      dtimer:SetText("")
                      dtimer.Bomb = nil
 
-                     for i=1,CODELENGTH do
+                     for i=1,C4_CODELENGTH do
                         if dcorrect[i] then
                            dcorrect[i]:SetText("")
                         end
@@ -407,13 +407,13 @@ function ShowC4Disarm(bomb)
 
                   local cur = string.ToTable(dcode:GetValue())
 
-                  for i=1,CODELENGTH do
+                  for i=1,C4_CODELENGTH do
                      if results[i] and dcorrect[i] then
                         dcorrect[i]:SetText(cur[i])
                      end
                   end
 
-                  dcode:SetText(string.rep("*", CODELENGTH))
+                  dcode:SetText(string.rep("*", C4_CODELENGTH))
 
                   darmed:SetText("ARMED")
                   codebg:SetColor(Color(100, 40, 40, 255))
@@ -442,7 +442,7 @@ local function C4DisarmResultHook(um)
    local result = {}
 
    local correct = true
-   for i=1,CODELENGTH do
+   for i=1,C4_CODELENGTH do
       result[i] = um:ReadBool()
 
       correct = correct and result[i]

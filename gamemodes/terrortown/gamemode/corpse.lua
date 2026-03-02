@@ -279,6 +279,8 @@ function CORPSE.Create(ply, attacker, dmginfo)
       ply:CreateRagdoll()
       return nil -- signifies we should spectate GetRagdollEntity
    else
+      if not IsValid(ply) then return end
+
       local rag = ents.Create("prop_ragdoll")
       if not ValidEntity(rag) then return nil end
 
@@ -324,8 +326,11 @@ function CORPSE.Create(ply, attacker, dmginfo)
          local bone = rag:GetPhysicsObjectNum(i)
          if ValidEntity(bone) then
             local bp, ba = ply:GetBonePosition(rag:TranslatePhysBoneToBone(i))
-            bone:SetPos(bp)
-            bone:SetAngle(ba)
+            if bp and ba then
+               bone:SetPos(bp)
+               bone:SetAngle(ba)
+            end
+
             -- not sure if this will work:
             bone:SetVelocity(v)
 

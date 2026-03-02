@@ -41,13 +41,6 @@ function HELPSCRN:Show()
 
    dtabs:AddSheet("Tutorial", tutparent, "gui/silkicons/add", false, false, "How TTT works, in 5 steps")
 
---   local html = vgui.Create("HTML", dframe)
---   html:StretchToParent(padding,padding,padding,padding)
---   html:SetHTML(help.main or "Help not found")
---
---   dtabs:AddSheet("Help", html, "gui/silkicons/plugin", false, false, "Full help")
-
-
    local dfretta = vgui.Create("DPanel", dtabs)
    dfretta:StretchToParent(padding,padding,padding,padding)
    dfretta:SetPaintBackground(false)
@@ -81,6 +74,8 @@ function HELPSCRN:Show()
 
    cb = dgui:CheckBox("Disable weapon switch menu auto-closing", "ttt_weaponswitcher_stay")
    cb:SetTooltip("By default the weapon switcher automatically closes a few seconds after you last scroll. Enable this to make it stay up.")
+
+   cb = dgui:CheckBox("Play sound cue when a round begins or ends", "ttt_cl_soundcues")
 
    cb = dgui:CheckBox("Use fire graphics fallback", "ttt_fire_fallback")
    cb:SetTooltip("Fire sometimes doesn't work on old graphics cards. This option will at least let you void walking into it if fire is invisible to you.")
@@ -133,9 +128,7 @@ end
 
 
 local function ShowTTTHelp(ply, cmd, args)
-   if ply == LocalPlayer() then -- should always be the case, but hey
-      HELPSCRN:Show()
-   end
+   HELPSCRN:Show()
 end
 concommand.Add("ttt_helpscreen", ShowTTTHelp)
 

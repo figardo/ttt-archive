@@ -1,5 +1,10 @@
 -- Traitor radar rendering
 
+local render = render
+local surface = surface
+local string = string
+local player = player
+
 RADAR = {}
 RADAR.targets = {}
 RADAR.enable = false
@@ -243,19 +248,32 @@ function RADAR.CreateMenu(parent, frame)
    return dform
 end
 
+--- "T" indicator above traitors
+
 local indicator_mat = Material("VGUI/ttt/sprite_traitor")
-local indicator_col = Color(255, 255, 255, 75)
+local indicator_col = Color(255, 255, 255, 130)
 
-local function DrawTraitorIndicator(ply)
-   if not IsValid(ply) then return end
-   local client = LocalPlayer()
+local client, plys, ply, pos, dir
+local GetPlayers = player.GetAll
 
-   if client:GetTraitor() and ply:IsActiveTraitor() then
-      local pos = ply:GetPos()
-      pos.z = pos.z + 74
+-- using this hook instead of pre/postplayerdraw because playerdraw seems to
+-- happen before certain entities are drawn, which then clip over the sprite
+function GM:PostDrawTranslucentRenderables()
+   client = LocalPlayer()
+   if not client:GetTraitor() then return end
 
-      render.SetMaterial(indicator_mat)
-      render.DrawQuadEasy(pos, client:GetForward() * -1, 8, 8, indicator_col, 180)
+   dir = client:GetForward() * -1
+
+   render.SetMaterial(indicator_mat)
+   
+   plys = GetPlayers()
+   for i=1, #plys do
+      ply = plys[i]
+      if ply:IsActiveTraitor() and ply != client then
+         pos = ply:GetPos()
+         pos.z = pos.z + 74
+
+         render.DrawQuadEasy(pos, dir, 8, 8, indicator_col, 180)
+      end
    end
 end
-hook.Add( "PrePlayerDraw", "TTTTraitorIndicator", DrawTraitorIndicator)

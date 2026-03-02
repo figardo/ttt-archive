@@ -73,7 +73,7 @@ function StartFires(pos, tr, num, lifetime, explode, dmgowner)
          -- the balance between mass and force is subtle, be careful adjusting
          phys:SetMass(2)
          phys:ApplyForceCenter(ang:Forward() * 500)
-         phys:AddAngleVelocity(ang)
+         phys:AddAngleVelocity(Vector(ang.p, ang.r, ang.y))
       end
 
    end

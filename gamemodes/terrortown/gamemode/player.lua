@@ -573,7 +573,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
 
    -- Drop all weapons
    for k, wep in pairs(ply:GetWeapons()) do
-      WEPS.DropNotifiedWeapon(ply, wep) -- with ammo in them
+      WEPS.DropNotifiedWeapon(ply, wep, true) -- with ammo in them
       wep:DampenDrop()
    end
 
@@ -800,13 +800,6 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
       dmg:SetDamageForce(Vector(0,0,1))
       dmg:SetDamage(damage)
 
-      if ply.was_pushed and ValidEntity(ply.was_pushed.att) then
-         -- was pushed recently
-         if ply.was_pushed.t and ply.was_pushed.t > CurTime() - 5 then
-            dmg:SetAttacker(ply.was_pushed.att)
-         end
-      end
-
       --print("Dealing fall damage:", damage, "for speed", speed)
       ply:TakeDamageInfo(dmg)
 
@@ -838,17 +831,34 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       end
    elseif ent:IsPlayer() then
       -- Change damage attribution if necessary
-      if IsValid(infl) or IsValid(att) then
-         local dmgowner = att
+      if infl or att then
+         local owner, owner_time
+         local hurter = (IsValid(infl) and infl) or (IsValid(att) and att)
 
-         if IsValid(infl) and IsValid(infl:GetDamageOwner()) then
-            dmgowner = infl:GetDamageOwner()
-         elseif IsValid(att) and IsValid(att:GetDamageOwner()) then
-            dmgowner = att:GetDamageOwner()
+         if hurter and IsValid(hurter:GetDamageOwner()) then
+            owner, owner_time = hurter:GetDamageOwner()
          end
 
-         att = dmgowner
-         dmginfo:SetAttacker(dmgowner)
+         -- if we were killed by a trap OR by a non-ply ent, and we were pushed
+         -- recently, then our pusher is the attacker
+         if owner_time or (not IsValid(att)) or (not att:IsPlayer())  then
+            local push = ent.was_pushed
+            if push and IsValid(push.att) and push.t then
+               -- push must be within the last 5 seconds, and must be done
+               -- after the trap was enabled (if any)
+               owner_time = owner_time or 0
+               local t = math.max(push.t or 0, push.hurt or 0)
+               if t > owner_time and t > CurTime() - 4 then
+                  owner = push.att
+
+                  -- for slow-hurting traps we do leech-like damage timing
+                  push.hurt = CurTime()
+               end
+            end
+         end
+
+         att = IsValid(owner) and owner or att
+         dmginfo:SetAttacker(att)
       end
 
       -- Perform damage scaling
@@ -877,17 +887,13 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       -- handle fire attacker
       if ent.ignite_info and dmginfo:IsDamageType(DMG_DIRECT) then
          local datt = dmginfo:GetAttacker()
-         if not ValidEntity(datt) or not datt:IsPlayer() then
-            if ValidEntity(ent.ignite_info.att) and ValidEntity(ent.ignite_info.infl )then
-               dmginfo:SetAttacker(ent.ignite_info.att)
-               dmginfo:SetInflictor(ent.ignite_info.infl)
+         if (not IsValid(datt)) or (not datt:IsPlayer()) then
+            local ignite = ent.ignite_info
+            if IsValid(ignite.att) and IsValid(ignite.infl)then
+               dmginfo:SetAttacker(ignite.att)
+               dmginfo:SetInflictor(ignite.infl)
             end
          end
-      end
-
-      -- Logging
-      if IsValid(att) and ent != att and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
-         DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
       end
 
       -- try to work out if this was push-induced leech-water damage (common on
@@ -897,11 +903,6 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          if t > CurTime() - 3 then
             local push_att = ent.was_pushed.att
             dmginfo:SetAttacker(push_att)
-
-            if IsValid(push_att) and push_att:IsPlayer() then
-               DamageLog(Format("DMG:\t %s [%s] caused %s [%s] to take %d dmg from water leeches", push_att:Nick(), (push_att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
-            end
-
             ent.was_pushed.hurt = CurTime()
          end
       end
@@ -909,16 +910,20 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       -- start painting blood decals
       util.StartBleeding(ent, dmginfo:GetDamage(), 5)
 
-      -- do karma stuff with pvp damage
+      -- general actions for pvp damage
       if ent != att and IsValid(att) and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
 
-         -- scale everything to damage factor except the knife, because it
+         -- scale everything to karma damage factor except the knife, because it
          -- assumes a kill
          if not dmginfo:IsDamageType(DMG_SLASH) then
             dmginfo:ScaleDamage(att:GetDamageFactor())
          end
 
+         -- process the effects of the damage on karma
          KARMA.Hurt(att, ent, dmginfo)
+
+         -- log to damagelog
+         DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), math.Round(dmginfo:GetDamage())))
       end
    end
 

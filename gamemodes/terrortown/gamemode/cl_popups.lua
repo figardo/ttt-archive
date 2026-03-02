@@ -87,4 +87,49 @@ local function RoundStartPopup()
 end
 concommand.Add("ttt_cl_startpopup", RoundStartPopup)
 
+--- Idle message
+
+local function IdlePopup()
+   local w, h = 300, 180
+
+   local dframe = vgui.Create("DFrame")
+   dframe:SetSize(w, h)
+   dframe:Center()
+   dframe:SetTitle("Idle")
+   dframe:SetVisible(true)
+   dframe:SetMouseInputEnabled(true)
+
+   local inner = vgui.Create("DPanel", dframe)
+   inner:StretchToParent(5, 25, 5, 45)
+   
+   local idle_limit = GetGlobalInt("ttt_idle_limit", 300) or 300
+
+   local text = vgui.Create("DLabel", inner)
+   text:SetWrap(true)
+   text:SetText("You were idle for " .. idle_limit .. " seconds and were moved into Spectator-only mode as a result. While you are in this mode, you will not spawn when a new round starts.\n\nYou can toggle Spectator-only mode at any time by pressing F1 and (un)checking the box in the Settings tab. You can also choose to disable it right now.")
+   text:SetTextColor(COLOR_WHITE)
+   text:StretchToParent(10,5,10,5)
+
+   local bw, bh = 75, 25
+   local cancel = vgui.Create("DButton", dframe)
+   cancel:SetPos(10, h - 40)
+   cancel:SetSize(bw, bh)
+   cancel:SetText("Do nothing")
+   cancel.DoClick = function() dframe:Close() end
+
+   local disable = vgui.Create("DButton", dframe)
+   disable:SetPos(w - 185, h - 40)
+   disable:SetSize(175, bh)
+   disable:SetText("Disable Spectator-only mode now")
+   disable.DoClick = function()
+                        RunConsoleCommand("ttt_spectator_mode", "0")
+                        dframe:Close()
+                     end
+
+   dframe:MakePopup()
+
+end
+concommand.Add("ttt_cl_idlepopup", IdlePopup)
+
+
 

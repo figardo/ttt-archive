@@ -297,14 +297,21 @@ function CLSCORE:BuildScorePanel(dpanel)
 
          local l = dlist:AddLine(surv, nicks[id], role, s.innos, s.traitors, points_own, points_team, points_total)
 
+         -- center align
          for k, col in pairs(l.Columns) do
             col:SetContentAlignment(5)
+         end
+
+         -- when sorting on the column showing survival, we would get an error
+         -- because images can't be sorted, so instead hack in a dummy value
+         local surv_col = l.Columns[1]
+         if surv_col then
+            surv_col.Value = type(surv_col.Value) == "Panel" and "1" or "0"
          end
       end
    end
 
    dlist:SortByColumn(6)
-
 end
 
 function CLSCORE:AddAward(y, pw, award, dpanel)
@@ -632,14 +639,10 @@ local function ReceiveReportStream(um)
    if cont then 
       return
    else
---      Msg("MESSAGE COMPLETE, length: ".. #buff .. "\n") 
-
       -- do stuff with buffer contents
       local status, results = pcall(glon.decode, buff)
 
       if status then
---         Msg("Decoded: \n")
---         PrintTable(results)
          CLSCORE:ReportEvents(results)
       else
          ErrorNoHalt("Round report event encoding returned an error: " .. results .. "\n")
@@ -648,11 +651,8 @@ local function ReceiveReportStream(um)
       -- flush
       buff = ""      
    end
-
-
 end
 usermessage.Hook("report_stream", ReceiveReportStream)
-
 
 local function SaveLog(ply, cmd, args)
    CLSCORE:SaveLog()

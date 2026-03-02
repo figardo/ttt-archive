@@ -17,14 +17,14 @@ function GM:PlayerBindPress(ply, bind, pressed)
 
    if bind == "invnext" and pressed then
       if ply:IsSpec() then
-         TipsNext()
+         TIPS.Next()
       else
          WSWITCH:SelectNext()
       end
       return true
    elseif bind == "invprev" and pressed then
       if ply:IsSpec() then
-         TipsPrev()
+         TIPS.Prev()
       else
          WSWITCH:SelectPrev()
       end
@@ -62,8 +62,13 @@ function GM:PlayerBindPress(ply, bind, pressed)
       -- open or close radio
       RADIO:ShowRadioCommands(not RADIO.Show)
       return true
+   elseif bind == "+voicerecord" then
+      if not VOICE.CanSpeak() then
+         print("can't speak", ply.voice_battery > 0)
+         return true
+      end
    elseif bind == "gm_showteam" and pressed and ply:IsSpec() then
-      local m = CycleMuteState()
+      local m = VOICE.CycleMuteState()
       RunConsoleCommand("ttt_mute_team", m)
       return true
    elseif bind == "+duck" and pressed and ply:IsSpec() then

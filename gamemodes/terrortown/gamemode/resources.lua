@@ -62,3 +62,8 @@ resource.AddFile("materials/VGUI/ttt/help/tut06.vmt")
 
 resource.AddFile("materials/models/ttt/deerstalker/deerstalker.vmt")
 resource.AddFile("models/ttt/deerstalker.mdl")
+
+resource.AddFile("materials/sprites/scope.vmt")
+
+resource.AddFile("sound/ttt/thump01e.mp3")
+resource.AddFile("sound/ttt/thump02e.mp3")
