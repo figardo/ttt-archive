@@ -2,10 +2,12 @@ Trouble in Terrorist Town
 Garry's Mod 10 (Fretta) gamemode
 http://ttt.badking.net/
 
+
 *** Description:
 Disaster strikes in the Terrorist team! These plucky bomb-planting fighters 
 have traitors in their midst who are looking to kill them all! But who are 
 the traitors... and who will come out of this alive?
+
 
 *** Fretta:
 TTT is Fretta-compatible, which in this case means players get the chance to
@@ -15,6 +17,7 @@ If you run a server with only TTT on it, you can disable the voting by putting:
 fretta_voting 0
 In your server.cfg file. This will pretty much make TTT act like a non-Fretta
 gamemode.
+
 
 *** Installation:
 Extract .zip contents into:
@@ -30,6 +33,7 @@ are placed elsewhere, such as a number of textures under \garrysmod\materials\
 Only the server needs to manually install it. Clients will automatically
 receive the necessary files when they connect.
 
+
 *** Dedicated server (srcds) preparation:
 The gamemode _requires_ CS:S content to be installed. The Garry's Mod wiki
 has some information on this (and other srcds setup procedures) here:
@@ -37,7 +41,9 @@ has some information on this (and other srcds setup procedures) here:
   
 A common problem is strange issues with floating grenades, floating weapons, and
 instant reloading. These are all caused by the server not having CS:S content
-installed.
+installed. If the issues persist despite making sure the CS:S content is there,
+try moving the "cstrike" directory into the "orangebox" one, so you get
+\servername\orangebox\cstrike\.
 
 Note that in order to run the game in "Sherlock mode" (ie. extra detective-
 like gameplay elements such as hiding who died until the body has been found)
@@ -47,6 +53,14 @@ will be very easy.
 The gamemode includes a ScriptEnforcer manifest file (which defines what
 scripts clients are allowed to run), so ideally all you should need to do is
 set sv_scriptenforcer to 1.
+
+
+*** Modding the gamemode:
+TTT is licensed under an open source license (BSD). You can find the license in
+the included LICENSE.txt file. In short, you have permission to modify the
+gamemode and distribute your version to others, as long as you include the
+LICENSE.txt. Refer to the license text for the exact terms.
+
 
 *** Convars:
 (Scroll down for concommands)

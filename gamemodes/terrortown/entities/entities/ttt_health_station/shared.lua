@@ -8,6 +8,9 @@ ENT.Model = Model("models/props/cs_office/microwave.mdl")
 ENT.CanUseKey = true
 ENT.CanHavePrints = true
 ENT.MaxHeal = 25
+ENT.MaxStored = 200
+ENT.RechargeRate = 1
+ENT.RechargeFreq = 2 -- in seconds
 
 AccessorFuncDT(ENT, "StoredHealth", "StoredHealth")
 
@@ -27,7 +30,7 @@ function ENT:Initialize()
 
       local phys = self.Entity:GetPhysicsObject()
       if IsValid(phys) then
-         phys:SetMass(40)
+         phys:SetMass(200)
       end
    end
    self.Entity:SetHealth(200)
@@ -45,7 +48,13 @@ function ENT:UseOverride(activator)
    end
 end
 
+function ENT:AddToStorage(amount)
+   self:SetStoredHealth(math.min(self.MaxStored, self:GetStoredHealth() + amount))
+end
+
 function ENT:TakeFromStorage(amount)
+   -- if we only have 5 healthpts in store, that is the amount we heal
+   amount = math.min(amount, self:GetStoredHealth())
    self:SetStoredHealth(math.max(0, self:GetStoredHealth() - amount))
    return amount
 end
@@ -98,6 +107,7 @@ function ENT:OnTakeDamage(dmginfo)
 end
 
 if CLIENT then
+   -- flash effect
    local nextflash = 0
    function ENT:Think()
       if nextflash < CurTime() then
@@ -114,6 +124,16 @@ if CLIENT then
          end
 
          nextflash = CurTime() + 3
+      end
+   end
+elseif SERVER then
+   -- recharge
+   local nextcharge = 0
+   function ENT:Think()
+      if nextcharge < CurTime() then
+         self:AddToStorage(self.RechargeRate)
+
+         nextcharge = CurTime() + self.RechargeFreq
       end
    end
 end

@@ -52,6 +52,9 @@ local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "8000")
 CARRY_WEIGHT_LIMIT = 45
 
 function SWEP:reset()
+   -- debug
+   --print("called reset with carryhack/constr/entholding:", self.CarryHack, self.Constr, self.EntHolding)
+
    if ValidEntity(self.CarryHack) then
       self.CarryHack:Remove()
    end
@@ -62,13 +65,16 @@ function SWEP:reset()
 
    if ValidEntity(self.EntHolding) then
       if not IsValid(self.PrevOwner) then
+         --print("resetting entholding owner to nil")
          self.EntHolding:SetOwner(nil)
       else
+         --print("resetting entholding owner to previous")
          self.EntHolding:SetOwner(self.PrevOwner)
       end
 
       local phys = self.EntHolding:GetPhysicsObject()
       if ValidEntity(phys) then
+         --print("clearing physobj flags")
          phys:ClearGameFlag(FVPHYSICS_PLAYER_HELD)
          phys:EnableCollisions(true)
       end
@@ -80,8 +86,15 @@ function SWEP:reset()
 end
 
 function SWEP:CheckValidity()
+   
    if not ValidEntity(self.EntHolding) or not ValidEntity(self.CarryHack) or not ValidEntity(self.Constr) then
-      self:reset()
+
+      -- if one of them is not valid but another is non-nil...
+      if (self.EntHolding or self.CarryHack or self.Constr) then
+         --print("checkvalidity found badness, resetting...")
+         self:reset()
+      end
+
       return false
    else
       return true
@@ -112,7 +125,6 @@ function SWEP:Think()
       self.CarryHack:SetAngles(self.Owner:GetAngles())
 
       self.EntHolding:PhysWake()
-      --      self.CarryHack:PointAtEntity(self.Owner)
    end
 end
 
@@ -151,6 +163,7 @@ function SWEP:DoAttack(pickup)
    self.Weapon:SetNextSecondaryFire( CurTime() + self.Secondary.Delay )
    
    if ValidEntity(self.EntHolding) then
+      --print("attacking with held item; dropping")
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
       self:Drop()
       self.Weapon:SetNextSecondaryFire(CurTime() + 0.3)
@@ -169,10 +182,13 @@ function SWEP:DoAttack(pickup)
       end
 
       if pickup then
-         if (ply:EyePos() - trace.HitPos):Length() < 110 then
+         --print("attempting pickup")
+         if (ply:EyePos() - trace.HitPos):Length() < 90 then --110
+            --print("target is in range")
 
             if phys:GetMass() < CARRY_WEIGHT_LIMIT and (trace.Entity:GetClass() != "prop_ragdoll" or allow_rag:GetBool()) and ply:GetGroundEntity() != trace.Entity then
 
+               --print("target is valid, picking up", trace.Entity)
                self:Pickup()
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                
@@ -223,8 +239,6 @@ function SWEP:DoAttack(pickup)
          end
       end
    end
-
-   --self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
 end
 
 -- Perform a pickup
@@ -237,12 +251,12 @@ function SWEP:Pickup()
    self.EntHolding = ent
    local entphys = ent:GetPhysicsObject()
 
+   --print("picking up", ent)
+
    if ValidEntity(ent) and ValidEntity(entphys) then
 
-      --      local entphys = self.EntHolding:GetPhysicsObject()
-      --      if ValidEntity(entphys) then
+      --print("creating carry hack ent")
 
-      --         self.CarryHack = ents.Create("ttt_carry_handler")
       self.CarryHack = ents.Create("prop_physics")
       if ValidEntity(self.CarryHack) then
          self.CarryHack:SetPos(self.EntHolding:GetPos())
@@ -252,21 +266,18 @@ function SWEP:Pickup()
          self.CarryHack:SetCollisionGroup(COLLISION_GROUP_NONE)
          self.CarryHack:SetSolid(SOLID_NONE)
          self.CarryHack:SetNoDraw(true)
-         --         self.CarryHack:SetParent(ply)
-         --            self.CarryHack.Carried = self.EntHolding
          self.CarryHack:Spawn()
-         --            self.CarryHack:Activate()
-         --            self.CarryHack:StartMotionController()
 
          -- if we already are owner before pickup, we will not want to disown
          -- this entity when we drop it
          self.PrevOwner = self.EntHolding:GetOwner()
 
+         --print("entholding had owner", self.PrevOwner)
+
          self.EntHolding:SetOwner(ply)
 
          local phys = self.CarryHack:GetPhysicsObject()
          if ValidEntity(phys) then
-            --phys:SetMass(entphys:GetMass())
             phys:SetMass(200)
             phys:SetDamping(0, 1000)
             phys:AddGameFlag(FVPHYSICS_PLAYER_HELD)
@@ -277,11 +288,14 @@ function SWEP:Pickup()
 
          if ent:GetClass() == "prop_ragdoll" then
             self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, rag_force:GetInt(), true)
-            --self.Constr = constraint.Elastic(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, vector_origin, vector_origin, 10000, 1, 1, "cable/cable", 1, false)
 
          else
+            --print("creating constraint between", self.CarryHack, self.EntHolding)
+
             self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, 0, true)
          end
+
+         --print("pickup complete, carry/constr/held", self.CarryHack, self.Constr, self.EntHolding)
 
          --entphys:EnableCollisions(false)
          --timer.Simple(0, entphys.EnableCollisions, entphys, true)
@@ -316,6 +330,8 @@ function SWEP:Drop()
    if not self:AllowEntityDrop() then return end
 
    if SERVER then
+      --print("going to drop, carry/constr/holding", self.CarryHack, self.Constr, self.EntHolding)
+
       self.Constr:Remove()
       self.CarryHack:Remove()
       

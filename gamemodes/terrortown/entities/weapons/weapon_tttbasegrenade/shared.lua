@@ -243,7 +243,7 @@ end
 
 function SWEP:OnRemove()
    if CLIENT and ValidEntity(self.Owner) and self.Owner == LocalPlayer() and self.Owner:Alive() then
-      RunConsoleCommand("lastinv")
+      RunConsoleCommand("use", "weapon_ttt_unarmed")
    end
 end
 

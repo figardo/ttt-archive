@@ -31,6 +31,8 @@ GROUP_NOTFOUND = 2
 GROUP_FOUND = 3
 GROUP_SPEC = 4
 
+GROUP_COUNT = 4
+
 function ScoreGroup(p)
    if not IsValid(p) then return -1 end -- will not match any group panel
 
@@ -79,10 +81,6 @@ function PANEL:Init()
    self.ply_frame = vgui.Create( "TTTPlayerFrame", self )
 
    self.ply_groups = {}
-
-
---   local color_found = Color(130, 170, 10, 255)
---   local color_notfound = Color(130, 190, 130, 255)
 
    local t = vgui.Create("TTTScoreGroup", self.ply_frame:GetCanvas())
    t:SetGroupInfo("Terrorists", Color(0,200,0,100), GROUP_TERROR)
@@ -150,21 +148,19 @@ function PANEL:Paint()
 end
 
 function PANEL:PerformLayout()
---   print(CurTime(), "performing layout")
-
    -- position groups and find their total size
    local gy = 0
-   for k, group in ipairs(self.ply_groups) do
+   -- can't just use pairs (undefined ordering) or ipairs (group 2 and 3 might not exist)
+   for i=1, GROUP_COUNT do
+      local group = self.ply_groups[i]
       if ValidPanel(group) then
          if group:HasRows() then
---            print("\t", group.group, "ON")
             group:SetVisible(true)
             group:SetPos(0, gy)
             group:SetSize(self.ply_frame:GetWide(), group:GetTall())
             group:InvalidateLayout()
             gy = gy + group:GetTall() + 5
          else
---            print("\t", group.group, "OFF")
             group:SetVisible(false)
          end
       end
@@ -247,13 +243,12 @@ function PANEL:UpdateScoreboard( force )
          local group = ScoreGroup(p)
          if self.ply_groups[group] and not self.ply_groups[group]:HasPlayerRow(p) then
             self.ply_groups[group]:AddPlayerRow(p)
---            print(CurTime(), "Adding player", p, "to", group)
             layout = true
          end
       end
    end
 
-   for k, group in ipairs(self.ply_groups) do
+   for k, group in pairs(self.ply_groups) do
       if ValidPanel(group) then
          group:SetVisible( group:HasRows() )
          group:UpdatePlayerData()

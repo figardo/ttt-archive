@@ -1,6 +1,4 @@
-
----- voicechat popup, radio commands, text chat stuff
-
+---- Voicechat popup, radio commands, text chat stuff
 
 -- special processing for certain special chat types
 function GM:ChatText(idx, name, text, type)
@@ -350,9 +348,6 @@ function GM:PlayerStartVoice( ply )
          RunConsoleCommand("tvog", "0")
       end
    end
-
-   --MsgN("V: ".. tostring(ply) .. " started chat, gvoice: " .. tostring(ply.traitor_gvoice))
-
 
    local pnl = vgui.Create("VoiceNotify")
    pnl:Setup(ply)

@@ -119,6 +119,10 @@ function DropNotifiedWeapon(ply, wep)
       ply:DropWeapon(wep)
 
       wep:PhysWake()
+
+      -- After dropping a weapon, always switch to holstered, so that traitors
+      -- will never accidentally pull out a traitor weapon
+      ply:SelectWeapon("weapon_ttt_unarmed")
    end
 end
 
@@ -182,7 +186,9 @@ local detective_whitelist = {
 local limited_items = {
    "weapon_ttt_knife",
    "weapon_ttt_radio",
-   "weapon_ttt_flaregun"
+   "weapon_ttt_flaregun",
+   "weapon_ttt_beacon",
+   "weapon_ttt_health_station"
 };
 
 ---- Traitor equipment
@@ -328,30 +334,4 @@ function GM:WeaponEquip(wep)
    end
 end
 
-local function TestBullet(ply, cmd, args)
-   if server_settings.Bool("sv_cheats", false) and ValidEntity(ply) then
-      MsgN("pew")
-      local bullet = {}
-      bullet.Num 		= 1
 
-      if #args == 0 then
-         bullet.Src 		= ply:GetShootPos()
-         bullet.Dir 		= ply:GetAimVector()
-      else
-         bullet.Src 		= (ply:GetShootPos() - Vector(0, 0, 20)) + ply:GetAimVector() * 32
-         bullet.Dir 		= ply:GetAimVector() * -1
-      end
-
-      bullet.Spread 	= Vector( 0, 0, 0 )
-      bullet.Tracer	= 4
-      bullet.Force	    = 5
-      bullet.Damage	= 200
-      
-      if #args == 0 then
-         ply:FireBullets( bullet )
-      else
-         GetWorldEntity():FireBullets(bullet)
-      end
-   end
-end
-concommand.Add("ttt_debugbullet", TestBullet)

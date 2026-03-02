@@ -148,6 +148,7 @@ local detective_items = {
       model="models/props_lab/reciever01b.mdl",
       material="icon_beacon",
       name="Beacon",
+      limited=true,
       desc="Broadcasts a location to everyone.\n\nUse to warn or group innocents."
    },
 
@@ -156,7 +157,8 @@ local detective_items = {
       model="models/props/cs_office/microwave.mdl",
       material="icon_health",
       name="Health Station",
-      desc="Allows people to heal when placed.\n\nLimited charge. Anyone can use it, and\nit can be damaged. Can be checked for\nfingerprints of its users."
+      limited=true,
+      desc="Allows people to heal when placed.\n\nSlow recharge. Anyone can use it, and\nit can be damaged. Can be checked for\nDNA samples of its users."
    },
 
    -- Disabled until a better implementation is found. The effect system is
