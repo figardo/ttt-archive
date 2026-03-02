@@ -222,7 +222,8 @@ local function MuteTeam(ply, cmd, args)
    local t = tonumber(args[1])
    ply.mute_team = t
 
-   ply:ChatPrint("Muted " .. team.GetName(t) .. ".")
+   local name = (t != 0) and team.GetName(t) or "None"
+   ply:ChatPrint(name .. " muted.")
 end
 concommand.Add("ttt_mute_team", MuteTeam)
 

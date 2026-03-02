@@ -65,7 +65,7 @@ function PROPSPEC.End(ply)
                      end)
 end
 
-local propspec_force = CreateConVar("ttt_spec_prop_force", "100")
+local propspec_force = CreateConVar("ttt_spec_prop_force", "110")
 
 function PROPSPEC.Key(ply, key)
    local ent = ply.propspec.ent
@@ -127,7 +127,7 @@ function PROPSPEC.Key(ply, key)
    return true
 end
 
-local propspec_retime = CreateConVar("ttt_spec_prop_rechargetime", "1.6")
+local propspec_retime = CreateConVar("ttt_spec_prop_rechargetime", "1")
 function PROPSPEC.Recharge(ply)
    local pr = ply.propspec
    if pr.retime < CurTime() then

@@ -407,6 +407,27 @@ Number of credits detectives receive when a traitor dies, no matter what killed
 him.
 
 
+**** Prop possession convars:
+
+ttt_spec_prop_control (def. 1):
+Toggle whether spectators can possess props.
+
+ttt_spec_prop_base (def. 8):
+Number of prop punches in a filled punch-o-meter with no score modifier.
+
+ttt_spec_prop_maxpenalty (def. -6):
+Maximum decrease of the punch-o-meter limit for a negative score.
+
+ttt_spec_prop_maxbonus (def. 16):
+Maximum increase of the punch-o-meter limit for a positive score.
+
+ttt_spec_prop_force (def. 110):
+Amount of force by which each punch moves the prop.
+
+ttt_spec_prop_rechargetime (def. 1):
+Number of seconds for one point in the punch-o-meter to recharge.
+
+
 **** Misc. convars:
 
 ttt_ragdoll_collide (def. 0):

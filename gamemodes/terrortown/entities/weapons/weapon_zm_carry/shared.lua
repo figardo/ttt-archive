@@ -328,7 +328,7 @@ function SWEP:Pickup()
 
          self.CarryHack:SetHealth(999)
          self.CarryHack:SetOwner(ply)
-         self.CarryHack:SetCollisionGroup(COLLISION_GROUP_NONE)
+         self.CarryHack:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
          self.CarryHack:SetSolid(SOLID_NONE)
 
          self.CarryHack:Spawn()

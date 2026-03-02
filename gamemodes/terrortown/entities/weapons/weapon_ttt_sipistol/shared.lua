@@ -35,6 +35,8 @@ SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
 SWEP.WeaponID = AMMO_SIPISTOL
 
+SWEP.AmmoEnt = "item_ammo_pistol_ttt"
+
 SWEP.IsSilent = true
 
 SWEP.ViewModel			= "models/weapons/v_pist_usp.mdl"

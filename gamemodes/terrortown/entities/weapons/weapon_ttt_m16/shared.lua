@@ -1,4 +1,5 @@
 
+
 if SERVER then
 
    AddCSLuaFile( "shared.lua" )
@@ -27,7 +28,7 @@ SWEP.Kind = WEAPON_HEAVY
 SWEP.WeaponID = AMMO_M16
 
 SWEP.Primary.Delay			= 0.19
-SWEP.Primary.Recoil			= 1.8
+SWEP.Primary.Recoil			= 1.6
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "Pistol"
 SWEP.Primary.Damage = 23

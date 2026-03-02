@@ -300,9 +300,9 @@ function GM:KeyPress(ply, key)
          return PROPSPEC.Key(ply, key)
       end
 
-      if key == IN_ATTACK then
-         ply:ResetViewRoll()
+      ply:ResetViewRoll()
 
+      if key == IN_ATTACK then
          -- snap to random guy
          ply:Spectate(OBS_MODE_ROAMING)
          ply:SpectateEntity(nil)
@@ -316,8 +316,6 @@ function GM:KeyPress(ply, key)
             ply:SetPos(target:EyePos())
          end
       elseif key == IN_ATTACK2 then
-         ply:ResetViewRoll()
-
          -- spectate either the next guy or a random guy in chase
          local target = util.GetNextAlivePlayer(ply:GetObserverTarget())
 
@@ -326,8 +324,6 @@ function GM:KeyPress(ply, key)
             ply:SpectateEntity(target)
          end
       elseif key == IN_DUCK then
-         ply:ResetViewRoll()
-
          local pos = ply:GetPos()
          local ang = ply:EyeAngles()
 
@@ -345,8 +341,6 @@ function GM:KeyPress(ply, key)
          ply:SetEyeAngles(ang)
          return true
       elseif key == IN_JUMP then
-         ply:ResetViewRoll()
-
          -- unfuck if you're on a ladder etc
          if not (ply:GetMoveType() == MOVETYPE_NOCLIP) then
             ply:SetMoveType(MOVETYPE_NOCLIP)
@@ -774,10 +768,10 @@ local fallsounds = {
 };
 
 function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
-   if in_water or speed < 400 or not IsValid(ply) then return end
+   if in_water or speed < 450 or not IsValid(ply) then return end
 
    -- Everything over a threshold hurts you, rising exponentially with speed
-   local damage = math.pow(0.05 * (speed - 400), 1.75)
+   local damage = math.pow(0.05 * (speed - 420), 1.75)
 
    -- I don't know exactly when on_floater is true, but it's probably when
    -- landing on something that is in water.
@@ -799,7 +793,7 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
       end
 
       -- our own falling damage is cushioned
-      damage = damage / 2
+      damage = damage / 3
    end
 
    if math.floor(damage) > 0 then

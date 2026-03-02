@@ -35,6 +35,7 @@ local hl2_ammo_replace = {
    ["item_ammo_smg1"] = "item_ammo_smg1_ttt",
    ["item_ammo_357"] = "item_ammo_357_ttt",
    ["item_ammo_357_large"] = "item_ammo_357_ttt",
+   ["item_ammo_revolver"] = "item_ammo_revolver_ttt", -- zm
    ["item_ammo_ar2"] = "item_ammo_pistol_ttt",
    ["item_ammo_ar2_large"] = "item_ammo_smg1_ttt",
    ["item_ammo_smg1_grenade"] = "weapon_zm_pistol",
@@ -225,7 +226,9 @@ local dummify = {
    "info_observer_point",
    "team_control_point",
    "team_control_point_master",
-   "team_control_point_round"
+   "team_control_point_round",
+   -- ZM
+   "item_ammo_revolver"
 };
 
 for k, cls in pairs(dummify) do

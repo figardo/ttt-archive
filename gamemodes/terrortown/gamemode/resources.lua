@@ -1,5 +1,4 @@
 ---- Autodownload resources
--- Automatically generated when build is exported.
 
 resource.AddFile("help/ttt/full.txt")
 resource.AddFile("help/ttt/img/backstab.jpg")
