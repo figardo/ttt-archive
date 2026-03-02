@@ -177,12 +177,13 @@ The round report is displayed at the start of this phase. During this phase,
 stats/points are no longer tracked. Specified in seconds again.
 
 ttt_round_limit (def. 6): 
-The max number of rounds until the map is switched (needs a mapcycle.txt, and
-either fretta_voting 0 or ttt_always_use_mapcycle 1).
+The max number of rounds until the map is switched or a fretta vote starts.
+For the map to switch a mapcycle.txt is needed, and either "fretta_voting 0"
+or "ttt_always_use_mapcycle 1". Otherwise it will run a fretta vote.
 
 ttt_time_limit_minutes (def. 75):
-The max number of minutes until the map is switched (needs mapcycle.txt, see
-above)
+The max number of minutes until the map is switched or a vote is started (see
+above).
 
 ttt_firstpreptime (def. 60):
 The length of the preparation phase for ONLY the first round after a map loads.
@@ -229,6 +230,7 @@ detective-like. Most importantly, when a player dies this is no longer
 immediately visible on the scoreboard. Rather, his body has to be found to
 confirm his death.
 
+
 ttt_traitor_pct (def. 0.25):
 Percentage of total players that will be a traitor. The number of players will
 be multiplied by this number, and then rounded down. If the result is less than
@@ -238,6 +240,7 @@ ttt_traitor_max (def. 32):
 Maximum number of traitors. Customize this if you want to finetune the number of
 traitors at your server's max playercount, for example to make sure there are
 max 3 traitors on a 16 player server. By default there is basically no max.
+
 
 ttt_detective_pct (def. 0.13):
 Percentage of total players that will be a detective (detective
@@ -255,6 +258,7 @@ ttt_detective_karma_min (def. 600):
 If a player's Karma falls below this point, his chances of being selected as
 detective are reduced.
 
+
 ttt_minimum_players (def. 2):
 Number of players that must be present before the round begins. This is checked
 before the preparation phase starts, and before the actual round begins.
@@ -270,6 +274,7 @@ and is killed (by a gun, and not a headshot) to fire an inaccurate dying shot.
 ttt_no_nade_throw_during_prep (def. 0):
 Prevents the throwing of grenades during the preparation phase.
 
+
 ttt_weapon_carrying (def. 1):
 Enables the carrying of weapons with the Magneto-stick. If you are experiencing
 crashes, try disabling this. When the pickup range is short, as it is by
@@ -278,6 +283,7 @@ default, crashes seem very rare.
 ttt_weapon_carrying_range (def. 50):
 Range at which weapons can be picked up for carrying with the Magneto-stick, see
 ttt_weapon_carrying.
+
 
 ttt_killer_dna_range (def. 550):
 Maximum range within which a DNA sample of the killer is planted on the corpse
@@ -291,6 +297,28 @@ range was higher, via a falloff curve. Note that due to the shape of the curve
 the time can sink below 0 even if the killer is within range according to the
 ttt_killer_dna_range convar, if the basetime is too low.
 
+
+ttt_voice_drain (def. 0):
+Enables the voicechat battery feature. Voicechatting reduces a battery meter,
+when it's empty the player can't voicechat and must wait a few seconds for it to
+recharge.
+
+ttt_voice_drain_normal (def. 0.2):
+Battery drain per tick of voicechat for non-admin players. "Tick" refers to a
+game tick, ie. 1/66th of a second.
+
+ttt_voice_drain_admin (def. 0.05):
+Battery drain per tick of voicechat for admins. Set to 0 to allow infinite mic
+usage.
+
+ttt_voice_drain_recharge (def. 0.05):
+Battery recharge rate per tick of not voicechatting.
+
+
+ttt_teleport_telefrags (def. 0):
+If 1, the Teleporter weapon will kill players standing on the teleport
+destination. If 0, the teleporter user will instead not be able to teleport if
+someone is in the way.
 
 **** Karma convars:
 ttt_karma (def. 0):
@@ -322,6 +350,13 @@ will be low.
 See the other karma convars for more details.
 
 
+ttt_karma_strict (def. 1):
+If enabled, the damage penalty increases more quickly as karma goes down. When
+strict is off, the damage penalty is very low when people stay above
+800. Enabling strict mode makes karma play a larger role in discouraging any
+unnecessary kills, while disabling it results in a more "loose" game where karma
+only hurts players who constantly teamkill.
+
 ttt_karma_starting (def. 1000):
 Karma players start out with. If you want players to be able to "earn" a damage
 bonus, you could set this to 850 or so. Playing clean rounds will let them
@@ -345,9 +380,9 @@ headshot someone with a rifle, it would penalise you as if you dealt 200 damage.
 ttt_karma_round_increment (def. 5):
 The base amount by which everyone's karma is "healed" at the end of every round.
 
-ttt_karma_clean_bonus (def. 20):
+ttt_karma_clean_bonus (def. 30):
 If a player has not hurt or killed a teammate this round, he will be "healed" an
-extra 20 karma (for a total of 25, under default settings). So if you have bad
+extra 30 karma (for a total of 35, under default settings). So if you have bad
 karma it is rewarding to lie low.
 
 ttt_karma_traitordmg_ratio (def. 0.0003):
@@ -361,7 +396,7 @@ Bonus karma for killing a traitor. Scaled by the traitordmg_ratio.
 ttt_karma_low_autokick (def. 1):
 Automatically kick players who get a low karma level at the end of a round.
 
-ttt_karma_low_amount (def. 400):
+ttt_karma_low_amount (def. 450):
 The karma threshold at which players get kicked.
 
 ttt_karma_low_ban (def. 1):
@@ -372,8 +407,30 @@ ttt_karma_low_ban_minutes (def. 60):
 Minutes to ban players, 0 should be perma. Of course has no effect if banning
 is off.
 
+ttt_karma_persist (def. 0):
+Stores the karma of a player in persistent storage, at the end of the round or
+if they disconnect. Then upon reconnection it will be loaded. This means the
+karma will persist even when the map changes.
+
 ttt_karma_debugspam (def. 0):
 Enables debug output to console about karma changes.
+
+ttt_karma_clean_half (def. 0.25):
+When a player's Karma is above the starting level (meaning the karma max has
+been configured to be higher than that), his round increment will be reduced
+based on how far his karma is above that starting level. So it goes up slower
+the higher it is.
+
+This reduction goes in a curve of exponential decay: initially it's fast, and it
+slows down as the increment gets smaller. This convar sets at what point the
+bonus has been halved (so the half-life). With the default value of 0.25, if a
+the starting amount of karma is 1000 and the max 1500, and a player has karma
+1125 ((1500 - 1000) * 0.25 = 125), then his clean round bonus will be 30 / 2 =
+15.
+
+So to make the bonus go down faster you'd set this convar lower, to make it go
+down slower you'd increase it towards 1.
+
 
 **** Map-related convars:
 
@@ -385,7 +442,7 @@ map. This is very useful for CS:S or HL2DM maps.
 
 **** Traitor equipment credits convars:
 
-ttt_credits_starting (def. 1):
+ttt_credits_starting (def. 2):
 Number of credits traitors start with. Traitors can spend credits on special
 equipment.
 
@@ -440,10 +497,41 @@ ttt_spec_prop_rechargetime (def. 1):
 Number of seconds for one point in the punch-o-meter to recharge.
 
 
+**** Admin-related convars:
+
+ttt_idle_limit (def. 180):
+Time in seconds a player is allowed to be idle after a round has started before
+he is moved to spectator.
+
+ttt_namechange_kick (def. 1):
+Check for name changes during an active round, and kick players who did one.
+
+ttt_namechange_bantime (def. 10):
+Time in minutes to ban players who changed their name. Set to 0 to disable.
+
+ttt_ban_type (def. autodetect):
+Specifies how automatic bans made by TTT (low karma, namechange, etc) should be
+performed. This lets you specify whether TTT should use an admin plugin to ban,
+which can then make it easier to remove or adjust those bans using your admin
+plugin's interface.
+
+Possible settings for this convar:
+- autodetect: Will detect the Lua-based plugins ULX and Evolve if present,
+              else it will use standard "banid" bans.
+
+- ulx: Force the use of ULX/Ulib to ban.
+
+- evolve: Force the use of Evolve to ban.
+
+- sm: Will use Sourcemod's sm_ban command. Note that SM is not auto-detected.
+
+- gmod: Uses standard "banid" to ban.
+
+
 **** Misc. convars:
 
-ttt_detective_hats (def. 1):
-Disable to make detectives not get their special hat.
+ttt_detective_hats (def. 0):
+Enable to make detectives get a special hat.
 
 ttt_ragdoll_collide (def. 0):
 By default ragdolls will not collide with other ragdolls and some small physics
@@ -457,22 +545,17 @@ expect ragdolls to collide though. Use with care.
 ttt_bots_are_spectators (def. 0):
 Bots are spawned as spectators and will never be traitor. Useful for sourceTV.
 
-ttt_debug_preventwin (def. 0, ie. disabled):
+ttt_debug_preventwin (def. 0):
 Prevents the round from ending, useful for testing on your own, but little 
 else.
-
-ttt_idle_limit (def. 180):
-Time in seconds a player is allowed to be idle after a round has started before
-he is moved to spectator.
 
 ttt_locational_voice (def. 0):
 Toggles locational 3D voicechat sound for living players.
 
-ttt_namechange_kick (def. 1):
-Check for name changes during an active round, and kick players who did one.
-
-ttt_namechange_bantime (def. 10):
-Time in minutes to ban players who changed their name. Set to 0 to disable.
+ttt_allow_discomb_jump (def.0):
+Enable to make the Discombobulator push force reliable for the thrower. This
+means you can easily perform discomb jumps, which is fun but exploitable on
+certain maps.
 
 
 *** Concommands:
@@ -521,6 +604,8 @@ perform this command if sv_cheats is off (else it will noclip you).
 
 ttt_quickslot <slot number>:
 Switches to the given weapon slot without having to use the scroll menu.
+Switches to previous weapon if you already have the slot's weapon out, so the
+ttt_equipswitch command is basically just "ttt_quickslot 7".
 
 ttt_toggle_disguise:
 Toggles your Disguiser equipment if you have bought it as Traitor. Default key
