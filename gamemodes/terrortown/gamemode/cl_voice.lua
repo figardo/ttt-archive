@@ -354,6 +354,8 @@ local function RadioMsgRecv(um)
    local msg    = um:ReadString()
    local param  = um:ReadString()
 
+   if not (IsValid(sender) and sender:IsPlayer()) then return end
+
    GAMEMODE:PlayerSentRadioCommand(sender, msg, param)
 
    -- if param is a language string, translate it

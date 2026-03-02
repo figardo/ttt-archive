@@ -142,6 +142,13 @@ function ENT:OnTakeDamage(dmginfo)
    self:TakePhysicsDamage(dmginfo)
 
    self:SetHealth(self:Health() - dmginfo:GetDamage())
+
+   local att = dmginfo:GetAttacker()
+   if IsPlayer(att) then
+      DamageLog(Format("%s damaged health station for %d dmg",
+                       att:Nick(), dmginfo:GetDamage()))
+   end
+
    if self:Health() < 0 then
       self:Remove()
 

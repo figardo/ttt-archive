@@ -77,7 +77,6 @@ function SWEP:PrimaryAttack()
       edata:SetStart(spos)
       edata:SetOrigin(tr.HitPos)
       edata:SetNormal(tr.Normal)
---      edata:SetDamageType(DMG_SLASH)
       edata:SetEntity(hitEnt)
 
       if hitEnt:IsPlayer() or hitEnt:GetClass() == "prop_ragdoll" then
@@ -171,8 +170,6 @@ function SWEP:StabKill(tr, spos, sdest)
                          knife:SetPos(pos)
                          knife:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
                          knife:SetAngles(ang)
-                         --knife:SetNWBool("HasPrints", true)
-                         --knife.fingerprints = prints
                          knife.CanPickup = false
 
                          knife:Spawn()
@@ -239,7 +236,6 @@ function SWEP:SecondaryAttack()
       knife:SetPos(src)
       knife:SetAngles(knife_ang)
 
-      --knife.fingerprints = self.fingerprints
       knife:Spawn()
 
       knife.Damage = self.Primary.Damage

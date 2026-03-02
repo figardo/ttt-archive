@@ -8,8 +8,7 @@ LANG = {}
 IncludeClientFile("cl_lang.lua")
 
 -- Add all lua files in our /lang/ dir
-local dir = "terrortown"
-
+local dir = GM.FolderName or "terrortown"
 for _, fname in pairs(file.FindInLua(dir .. "/gamemode/lang/*.lua")) do
    local path = "lang/" .. fname
    -- filter out directories and temp files (like .lua~)

@@ -4,6 +4,7 @@ local render = render
 local surface = surface
 local string = string
 local player = player
+local math = math
 
 RADAR = {}
 RADAR.targets = {}
@@ -69,25 +70,24 @@ local function DrawTarget(tgt, size, offset, no_shrink)
 
    surface.DrawTexturedRect(scrpos.x - sz, scrpos.y - sz, sz * 2, sz * 2)
 
+   -- Drawing full size?
    if sz == size then
       local text = math.ceil(LocalPlayer():GetPos():Distance(tgt.pos))
       local w, h = surface.GetTextSize(text)
 
-      if offset then
-         surface.SetTextPos(scrpos.x - w/2, scrpos.y + (offset * sz) - h/2)
-         surface.DrawText(text)
-      else
-         surface.SetTextPos(scrpos.x - w/2, scrpos.y - h/2)
-         surface.DrawText(text)
-      end
+      -- Show range to target
+      surface.SetTextPos(scrpos.x - w/2, scrpos.y + (offset * sz) - h/2)
+      surface.DrawText(text)
 
       if tgt.t then
+         -- Show time
          text = string.FormattedTime(tgt.t - CurTime(), "%02i:%02i")
          w, h = surface.GetTextSize(text)
          
          surface.SetTextPos(scrpos.x - w / 2, scrpos.y + sz / 2)
          surface.DrawText(text)
       elseif tgt.nick then
+         -- Show nickname
          text = tgt.nick
          w, h = surface.GetTextSize(text)
          
@@ -105,6 +105,8 @@ local det_beacon  = surface.GetTextureID("VGUI/ttt/det_beacon")
 local GetPTranslation = LANG.GetParamTranslation
 local FormatTime = string.FormattedTime
 
+local near_cursor_dist = 180
+
 function RADAR:Draw(client)
    if not client then return end
 
@@ -117,7 +119,7 @@ function RADAR:Draw(client)
       surface.SetDrawColor(255, 255, 255, 200)
       
       for k, bomb in pairs(self.bombs) do
-         DrawTarget(bomb, 24, nil, true)
+         DrawTarget(bomb, 24, 0, true)
       end
    end
 
@@ -149,26 +151,39 @@ function RADAR:Draw(client)
    surface.SetTexture(indicator)
 
    local remaining = math.max(0, RADAR.endtime - CurTime())
-   local alpha = 50 + 180 * (remaining / RADAR.duration)
+   local alpha_base = 50 + 180 * (remaining / RADAR.duration)
 
-   local role = nil
+   local mpos = Vector(ScrW() / 2, ScrH() / 2, 0)
+
+   local role, alpha, scrpos, md
    for k, tgt in pairs(RADAR.targets) do
+      alpha = alpha_base
+
+      scrpos = tgt.pos:ToScreen()
+      md = mpos:Distance(Vector(scrpos.x, scrpos.y, 0))
+      if md < near_cursor_dist then
+         alpha = math.Clamp(alpha * (md / near_cursor_dist), 40, 230)
+      end
+
       role = tgt.role or ROLE_INNOCENT
       if role == ROLE_TRAITOR then
          surface.SetDrawColor(255, 0, 0, alpha)
          surface.SetTextColor(255, 0, 0, alpha)
+
       elseif role == ROLE_DETECTIVE then
          surface.SetDrawColor(0, 0, 255, alpha)
          surface.SetTextColor(0, 0, 255, alpha)
+
       elseif role == -1 then -- decoys
          surface.SetDrawColor(150, 150, 150, alpha)
          surface.SetTextColor(150, 150, 150, alpha)
+
       else
          surface.SetDrawColor(0, 255, 0, alpha)
          surface.SetTextColor(0, 255, 0, alpha)
       end
 
-      DrawTarget(tgt, 24)
+      DrawTarget(tgt, 24, 0)
    end
 
    -- Time until next scan

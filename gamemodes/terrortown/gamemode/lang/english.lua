@@ -594,7 +594,7 @@ L.karma_min    = "Liability"
 
 -- TargetID misc
 L.corpse       = "Corpse"
-L.corpse_hint  = "Press {usekey} to search. {usekey} + {walkkey} to search covertly."
+L.corpse_hint  = "Press {usekey} to search. {walkkey} + {usekey} to search covertly."
 
 L.target_disg  = " (DISGUISED)"
 L.target_unid  = "Unidentified body"

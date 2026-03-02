@@ -247,66 +247,66 @@ local function InfoPaint(client)
    end
 
    -- Draw traitor state
+   local round_state = GAMEMODE.round_state
+
    local traitor_y = y - 30
    local text = nil
-   if GAMEMODE.round_state == ROUND_ACTIVE then
+   if round_state == ROUND_ACTIVE then
       text = L[ client:GetRoleStringRaw() ]
    else
-      text = L[ roundstate_string[GAMEMODE.round_state] ]
+      text = L[ roundstate_string[round_state] ]
    end
 
    ShadowedText(text, "TraitorState", x + margin + 73, traitor_y, COLOR_WHITE, TEXT_ALIGN_CENTER)
    
    -- Draw round time
-   if GAMEMODE.round_state == ROUND_ACTIVE then
-      local is_haste = HasteMode()
-      local is_traitor = client:IsActiveTraitor()
+   local is_haste = HasteMode() and round_state == ROUND_ACTIVE
+   local is_traitor = client:IsActiveTraitor()
 
-      local endtime = GetGlobalFloat("ttt_round_end", 0) - CurTime()
+   local endtime = GetGlobalFloat("ttt_round_end", 0) - CurTime()
 
-      local text
-      local font = "TimeLeft"
-      local color = COLOR_WHITE
-      local rx = x + margin + 170
-      local ry = traitor_y + 3
+   local text
+   local font = "TimeLeft"
+   local color = COLOR_WHITE
+   local rx = x + margin + 170
+   local ry = traitor_y + 3
 
-      -- Time displays differently depending on whether haste mode is on,
-      -- whether the player is traitor or not, and whether it is overtime.
-      if is_haste then
-         local hastetime = GetGlobalFloat("ttt_haste_end", 0) - CurTime()
-         if hastetime < 0 then
-            if (not is_traitor) or (math.ceil(CurTime()) % 7 <= 2) then
-               -- innocent or blinking "overtime"
-               text = L.overtime
-               font = "Trebuchet19"
+   -- Time displays differently depending on whether haste mode is on,
+   -- whether the player is traitor or not, and whether it is overtime.
+   if is_haste then
+      local hastetime = GetGlobalFloat("ttt_haste_end", 0) - CurTime()
+      if hastetime < 0 then
+         if (not is_traitor) or (math.ceil(CurTime()) % 7 <= 2) then
+            -- innocent or blinking "overtime"
+            text = L.overtime
+            font = "Trebuchet19"
 
-               -- need to hack the position a little because of the font switch
-               ry = ry + 5
-               rx = rx - 3
-            else
-               -- traitor and not blinking "overtime" right now, so standard endtime display
-               text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
-               color = COLOR_RED
-            end
+            -- need to hack the position a little because of the font switch
+            ry = ry + 5
+            rx = rx - 3
          else
-            -- still in starting period
-            local t = hastetime
-            if is_traitor and math.ceil(CurTime()) % 6 < 2 then
-               t = endtime
-               color = COLOR_RED
-            end
-            text = string.FormattedTime(math.max(0, t), "%02i:%02i")
+            -- traitor and not blinking "overtime" right now, so standard endtime display
+            text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+            color = COLOR_RED
          end
       else
-         -- bog standard time when haste mode is off
-         text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+         -- still in starting period
+         local t = hastetime
+         if is_traitor and math.ceil(CurTime()) % 6 < 2 then
+            t = endtime
+            color = COLOR_RED
+         end
+         text = string.FormattedTime(math.max(0, t), "%02i:%02i")
       end
+   else
+      -- bog standard time when haste mode is off (or round not active)
+      text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+   end
 
-      ShadowedText(text, font, rx, ry, color)
+   ShadowedText(text, font, rx, ry, color)
 
-      if is_haste then
-         dr.SimpleText(L.hastemode, "TabLarge", x + margin + 165, traitor_y - 8)
-      end
+   if is_haste then
+      dr.SimpleText(L.hastemode, "TabLarge", x + margin + 165, traitor_y - 8)
    end
 
 end

@@ -47,7 +47,6 @@ SWEP.Constr = nil
 SWEP.PrevOwner = nil
 
 local allow_rag  = CreateConVar("ttt_ragdoll_carrying", "1")
---local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9000")
 local prop_force = CreateConVar("ttt_prop_carrying_force", "60000")
 local no_throw   = CreateConVar("ttt_no_prop_throwing", "0")
 local pin_rag    = CreateConVar("ttt_ragdoll_pinning", "1")
@@ -96,9 +95,6 @@ local function KillVelocity(ent)
 end
 
 function SWEP:Reset(keep_velocity)
-   -- debug
-   --print("called Reset with carryhack/constr/entholding:", self.CarryHack, self.Constr, self.EntHolding)
-
    if IsValid(self.CarryHack) then
       self.CarryHack:Remove()
    end
@@ -379,8 +375,6 @@ function SWEP:Pickup()
          -- this entity when we drop it
          self.PrevOwner = self.EntHolding:GetOwner()
 
-         --print("entholding had owner", self.PrevOwner)
-
          self.EntHolding:SetOwner(ply)
 
          local phys = self.CarryHack:GetPhysicsObject()
@@ -401,12 +395,13 @@ function SWEP:Pickup()
             self.dt.carried_rag = ent
 
             bone = trace.PhysicsBone
-            max_force = 0 --rag_force:GetInt()
+            max_force = 0
          else
             self.dt.carried_rag = nil
          end
 
          self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, max_force, true)
+
 
       end
    end
@@ -456,6 +451,7 @@ function SWEP:Drop()
       end
 
       ent:SetPhysicsAttacker(self.Owner)
+
    end
 
    self:Reset()

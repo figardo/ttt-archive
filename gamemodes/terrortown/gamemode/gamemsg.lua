@@ -192,7 +192,7 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
       end
    end
 
-   return true, loc_voice:GetBool()
+   return true, (loc_voice:GetBool() and GetRoundState() != ROUND_POST)
 end
 
 local function SendTraitorVoiceState(speaker, state)

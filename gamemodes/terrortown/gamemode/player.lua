@@ -410,7 +410,12 @@ local function SpecUseKey(ply, cmd, arg)
       local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 128, ply)
       if tr.Hit and ValidEntity(tr.Entity) then
          if tr.Entity.player_ragdoll then
-            CORPSE.ShowSearch(ply, tr.Entity)
+            if not ply:KeyDown(IN_WALK) then
+               CORPSE.ShowSearch(ply, tr.Entity)
+            else
+               ply:Spectate(OBS_MODE_IN_EYE)
+               ply:SpectateEntity(tr.Entity)
+            end
          elseif tr.Entity:IsPlayer() and tr.Entity:IsActive() then
             ply:Spectate(ply.spec_mode or OBS_MODE_CHASE)
             ply:SpectateEntity(tr.Entity)
@@ -722,7 +727,7 @@ function GM:SpectatorThink(ply)
             -- stop speccing as soon as target dies
             ply:Spectate(OBS_MODE_ROAMING)
             ply:SpectateEntity(nil)
-         else
+         elseif GetRoundState() == ROUND_ACTIVE then
             -- Sync position to target. Uglier than parenting, but unlike
             -- parenting this is less sensitive to breakage: if we are
             -- no longer spectating, we will never sync to their position.

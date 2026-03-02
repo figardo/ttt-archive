@@ -56,6 +56,7 @@ include("corpse.lua")
 include("player_ext_shd.lua")
 include("player_ext.lua")
 include("player.lua")
+include("tags.lua")
 
 CreateConVar("ttt_roundtime_minutes", "10", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_NOTIFY)
@@ -186,11 +187,16 @@ function GM:Initialize()
       ErrorNoHalt("WARNING: CS:S does not appear to be mounted by GMod. Things may break in strange ways. Server admin? Check the TTT readme for help.\n")
    end
 
+   GAMEMODE:CheckFileConsistency()
 end
 
 function GM:InitPostEntity()
-   GAMEMODE.Customized = WEPS.HasCustomEquipment()
+   self.Customized = WEPS.HasCustomEquipment()
+
+   self:UpdateServerTags()
 end
+
+function GM:GetGameDescription() return self.Name end
 
 -- Convar replication is broken in gmod, so we do this.
 -- I don't like it any more than you do, dear reader.
@@ -412,6 +418,8 @@ function GM:TTTDelayRoundStartForVote()
 end
 
 function PrepareRound()
+   GAMEMODE:UpdateServerTags()
+
    -- Check playercount
    if CheckForAbort() then return end
 
@@ -451,6 +459,9 @@ function PrepareRound()
       ptime = GetConVar("ttt_firstpreptime"):GetInt()
       GAMEMODE.FirstRound = false
    end
+
+   -- Piggyback on "round end" time global var to show end of phase timer
+   SetRoundEnd(CurTime() + ptime)
 
    timer.Create("prep2begin", ptime, 1, BeginRound)
 
@@ -671,6 +682,9 @@ function EndRound(type)
    local ptime = math.max(5, GetConVar("ttt_posttime_seconds"):GetInt())
    LANG.Msg("win_showreport", {num = ptime})
    timer.Create("end2prep", ptime, 1, PrepareRound)
+
+   -- Piggyback on "round end" time global var to show end of phase timer
+   SetRoundEnd(CurTime() + ptime)
 
    timer.Create("restartmute", ptime - 1, 1, MuteForRestart, true)
 

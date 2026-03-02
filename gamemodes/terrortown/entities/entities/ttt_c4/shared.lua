@@ -124,22 +124,28 @@ function ENT:WeldToGround(state)
 
       local tr = util.TraceEntity({start=self:GetPos(), endpos=self:GetPos() - Vector(0,0,16), filter=ignore, mask=MASK_SOLID}, self.Entity)
 
+      -- Start by increasing weight/making uncarryable
+      local phys = self:GetPhysicsObject()
+      if IsValid(phys) then
+         -- Could just use a pickup flag for this. However, then it's easier to
+         -- push it around.
+         self.OrigMass = phys:GetMass()
+         phys:SetMass(150)
+      end
+
       if tr.Hit and (ValidEntity(tr.Entity) or tr.HitWorld) then
-         local phys = self:GetPhysicsObject()
-         if ValidEntity(phys) then
-            if tr.HitWorld then
-               phys:EnableMotion(false)
-            else
-               self.OrigMass = phys:GetMass()
-               phys:SetMass(150)
-            end
+         -- "Attach" to a brush if possible
+         if IsValid(phys) and tr.HitWorld then
+            phys:EnableMotion(false)
          end
 
-         -- only weld to objects we cannot pick up
+         -- Else weld to objects we cannot pick up
          local entphys = tr.Entity:GetPhysicsObject()
          if ValidEntity(entphys) and entphys:GetMass() > CARRY_WEIGHT_LIMIT then
             constraint.Weld(self, tr.Entity, 0, 0, 0, true)
          end
+
+         -- Worst case, we are still uncarryable
       end
    else
       constraint.RemoveConstraints(self.Entity, "Weld")

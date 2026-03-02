@@ -260,14 +260,21 @@ function ents.TTT.GetSpawnableSWEPs()
    return SpawnableSWEPs
 end
 
-local SpawnableAmmoClasses = {
-   "item_ammo_pistol_ttt",
-   "item_ammo_smg1_ttt",
-   "item_ammo_revolver_ttt",
-   "item_ammo_357_ttt",
-   "item_box_buckshot_ttt"
-};
-function ents.TTT.GetSpawnableAmmo() return SpawnableAmmoClasses end
+local SpawnableAmmoClasses = nil
+function ents.TTT.GetSpawnableAmmo()
+   if not SpawnableAmmoClasses then
+      local tbl = {}
+      for k,v in pairs(scripted_ents.GetList()) do
+         if v and (v.AutoSpawnable or (v.t and v.t.AutoSpawnable)) then
+            table.insert(tbl, k)
+         end
+      end
+
+      SpawnableAmmoClasses = tbl
+   end
+
+   return SpawnableAmmoClasses
+end
 
 local function PlaceWeapon(swep, pos, ang)
    local cls = swep and swep.Classname

@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "24"
+GM.Version = "25"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -126,10 +126,6 @@ function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
       -- do not play anything, just prevent normal sounds from playing
       return true
    end
-end
-
-function GM:GetGameDescription()
-   return self.Name .. " v" .. self.Version .. (self.Customized and "*" or "")
 end
 
 

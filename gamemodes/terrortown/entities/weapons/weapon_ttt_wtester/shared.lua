@@ -344,7 +344,12 @@ if SERVER then
             self.NextCharge = CurTime() + CHARGE_DELAY
          end
       elseif self.NowRepeating and IsValid(self.Owner) then
-         self:PerformScan(self:GetLastScanned(), true)
+         -- owner changed his mind since running last scan?
+         if self:GetRepeating() then 
+            self:PerformScan(self:GetLastScanned(), true)
+         else
+            self.NowRepeating = self:GetRepeating()
+         end
       end
 
       return true
