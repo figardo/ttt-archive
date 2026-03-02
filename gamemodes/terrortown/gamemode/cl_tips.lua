@@ -35,20 +35,22 @@ derma.DefineControl("TipsButton", "Tip cycling button", PANEL, "DSysButton")
 
 include("cl_tips_text.lua")
 
+local tips_bg = Color(0, 0, 0, 200)
+
 PANEL = {}
-
-PANEL.IdealWidth = 450
-PANEL.IdealHeight = 45
-PANEL.BgColor = Color(0,0,0, 200)
-
-PANEL.NextSwitch = 0
-
-PANEL.AutoDelay = 15
-PANEL.ManualDelay = 25
 
 function PANEL:Init()
 --   self.title = vgui.Create("Label", self)
 --   self.title:SetText("Tips")
+
+   self.IdealWidth = 450
+   self.IdealHeight = 45
+   self.BgColor = tips_bg
+
+   self.NextSwitch = 0
+
+   self.AutoDelay = 15
+   self.ManualDelay = 25
 
    self.tiptext = vgui.Create("Label", self)
    self.tiptext:SetContentAlignment(5)
@@ -184,7 +186,7 @@ function PANEL:ApplySchemeSettings()
 end
 
 function PANEL:Paint()
-   draw.RoundedBox(8, 0, 0, self:GetWide(), self:GetTall(), self.BgColor)
+   draw.RoundedBox(8, 0, 0, self:GetWide(), self:GetTall(), self.BgColor or tips_bg)
 end
 
 function PANEL:Think()

@@ -156,12 +156,13 @@ function GetSpawnEnts(shuffled, force_all)
       end
    end
 
+
    -- Don't use info_player_start unless absolutely necessary, because eg. TF2
    -- uses it for observer starts that are in places where players cannot really
    -- spawn well. At all.
    if force_all or #tbl == 0 then
       for _, e in pairs(ents.FindByClass("info_player_start")) do
-         if ValidEntity(e) then
+         if ValidEntity(e) and (not e.BeingRemoved) then
             table.insert(tbl, e)
          end
       end      
@@ -191,13 +192,13 @@ local function PointsAroundSpawn(spwn)
       pos + Vector( 0, -w,  0),
       pos + Vector(-w, -w,  0),
       pos + Vector(-w,  w,  0),
-      pos + Vector( w, -w,  0),
-      pos + Vector( 0,  0,  h) -- just in case we're outside
+      pos + Vector( w, -w,  0)
+      --pos + Vector( 0,  0,  h) -- just in case we're outside
    };
 end
 
 function GM:PlayerSelectSpawn(ply)
-   if not IsTableOfEntitiesValid(self.SpawnPoints) then
+   if (not self.SpawnPoints) or (table.Count(self.SpawnPoints) == 0) or (not IsTableOfEntitiesValid(self.SpawnPoints)) then
 
       self.SpawnPoints = GetSpawnEnts(true, false)
 

@@ -18,8 +18,8 @@ local function TraitorSort(a,b)
    if not IsValid(a) then return true end
    if not IsValid(b) then return false end
 
-   if a:GetTraitor() then return true end
-   if b:GetTraitor() then return false end
+   if a:GetTraitor() and (not b:GetTraitor()) then return true end
+   if b:GetTraitor() and (not a:GetTraitor()) then return false end
 
    return false
 end

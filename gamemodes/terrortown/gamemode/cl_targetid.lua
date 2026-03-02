@@ -1,11 +1,11 @@
 
 local healthcolors = {
-   healthy= Color(0,255,0,255),
-   hurt= Color(170,230,10,255),
-   wounded= Color(230,215,10,255),
+   healthy = Color(0,255,0,255),
+   hurt    = Color(170,230,10,255),
+   wounded = Color(230,215,10,255),
    badwound= Color(255,140,0,255),
-   death=Color(255,0,0,255),
-   rag=Color(200,200,200,255)
+   death   = Color(255,0,0,255),
+   rag     = Color(200,200,200,255)
 }
 
 local function HealthToString(health)
@@ -23,19 +23,19 @@ local function HealthToString(health)
 end
 
 local karmacolors_greenred = {
-   max= Color(0,255,0,180),
-   high= Color(170,230,10,180),
-   med= Color(230,215,10,180),
-   low= Color(255,140,0,180),
-   min=Color(255,0,0,180),
+   max  = Color(0,255,0,180),
+   high = Color(170,230,10,180),
+   med  = Color(230,215,10,180),
+   low  = Color(255,140,0,180),
+   min  = Color(255,0,0,180),
 };
 
 local karmacolors_yellows = {
-   max= Color(255,255,255,255),
-   high= Color(255,240,135,255),
-   med= Color(245,220,60,255),
-   low= Color(255,180,0,255),
-   min=Color(255,130,0,255),
+   max  = Color(255,255,255,255),
+   high = Color(255,240,135,255),
+   med  = Color(245,220,60,255),
+   low  = Color(255,180,0,255),
+   min  = Color(255,130,0,255),
 };
 
 local karmacolors = karmacolors_yellows
@@ -54,6 +54,7 @@ local function KarmaToString(karma)
    end   
 end
 
+
 local ClassHint = {
    prop_ragdoll = {name="Corpse", hint="USE to search. WALK + USE to search covertly."},
    ttt_c4 = {name="C4", hint="USE to arm or disarm."},
@@ -66,9 +67,11 @@ local ClassHint = {
    }
 };
 
-
-surface.CreateFont("TargetID", 16, 1000, true, false, "TargetIDSmall2")
-
+-- Basic access for servers to add/modify hints. They override hints stored on
+-- the entities themselves.
+function GM:AddClassHint(cls, hint)
+   ClassHint[cls] = table.Copy(hint)
+end
 
 local function DrawPropSpecLabels(client)
    if (not client:IsSpec()) and (GetRoundState() != ROUND_POST) then return end
@@ -99,6 +102,7 @@ local function DrawPropSpecLabels(client)
    end
 end
 
+surface.CreateFont("TargetID", 16, 1000, true, false, "TargetIDSmall2")
 
 local minimalist = CreateConVar("ttt_minimal_targetid", "0", FCVAR_ARCHIVE)
 
