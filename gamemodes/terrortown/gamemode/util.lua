@@ -108,9 +108,8 @@ function AccessorFuncDT(tbl, varname, name)
 end
 
 function util.PaintDown(start, effname, ignore)
-   local btrace = {start=start, endpos=(start + Vector(0,0,-256)), filter=ignore, mask=MASK_SOLID}
+   local btr = util.TraceLine({start=start, endpos=(start + Vector(0,0,-256)), filter=ignore, mask=MASK_SOLID})
 
-   local btr = util.TraceLine(btrace)
    util.Decal(effname, btr.HitPos+btr.HitNormal, btr.HitPos-btr.HitNormal)
 end
 
@@ -255,4 +254,18 @@ local exp = math.exp
 function math.ExponentialDecay(halflife, dt)
    -- ln(0.5) = -0.69..
    return exp((-0.69314718 / halflife) * dt)
+end
+
+function Dev(level, ...)
+   if server_settings.Int("developer", 0) >= level then
+      Msg("[TTT dev]")
+      -- table.concat does not tostring, derp
+
+      local params = {...}
+      for i=1,#params do
+         Msg(" " .. tostring(params[i]))
+      end
+
+      Msg("\n")
+   end
 end

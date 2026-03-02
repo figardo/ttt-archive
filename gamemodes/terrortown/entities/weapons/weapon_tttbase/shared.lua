@@ -142,7 +142,7 @@ local sparkle = CLIENT and CreateConVar("ttt_crazy_sparks", "0", FCVAR_ARCHIVE)
 
 -- crosshair
 if CLIENT then
-   local sights_opacity = CreateConVar("ttt_ironsights_crosshair_opacity", "0.6")
+   local sights_opacity = CreateConVar("ttt_ironsights_crosshair_opacity", "0.8", FCVAR_ARCHIVE)
 
    local disable_crosshair = CreateConVar("ttt_disable_crosshair", "0", FCVAR_ARCHIVE)
 
@@ -453,7 +453,10 @@ function SWEP:DyingShot()
    return fired
 end
 
--- weapon_cs_base copypasting ahoy
+local ttt_lowered = CreateConVar("ttt_ironsights_lowered", "1", FCVAR_ARCHIVE)
+
+local LOWER_POS = Vector(0, 0, -2)
+
 local IRONSIGHT_TIME = 0.25
 function SWEP:GetViewModelPosition( pos, ang )
    if not self.IronSightsPos then return pos, ang end
@@ -475,7 +478,7 @@ function SWEP:GetViewModelPosition( pos, ang )
    end
    
    local fIronTime = self.fIronTime or 0
-   if not bIron and fIronTime < CurTime() - IRONSIGHT_TIME then 
+   if (not bIron) and fIronTime < CurTime() - IRONSIGHT_TIME then 
       return pos, ang 
    end
    
@@ -486,10 +489,9 @@ function SWEP:GetViewModelPosition( pos, ang )
       mul = math.Clamp( (CurTime() - fIronTime) / IRONSIGHT_TIME, 0, 1 )
       
       if not bIron then mul = 1 - mul end
-      
    end
 
-   local offset = self.IronSightsPos
+   local offset = self.IronSightsPos + (ttt_lowered:GetBool() and LOWER_POS or vector_origin)
    
    if self.IronSightsAng then
       ang = ang * 1

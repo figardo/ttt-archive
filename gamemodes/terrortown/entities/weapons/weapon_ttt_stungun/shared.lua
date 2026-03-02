@@ -27,7 +27,7 @@ SWEP.WeaponID = AMMO_STUN
 SWEP.CanBuy = {ROLE_DETECTIVE}
 SWEP.LimitedStock = false
 
-SWEP.Primary.Damage = 6
+SWEP.Primary.Damage = 7
 SWEP.Primary.Delay = 0.1
 SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 30
@@ -42,7 +42,7 @@ SWEP.Primary.Sound		= Sound( "Weapon_UMP45.Single" )
 SWEP.ViewModel			= "models/weapons/v_smg_ump45.mdl"
 SWEP.WorldModel			= "models/weapons/w_smg_ump45.mdl"
 
-SWEP.HeadshotMultiplier = 4 -- brain fizz
+SWEP.HeadshotMultiplier = 4.5 -- brain fizz
 
 SWEP.IronSightsPos = Vector( 7.3, -5.5, 3.2 )
 SWEP.IronSightsAng = Vector( -1.5, 0.35, 2 )

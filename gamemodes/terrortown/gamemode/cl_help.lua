@@ -69,6 +69,9 @@ function HELPSCRN:Show()
 
    dgui:CheckBox("Minimalist Target ID under crosshair (no karma text, hints, etc)", "ttt_minimal_targetid")
 
+   cb = dgui:CheckBox("Lower weapon when using ironsights", "ttt_ironsights_lowered")
+   cb:SetTooltip("Enable to position the weapon model lower on the screen while using ironsights. This will make it easier to see your target, but it will look less realistic.")
+
    cb = dgui:CheckBox("Fast weapon switch", "ttt_weaponswitcher_fast")
    cb:SetTooltip("Enable to cycle through weapons when you scroll without opening the weapon switcher menu.")
 
@@ -77,8 +80,8 @@ function HELPSCRN:Show()
 
    cb = dgui:CheckBox("Play sound cue when a round begins or ends", "ttt_cl_soundcues")
 
-   cb = dgui:CheckBox("Use fire graphics fallback", "ttt_fire_fallback")
-   cb:SetTooltip("Fire sometimes doesn't work on old graphics cards. This option will at least let you void walking into it if fire is invisible to you.")
+   --cb = dgui:CheckBox("Use fire graphics fallback", "ttt_fire_fallback")
+   --cb:SetTooltip("Fire sometimes doesn't work on old graphics cards. This option will at least let you void walking into it if fire is invisible to you.")
 
    dgui:PerformLayout()
 

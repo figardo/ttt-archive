@@ -113,8 +113,13 @@ function SCORE:HandleBodyFound(finder, found)
 end
 
 function SCORE:HandleC4Explosion(planter, arm_time, exp_time)
-   self:AddEvent({id=EVENT_C4PLANT, ni=planter:Nick()}, arm_time)
-   self:AddEvent({id=EVENT_C4EXPLODE, ni=planter:Nick()}, exp_time)
+   local nick = "Someone"
+   if IsValid(planter) and planter:IsPlayer() then
+      nick = planter:Nick()
+   end
+
+   self:AddEvent({id=EVENT_C4PLANT, ni=nick}, arm_time)
+   self:AddEvent({id=EVENT_C4EXPLODE, ni=nick}, exp_time)
 end
 
 function SCORE:HandleC4Disarm(disarmer, owner, success)

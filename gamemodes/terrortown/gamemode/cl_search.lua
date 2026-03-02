@@ -62,7 +62,6 @@ local TypeToMat = {
    eq_armor="armor",
    eq_radar="radar",
    eq_disg="disguise",
-   --eq_foot="foot",
    role={[ROLE_TRAITOR]="traitor", [ROLE_DETECTIVE]="det", [ROLE_INNOCENT]="inno"},
    c4="code",
    dmg=DmgToMat,
@@ -97,6 +96,7 @@ local function IconForInfoType(t, data)
       return mat
    end
 end
+
 
 function PreprocSearch(raw)
    local search = {}
@@ -210,13 +210,9 @@ function PreprocSearch(raw)
                search[t].ply = ent
             end
          end
-      elseif t == "eidx" or t == "has_words" or t == "owner" or t == "finder" or t == "show" then
-         -- Never display this stuff to players
-         search[t] = nil
       else
          -- Not matching a type, so don't display
          search[t] = nil
-         ErrorNoHalt("Body search preproc got unknown type: " .. t .. "\n")
       end
 
       -- anything matching a type but not given a text should be removed
@@ -288,10 +284,12 @@ local function ShowSearchScreen(search_raw)
 
    dframe.OnKeyCodePressed = util.BasicKeyHandler
 
+   -- contents wrapper
    local dcont = vgui.Create("DPanel", dframe)
    dcont:SetSize(rw, rh)
    dcont:SetPos(m, 25 + m)
    
+   -- icon list
    local dlist = vgui.Create("DPanelSelect", dcont)
    dlist:SetPos(listx, listy)
    dlist:SetSize(listw, listh)
@@ -304,10 +302,10 @@ local function ShowSearchScreen(search_raw)
       dlist.VBar = nil
    end
 
+   -- description area
    local dscroll = vgui.Create("DHorizontalScroller", dlist)
    dscroll:StretchToParent(3,3,3,3)
 
---   local ddesc = vgui.Create("DColouredBox", dcont)
    local ddesc = vgui.Create("DForm", dcont)
    ddesc:SetName("Information")
    ddesc:SetPos(descx, descy)
@@ -315,36 +313,49 @@ local function ShowSearchScreen(search_raw)
    ddesc:SetPadding(10)
 
    local dactive = vgui.Create("DImage", ddesc)
---   dactive:SetKeepAspect(true)
    dactive:SetImage("VGUI/ttt/icon_id")
 
    
-
    local dtext = vgui.Create("ScrollLabel", ddesc)
---   dtext:SetPos(m*2 + 64, m)
    dtext:SetSize(descw - 120, desch - m*2)
-   --dtext:SetContentAlignment(4)
+
    local dtextlabel = dtext:GetLabel()
    dtextlabel:SetWrap(true)
    dtext:SetText("...")
    
    ddesc:AddItem(dactive, dtext)
    
-   
+   -- buttons
+   local by = rh - bh - (m/2)
+
    local dident = vgui.Create("DButton", dcont)
-   dident:SetPos(m, rh - bh - (m/2))
+   dident:SetPos(m, by)
    dident:SetSize(bw,bh)
    dident:SetText("Confirm Death")
    local id = search_raw.eidx + search_raw.dtime
    dident.DoClick = function() RunConsoleCommand("ttt_confirm_death", search_raw.eidx, id) end
-   dident:SetDisabled(client:IsSpec() or not client:KeyDownLast(IN_WALK))
+   dident:SetDisabled(client:IsSpec() or (not client:KeyDownLast(IN_WALK)))
+
+   local dcall = vgui.Create("DButton", dcont)
+   dcall:SetPos(m*2 + bw, by)
+   dcall:SetSize(bw, bh)
+   dcall:SetText("Call Detective")
+   dcall.DoClick = function(s)
+                      client.called_corpses = client.called_corpses or {}
+                      table.insert(client.called_corpses, search_raw.eidx)
+                      s:SetDisabled(true)
+
+                      RunConsoleCommand("ttt_call_detective", search_raw.eidx)
+                   end
+
+   dcall:SetDisabled(client:IsSpec() or table.HasValue(client.called_corpses or {}, search_raw.eidx))
 
    local dconfirm = vgui.Create("DButton", dcont)
-   dconfirm:SetPos(rw - m - bw, rh - bh - (m/2))
+   dconfirm:SetPos(rw - m - bw, by)
    dconfirm:SetSize(bw, bh)
    dconfirm:SetText("Close")
---   dconfirm:CenterHorizontal()
    dconfirm.DoClick = function() dframe:Close() end
+
 
    -- Finalize search data, prune stuff that won't be shown etc
    -- search is a table of tables that have an img and text key

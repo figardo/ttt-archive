@@ -241,9 +241,9 @@ local LastWordContext = {
 };
 
 local function LastWords(ply, cmd, args)
-   if ValidEntity(ply) and not ply:Alive() and #args > 1 then
-      local id = args[1]
-      if tonumber(id) and tonumber(id) == ply.last_words_id then
+   if ValidEntity(ply) and (not ply:Alive()) and #args > 1 then
+      local id = tonumber(args[1])
+      if id and ply.last_words_id and id == ply.last_words_id then
          -- never allow multiple last word stuff
          ply.last_words_id = nil
 
@@ -257,7 +257,7 @@ local function LastWords(ply, cmd, args)
          local last_seen = tonumber(args[2])
          if last_seen then
             local ent = Entity(last_seen)
-            if IsValid(ent) and ent:IsPlayer() and rag then
+            if IsValid(ent) and ent:IsPlayer() and rag and (not rag.lastid) then
                rag.lastid = {ent=ent, t=CurTime()}
             end
          end
@@ -284,7 +284,7 @@ local function LastWords(ply, cmd, args)
             PrintMessage(HUD_PRINTTALK, text)
          end
 
-         if rag then
+         if rag and (not rag.last_words) then
             rag.last_words = words
          end
       else

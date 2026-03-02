@@ -144,14 +144,14 @@ function ENT:WeldToGround(state)
    end
 end
 
-function ENT:SphereDamage(center, radius)
+function ENT:SphereDamage(dmgowner, center, radius)
    -- It seems intuitive to use FindInSphere here, but that will find all ents
    -- in the radius, whereas there exist only ~16 players. Hence it is more
    -- efficient to cycle through all those players and do a Lua-side distance
    -- check.
 
    local r = radius ^ 2 -- square so we can compare with dotproduct directly
-   local dmgowner = self:GetThrower()
+
 
    -- pre-declare to avoid realloc
    local d = 0.0
@@ -196,6 +196,9 @@ function ENT:Explode(tr)
 
       local pos = self.Entity:GetPos()
 
+      local dmgowner = self:GetThrower()
+      dmgowner = IsValid(dmgowner) and dmgowner or self.Entity
+
       if util.PointContents(pos) == CONTENTS_WATER then
          self:Remove()
          return
@@ -210,10 +213,10 @@ function ENT:Explode(tr)
       end
 
       -- damage through walls
-      self:SphereDamage(pos, r_inner)
+      self:SphereDamage(dmgowner, pos, r_inner)
 
       -- explosion damage
-      util.BlastDamage(self, self:GetThrower(), pos, r_outer, self:GetDmg())
+      util.BlastDamage(self, dmgowner, pos, r_outer, self:GetDmg())
 
       local effect = EffectData()
       effect:SetStart(pos)
@@ -244,11 +247,11 @@ function ENT:Explode(tr)
 
 
       -- few fire bits to ignite things
-      timer.Simple(0.2, function(p) StartFires(pos, tr, 4, 5, true, p) end, self:GetThrower())
+      timer.Simple(0.2, function(p) StartFires(pos, tr, 4, 5, true, p) end, dmgowner)
 
       self:SetExplodeTime(0)
 
-      SCORE:HandleC4Explosion(self:GetThrower(), self:GetArmTime(), CurTime())
+      SCORE:HandleC4Explosion(dmgowner, self:GetArmTime(), CurTime())
 
       self:Remove()
    else

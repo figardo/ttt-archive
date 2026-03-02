@@ -16,6 +16,8 @@ RADAR.repeating = true
 RADAR.samples = {}
 RADAR.samples_count = 0
 
+RADAR.called_corpses = {}
+
 function RADAR:EndScan()
    self.enable = false
    self.endtime = CurTime()
@@ -40,6 +42,13 @@ end
 
 -- cache stuff we'll be drawing
 function RADAR.CacheEnts()
+   -- also do some corpse cleanup here
+   for k, corpse in pairs(RADAR.called_corpses) do
+      if (corpse.called + 45) < CurTime() then
+         RADAR.called_corpses[k] = nil -- will make # inaccurate, no big deal
+      end
+   end
+
    if RADAR.bombs_count == 0 then return end
 
    -- Update bomb positions for those we know about
@@ -91,6 +100,7 @@ end
 local indicator   = surface.GetTextureID("effects/select_ring")
 local c4warn      = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 local sample_scan = surface.GetTextureID("VGUI/ttt/sample_scan")
+local det_beacon  = surface.GetTextureID("VGUI/ttt/det_beacon")
 function RADAR:Draw(client)
    if not client then return end
 
@@ -104,6 +114,17 @@ function RADAR:Draw(client)
       
       for k, bomb in pairs(self.bombs) do
          DrawTarget(bomb, 24)
+      end
+   end
+
+   -- Corpse calls
+   if client:IsActiveDetective() and #self.called_corpses then
+      surface.SetTexture(det_beacon)
+      surface.SetTextColor(255, 255, 255, 240)
+      surface.SetDrawColor(255, 255, 255, 230)
+
+      for k, corpse in pairs(self.called_corpses) do
+         DrawTarget(corpse, 16, 0.5)
       end
    end
 
@@ -173,6 +194,12 @@ local function ReceiveC4Warn(um)
    RADAR.bombs_count = table.Count(RADAR.bombs)
 end
 usermessage.Hook("c4_warn", ReceiveC4Warn)
+
+local function ReceiveCorpseCall(um)
+   local pos = um:ReadVector()
+   table.insert(RADAR.called_corpses, {pos = pos, called = CurTime()})
+end
+usermessage.Hook("corpse_call", ReceiveCorpseCall)
 
 local function ReceiveRadarScan(um)
    local num_targets = um:ReadChar()
@@ -291,7 +318,7 @@ function GM:PostDrawTranslucentRenderables()
       for i=1, #plys do
          ply = plys[i]
          tgt = ply:GetObserverTarget()
-         if IsValid(tgt) and (not tgt:IsPlayer()) then
+         if IsValid(tgt) and tgt:GetNWEntity("spec_owner", nil) == ply then
             SetMaterialOverride(propspec_outline)
             render.SuppressEngineLighting(true)
             render.SetColorModulation(1, 0.5, 0)

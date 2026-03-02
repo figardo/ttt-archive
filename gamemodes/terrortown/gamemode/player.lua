@@ -3,7 +3,6 @@
 
 local math = math
 local table = table
-local umsg = umsg
 local player = player
 local timer = timer
 local pairs = pairs
@@ -660,7 +659,8 @@ function GM:PlayerDeath( victim, infl, attacker)
    victim:SetTeam(TEAM_SPEC)
    victim:Freeze(false)
    victim:SetRagdollSpec(true)
-   victim:Spectate(OBS_MODE_CHASE)
+   victim:Spectate(OBS_MODE_IN_EYE)
+   --victim:Spectate(OBS_MODE_CHASE)
 
    local rag_ent = victim.server_ragdoll or victim:GetRagdollEntity()
    victim:SpectateEntity(rag_ent)
@@ -690,10 +690,22 @@ function GM:PlayerDeathSound() return true end
 
 function GM:PlayerDeathThink(ply)
    if ply:GetRagdollSpec() then
-      if ply:KeyPressed(IN_ATTACK) or CurTime() > ply.spec_ragdoll_start + 5 then
+      local to_chase, to_roam = 4, 7
+      local elapsed = CurTime() - ply.spec_ragdoll_start
+      local clicked = ply:KeyPressed(IN_ATTACK)
+
+      -- After first click, go into chase cam, then after another click, to into
+      -- roam. If no clicks made, go into chase after X secs, and roam after Y.
+
+      local m = ply:GetObserverMode()
+      if (m == OBS_MODE_CHASE and clicked) or elapsed > to_roam then
          ply:SetRagdollSpec(false)
          ply:Spectate(OBS_MODE_ROAMING)
+
+      elseif (m == OBS_MODE_IN_EYE and clicked) or elapsed > to_chase then
+         ply:Spectate(OBS_MODE_CHASE)
       end
+
    elseif ply:GetMoveType() < MOVETYPE_NOCLIP and ply:GetMoveType() > 0 or ply:GetMoveType() == MOVETYPE_LADDER then
       ply:Spectate(OBS_MODE_ROAMING)
    elseif ply:GetObserverMode() != OBS_MODE_ROAMING and (not ply.propspec) then
@@ -840,8 +852,6 @@ end
 function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
    if not ValidEntity(ent) then return end
 
-   local rs = GetRoundState()
-
    if not GAMEMODE:AllowPVP() then
       -- if player vs player damage, or if damage versus a prop, then zero
       if (ent:IsExplosive() or (ent:IsPlayer() and ValidEntity(att) and att:IsPlayer())) then
@@ -849,103 +859,174 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          dmginfo:SetDamage(0)
       end
    elseif ent:IsPlayer() then
-      -- Change damage attribution if necessary
-      if infl or att then
-         local owner, owner_time
-         local hurter = (IsValid(infl) and infl) or (IsValid(att) and att)
 
-         if hurter and IsValid(hurter:GetDamageOwner()) then
-            owner, owner_time = hurter:GetDamageOwner()
-         end
+      GAMEMODE:PlayerTakeDamage(ent, infl, att, amount, dmginfo)
 
-         -- if we were killed by a trap OR by a non-ply ent, and we were pushed
-         -- recently, then our pusher is the attacker
-         if owner_time or (not IsValid(att)) or (not att:IsPlayer())  then
-            local push = ent.was_pushed
-            if push and IsValid(push.att) and push.t then
-               -- push must be within the last 5 seconds, and must be done
-               -- after the trap was enabled (if any)
-               owner_time = owner_time or 0
-               local t = math.max(push.t or 0, push.hurt or 0)
-               if t > owner_time and t > CurTime() - 4 then
-                  owner = push.att
+   elseif ent:IsExplosive() then
+      -- When a barrel hits a player, that player damages the barrel because
+      -- Source physics. This gives stupid results like a player who gets hit
+      -- with a barrel being blamed for killing himself or even his attacker.
+      if IsValid(att) and att:IsPlayer() and
+         dmginfo:IsDamageType(DMG_CRUSH) and
+         IsValid(ent:GetPhysicsAttacker()) then
 
-                  -- for slow-hurting traps we do leech-like damage timing
-                  push.hurt = CurTime()
-               end
-            end
-         end
-
-         att = IsValid(owner) and owner or att
-         dmginfo:SetAttacker(att)
+         dmginfo:ScaleDamage(0)
+         dmginfo:SetDamage(0)
       end
+   elseif ent.is_pinned and ent.OnPinnedDamage then
+      ent:OnPinnedDamage(dmginfo)
 
-      -- Perform damage scaling
-      GAMEMODE:ScalePlayerDamage(ent, ent:LastHitGroup() or HITGROUP_GENERIC, dmginfo, true)
-
-
-      -- scale phys damage caused by props
-      if dmginfo:IsDamageType(DMG_CRUSH) and IsValid(att) then
-
-         -- player falling on player, or player hurt by prop?
-         if not dmginfo:IsDamageType(DMG_PHYSGUN) then
-
-            -- this is prop-based physics damage
-            dmginfo:ScaleDamage(0.25)
-
-            -- if the prop is held, no damage
-            if ValidEntity(infl) and ValidEntity(infl:GetOwner()) and infl:GetOwner():IsPlayer() then
-               dmginfo:ScaleDamage(0)
-               dmginfo:SetDamage(0)
-            end
-         end
-      end
-
-      -- handle fire attacker
-      if ent.ignite_info and dmginfo:IsDamageType(DMG_DIRECT) then
-         local datt = dmginfo:GetAttacker()
-         if (not IsValid(datt)) or (not datt:IsPlayer()) then
-            local ignite = ent.ignite_info
-            if IsValid(ignite.att) and IsValid(ignite.infl)then
-               dmginfo:SetAttacker(ignite.att)
-               dmginfo:SetInflictor(ignite.infl)
-            end
-         end
-      end
-
-      -- try to work out if this was push-induced leech-water damage (common on
-      -- some popular maps like dm_island17)
-      if ent.was_pushed and ent == att and dmginfo:GetDamageType() == DMG_GENERIC and (util.PointContents(dmginfo:GetDamagePosition()) & CONTENTS_WATER == CONTENTS_WATER) then
-         local t = math.max(ent.was_pushed.t or 0, ent.was_pushed.hurt or 0)
-         if t > CurTime() - 3 then
-            local push_att = ent.was_pushed.att
-            dmginfo:SetAttacker(push_att)
-            ent.was_pushed.hurt = CurTime()
-         end
-      end
-
-      -- start painting blood decals
-      util.StartBleeding(ent, dmginfo:GetDamage(), 5)
-
-      -- general actions for pvp damage
-      if ent != att and IsValid(att) and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
-
-         -- scale everything to karma damage factor except the knife, because it
-         -- assumes a kill
-         if not dmginfo:IsDamageType(DMG_SLASH) then
-            dmginfo:ScaleDamage(att:GetDamageFactor())
-         end
-
-         -- process the effects of the damage on karma
-         KARMA.Hurt(att, ent, dmginfo)
-
-         -- log to damagelog
-         DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), att:GetRoleString(), ent:Nick(), ent:GetRoleString(), math.Round(dmginfo:GetDamage())))
-      end
+      dmginfo:SetDamage(0)
    end
 
    --print("TD: ", ent, att, dmginfo:GetDamage(), dmginfo:GetBaseDamage())
 end
+
+function GM:PlayerTakeDamage(ent, infl, att, amount, dmginfo)
+   -- Change damage attribution if necessary
+   if infl or att then
+      local hurter, owner, owner_time
+
+      -- fall back to the attacker if there is no inflictor
+      if IsValid(infl) then
+         hurter = infl
+      elseif IsValid(att) then
+         hurter = att
+      end
+
+      -- have a damage owner?
+      if hurter and IsValid(hurter:GetDamageOwner()) then
+         owner, owner_time = hurter:GetDamageOwner()
+
+         -- barrel bangs can hurt us even if we threw them, but that's our fault
+      elseif hurter and ent == hurter:GetPhysicsAttacker() and dmginfo:IsDamageType(DMG_BLAST) then
+         owner = ent
+      end
+
+
+      -- if we were hurt by a trap OR by a non-ply ent, and we were pushed
+      -- recently, then our pusher is the attacker
+      if owner_time or (not IsValid(att)) or (not att:IsPlayer()) then
+         local push = ent.was_pushed
+
+         if push and IsValid(push.att) and push.t then
+            -- push must be within the last 5 seconds, and must be done
+            -- after the trap was enabled (if any)
+            owner_time = owner_time or 0
+            local t = math.max(push.t or 0, push.hurt or 0)
+            if t > owner_time and t > CurTime() - 4 then
+               owner = push.att
+
+               -- pushed by a trap?
+               if IsValid(push.infl) then
+                  dmginfo:SetInflictor(push.infl)
+               end
+
+               -- for slow-hurting traps we do leech-like damage timing
+               push.hurt = CurTime()
+            end
+         end
+      end
+
+      -- if we are being hurt by a physics object, we will take damage from
+      -- the world entity as well, which screws with damage attribution so we
+      -- need to detect and work around that
+      if IsValid(owner) and dmginfo:IsDamageType(DMG_CRUSH) then
+         -- we should be able to use the push system for this, as the cases are
+         -- similar: event causes future damage but should still be attributed
+         -- physics traps can also push you to your death, for example
+         local push = ent.was_pushed or {}
+
+         -- if we already blamed this on a pusher, no need to do more
+         -- else we override whatever was in was_pushed with info pointing
+         -- at our damage owner
+         if push.att != owner then
+            owner_time = owner_time or CurTime()
+
+            push.att = owner
+            push.t = owner_time
+            push.hurt = CurTime()
+
+            -- store the current inflictor so that we can attribute it as the
+            -- trap used by the player in the event
+            if IsValid(infl) then
+               push.infl = infl
+            end
+
+            -- make sure this is set, for if we created a new table
+            ent.was_pushed = push
+         end
+      end
+
+      -- make the owner of the damage the attacker
+      att = IsValid(owner) and owner or att
+      dmginfo:SetAttacker(att)
+   end
+
+   -- Perform damage scaling
+   GAMEMODE:ScalePlayerDamage(ent, ent:LastHitGroup() or HITGROUP_GENERIC, dmginfo, true)
+
+
+   -- scale phys damage caused by props
+   if dmginfo:IsDamageType(DMG_CRUSH) and IsValid(att) then
+
+      -- player falling on player, or player hurt by prop?
+      if not dmginfo:IsDamageType(DMG_PHYSGUN) then
+
+         -- this is prop-based physics damage
+         dmginfo:ScaleDamage(0.25)
+
+         -- if the prop is held, no damage
+         if ValidEntity(infl) and ValidEntity(infl:GetOwner()) and infl:GetOwner():IsPlayer() then
+            dmginfo:ScaleDamage(0)
+            dmginfo:SetDamage(0)
+         end
+      end
+   end
+
+   -- handle fire attacker
+   if ent.ignite_info and dmginfo:IsDamageType(DMG_DIRECT) then
+      local datt = dmginfo:GetAttacker()
+      if (not IsValid(datt)) or (not datt:IsPlayer()) then
+         local ignite = ent.ignite_info
+         if IsValid(ignite.att) and IsValid(ignite.infl)then
+            dmginfo:SetAttacker(ignite.att)
+            dmginfo:SetInflictor(ignite.infl)
+         end
+      end
+   end
+
+   -- try to work out if this was push-induced leech-water damage (common on
+   -- some popular maps like dm_island17)
+   if ent.was_pushed and ent == att and dmginfo:GetDamageType() == DMG_GENERIC and (util.PointContents(dmginfo:GetDamagePosition()) & CONTENTS_WATER == CONTENTS_WATER) then
+      local t = math.max(ent.was_pushed.t or 0, ent.was_pushed.hurt or 0)
+      if t > CurTime() - 3 then
+         dmginfo:SetAttacker(ent.was_pushed.att)
+         ent.was_pushed.hurt = CurTime()
+      end
+   end
+
+   -- start painting blood decals
+   util.StartBleeding(ent, dmginfo:GetDamage(), 5)
+
+   -- general actions for pvp damage
+   if ent != att and IsValid(att) and att:IsPlayer() and GetRoundState() == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
+
+      -- scale everything to karma damage factor except the knife, because it
+      -- assumes a kill
+      if not dmginfo:IsDamageType(DMG_SLASH) then
+         dmginfo:ScaleDamage(att:GetDamageFactor())
+      end
+
+      -- process the effects of the damage on karma
+      KARMA.Hurt(att, ent, dmginfo)
+
+      -- log to damagelog
+      DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), att:GetRoleString(), ent:Nick(), ent:GetRoleString(), math.Round(dmginfo:GetDamage())))
+   end
+
+end
+
 
 function GM:OnNPCKilled() end
 

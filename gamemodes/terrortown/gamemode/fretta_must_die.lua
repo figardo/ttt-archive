@@ -68,9 +68,18 @@ end
 --- Copies some of the gamemode/mapvote structure because that works pretty
 --- well.
 
+local ttt_grace = CreateConVar("ttt_fretta_votegracerounds", "0", 0, "Number of rounds that must be played before players can vote to change map/gamemode.")
+
+local function RoundsPlayed()
+   return GetConVarNumber("ttt_round_limit") - GetGlobalInt("ttt_rounds_left", 0)
+end
+
 -- The continue vote is basically a VoteForChange vote with a different hat
 function GM:StartContinueVote()
    if fretta_voting:GetBool() then
+      if CurTime() < GetConVarNumber("fretta_votegraceperiod") then return end
+      if RoundsPlayed() <= ttt_grace:GetInt() then return end
+
       BroadcastLua("GAMEMODE:ShowContinueChooser()")
       SetGlobalBool("InContinueVote", true)
    end
@@ -84,6 +93,9 @@ function GM:FinishContinueVote()
 
    BroadcastLua("GAMEMODE:HideContinueChooser()")
 
+   if CurTime() < GetConVarNumber("fretta_votegraceperiod") then return end
+   if RoundsPlayed() <= ttt_grace:GetInt() then return end
+
    local frac = GAMEMODE:GetFractionOfPlayersThatWantChange() -- jesus h.
    if frac > fretta_votesneeded:GetFloat() then
       GAMEMODE:StartFrettaVote()
@@ -94,6 +106,7 @@ local function VoteForChangeSilent(ply, cmd, args)
    if not fretta_voting:GetBool() then return end
    if not IsValid(ply) then return end
    if not #args == 1 then return end
+   if GAMEMODE:InGamemodeVote() then return end
    
    local want = tonumber(args[1])
 
@@ -111,10 +124,15 @@ local ttt_mapvoting = CreateConVar("ttt_fretta_mapvoting", "0")
 
 -- Start either a gamemode or a map vote
 function GM:StartFrettaVote()
+   if GAMEMODE.m_bVotingStarted or GAMEMODE:InGamemodeVote() then return end
+
    if ttt_mapvoting:GetBool() then
       -- manually set what would be the result of a GM vote otherwise
       GAMEMODE.WinningGamemode = "terrortown"
+
       SetGlobalBool("InGamemodeVote", true)
+      GAMEMODE.m_bVotingStarted = true
+
       GAMEMODE:ClearPlayerWants()
       
       GAMEMODE:StartMapVote()
@@ -136,7 +154,8 @@ GM.StartGamemodeVote = GM.StartFrettaVote
 function GM:VoteForChange( ply )
    if GetConVarNumber( "fretta_voting" ) == 0 then return end
    if ply:GetNWBool( "WantsVote" ) then return end
-   
+   if GAMEMODE:InGamemodeVote() then return end   
+
    ply:SetNWBool( "WantsVote", true )
    
    local VotesNeeded = GAMEMODE:GetVotesNeededForChange()

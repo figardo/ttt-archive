@@ -24,14 +24,8 @@ function PROPSPEC.Start(ply, ent)
 end
 
 local function IsBlacklistedClass(cls)
-   return cls == "prop_ragdoll" or
-      cls == "player" or
-      string.match(cls, "ttt_*") or
-      string.match(cls, "weapon_*") or
-      string.match(cls, "item_*") or
-      string.match(cls, "prop_vehicle*") or
-      string.match(cls, "prop_door*") or
-      string.match(cls, "func_button*")
+   return not (string.match(cls, "prop_physics*") or
+               string.match(cls, "func_physbox*"))
 end
 
 function PROPSPEC.Target(ply, ent)

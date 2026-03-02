@@ -294,3 +294,11 @@ function plymeta:KickBan(length, reason)
    -- see admin.lua
    PerformKickBan(self, length, reason)
 end
+
+local oldSpectate = plymeta.Spectate
+function plymeta:Spectate(type)
+   oldSpectate(self, type)
+   if type == OBS_MODE_ROAMING then
+      self:SetMoveType(MOVETYPE_NOCLIP)
+   end
+end

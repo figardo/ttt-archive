@@ -46,10 +46,12 @@ SWEP.CarryHack = nil
 SWEP.Constr = nil
 SWEP.PrevOwner = nil
 
-local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
+local allow_rag  = CreateConVar("ttt_ragdoll_carrying", "1")
 --local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9000")
-
 local prop_force = CreateConVar("ttt_prop_carrying_force", "60000")
+local no_throw   = CreateConVar("ttt_no_prop_throwing", "0")
+local pin_rag    = CreateConVar("ttt_ragdoll_pinning", "1")
+local pin_rag_inno = CreateConVar("ttt_ragdoll_pinning_innocents", "0")
 
 -- Allowing weapon pickups can allow players to cause a crash in the physics
 -- system (ie. not fixable). Tuning the range seems to make this more
@@ -61,8 +63,7 @@ local wep_range = CreateConVar("ttt_weapon_carrying_range", "50")
 -- gameplay purposes
 CARRY_WEIGHT_LIMIT = 45
 
-local SNAP_BONE = "ValveBiped.Bip01_Pelvis"
-
+local PIN_RAG_RANGE = 90
 
 local player = player
 local IsValid = IsValid
@@ -83,19 +84,20 @@ local function SetSubPhysMotionEnabled(ent, enable)
    end
 end
 
-local function KillVelocity(rag)
-   rag:SetVelocity(vector_origin)
+local function KillVelocity(ent)
+   ent:SetVelocity(vector_origin)
 
    -- The only truly effective way to prevent all kinds of velocity and
    -- inertia is motion disabling the entire ragdoll for a tick
-   SetSubPhysMotionEnabled(rag, false)
+   -- for non-ragdolls this will do the same for their single physobj
+   SetSubPhysMotionEnabled(ent, false)
 
-   timer.Simple(0, SetSubPhysMotionEnabled, rag, true)
+   timer.Simple(0, SetSubPhysMotionEnabled, ent, true)
 end
 
-function SWEP:reset()
+function SWEP:Reset(keep_velocity)
    -- debug
-   --print("called reset with carryhack/constr/entholding:", self.CarryHack, self.Constr, self.EntHolding)
+   --print("called Reset with carryhack/constr/entholding:", self.CarryHack, self.Constr, self.EntHolding)
 
    if IsValid(self.CarryHack) then
       self.CarryHack:Remove()
@@ -119,15 +121,18 @@ function SWEP:reset()
          phys:EnableCollisions(true)
       end
 
-      if self.EntHolding:GetClass() == "prop_ragdoll" then
+      if (not keep_velocity) and (no_throw:GetBool() or self.EntHolding:GetClass() == "prop_ragdoll") then
          KillVelocity(self.EntHolding)
       end
    end
+
+   self.dt.carried_rag = nil
 
    self.EntHolding = nil
    self.CarryHack = nil
    self.Constr = nil
 end
+SWEP.reset = SWEP.Reset
 
 function SWEP:CheckValidity()
    
@@ -135,8 +140,8 @@ function SWEP:CheckValidity()
 
       -- if one of them is not valid but another is non-nil...
       if (self.EntHolding or self.CarryHack or self.Constr) then
-         --print("checkvalidity found badness, resetting...")
-         self:reset()
+         --print("checkvalidity found badness, Resetting...")
+         self:Reset()
       end
 
       return false
@@ -171,7 +176,7 @@ function SWEP:Think()
    if CurTime() > ent_diff_time then
       ent_diff = self:GetPos() - self.EntHolding:GetPos()
       if ent_diff:Dot(ent_diff) > 40000 then
-         self:reset()
+         self:Reset()
          return
       end
       
@@ -181,7 +186,7 @@ function SWEP:Think()
    if CurTime() > stand_time then
       
       if PlayerStandsOn(self.EntHolding) then
-         self:reset()
+         self:Reset()
          return
       end
 
@@ -256,7 +261,17 @@ function SWEP:DoAttack(pickup)
    
    if IsValid(self.EntHolding) then
       self.Weapon:SendWeaponAnim( ACT_VM_MISSCENTER )
-      self:Drop()
+
+      if (not pickup) and self.EntHolding:GetClass() == "prop_ragdoll" then
+         -- see if we can pin this ragdoll to a wall in front of us
+         if not self:PinRagdoll() then
+            -- else just drop it as usual
+            self:Drop()
+         end
+      else
+         self:Drop()
+      end
+
       self.Weapon:SetNextSecondaryFire(CurTime() + 0.3)
       return
    end
@@ -298,9 +313,6 @@ function SWEP:DoAttack(pickup)
                local pdir = trace.Normal * -1
 
                if is_ragdoll then
-                  --if IsValid(phys) then
-                  --   self:MoveObject(phys, pdir, 3000, is_ragdoll)   
-                  --end
 
                   phys = ent:GetPhysicsObjectNum(trace.PhysicsBone)
 
@@ -323,10 +335,8 @@ function SWEP:DoAttack(pickup)
                   self:MoveObject(phys, pdir, 6000, (trace.Entity:GetClass() == "prop_ragdoll"))
 
                   self.Weapon:SetNextPrimaryFire(CurTime() + 0.03)
-                  return
                end
             end
-            return
          end
       end
    end
@@ -388,10 +398,12 @@ function SWEP:Pickup()
          local max_force = prop_force:GetInt()
 
          if ent:GetClass() == "prop_ragdoll" then
-            -- this bone seems to work best in practice, so just clamp to it
-            --bone = ent:LookupBone(SNAP_BONE) or bone
+            self.dt.carried_rag = ent
+
             bone = trace.PhysicsBone
             max_force = 0 --rag_force:GetInt()
+         else
+            self.dt.carried_rag = nil
          end
 
          self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, max_force, true)
@@ -411,14 +423,9 @@ function SWEP:AllowEntityDrop()
 
    local diff = (ent:GetPos() - ply:GetShootPos()):Normalize()
 
-   if down:Dot(diff) > 0.75 then
-      return false
-   else
-      return true
-   end
+   return down:Dot(diff) <= 0.75
 end
 
--- Drop it
 function SWEP:Drop()
    if not self:CheckValidity() then return end
 
@@ -428,8 +435,9 @@ function SWEP:Drop()
       self.Constr:Remove()
       self.CarryHack:Remove()
       
+      local ent = self.EntHolding
       
-      local phys = self.EntHolding:GetPhysicsObject()
+      local phys = ent:GetPhysicsObject()
       if IsValid(phys) then
          phys:EnableCollisions(true)
          phys:EnableGravity(true)
@@ -443,22 +451,105 @@ function SWEP:Drop()
       end
 
       -- Try to limit ragdoll slinging
-      if self.EntHolding:GetClass() == "prop_ragdoll" then
-         KillVelocity(self.EntHolding)
+      if no_throw:GetBool() or ent:GetClass() == "prop_ragdoll" then
+         KillVelocity(ent)
       end
 
-      self.EntHolding:SetPhysicsAttacker(self.Owner)
+      ent:SetPhysicsAttacker(self.Owner)
    end
 
-   self:reset()
+   self:Reset()
+end
+
+local CONSTRAINT_TYPE = "Rope"
+
+local function RagdollPinnedTakeDamage(rag, dmginfo)
+   local att = dmginfo:GetAttacker()
+   if not IsValid(att) then return end
+
+   -- drop from pinned position upon dmg
+   constraint.RemoveConstraints(rag, CONSTRAINT_TYPE)
+   rag:PhysWake()
+
+   rag:SetHealth(0)
+   rag.is_pinned = false
+end
+
+function SWEP:PinRagdoll()
+   if not pin_rag:GetBool() then return end
+   if (not self.Owner:IsTraitor()) and (not pin_rag_inno:GetBool()) then return end
+
+   local rag = self.EntHolding
+   local ply = self.Owner
+
+   local tr = util.TraceLine({start  = ply:EyePos(),
+                              endpos = ply:EyePos() + (ply:GetAimVector() * PIN_RAG_RANGE),
+                              filter = {ply, self, rag, self.CarryHack},
+                              mask   = MASK_SOLID})
+
+   if tr.HitWorld and (not tr.HitSky) then
+
+      -- find bone we're holding the ragdoll by
+      local bone = self.Constr.Bone2
+
+      -- only allow one rope per bone
+      for _, c in pairs(constraint.FindConstraints(rag, CONSTRAINT_TYPE)) do
+         if c.Bone1 == bone then
+            c.Constraint:Remove()
+         end
+      end
+
+      local bonephys = rag:GetPhysicsObjectNum(bone)
+      if not IsValid(bonephys) then return end
+
+      local bonepos = bonephys:GetPos()
+      local attachpos = tr.HitPos
+      local length = (bonepos - attachpos):Length() * 0.9
+
+      -- we need to convert using this particular physobj to get the right
+      -- coordinates
+      bonepos = bonephys:WorldToLocal(bonepos)
+
+      constraint.Rope(rag, tr.Entity, bone, 0, bonepos, attachpos,
+                      length, length * 0.1, 6000,
+                      1, "cable/rope", false)
+
+      rag.is_pinned = true
+      rag.OnPinnedDamage = RagdollPinnedTakeDamage
+
+      -- lets EntityTakeDamage run for the ragdoll
+      rag:SetHealth(999999)
+
+      self:Reset(true)
+   end
+end
+
+function SWEP:SetupDataTables()
+   -- we've got these dt slots anyway, might as well use them instead of a
+   -- globalvar, probably cheaper
+   self:DTVar("Bool", 0, "can_rag_pin")
+
+   -- client actually has no idea what we're holding, and almost never needs to
+   -- know
+   self:DTVar("Entity", 0, "carried_rag")
+   return self.BaseClass.SetupDataTables(self)
+end
+
+if SERVER then
+   function SWEP:Initialize()
+      self.dt.can_rag_pin = pin_rag:GetBool()
+      self.dt.carried_rag = nil
+
+      return self.BaseClass.Initialize(self)
+   end
 end
 
 function SWEP:OnRemove()
-   self:reset()
+   self:Reset()
 end
 
 function SWEP:Deploy()
-   self:reset()
+   self:Reset()
    return self.BaseClass:Deploy()
 end
 
@@ -476,6 +567,21 @@ function SWEP:OnDrop()
    self:Remove()
 end
 
-function SWEP:GetClass()
-   return "weapon_zm_carry"
+if CLIENT then
+   function SWEP:DrawHUD()
+      self.BaseClass.DrawHUD(self)
+
+      if self.dt.can_rag_pin and IsValid(self.dt.carried_rag) and LocalPlayer():IsTraitor() then
+         local client = LocalPlayer()
+
+         local tr = util.TraceLine({start  = client:EyePos(),
+                                    endpos = client:EyePos() + (client:GetAimVector() * PIN_RAG_RANGE),
+                                    filter = {client, self, self.dt.carried_rag},
+                                    mask   = MASK_SOLID})
+
+         if tr.HitWorld and (not tr.HitSky) then
+            draw.SimpleText("Left click to attach to surface.", "TabLarge", ScrW() / 2, ScrH() / 2 - 50, COLOR_RED, TEXT_ALIGN_CENTER)
+         end
+      end
+   end
 end

@@ -52,16 +52,16 @@ end
 
 function StartFires(pos, tr, num, lifetime, explode, dmgowner)
    for i=1, num do
---      local ang = Angle(math.Rand(60, 120), math.Rand(0, 360), 0)
       local ang = Angle(-math.Rand(0, 180), math.Rand(0, 360), math.Rand(0, 360))
 
       local vstart = pos + tr.HitNormal * 64
 
       local flame = ents.Create("ttt_flame")
---      flame:SetPos(vstart)
       flame:SetPos(pos)
-      flame:SetDamageParent(dmgowner)
-      flame:SetOwner(dmgowner)
+      if IsValid(dmgowner) and dmgowner:IsPlayer() then
+         flame:SetDamageParent(dmgowner)
+         flame:SetOwner(dmgowner)
+      end
       flame:SetDieTime(CurTime() + lifetime + math.Rand(-2, 2))
       flame:SetExplodeOnDeath(explode)
 
@@ -136,7 +136,11 @@ function ENT:Explode()
 
    util.Effect("Explosion", effect, true, true)
 
-   util.BlastDamage(self, self:GetDamageParent(), pos, 300, 40)
+   local dmgowner = self:GetDamageParent()
+   if not IsValid(dmgowner) then
+      dmgowner = self
+   end
+   util.BlastDamage(self, dmgowner, pos, 300, 40)
 end
 
 function ENT:Think()

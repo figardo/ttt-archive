@@ -60,20 +60,3 @@ function GM:PaintSplashScreen(w, h)
    helptxt.pos = {w / 2, h / 2 + 80}
    draw.TextShadow(helptxt, 2, 255)
 end
-
-function GM:CalcView( ply, origin, angles, fov )
-   local view = {origin=origin, angles=angles, fov=fov}
-   
-   local wep = ply:GetActiveWeapon()
-   if ( ValidEntity( wep ) ) then
-      
-      local func = wep.GetViewModelPosition
-      if ( func ) then view.vm_origin,  view.vm_angles = func( wep, origin*1, angles*1 ) end
-      
-      local func = wep.CalcView
-      if ( func ) then view.origin, view.angles, view.fov = func( wep, ply, origin*1, angles*1, fov ) end
-      
-   end
-
-   return view
-end

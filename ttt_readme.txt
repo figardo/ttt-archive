@@ -20,6 +20,17 @@ In your server.cfg file. This will pretty much make TTT act like a non-Fretta
 gamemode. Note that it will also automatically switch maps according to the
 mapcycle.txt, so you should make sure you have one.
 
+You may want to use the Fretta voting system just for selecting the next
+map. This is possible using the cvar:
+  ttt_fretta_mapvoting 1
+Whenever a vote starts, it will skip the gamemode part and just let players vote
+on the map to play.
+
+The convar fretta_votesneeded sets the fraction of the players who need to have
+voted to change map/gamemode before a vote starts. Votes also start when the
+time or round limit is reached, which is when a non-fretta_voting server would
+automatically switch maps.
+
 A Fretta server does not have a mapcycle.txt for specific gamemodes, so TTT will
 not automatically switch the map as long as that is enabled. You can manually
 enable it even when Fretta is on using ttt_always_use_mapcycle.

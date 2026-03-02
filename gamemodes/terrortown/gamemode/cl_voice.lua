@@ -129,6 +129,7 @@ RADIO.Commands = {
    {cmd="see", text="I see %s.", format=true},
    {cmd="suspect", text="%s acts suspicious.", format=true},
    {cmd="traitor", text="%s is the traitor!", format=true},
+   {cmd="innocent", text="%s is innocent.", format=true},
    {cmd="check", text="Anyone still alive?", format=false}
 };
 
@@ -292,27 +293,17 @@ local function RadioCommand(ply, cmd, arg)
    if RADIO.LastRadio.t > (CurTime() - 0.5) then return end
 
    local type = arg[1]
-   local text = ""
+   local text = nil
    local target, vague = RADIO:GetTarget()
 
-   -- TODO: rework to avoid specifying text in two places in different ways
-   if type == "yes" then
-      text = "Yes."
-   elseif type == "no" then
-      text = "No."
-   elseif type == "help" then
-      text = "Help!"
-   elseif type == "imwith" then
-      text = "I'm with " .. target .. "."
-   elseif type == "see" then
-      text = "I see " .. target .. "."
-   elseif type == "traitor" then
-      text = target .. " is a traitor!"
-   elseif type == "suspect" then
-      text = target .. " is acting suspicious."
-   elseif type == "check" then
-      text = "Anyone still alive?"
-   else
+   for _, msg in pairs(RADIO.Commands) do
+      if msg.cmd == type then
+         text = msg.format and Format(msg.text, target) or msg.text
+         break
+      end
+   end
+
+   if not text then
       print("ttt_radio failed, argument not valid radiocommand")
       return
    end

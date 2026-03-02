@@ -65,9 +65,73 @@ local function RunIgniteTimer(ent, timer_name)
    timer.Destroy(timer_name) -- stop running timer
 end
 
+local SendScorches
+
+if CLIENT then
+   local function ReceiveScorches(um)
+      local ent = um:ReadEntity()
+      local num = um:ReadChar()
+      for i=1, num do
+         util.PaintDown(um:ReadVector(), "FadingScorch", ent)
+      end
+
+      if IsValid(ent) then
+         util.PaintDown(ent:LocalToWorld(ent:OBBCenter()), "Scorch", ent)
+      end
+   end
+   usermessage.Hook("flare_scorch", ReceiveScorches)
+else
+   -- it's sad that decals are so unreliable when drawn serverside, failing to
+   -- draw more often than they work, that I have to do this
+   SendScorches = function(ent, tbl)
+      umsg.Start("flare_scorch")
+      umsg.Entity(ent)
+      umsg.Char(#tbl)
+      for _, p in pairs(tbl) do
+         umsg.Vector(p)
+      end
+      umsg.End()
+   end
+   usermessage.Hook("flare_scorch") -- pools it
+end
+
+
+local function ScorchUnderRagdoll(ent)
+   if SERVER then
+      local postbl = {}
+      -- small scorches under limbs
+      for i=0, ent:GetPhysicsObjectCount()-1 do
+         local subphys = ent:GetPhysicsObjectNum(i)
+         if IsValid(subphys) then
+            local pos = subphys:GetPos()
+            util.PaintDown(pos, "FadingScorch", ent)
+
+            table.insert(postbl, pos)
+         end
+      end
+
+      SendScorches(ent, postbl)
+   end
+
+   -- big scorch at center
+   local mid = ent:LocalToWorld(ent:OBBCenter())
+   mid.z = mid.z + 25
+   util.PaintDown(mid, "Scorch", ent)
+end
+
+
 function IgniteTarget(att, path, dmginfo)
-   if SERVER and IsValid(path.Entity) then
-      local ent = path.Entity
+   local ent = path.Entity
+   if not IsValid(ent) then return end
+
+   if CLIENT and IsFirstTimePredicted() then
+      if ent:GetClass() == "prop_ragdoll" then
+         ScorchUnderRagdoll(ent)
+      end
+      return
+   end
+
+   if SERVER then
 
       local dur = ent:IsPlayer() and 5 or 10
 
@@ -86,9 +150,7 @@ function IgniteTarget(att, path, dmginfo)
                                  end)
 
       elseif ent:GetClass() == "prop_ragdoll" then
-         local mid = ent:LocalToWorld(ent:OBBCenter())
-         mid.z = mid.z + 25
-         util.PaintDown(mid, "Scorch", ent)
+         ScorchUnderRagdoll(ent)
 
          local burn_time = 6
          local tname = Format("ragburn_%d_%d", ent:EntIndex(), math.ceil(CurTime()))

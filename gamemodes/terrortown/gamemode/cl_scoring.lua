@@ -70,7 +70,8 @@ function CLSCORE:TextForEvent(e)
 
       if (dmg.t & DMG_FALL == DMG_FALL) then
          if e.att.uid != -1 then
-            return fmt("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
+            -- don't return right away: a tool can be used for pushes now
+            txt = fmt("%s fell to his death after a push from %s", e.vic.ni, e.att.ni)
          else
             return fmt("%s fell to his death", e.vic.ni)
          end

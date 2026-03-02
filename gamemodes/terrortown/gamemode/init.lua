@@ -172,8 +172,13 @@ function GM:Initialize()
    GameMsg("GAME HAS LOADED, WAITING FOR PLAYERS...")
 
    -- Show some warnings in common cases of bad server configuration
-   if ttt_detective:GetBool() and not server_settings.Bool("sv_scriptenforcer", false) then
-      ErrorNoHalt("WARNING: ttt_sherlock_mode is enabled, but sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
+   if server_settings.Int("sv_scriptenforcer", 0) == 0 then
+      ErrorNoHalt("WARNING: sv_scriptenforcer appears to be off. This will make cheating really easy!\n")
+   end
+
+   if server_settings.Bool("sv_alltalk", false) then
+      ErrorNoHalt("WARNING: sv_alltalk is enabled. Dead players will be able to talk to living players. TTT will now attempt to set sv_alltalk 0.\n")
+      RunConsoleCommand("sv_alltalk", "0")
    end
 
    if not table.HasValue(GetMountedContent(), "cstrike") then
@@ -577,10 +582,11 @@ function BeginRound()
    AnnounceVersion()
 
    -- Init round values
-   --GAMEMODE.round_start = CurTime()
    local endtime = CurTime() + (GetConVar("ttt_roundtime_minutes"):GetInt() * 60)
    if HasteMode() then
       endtime = CurTime() + (GetConVar("ttt_haste_starting_minutes"):GetInt() * 60)
+      -- this is a "fake" time shown to innocents, showing the end time if no
+      -- one would have been killed, it has no gameplay effect
       SetGlobalFloat("ttt_haste_end", endtime)
    end
 

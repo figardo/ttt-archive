@@ -109,21 +109,22 @@ end
 -- Covert identify concommand for traitors
 local function IdentifyCommand(ply, cmd, args)
    if not ValidEntity(ply) then return end
-   if not #args == 2 then return end
+   if #args != 2 then return end
    
    local eidx = tonumber(args[1])
    local id = tonumber(args[2])
-   if not eidx or not id then return end
+   if (not eidx) or (not id) then return end
 
-   if not ply.search_id == eidx + id then
-      print(ply, "attempted faulty identify")
+
+   if (not ply.search_id) or ply.search_id.id != id or ply.search_id.eidx != eidx then
+      ply.search_id = nil
       return
    end
 
    ply.search_id = nil
 
    local rag = Entity(eidx)
-   if ValidEntity(rag) then
+   if ValidEntity(rag) and rag:GetPos():Distance(ply:GetPos()) < 128 then
       if not CORPSE.GetFound(rag, false) then
          IdentifyBody(ply, rag)
       else
@@ -133,6 +134,28 @@ local function IdentifyCommand(ply, cmd, args)
 end
 concommand.Add("ttt_confirm_death", IdentifyCommand)
 
+-- Call detectives to a corpse
+local function CallDetective(ply, cmd, args)
+   if not IsValid(ply) then return end
+   if #args != 1 then return end
+   if not ply:IsActive() then return end
+   
+   local eidx = tonumber(args[1])
+   if not eidx then return end
+
+   local rag = Entity(eidx)
+   if IsValid(rag) and rag:GetPos():Distance(ply:GetPos()) < 128 then
+      if CORPSE.GetFound(rag, false) then
+         -- show indicator to detectives
+         SendUserMessage("corpse_call", GetDetectiveFilter(true), rag:GetPos())
+
+         PrintMessage(HUD_PRINTTALK, Format("%s called a detective to the body of %s!", ply:Nick(), CORPSE.GetPlayerNick(rag, "someone")))
+      else
+         ply:ChatPrint("You must confirm the death of this player first!")
+      end
+   end
+end
+concommand.Add("ttt_call_detective", CallDetective)
 
 -- Send a usermessage to client containing search results
 function CORPSE.ShowSearch(ply, rag, covert, long_range)
@@ -178,13 +201,13 @@ function CORPSE.ShowSearch(ply, rag, covert, long_range)
       SCORE:HandleCreditFound(ply, nick, credits)
    end
 
-   -- identifier so we know whether a ttt_confirm_death was legit
-   ply.search_id = rag:EntIndex() + dtime
-
    -- time of death relative to current time (saves bits)
    if dtime != 0 then
       dtime = math.Round(CurTime() - dtime)
    end
+
+   -- identifier so we know whether a ttt_confirm_death was legit
+   ply.search_id = { eidx = rag:EntIndex(), id = rag:EntIndex() + dtime }
 
    -- time of dna sample decay relative to current time
    local stime = 0
@@ -263,7 +286,7 @@ local function GetKillerSample(victim, attacker, dmg)
       return nil
    end
 
-   if (not IsValid(victim)) or (not IsValid(attacker)) then return end
+   if not (IsValid(victim) and IsValid(attacker) and attacker:IsPlayer()) then return end
 
    local dist = victim:GetPos():Distance(attacker:GetPos())
 
@@ -313,7 +336,7 @@ local function GetSceneData(victim, attacker, dmginfo)
 
    scene.victim = GetSceneDataFromPlayer(victim)
    
-   if IsValid(attacker) then
+   if IsValid(attacker) and attacker:IsPlayer() then
       scene.killer = GetSceneDataFromPlayer(attacker)
 
       local att = attacker:LookupAttachment("anim_attachment_RH")
