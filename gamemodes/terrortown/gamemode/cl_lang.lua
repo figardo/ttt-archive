@@ -141,7 +141,12 @@ function LANG.SetActiveLanguage(lang_name)
          hook.Call("TTTLanguageChanged", GAMEMODE, old_name, lang_name)
       end
    else
-      ErrorNoHalt(Format("Tried to set non-existent language %s\n", lang_name))
+      ErrorNoHalt(Format("The language '%s' does not exist on this server. Falling back to English...\n", lang_name))
+
+      -- fall back to default if possible
+      if lang_name != LANG.DefaultLanguage then
+         LANG.SetActiveLanguage(LANG.DefaultLanguage)
+      end
    end
 end
 

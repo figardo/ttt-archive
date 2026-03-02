@@ -19,8 +19,6 @@ local realised = false
 local function LanguageChanged(old, new)
    if realised or new != "swedish chef" then return end
 
-   local ts = os.clock()
-
    local eng = LANG.GetUnsafeNamed("english")
    for k, v in pairs(eng) do
       L[k] = gsub(v, "[{}%w]+", Borkify)

@@ -681,19 +681,21 @@ function GM:PlayerDeathSound() return true end
 
 function GM:PlayerDeathThink(ply)
    if ply:GetRagdollSpec() then
-      local to_chase, to_roam = 4, 7
+      local to_switch, to_chase, to_roam = 2, 5, 8
       local elapsed = CurTime() - ply.spec_ragdoll_start
       local clicked = ply:KeyPressed(IN_ATTACK)
 
       -- After first click, go into chase cam, then after another click, to into
       -- roam. If no clicks made, go into chase after X secs, and roam after Y.
+      -- Don't switch for a second in case the player was shooting when he died,
+      -- this would make him accidentally switch out of ragdoll cam.
 
       local m = ply:GetObserverMode()
       if (m == OBS_MODE_CHASE and clicked) or elapsed > to_roam then
          ply:SetRagdollSpec(false)
          ply:Spectate(OBS_MODE_ROAMING)
 
-      elseif (m == OBS_MODE_IN_EYE and clicked) or elapsed > to_chase then
+      elseif (m == OBS_MODE_IN_EYE and clicked and elapsed > to_switch) or elapsed > to_chase then
          ply:Spectate(OBS_MODE_CHASE)
       end
 

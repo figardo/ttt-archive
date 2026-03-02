@@ -2,7 +2,7 @@
 # For map: de_train
 # Exported by: Bad King Urgrain
 setting:	replacespawns 1
-weapon_zm_pistol	241.5357 -1470.6061 -351.6693	-0.069 35.971 88.990
+weapon_ttt_glock	241.5357 -1470.6061 -351.6693	-0.069 35.971 88.990
 weapon_zm_pistol	1318.7990 -1658.9957 -322.6167	-0.605 -47.086 -88.699
 weapon_zm_pistol	1273.8237 1738.2505 -223.7050	-0.118 36.008 88.392
 item_ammo_pistol_ttt	620.3044 -456.4128 -221.6254	-0.108 -0.019 -0.033

@@ -23,9 +23,9 @@ function PROPSPEC.Start(ply, ent)
    ply:SetNWInt("bonuspunches", bonus)
 end
 
-local function IsBlacklistedClass(cls)
-   return not (string.match(cls, "prop_physics*") or
-               string.match(cls, "func_physbox*"))
+local function IsWhitelistedClass(cls)
+   return (string.match(cls, "prop_physics*") or
+           string.match(cls, "func_physbox*"))
 end
 
 function PROPSPEC.Target(ply, ent)
@@ -39,7 +39,9 @@ function PROPSPEC.Target(ply, ent)
    if ent:GetName() != "" and (not GAMEMODE.propspec_allow_named) then return end
    if (not ValidEntity(phys)) or (not phys:IsMoveable()) then return end
 
-   if IsBlacklistedClass(ent:GetClass()) then return end
+   -- normally only specific whitelisted ent classes can be possessed, but
+   -- custom ents can mark themselves possessable as well
+   if (not ent.AllowPropspec) and (not IsWhitelistedClass(ent:GetClass())) then return end
 
    PROPSPEC.Start(ply, ent)
 end
