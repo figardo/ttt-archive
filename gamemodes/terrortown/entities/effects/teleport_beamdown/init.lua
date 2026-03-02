@@ -10,37 +10,55 @@ local final_height = top
 function EFFECT:Init(data)
    self.Owner = data:GetEntity()
 
+   self:SetPos(data:GetOrigin())
    self:SetAngles(data:GetAngle())
 
-   self.StartPos = data:GetOrigin() + Vector(0, 0, final_height)
-
-   self:SetPos(self.StartPos)
+   self.BasePos = self:GetPos()
+   self.BeamDownPos = self.BasePos + Vector(0, 0, final_height)
 
    self.DrawTop = true
 
-   self.StartTime = CurTime() + data:GetMagnitude()
-   self.EndTime = self.StartTime + data:GetRadius()
+   self.BeamDownTime = CurTime() + data:GetMagnitude()
+   self.EndTime = self.BeamDownTime + data:GetRadius()
 
-   self.Active = false
+   self.BeamDown = false
+
+
+   self.Dummy = ClientsideModel(self.Owner:GetModel(), RENDERGROUP_OPAQUE)
+   self.Dummy:SetPos(self.BasePos)
+   self.Dummy:SetAngles(data:GetAngle())
+   self.Dummy:AddEffects(EF_NODRAW)
+
+   local s = self.Dummy:LookupSequence("idle_all")
+   self.Dummy:SetSequence(s)
 
    WorldSound(loopsound, self:GetPos(), 50, 100)
 end
 
 function EFFECT:Think()
    if self.EndTime < CurTime() then
+      SafeRemoveEntity(self.Dummy)
       return
    end
 
-   if self.StartTime < CurTime() then
+   -- first draw same effect as beamup
+   if self.BeamDownTime >= CurTime() then
       local pos = self:GetPos()
-      if pos.z > self.StartPos.z - final_height then
+      if pos.z - self.BasePos.z < final_height then
+         pos.z = pos.z + (90 * FrameTime())
+         self:SetPos(pos)
+      end
+   else
+      -- then move to beamdown effects
+      local pos = self:GetPos()
+      if pos.z > self.BeamDownPos.z - final_height then
          pos.z = pos.z - (90 * FrameTime())
          self:SetPos(pos)
       else
          self.DrawTop = false
       end
 
-      self.Active = true
+      self.BeamDown = true
    end
 
    return true
@@ -48,8 +66,6 @@ end
 
 local vector_up = Vector(0,0,1)
 function EFFECT:Render()
-   if not self.Active then return end
-
    local norm = vector_up * -1
    local pos = self:GetPos()
    local dist = norm:Dot(pos)
@@ -58,7 +74,9 @@ function EFFECT:Render()
 
    render.EnableClipping(true)
    render.PushCustomClipPlane(norm, dist)
-   do
+   if not self.BeamDown then
+      self.Dummy:DrawModel()
+   else
       self.Owner:DrawModel()
    end
    render.PopCustomClipPlane()
@@ -68,7 +86,6 @@ function EFFECT:Render()
 
    if self.DrawTop then
       render.SetMaterial(mat_rising)
-
       render.DrawQuadEasy(pos, vector_up, 30, 30, COLOR_RED, 0)
    end
 end

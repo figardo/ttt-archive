@@ -123,15 +123,20 @@ local function DoTeleport(ply, teleport)
    if IsValid(ply) and ply:IsTerror() and teleport then
       local oldpos = ply:GetPos()
       local pos = teleport.pos
+      local ang = teleport.ang
 
       -- print decal on destination
       util.PaintDown(pos + Vector(0,0,25), "GlassBreak", ply)
 
       -- perform teleport
       ply:SetPos(pos)
-      ply:SetEyeAngles(teleport.ang)
+      ply:SetEyeAngles(ang) -- ineffective due to freeze...
 
-      timer.Simple(delay_beamdown, ply.Freeze, ply, false)
+      timer.Simple(delay_beamdown, function ()
+                                      if IsValid(ply) then
+                                         ply:Freeze(false)
+                                      end
+                                   end)
 
       WorldSound(zap, oldpos, 65, 100)
       WorldSound(unzap, pos, 55, 100)
@@ -199,19 +204,24 @@ local function StartTeleport(ply, teleport)
    if (not IsValid(ply)) or (not ply:IsTerror()) or (not teleport) then
       return end
 
+   teleport.ang = ply:EyeAngles()
+
    timer.Simple(delay_beamup, DoTeleport, ply, teleport)
+
+   local ang = ply:GetAngles()
 
    local edata_up = EffectData()
    edata_up:SetOrigin(ply:GetPos())
-   edata_up:SetAngle(ply:GetAngles())
+   ang = Angle(0, ang.y, ang.r) -- deep copy
+   edata_up:SetAngle(ang)
    edata_up:SetEntity(ply)
    edata_up:SetMagnitude(delay_beamup)
+   edata_up:SetRadius(delay_beamdown)
 
    util.Effect("teleport_beamup", edata_up)
 
    local edata_dn = EffectData()
    edata_up:SetOrigin(teleport.pos)
-   local ang = teleport.ang
    ang = Angle(0, ang.y, ang.r) -- deep copy
    edata_up:SetAngle(ang)
    edata_up:SetEntity(ply)
@@ -224,7 +234,8 @@ end
 function SWEP:TeleportRecall(ply)
    local ply = self.Owner
    if ValidEntity(ply) and ply:IsTerror() then
-      if self:GetTeleportMark() then
+      local mark = self:GetTeleportMark()
+      if mark then
          
          local g = ply:GetGroundEntity()
          if g != GetWorldEntity() and not IsValid(g) then
@@ -241,7 +252,7 @@ function SWEP:TeleportRecall(ply)
 
          self:TakePrimaryAmmo(1)
 
-         timer.Simple(0.2, StartTeleport, ply, self:GetTeleportMark())
+         timer.Simple(0.2, StartTeleport, ply, mark)
       else
          TraitorMsg(ply, "NO LOCATION MARKED. MARK A DESTINATION BEFORE TELEPORTING.")
       end

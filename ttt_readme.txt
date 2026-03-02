@@ -73,8 +73,7 @@ set sv_scriptenforcer to 1.
 
 
 *** Modding the gamemode:
-You should feel free to modify the gamemode in any way you want. See included
-LICENSE.txt file for details if you enjoy legalese.
+You should feel free to modify the gamemode in any way you want.
 
 An easy way of customizing TTT is creating your own weapons. You can add your
 own scripted weapons without touching the TTT code, so you won't have to
@@ -111,6 +110,28 @@ for example:
   end
   hook.Add("TTTEndRound", "MyUniqueServerHookName", MyServerHook)
 
+
+There's also a hook for scoreboard name colors:
+- TTTScoreboardColorForPlayer
+   
+It's clientside, and you could use it as follows. Put the below in a text file
+in \garrysmod\lua\autorun\ on the server, called scoreboardcolors.lua:
+
+   if SERVER then
+      -- when the server loads this script, tell it to send it to clients
+      AddCSLuaFile("scoreboardcolors.lua")
+   else
+      -- when a client runs it, add the hook
+      function MySBColors(ply)
+         if ply:SteamID() == "PUT A STEAMID HERE" then
+            return Color(255, 0, 255)
+         end
+      end
+      hook.Add("TTTScoreboardColorForPlayer", "MySBColors", MySBColors)
+   end
+
+Edit in a SteamID to test with, of course. Adding more players and changing
+colors should be easy from there.
 
 *** Convars:
 (Scroll down for concommands)
@@ -153,7 +174,7 @@ ttt_time_limit_minutes (def. 75):
 The max number of minutes until the map is switched (needs mapcycle.txt, see
 above)
 
-ttt_haste_mode (def. 0):
+ttt_haste (def. 0):
 Enables Haste Mode. In Haste Mode, the initial round time is short. Every death
 increases it by some amount. Puts pressure on traitors to keep things moving,
 which is more interesting for the innocent players. See below.
@@ -254,6 +275,7 @@ time in seconds when the killer was 0 units away. The time is lower when the
 range was higher, via a falloff curve. Note that due to the shape of the curve
 the time can sink below 0 even if the killer is within range according to the
 ttt_killer_dna_range convar, if the basetime is too low.
+
 
 **** Karma convars:
 ttt_karma (def. 0):
@@ -406,6 +428,13 @@ he is moved to spectator.
 
 ttt_locational_voice (def. 0):
 Toggles locational 3D voicechat sound for living players.
+
+ttt_namecheck_kick (def. 1):
+Check for name changes during an active round, and kick players who did one.
+
+ttt_namecheck_bantime (def. 10):
+Time in minutes to ban players who changed their name. Set to 0 to disable.
+
 
 *** Concommands:
 

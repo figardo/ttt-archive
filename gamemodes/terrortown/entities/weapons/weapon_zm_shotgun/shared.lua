@@ -95,6 +95,7 @@ function SWEP:StartReload()
 
    --wep:SetNWBool("reloading", true)
    self.dt.reloading = true
+
    return true
 end
 
@@ -114,6 +115,7 @@ function SWEP:PerformReload()
    self.Weapon:SetClip1( self.Weapon:Clip1() + 1 )
 
    wep:SendWeaponAnim(ACT_VM_RELOAD)
+
    self.reloadtimer = CurTime() + wep:SequenceDuration()
 end
 

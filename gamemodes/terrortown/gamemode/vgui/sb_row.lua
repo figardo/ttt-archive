@@ -57,12 +57,24 @@ local namecolor = {
    dev = Color(100, 240, 105, 255)
 };
 
+function GM:TTTScoreboardColorForPlayer(ply)
+   if ply:SteamID() == "STEAM_0:0:1963640" then
+      return namecolor.dev
+   elseif ply:IsAdmin() and GetGlobalBool("ttt_highlight_admins", true) then
+      return namecolor.admin
+   end
+   return namecolor.default
+end
+
 local function ColorForPlayer(ply)
    if IsValid(ply) then
-      if ply:SteamID() == "STEAM_0:0:1963640" then
-         return namecolor.dev
-      elseif ply:IsAdmin() and GetGlobalBool("ttt_highlight_admins", true) then
-         return namecolor.admin
+      local c = hook.Call("TTTScoreboardColorForPlayer", GAMEMODE, ply)
+
+      -- verify that we got a proper color
+      if c and type(c) == "table" and c.r and c.b and c.g and c.a then
+         return c
+      else
+         ErrorNoHalt("TTTScoreboardColorForPlayer hook returned something that isn't a color!\n")
       end
    end
    return namecolor.default

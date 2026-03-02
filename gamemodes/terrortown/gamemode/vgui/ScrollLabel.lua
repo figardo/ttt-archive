@@ -13,6 +13,8 @@ end
 function PANEL:GetLabel() return self.Label end
 
 function PANEL:OnMouseWheeled(dlta)
+   if not self.Scroll then return end
+
    self.Scroll:AddScroll(dlta * -2)
 
    self:InvalidateLayout()
@@ -22,6 +24,8 @@ function PANEL:SetScrollEnabled(st) self.Scroll:SetEnabled(st) end
 
 -- enable/disable scrollbar depending on content size
 function PANEL:UpdateScrollState()
+   if not self.Scroll then return end
+
    self.Scroll:SetScroll(0)
    self:SetScrollEnabled(false)
 
@@ -36,6 +40,8 @@ function PANEL:UpdateScrollState()
 end
 
 function PANEL:SetText(txt)
+   if not self.Label then return end
+
    self.Label:SetText(txt)
    self:UpdateScrollState()
 
@@ -49,6 +55,8 @@ function PANEL:SetText(txt)
 end
 
 function PANEL:PerformLayout()
+   if not self.Scroll then return end
+
    self.Label:SetVisible(self:IsVisible())
    
    self.Scroll:SetPos(self:GetWide() - 16, 0)

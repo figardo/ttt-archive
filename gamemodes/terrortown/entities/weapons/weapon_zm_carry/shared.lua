@@ -54,7 +54,7 @@ SWEP.Constr = nil
 SWEP.PrevOwner = nil
 
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
-local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "8000")
+local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9000")
 
 -- Allowing weapon pickups can allow players to cause a crash in the physics
 -- system (ie. not fixable). Tuning the range seems to make this more
@@ -159,7 +159,7 @@ function SWEP:MoveObject(phys, pdir, maxforce, is_ragdoll)
    local force = maxforce + (1 - maxforce) * (speed / 125)
    
    if is_ragdoll then
-      force = force * 4
+      force = force * 5
    end
    
    pdir = pdir * force

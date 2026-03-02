@@ -18,7 +18,7 @@ local function PushPullRadius(pos, pusher)
          local dir = (target:GetPos() - pos):GetNormal()
          local phys = target:GetPhysicsObject()
 
-         if target:IsPlayer() then
+         if target:IsPlayer() and (not target:IsFrozen()) then
             local push = dir * push_force
             push.z = math.max(push.z, push_force)
             target:SetVelocity(target:GetVelocity() + push)

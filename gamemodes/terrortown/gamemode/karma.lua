@@ -197,7 +197,7 @@ function KARMA.NotifyPlayers()
       local text = ""
       local df = ply:GetDamageFactor()
       if df > 0.99 then
-         text = Format("YOUR KARMA IS %d, AS A RESULT YOU DEAL FULL DAMAGE THIS ROUND!", math.Round(ply:GetBaseKarma()))
+         text = Format("YOUR KARMA IS %d, SO YOU DEAL FULL DAMAGE THIS ROUND!", math.Round(ply:GetBaseKarma()))
       else
          text = Format("YOUR KARMA IS %d, AS A RESULT DAMAGE YOU DEAL IS REDUCED BY %d%%", math.Round(ply:GetBaseKarma()), math.ceil((1 - df) * 100))
       end

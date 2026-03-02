@@ -95,6 +95,9 @@ CreateConVar("ttt_time_limit_minutes", "75", FCVAR_NOTIFY + FCVAR_REPLICATED)
 
 CreateConVar("ttt_idle_limit", "180", FCVAR_NOTIFY)
 
+CreateConVar("ttt_namechange_kick", "1", FCVAR_NOTIFY)
+CreateConVar("ttt_namechange_bantime", "10")
+
 local ttt_detective = CreateConVar("ttt_sherlock_mode", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 local ttt_minply = CreateConVar("ttt_minimum_players", "2", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
@@ -255,6 +258,44 @@ local function WinChecker()
             return
          end
       end
+   end
+end
+
+local function NameChangeKick()
+   if not GetConVar("ttt_namechange_kick"):GetBool() then
+      timer.Destroy("namecheck")
+      return
+   end
+
+   if GetRoundState() == ROUND_ACTIVE then
+      for _, ply in pairs(player.GetHumans()) do
+         if ply.spawn_nick and IsValid(ply) then 
+            if ply.spawn_nick != ply:Nick() then
+               local t = GetConVar("ttt_namechange_bantime"):GetInt()
+               local msg = "Changed name during a round"
+               if t > 0 then
+                  ply:Ban(t, msg)
+               end
+
+               ply:Kick(msg)
+            end
+         else
+            ply.spawn_nick = ply:Nick()
+         end
+      end
+   end
+end
+
+function StartNameChangeChecks()
+   if not GetConVar("ttt_namechange_kick"):GetBool() then return end
+
+   -- bring nicks up to date, may have been changed during prep/post
+   for _, ply in pairs(player.GetAll()) do
+      ply.spawn_nick = ply:Nick()
+   end
+
+   if not timer.IsTimer("namecheck") then
+      timer.Create("namecheck", 3, 0, NameChangeKick)
    end
 end
 
@@ -540,6 +581,8 @@ function BeginRound()
    timer.Create("selectmute", 1, 1, MuteForRestart, false)
 
    GAMEMODE.DamageLog = {}
+
+   StartNameChangeChecks()
 
    -- Sound start alarm
    SetRoundState(ROUND_ACTIVE)

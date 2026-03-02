@@ -94,6 +94,8 @@ function GM:PlayerSpawn(ply)
       SendRoundState(GetRoundState(), ply)
    end
 
+   ply.spawn_nick = ply:Nick()
+
    -- let the client do things on spawn
    SendUserMessage("plyspawned", ply, ply:IsSpec())
 
@@ -1048,7 +1050,7 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
    end
 
    -- Keep ignite-burn damage etc on old levels
-   if dmginfo:IsDamageType(DMG_DIRECT) or dmginfo:IsExplosionDamage() or dmginfo:IsDamageType(DMG_SLASH) then
+   if dmginfo:IsDamageType(DMG_DIRECT) or dmginfo:IsExplosionDamage() or dmginfo:IsDamageType(DMG_SLASH) or dmginfo:IsDamageType(DMG_FALL) then
       dmginfo:ScaleDamage(2)
    end
 end
@@ -1091,7 +1093,7 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
          end
       end
 
---      print("Dealing fall damage:", damage, "for speed", speed)
+      --print("Dealing fall damage:", damage, "for speed", speed)
       ply:TakeDamageInfo(dmg)
 
       -- play CS:S fall sound if we got somewhat significant damage
@@ -1204,7 +1206,7 @@ function GM:Tick()
             if ply.drowning then
                if ply.drowning < CurTime() then
                   local dmginfo = DamageInfo()
-                  dmginfo:SetDamage(10)
+                  dmginfo:SetDamage(15)
                   dmginfo:SetDamageType(DMG_DROWN)
                   dmginfo:SetAttacker(GetWorldEntity())
                   dmginfo:SetInflictor(GetWorldEntity())

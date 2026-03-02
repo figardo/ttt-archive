@@ -66,7 +66,7 @@ function SWEP:PrimaryAttack()
    bullet.TracerName = "AirboatGunHeavyTracer"
    bullet.Callback = function(att, tr, dmginfo)
                         local ply = tr.Entity
-                        if SERVER and IsValid(ply) and ply:IsPlayer() then
+                        if SERVER and IsValid(ply) and ply:IsPlayer() and (not ply:IsFrozen()) then
                            local pushvel = tr.Normal * (600 / num) -- TODO: convar
 
                            pushvel.z = math.max(pushvel.z, (300 / num))

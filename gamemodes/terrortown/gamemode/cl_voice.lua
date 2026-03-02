@@ -2,7 +2,6 @@
 
 -- special processing for certain special chat types
 function GM:ChatText(idx, name, text, type)
-
    -- Detect and filter namechanges
    if type == "namechange" then
       if LocalPlayer():IsAdmin() then
@@ -13,6 +12,12 @@ function GM:ChatText(idx, name, text, type)
       return true
    end
 
+   if type == "joinleave" then
+      if string.find(text, "Changed name during a round") then
+         chat.AddText("A player was automatically kicked for changing their name during a round.")
+         return true
+      end
+   end
 
    if idx == 0 and type == "none" then
       if string.sub(text, 1, 9) == "(TRAITOR)" then

@@ -42,9 +42,7 @@ TIPS = {
 
    "The Detectives' Binoculars allow long-range searching and identifying of corpses. Bad news if the Traitors were hoping to use a corpse as bait. Of course, while using the Binoculars a Detective is unarmed and distracted...",
 
-   "As Detective, need to group up the others or show them a location? The Beacon shows its position and distance on everyone's HUD.",
-
-   "The Detectives' Health Station lets wounded players recover. Of course, those wounded people could be Traitors...",
+    "The Detectives' Health Station lets wounded players recover. Of course, those wounded people could be Traitors...",
 
    "The Health Station records a DNA sample of everyone who uses it. Detectives can use this with the DNA Scanner to find out who has been healing up.",
 
@@ -74,9 +72,9 @@ TIPS = {
 
    "On the scoreboard, click the name of a living player and you can select a tag for them such as 'suspect' or 'friend'. This tag will show up if you have them under your crosshair.",
 
-   "Many of the placeable equipment items (such as C4, Radio, Beacon) can be stuck on walls using secondary fire.",
+   "Many of the placeable equipment items (such as C4, Radio) can be stuck on walls using secondary fire.",
 
-   "If it says 'HASTE MODE' above the round timer, round times work differently. Initially the round will only be a few minutes long, but with every death the available time increases (like capturing a point in TF2). This mode puts the pressure on the traitors to keep things moving."
+   "If it says 'HASTE MODE' above the round timer, the round will at first be only a few minutes long, but with every death the available time increases (like capturing a point in TF2). This mode puts the pressure on the traitors to keep things moving."
 };
 
 table.Shuffle(TIPS)

@@ -190,7 +190,7 @@ function SWEP:PrimaryAttack(worldsnd)
    
    self:TakePrimaryAmmo( 1 )
    
-   if not ValidEntity(self.Owner) or self.Owner:IsNPC() or not self.Owner.ViewPunch then return end
+   if not ValidEntity(self.Owner) or self.Owner:IsNPC() or (not self.Owner.ViewPunch) then return end
    
    self.Owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
    
@@ -240,6 +240,14 @@ local function Sparklies(attacker, tr, dmginfo)
 end
 
 function SWEP:ShootBullet( dmg, recoil, numbul, cone )
+
+   self.Weapon:SendWeaponAnim(self.PrimaryAnim)
+
+   self.Owner:MuzzleFlash()
+   self.Owner:SetAnimation( PLAYER_ATTACK1 )
+
+   if not IsFirstTimePredicted() then return end
+
    local sights = self:GetIronsights()
 
    numbul = numbul or 1
@@ -261,18 +269,12 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
    end
 
    self.Owner:FireBullets( bullet )
-   self.Weapon:SendWeaponAnim(self.PrimaryAnim)
    
-   -- Owner can die after firebullets, giving an error at muzzleflash
-   if not IsValid(self.Owner) or not self.Owner:Alive() then return end
-   
-   self.Owner:MuzzleFlash()
-   self.Owner:SetAnimation( PLAYER_ATTACK1 )
-   
-   if self.Owner:IsNPC() then return end
+   -- Owner can die after firebullets
+   if (not IsValid(self.Owner)) or (not self.Owner:Alive()) or self.Owner:IsNPC() then return end
    
    if ((SinglePlayer() and SERVER) or
-       ((not SinglePlayer()) and CLIENT and IsFirstTimePredicted() )) then
+       ((not SinglePlayer()) and CLIENT and IsFirstTimePredicted())) then
       
       -- reduce recoil if ironsighting
       recoil = sights and (recoil * 0.75) or recoil
@@ -280,7 +282,6 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
       local eyeang = self.Owner:EyeAngles()
       eyeang.pitch = eyeang.pitch - recoil
       self.Owner:SetEyeAngles( eyeang )
-      
    end
 
 end

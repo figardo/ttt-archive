@@ -231,7 +231,7 @@ function SWEP:SecondaryAttack()
    if tr.Hit and ValidEntity(tr.Entity) and tr.Entity:IsPlayer() and (self.Owner:EyePos() - tr.HitPos):Length() < 100 then
       local ply = tr.Entity
 
-      if SERVER then
+      if SERVER and (not ply:IsFrozen()) then
          local pushvel = tr.Normal * GetConVar("ttt_crowbar_pushforce"):GetFloat()
 
          -- limit the upward force to prevent launching
