@@ -15,6 +15,23 @@ if anything looks like it was supposed to be a link, it probably was one.
 
 --------
 
+v160510:
+
+- Fixed DNA Scanner result indicator showing for all players rather than only the player who performed the scan.
+
+- Changed Haste Mode time display to prevent social exploits, now works as follows:
+  * When overtime starts, innocents no longer see any timer, only the text "overtime".
+  * Before overtime, traitors see the same timer innocents see in white, blinking to the real timer that includes time added due to deaths, which is shown in red.
+  * During overtime, traitors see the real time (still in red), blinking to "overtime" (so they know not to tell innocents the time).
+
+- Made search result descriptions scroll when necessary (eg. long kill lists)
+
+- Made disconnected players show up in kill lists as "<disconnected>" rather than not at all.
+
+- Added clientside hooks that can be used to do things when the round state changes, like play music or whatever (hooks are same as server, ie. TTTEndRound etc), see readme for details.
+
+
+---
 v150510:
 
 - Improved time display in Haste Mode. Innocents now can't tell when deaths happen by looking at their clock, there's a label to tell you when Haste Mode is on, and some other small tweaks.

@@ -70,24 +70,24 @@ local function PaintBar(x, y, w, h, colors, value)
    if width > 0 then
       RoundedMeter(8, x, y, width, h, colors.fill)
    end
---   surface.DrawRect(x, y, width, h)
-
-   -- Border
---   surface.SetDrawColor(clr(colors.border))
---   surface.DrawOutlinedRect(x, y, w, h)
 end
 
-function FormatRoundState()
-   if GAMEMODE.round_state == ROUND_ACTIVE then
-      return "In progress..."
-   elseif GAMEMODE.round_state == ROUND_PREP then
-      return "Preparing..."
-   elseif GAMEMODE.round_state == ROUND_POST then
-      return "Round over"
-   else
-      return "Waiting..."
-   end
-end
+local roundstate_string = {
+   [ROUND_WAIT]   = "Waiting...",
+   [ROUND_PREP]   = "Preparing...",
+   [ROUND_ACTIVE] = "In progress...",
+   [ROUND_POST]   = "Round over"
+};
+
+function FormatRoundState() return roundstate_string[GAMEMODE.round_state] end
+
+local role_string = {
+   [ROLE_INNOCENT] = "INNOCENT",
+   [ROLE_TRAITOR]  = "TRAITOR",
+   [ROLE_DETECTIVE]= "DETECTIVE"
+};
+
+function RoleToString(ply) return role_string[ply:GetRole()] or "NONE" end
 
 -- Returns player's ammo information
 function GetAmmo(ply)
@@ -147,7 +147,7 @@ local function SpecHUDPaint(client)
    draw.RoundedBox(8, x, round_y, width, height, bg_colors.background_main)
    draw.RoundedBox(8, x, round_y, time_x - x, height, bg_colors.noround)
 
-   local text = FormatRoundState()
+   local text = roundstate_string[GAMEMODE.round_state]
 
    local spec = {text=text, font="TraitorState", pos={x+margin, round_y}, xalign=TEXT_ALIGN_LEFT, yalign=0, color=COLOR_WHITE}
    draw.Text(spec)
@@ -262,11 +262,11 @@ function GM:HUDPaint()
 
    -- Draw traitor state
    local traitor_y = y - 30
-   local text = "No Round"
+   local text = nil
    if GAMEMODE.round_state == ROUND_ACTIVE then
-      text = RoleToString(client)
+      text = role_string[client:GetRole()]
    else
-      text = FormatRoundState()
+      text = roundstate_string[GAMEMODE.round_state]
    end
    local spec = {text=text, font="TraitorState", pos={x+margin+73, traitor_y}, xalign=TEXT_ALIGN_CENTER,  color=COLOR_WHITE}
    draw.Text(spec)
@@ -274,38 +274,47 @@ function GM:HUDPaint()
    
    -- Draw round time
    if GAMEMODE.round_state == ROUND_ACTIVE then
-      local hastetime = HasteMode() and (not client:IsActiveTraitor())
+      local is_haste = HasteMode()
+      local is_traitor = client:IsActiveTraitor()
 
-      local endtime = GetGlobalFloat(hastetime and "ttt_haste_end" or "ttt_round_end", 0) - CurTime()
+      local endtime = GetGlobalFloat("ttt_round_end", 0) - CurTime()
 
+      local spec = {font="TimeLeft", color=COLOR_WHITE, pos={ x + margin + 170, traitor_y + 3}}
 
-      local text = nil
-      local spec = nil
-
-      if hastetime and endtime < 0 then
-         -- haste, overtime
-         
-         -- blink between overtime label and time since it started (a negative number)
-         if math.ceil(CurTime()) % 6 <= 2 then
-            spec = {text="OVERTIME", font="Trebuchet19", pos={x+margin+167, traitor_y+6}, color=COLOR_WHITE}
+      if is_haste then
+         local hastetime = GetGlobalFloat("ttt_haste_end", 0) - CurTime()
+         if hastetime < 0 then
+            if (not is_traitor) or (math.ceil(CurTime()) % 7 <= 2) then
+               -- innocent or blinking "overtime"
+               spec.text = "OVERTIME"
+               spec.font = "Trebuchet19"
+               spec.pos  = {x+margin+167, traitor_y+6}
+            else
+               -- traitor and not blinking "overtime" right now, so standard endtime display
+               spec.text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+               spec.color = COLOR_RED
+            end
          else
-            spec = {text=string.FormattedTime(endtime * -1, "%02i:%02i"), font="TimeLeft", pos={x+margin+170, traitor_y+3}, color=COLOR_WHITE}
+            -- still in starting period
+            local t = hastetime
+            if is_traitor and math.ceil(CurTime()) % 6 < 2 then
+               t = endtime
+               spec.color = COLOR_RED
+            end
+            spec.text = string.FormattedTime(math.max(0, t), "%02i:%02i")
          end
-
 
          draw.Text(spec)
          draw.TextShadow(spec, 2, 255)
       else
-         -- standard round time
-         text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
-         spec = {text=text, font="TimeLeft", pos={x+margin+170, traitor_y+3}, color=COLOR_WHITE}
+         spec.text = string.FormattedTime(math.max(0, endtime), "%02i:%02i")
+
          draw.Text(spec)
          draw.TextShadow(spec, 2, 255)
       end
 
-      if HasteMode() then
-         text = "HASTE MODE"
-         spec = {text=text, font="TabLarge", pos={x+margin+165, traitor_y-8}, color=COLOR_WHITE}
+      if is_haste then
+         local spec = {text="HASTE MODE", font="TabLarge", pos={x+margin+165, traitor_y-8}, color=COLOR_WHITE}
          draw.Text(spec)
       end
    end

@@ -597,11 +597,9 @@ function ShowRagdollSearch(ply, rag, covert, long_range)
    -- build list of people this traitor killed
    local kill_entids = {}
    for k, vicid in pairs(rag.kills) do
-      -- filter out disconnected
+      -- also send disconnected players as a marker
       local vic = player.GetByUniqueID(vicid)
-      if ValidEntity(vic) then
-         table.insert(kill_entids, vic:EntIndex())
-      end
+      table.insert(kill_entids, IsValid(vic) and vic:EntIndex() or -1)
    end
 
    local lastid = -1

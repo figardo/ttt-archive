@@ -74,6 +74,30 @@ the included LICENSE.txt file. In short, you have permission to modify the
 gamemode and distribute your version to others, as long as you include the
 LICENSE.txt. Refer to the license text for the exact terms.
 
+**** Hooks:
+TTT has a couple of hooks relating to its round structure:
+- TTTPrepareRound
+- TTTBeginRound
+- TTTEndRound
+
+These are called on both server and client when the round changes as you'd
+expect. You could use them in a server plugin to play victory music or something
+with TTTEndRound, stuff like that. Use hook.Add as you would with a GMod hook,
+for example:
+
+  -- if you are hooking in a clientside script, you could do this
+  function MyClientHook()
+     LocalPlayer():ChatPrint("The round is over! I'm in a hook!")
+     surface.PlaySound(mysweetsound)
+  end
+  hook.Add("TTTEndRound", "MyUniqueClientHookName", MyClientHook)
+
+  -- if you are hooking in a serverside script, it's only server stuff
+  function MyServerHook()
+     GameMsg("I'm the server and I say it's the end of the round")   
+  end
+  hook.Add("TTTEndRound", "MyUniqueServerHookName", MyServerHook)
+
 
 *** Convars:
 (Scroll down for concommands)

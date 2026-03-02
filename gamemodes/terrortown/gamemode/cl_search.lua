@@ -137,12 +137,6 @@ function PreprocSearch(raw)
 
             search[t].p = 19
          end
---      elseif t == "eq_foot" then
---         if d then
---            search[t].text = "He was carrying a footstep detector."
---
---            search[t].p = 20
---         end
       elseif t == "code" then
          if d != "" then
             search[t].text="In a pocket you found a note with the bomb code '".. d .. "' on it."
@@ -174,7 +168,7 @@ function PreprocSearch(raw)
       elseif t == "stime" then
          if d > 0 then
             local ftime = string.FormattedTime(d, "%02i:%02i")
-            search[t].text = "Retrieve killer's DNA with a DNA Scanner. DNA sample will decay " .. ftime .. " from now."
+            search[t].text = "Retrieve a sample of the killer's DNA with a DNA Scanner. The DNA sample will decay " .. ftime .. " from now."
 
             search[t].text_icon = ftime            
          end
@@ -182,24 +176,25 @@ function PreprocSearch(raw)
          local num = table.Count(d)
          if num == 1 then
             local vic = Entity(d[1])
-            if ValidEntity(vic) and vic:IsPlayer() then
-               search[t].text = "You found a list of kills that confirms the death of " .. vic:Nick() .. "."
+            local dc = d[1] == -1 -- disconnected
+            if dc or (IsValid(vic) and vic:IsPlayer()) then
+               search[t].text = "You found a list of kills that confirms the death of " .. (dc and "<Disconnected>" or vic:Nick()) .. "."
             end
          elseif num > 1 then
-            local txt = "You found a list of kills with the names: "
+            local txt = "You found a list of kills with the names:\n"
 
             local nicks = {}
             for k, idx in pairs(d) do
                local vic = Entity(idx)
-               if ValidEntity(vic) and vic:IsPlayer() then
-                  table.insert(nicks, vic:Nick())
+               local dc = idx == -1
+               if dc or (IsValid(vic) and vic:IsPlayer()) then
+                  table.insert(nicks, (dc and "<disconnected>" or vic:Nick()))
                end
             end
 
             local last = #nicks
-            txt = txt .. table.concat(nicks, ", ", 1, last - 1) .. " and " .. nicks[last]
-
-            search[t].text = txt .. "."
+            txt = txt .. table.concat(nicks, "\n", 1, last)
+            search[t].text = txt
          end
 
          search[t].p = 30
@@ -320,13 +315,15 @@ function ShowSearchScreen(search_raw)
 --   dactive:SetKeepAspect(true)
    dactive:SetImage("VGUI/ttt/icon_id")
 
+   
 
-   local dtext = vgui.Create("DLabel", ddesc)
+   local dtext = vgui.Create("ScrollLabel", ddesc)
 --   dtext:SetPos(m*2 + 64, m)
    dtext:SetSize(descw - 120, desch - m*2)
-   dtext:SetContentAlignment(4)
-   dtext:SetText("Placeholder")
-   dtext:SetWrap(true)
+   --dtext:SetContentAlignment(4)
+   local dtextlabel = dtext:GetLabel()
+   dtextlabel:SetWrap(true)
+   dtext:SetText("...")
    
    ddesc:AddItem(dactive, dtext)
    

@@ -14,6 +14,7 @@ include("player_ext_shd.lua")
 
 include("vgui/SimpleIcon.lua")
 include("vgui/ProgressBar.lua")
+include("vgui/ScrollLabel.lua")
 
 include("cl_radio.lua")
 include("cl_disguise.lua")
@@ -79,17 +80,21 @@ function RoundStateChange(o, n)
       CLSCORE:ClearPanel()
    end
 
+   -- stricter checks when we're talking about hooks, because this function may
+   -- be called with for example o = WAIT and n = POST, for newly connecting
+   -- players, which hooking code may not expect
+   if n == ROUND_PREP then
+      -- can enter PREP from any phase due to ttt_roundrestart
+      hook.Call("TTTPrepareRound")
+   elseif (o == ROUND_PREP) and (n == ROUND_ACTIVE) then
+      hook.Call("TTTBeginRound")
+   elseif (o == ROUND_ACTIVE) and (n == ROUND_POST) then
+      hook.Call("TTTEndRound")
+   end
+
    -- whatever round state we get, clear out the voice flags
    for k,v in pairs(player.GetAll()) do
       v.traitor_gvoice = false
-   end
-end
-
-function RoleToString(ply)
-   local r = ply:GetRole()
-   if r == ROLE_INNOCENT then return "INNOCENT"
-   elseif r == ROLE_TRAITOR then return "TRAITOR"
-   elseif r == ROLE_DETECTIVE then return "DETECTIVE"
    end
 end
 
@@ -132,7 +137,9 @@ local function ReceiveRoundState(um)
    local o = GetRoundState()
    GAMEMODE.round_state = um:ReadChar()
 
-   RoundStateChange(o, GAMEMODE.round_state)
+   if o != GAMEMODE.round_state then
+      RoundStateChange(o, GAMEMODE.round_state)
+   end
 
    Msg("Round state: " .. FormatRoundState() .. "\n")
 end

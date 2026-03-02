@@ -252,8 +252,8 @@ if SERVER then
    end
 
    function SWEP:SendScan(pos)
-      local clear = (pos == nil)
-      umsg.Start("scanresult")
+      local clear = (pos == nil) or (not IsValid(self.Owner))
+      umsg.Start("scanresult", self.Owner)
       umsg.Bool(clear)
       if not clear then
          umsg.Vector(pos)
