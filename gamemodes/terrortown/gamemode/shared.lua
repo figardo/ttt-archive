@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "240410"
+GM.Version = "280410"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -49,34 +49,6 @@ WIN_NONE = 1
 WIN_TRAITOR = 2
 WIN_INNOCENT = 3
 WIN_TIMELIMIT = 4
-
--- Not actually ammo identifiers anymore, but still weapon identifiers
-AMMO_DEAGLE = 2
-AMMO_PISTOL = 3
-AMMO_MAC10 = 4
-AMMO_RIFLE = 5
-AMMO_SHOTGUN = 7
--- Following are custom, intentionally out of ammo enum range
-AMMO_CROWBAR = 50
-AMMO_SIPISTOL = 51
-AMMO_C4 = 52
-AMMO_FLARE = 53
-AMMO_KNIFE = 54
-AMMO_M249 = 55
-AMMO_M16 = 56
-AMMO_DISCOMB = 57
-AMMO_POLTER = 58
-AMMO_TELEPORT = 59
-AMMO_RADIO = 60
-AMMO_DEFUSER = 61
-AMMO_WTESTER = 62
-AMMO_BEACON = 63
-AMMO_HEALTHSTATION = 64
-AMMO_MOLOTOV = 65
-AMMO_SMOKE = 66
-AMMO_BINOCULARS = 67
-
--- Keep weapon ids within 1 byte range please, future me (and everyone else).
 
 -- Weapon categories, you can only carry one of each
 WEAPON_NONE = 0
@@ -151,56 +123,4 @@ function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
       -- do not play anything, just prevent normal sounds from playing
       return true
    end
-end
-
-local WeaponNames = nil
-function GetWeaponClassNames()
-   if not WeaponNames then
-      local tbl = {}
-      for k,v in pairs(weapons.GetList()) do
-         if v and v.WeaponID then
-            tbl[v.WeaponID] = v.Classname
-         end
-      end
-
-      WeaponNames = tbl
-   end
-
-   return WeaponNames
-end
-
--- reverse lookup from enum to SWEP table
-function EnumToSWEP(ammo)
-   local e2w = GetWeaponClassNames() or {}
-   if e2w[ammo] then
-      return weapons.GetStored(e2w[ammo])
-   else
-      return nil
-   end
-end
-
-function EnumToSWEPKey(ammo, key)
-   local swep = EnumToSWEP(ammo)
-   return swep and swep[key]
-end
-
--- something the client can display
--- This used to be done with a big table of AMMO_ ids to names, now we just use
--- the weapon PrintNames. This means it is no longer usable from the server (not
--- used there anyway), and means capitalization is slightly less pretty.
-function EnumToWep(ammo)
-   return EnumToSWEPKey(ammo, "PrintName")
-end
-
-function EnumToIcon(ammo)
-   return EnumToSWEPKey(ammo, "Icon")
-end
-
--- weapon AMMO_ id definitions have been moved into SWEPs
-
--- something cheap to send over the network
-function WepToEnum(wep)
-   if not ValidEntity(wep) then return -1 end
-
-   return wep.WeaponID or -1
 end

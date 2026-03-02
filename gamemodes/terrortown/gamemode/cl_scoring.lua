@@ -58,9 +58,21 @@ function CLSCORE:TextForEvent(e)
             return fmt("%s fell to his death", e.vic.ni)
          end
       elseif (dmg.t & DMG_BULLET == DMG_BULLET) then
-         local gun = EnumToWep(dmg.g)
-         if gun then
-            return fmt("%s was killed by %s using a %s", e.vic.ni, e.att.ni, gun)
+         local gun = dmg.g
+         local wname = nil
+
+         -- Standard TTT weapons are sent as numeric IDs to save bandwidth
+         if tonumber(gun) then
+            wname = EnumToWep(gun)
+         elseif type(gun) == "string" then
+            -- Custom weapons or ones that are otherwise ID-less are sent as
+            -- string
+            local wep = util.WeaponForClass(gun)
+            wname = wep and wep.PrintName
+         end
+
+         if wname then
+            return fmt("%s was killed by %s using a %s", e.vic.ni, e.att.ni, wname)
          else
             return fmt("%s was killed by %s", e.vic.ni, e.att.ni)
          end
@@ -102,9 +114,9 @@ function CLSCORE:TextForEvent(e)
       end
    elseif e.id == EVENT_FINISH then
       if e.win == WIN_TRAITOR then
-         return "The traitors won the round!"
+         return "The dastardly traitors won the round!"
       elseif e.win == WIN_INNOCENT then
-         return "The pure and innocent terrorists won the round!"
+         return "The lovable and innocent terrorists won the round!"
       elseif e.win == WIN_TIMELIMIT then
          return "The traitors lost when the timelimit was reached!"
       else
@@ -604,7 +616,7 @@ local function ReceiveReportStream(um)
 --         PrintTable(results)
          CLSCORE:ReportEvents(results)
       else
-         Msg("Round report event encoding returned an error: " .. results .. "\n")
+         ErrorNoHalt("Round report event encoding returned an error: " .. results .. "\n")
       end
 
       -- flush

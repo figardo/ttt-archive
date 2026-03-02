@@ -2,8 +2,9 @@
 if SERVER then
    AddCSLuaFile( "shared.lua" )
    
-   SWEP.HoldType			= "melee"
 end
+
+SWEP.HoldType			= "melee"
 
 if CLIENT then
    SWEP.PrintName			= "Crowbar"
@@ -36,6 +37,8 @@ SWEP.Secondary.Delay = 5
 
 SWEP.Kind = WEAPON_MELEE
 SWEP.WeaponID = AMMO_CROWBAR
+
+SWEP.NoSights = true
 
 SWEP.AutoSpawnable = false
 
@@ -245,13 +248,6 @@ end
 
 function SWEP:GetClass()
 	return "weapon_zm_improvised"
-end
-
--- for this gun weapon_cs_base doesn't do this for us
-function SWEP:Initialize()
-	if SERVER then
-		self:SetWeaponHoldType( self.HoldType )
-	end
 end
 
 function SWEP:OnDrop()

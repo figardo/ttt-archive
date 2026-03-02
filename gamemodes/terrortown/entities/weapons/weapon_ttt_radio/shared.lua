@@ -3,8 +3,9 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   SWEP.HoldType = "normal"
 end
+
+SWEP.HoldType = "normal"
 
 if CLIENT then
    SWEP.PrintName			= "Radio"
@@ -55,11 +56,7 @@ SWEP.WeaponID = AMMO_RADIO
 
 SWEP.AllowDrop = false
 
-function SWEP:Initialize()
-   if SERVER then
-      self:SetWeaponHoldType(self.HoldType)
-   end
-end
+SWEP.NoSights = true
 
 function SWEP:OnDrop()
    self:Remove()

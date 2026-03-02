@@ -2,8 +2,9 @@
 if SERVER then
    AddCSLuaFile( "shared.lua" )
    
-   SWEP.HoldType			= "slam"
 end
+
+SWEP.HoldType			= "slam"
 
 if CLIENT then
    SWEP.PrintName			= "Defuser"

@@ -1,10 +1,9 @@
 if SERVER then
 
    AddCSLuaFile( "shared.lua" )
-   
-   SWEP.HoldType			= "ar2"
-   
 end
+
+SWEP.HoldType			= "ar2"
 
 if CLIENT then
 

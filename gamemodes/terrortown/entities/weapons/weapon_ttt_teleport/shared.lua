@@ -3,8 +3,10 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   SWEP.HoldType = "normal"
+
 end
+
+SWEP.HoldType = "normal"
 
 if CLIENT then
    SWEP.PrintName			= "Teleporter"
@@ -53,17 +55,13 @@ SWEP.WeaponID = AMMO_TELEPORT
 
 SWEP.AllowDrop = true
 
+SWEP.NoSights = true
+
 function SWEP:SetTeleportMark(pos, ang)
    self.teleport = {pos = pos, ang = ang}
 end
+
 function SWEP:GetTeleportMark() return self.teleport end
-
-function SWEP:Initialize()
-   if SERVER then
-      self:SetWeaponHoldType(self.HoldType)
-   end
-end
-
 
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )

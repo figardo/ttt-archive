@@ -2,8 +2,9 @@
 ---- Carry weapon SWEP
 if SERVER then
    AddCSLuaFile("shared.lua")
-   SWEP.HoldType           = "pistol"
 end
+
+SWEP.HoldType           = "pistol"
 
 if CLIENT then
    SWEP.PrintName       = "Magneto-stick"
@@ -42,6 +43,8 @@ SWEP.Kind = WEAPON_CARRY
 
 SWEP.AllowDelete = false
 SWEP.AllowDrop = false
+
+SWEP.NoSights = true
 
 SWEP.EntHolding = nil
 SWEP.CarryHack = nil

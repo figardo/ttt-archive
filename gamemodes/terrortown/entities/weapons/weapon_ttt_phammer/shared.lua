@@ -1,8 +1,9 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   SWEP.HoldType			= "ar2"
 end
+
+SWEP.HoldType			= "ar2"
 
 if CLIENT then
    SWEP.PrintName			= "Poltergeist"
@@ -33,7 +34,6 @@ SWEP.Primary.Ammo = "Gravity"
 SWEP.Primary.Automatic = false
 
 
-
 SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
 SWEP.WeaponID = AMMO_POLTER
@@ -42,6 +42,8 @@ SWEP.ViewModel	= "models/weapons/v_IRifle.mdl"
 SWEP.WorldModel	= "models/weapons/w_IRifle.mdl"
 
 SWEP.Primary.Sound = Sound( "weapons/airboat/airboat_gun_energy1.wav" )
+
+SWEP.NoSights = true
 
 local maxrange = 650
 

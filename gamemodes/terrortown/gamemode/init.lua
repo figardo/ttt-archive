@@ -83,6 +83,8 @@ CreateConVar("ttt_announce_deaths", "1", FCVAR_ARCHIVE + FCVAR_NOTIFY)
 
 CreateConVar("ttt_use_weapon_spawn_scripts", "1")
 
+CreateConVar("ttt_always_use_mapcycle", "0")
+
 CreateConVar("ttt_round_limit", "6", FCVAR_NOTIFY + FCVAR_REPLICATED)
 CreateConVar("ttt_time_limit_minutes", "75", FCVAR_NOTIFY + FCVAR_REPLICATED)
 
@@ -500,6 +502,10 @@ function BeginRound()
    hook.Call("TTTBeginRound")
 end
 
+local function ShouldMapSwitch()
+   return (not GetConVar("fretta_voting"):GetBool()) or GetConVar("ttt_always_use_mapcycle"):GetBool()
+end
+
 function EndRound(type)
    ServerLog("Round ended.\n")
 
@@ -537,19 +543,31 @@ function EndRound(type)
    local time_left = math.max(0, (GetConVar("ttt_time_limit_minutes"):GetInt() * 60) - CurTime())
    local switchmap = false
    local nextmap = string.upper(game.GetMapNext())
-   if rounds_left <= 0 then
-      GameMsg("ROUND LIMIT REACHED. ".. nextmap .." LOADING SOON.")
-      switchmap = true
-   elseif time_left <= 0 then
-      GameMsg("TIME LIMIT REACHED. ".. nextmap .. " LOADING SOON.")
-      switchmap = true
+
+   if ShouldMapSwitch() then
+      if rounds_left <= 0 then
+         GameMsg("ROUND LIMIT REACHED. ".. nextmap .." LOADING SOON.")
+         switchmap = true
+      elseif time_left <= 0 then
+         GameMsg("TIME LIMIT REACHED. ".. nextmap .. " LOADING SOON.")
+         switchmap = true
+      end
+   else
+      if rounds_left <= 0 or time_left <= 0 then
+         local text = "ROUND OR TIME LIMIT REACHED, BUT MAPCYCLE IS DISABLED."
+         if GetConVar("fretta_voting"):GetBool() then
+            text = text .. " USE A GAMEMODE VOTE TO SWITCH MAPS."
+         end
+
+         GameMsg(text)
+      end
    end
 
 
    if switchmap then
       timer.Stop("end2prep")
       timer.Simple(15, game.LoadNextMap)
-   else
+   elseif ShouldMapSwitch() then
       local rtext = rounds_left > 1 and "ROUNDS" or "ROUND"
       GameMsg(rounds_left .. " " .. rtext .. " OR " .. math.ceil(time_left / 60) .. " MINUTES REMAINING BEFORE MAP CHANGES TO " .. nextmap)
    end

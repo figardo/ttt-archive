@@ -28,6 +28,24 @@ function util.WeaponFromDamage(dmg)
    return wep
 end
 
+-- Gets the table for a SWEP or a weapon-SENT (throwing knife), so not
+-- equivalent to weapons.Get. Do not modify the table returned by this, consider
+-- as read-only.
+function util.WeaponForClass(cls)
+   local wep = weapons.GetStored(cls)
+
+   if not wep then
+      wep = scripted_ents.GetStored(cls)
+      if wep then
+         -- don't like to rely on this, but the alternative is
+         -- scripted_ents.Get which does a full table copy, so only do
+         -- that as last resort
+         wep = wep.t or scripted_ents.Get(cls)
+      end
+   end
+
+   return wep
+end
 
 function util.GetAlivePlayers()
    local alive = {}

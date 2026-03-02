@@ -4,11 +4,12 @@
 if SERVER then
 
    AddCSLuaFile( "shared.lua" )
-   
-   SWEP.HoldReady = "grenade"
-   SWEP.HoldNormal = "slam"
-   
+  
 end
+
+   
+SWEP.HoldReady = "grenade"
+SWEP.HoldNormal = "slam"
 
 if CLIENT then
 
@@ -80,7 +81,7 @@ function SWEP:PullPin()
 
    self.Weapon:SendWeaponAnim(ACT_VM_PULLPIN)
 
-   if SERVER then
+   if self.SetWeaponHoldType then
       self:SetWeaponHoldType(self.HoldReady)
    end
 
@@ -176,7 +177,7 @@ end
 
 -- subclasses must override with their own grenade ent
 function SWEP:GetGrenadeName()
-   Msg("SWEP BASEGRENADE ERROR: GetGrenadeName not overridden! This is probably wrong!\n")
+   ErrorNoHalt("SWEP BASEGRENADE ERROR: GetGrenadeName not overridden! This is probably wrong!\n")
    return "ttt_firegrenade_proj"
 end
 
@@ -215,7 +216,7 @@ end
 
 function SWEP:Deploy()
 
-   if SERVER then
+   if self.SetWeaponHoldType then
       self:SetWeaponHoldType(self.HoldNormal)
    end
 
@@ -239,9 +240,8 @@ function SWEP:Reload()
 end
 
 function SWEP:Initialize()
-   if SERVER then
+   if self.SetWeaponHoldType then
       self:SetWeaponHoldType(self.HoldNormal)
-      --self:SetWeaponHoldType(self.HoldType)
    end
 
    self:SetDetTime(0)

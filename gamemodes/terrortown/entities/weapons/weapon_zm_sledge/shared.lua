@@ -1,10 +1,10 @@
 if SERVER then
 
    AddCSLuaFile( "shared.lua" )
-
-   SWEP.HoldType			= "crossbow"
-
 end
+
+SWEP.HoldType			= "crossbow"
+
 
 if CLIENT then
 
@@ -12,7 +12,6 @@ if CLIENT then
    SWEP.Author				= "TTT"
    SWEP.Slot				= 2
    SWEP.SlotPos			= 0
-   SWEP.IconLetter			= "l"
 
    SWEP.Icon = "VGUI/ttt/icon_m249"
 

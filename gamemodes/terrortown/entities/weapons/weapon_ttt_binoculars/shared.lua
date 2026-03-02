@@ -1,8 +1,9 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   SWEP.HoldType = "normal"
 end
+
+SWEP.HoldType = "normal"
 
 if CLIENT then
    SWEP.PrintName			= "Binoculars"

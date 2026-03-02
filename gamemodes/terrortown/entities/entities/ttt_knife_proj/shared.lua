@@ -4,6 +4,7 @@ if SERVER then
    AddCSLuaFile("shared.lua")
 else
    ENT.PrintName = "Thrown knife"
+   ENT.Icon = "VGUI/ttt/icon_knife"
 end
 
 
@@ -18,7 +19,6 @@ ENT.Weaponised = false
 ENT.CanHavePrints = true
 ENT.IsSilent = true
 
--- considered a knife swep for some purposes, like client display
 ENT.WeaponID = AMMO_KNIFE
 
 function ENT:Initialize()

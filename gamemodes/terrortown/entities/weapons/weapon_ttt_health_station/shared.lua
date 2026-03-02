@@ -1,8 +1,10 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   SWEP.HoldType = "normal"
 end
+
+SWEP.HoldType = "normal"
+
 
 if CLIENT then
    SWEP.PrintName			= "Health Station"
@@ -52,11 +54,7 @@ SWEP.WeaponID = AMMO_HEALTHSTATION
 
 SWEP.AllowDrop = false
 
-function SWEP:Initialize()
-   if SERVER then
-      self:SetWeaponHoldType(self.HoldType)
-   end
-end
+SWEP.NoSights = true
 
 function SWEP:OnDrop()
    self:Remove()

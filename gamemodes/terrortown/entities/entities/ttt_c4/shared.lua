@@ -6,6 +6,12 @@ if SERVER then
    AddCSLuaFile("shared.lua")
 end
 
+if CLIENT then
+   -- this entity can be DNA-sampled so we need some display info
+   ENT.Icon = "VGUI/ttt/icon_c4"
+   ENT.PrintName = "C4"
+end
+
 CODELENGTH = 3
 MINIMUM_TIME = 45
 

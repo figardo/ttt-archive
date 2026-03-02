@@ -1,8 +1,9 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   SWEP.HoldType			= "shotgun"
 end
+
+SWEP.HoldType			= "shotgun"
 
 if CLIENT then
    SWEP.PrintName			= "Shotgun"			

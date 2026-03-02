@@ -2,8 +2,10 @@
 if SERVER then
    AddCSLuaFile( "shared.lua" )
    
-   SWEP.HoldType = "grenade"
 end
+
+SWEP.HoldType = "grenade"
+
 
 if CLIENT then
    SWEP.PrintName = "Discombobulator"

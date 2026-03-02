@@ -1,9 +1,10 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   
-   SWEP.HoldType			= "normal"
 end
+
+   
+SWEP.HoldType			= "normal"
 
 if CLIENT then
    SWEP.PrintName			= "DNA sampler"
@@ -14,7 +15,6 @@ if CLIENT then
 
    SWEP.EquipMenuData = {
       type="Weapon",
-      model="models/props_lab/eyescanner.mdl",
       desc="Collect DNA samples from people\nand items. Match them to find who\nhas used the item."
    };
 
@@ -47,6 +47,8 @@ SWEP.WeaponID = AMMO_WTESTER
 
 
 SWEP.AllowDrop = true
+
+SWEP.NoSights = true
 
 SWEP.Range = 175
 SWEP.RangePlayer = 55
@@ -105,7 +107,7 @@ function SWEP:PrimaryAttack()
                   self:Report("Collected human DNA sample of " .. ply:Nick() .. " from his corpse.")
                end 
             else
-               self:Report("DNA has been damaged. (Disconnected player.)")
+               self:Report("DNA has decayed. (Disconnected player)")
             end
 
          elseif ent.fingerprints and #ent.fingerprints > 0 then
@@ -157,11 +159,10 @@ end
 function SWEP:AddItemSample(ent)
    if #self.ItemSamples < self.MaxItemSamples then
       table.Shuffle(ent.fingerprints)
-      local source_id = WepToEnum(ent)
 
       local new = 0
       for _, p in pairs(ent.fingerprints) do
-         local prnt = {source=ent, ply=p, id=source_id, match=false}
+         local prnt = {source=ent, ply=p, match=false}
 
          if p == self.Owner then
             prnt.match = true
@@ -498,15 +499,13 @@ if CLIENT then
                             for k, v in ipairs(tbl) do
                                local ic = vgui.Create("SimpleIconAvatar", ilist)
 
-                               local wtype = WepToEnum(v)
-
                                local ply = match[k]
                                ic:SetPlayer(ply)
                                ic:SetIconSize(64)
                                ic:SetAvatarSize(24)
-                               ic:SetIcon(EnumToIcon(wtype) or (basedir .. "nades"))
+                               ic:SetIcon(v.Icon or (basedir .. "nades"))
 
-                               local tip = "DNA sample found on " .. (v.PrintName or EnumToWep(wtype) or "???") .. " (ID #" .. v:EntIndex() .. ")."
+                               local tip = "DNA sample found on " .. (v.PrintName or "???") .. " (ID #" .. v:EntIndex() .. ")."
                                if IsValid(ply) and ply:IsPlayer() then
                                   tip = tip .. " Matched DNA of " .. ply:Nick() .. "."
                                end

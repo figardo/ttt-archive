@@ -2,9 +2,9 @@
 if SERVER then
    
    AddCSLuaFile( "shared.lua" )
-	
-   SWEP.HoldType			= "melee"
 end
+	
+SWEP.HoldType			= "melee"
 
 if CLIENT then
 
@@ -18,7 +18,6 @@ if CLIENT then
 
    SWEP.EquipMenuData = {
       type="Weapon",
-      model="models/weapons/w_knife_t.mdl",
       desc="Kills instantly and without a sound, but\nonly once.\n\nCan be thrown using alternate fire.\n"
    };
 
@@ -49,7 +48,6 @@ SWEP.Kind = WEAPON_EQUIP
 SWEP.CanBuy = {ROLE_TRAITOR} -- only traitors can buy
 SWEP.LimitedStock = true -- only buyable once
 SWEP.WeaponID = AMMO_KNIFE
-
 
 SWEP.IsSilent = true
 

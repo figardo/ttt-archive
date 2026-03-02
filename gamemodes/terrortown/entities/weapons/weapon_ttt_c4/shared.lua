@@ -3,8 +3,9 @@
 
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   SWEP.HoldType			= "slam"
 end
+
+SWEP.HoldType			= "slam"
 
 if CLIENT then
    SWEP.PrintName			= "C4 Explosive"
@@ -50,19 +51,9 @@ SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 1.0
 
--- This is traitor equipment
-
+SWEP.NoSights = true
 
 local throwsound = Sound( "Weapon_SLAM.SatchelThrow" )
-
-function SWEP:Initialize()
-   if SERVER then
-      self:SetWeaponHoldType(self.HoldType)
-   end
-
---   self.Weapon:SetNWInt("pushbomb", -1)
-end
-
 
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )

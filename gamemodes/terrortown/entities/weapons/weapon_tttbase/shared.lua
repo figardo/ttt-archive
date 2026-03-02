@@ -20,22 +20,55 @@ SWEP.CanBuy = nil
 if CLIENT then
    -- If this is a buyable weapon (ie. CanBuy is not nil) EquipMenuData must be
    -- a table containing some information to show in the Equipment Menu. See
-   -- equipment weapons for examples.
+   -- equipment weapons for real-world examples.
    SWEP.EquipMenuData = nil
+
+   -- Example data:
+   -- SWEP.EquipMenuData = {
+   --
+   ---- Type tells players if it's a weapon or item
+   --     type = "Weapon",
+   --
+   ---- Desc is the description in the menu. Needs manual linebreaks (via \n).
+   --     desc = "Text.",
+   --
+   ---- Typically the menu uses SWEP.Icon for the equipment menu icon for this
+   ---- gun. If you don't have one (yet) you can set this to true in order to
+   ---- use the model specified below instead. Not really tested or recommended.
+   --     modelicon = false,
+   --
+   ---- Model specifies a model file to use as icon. Ignored if modelicon is not
+   ---- true.
+   --     model = "models/weapons/w_knife_t.mdl"
+   -- };
 
    -- This sets the icon shown for the weapon in the DNA sampler, search window,
    -- equipment menu (if buyable), etc.
    SWEP.Icon = "VGUI/ttt/icon_nades" -- most generic icon I guess
+
+   -- You can make your own weapon icon using the template in:
+   --   /garrysmod/gamemodes/terrortown/template/
+
+   -- Open one of TTT's icons with VTFEdit to see what kind of settings to use
+   -- when exporting to VTF. Once you have a VTF and VMT, you can
+   -- resource.AddFile them here.
 end
 
-
 ---- MISC TTT-SPECIFIC BEHAVIOUR CONFIGURATION
+
+-- If true AND SWEP.Kind is not WEAPON_EQUIP, then this gun can be spawned as
+-- random weapon by a ttt_random_weapon entity.
+SWEP.Autospawnable = false
 
 -- Set to true if weapon can be dropped by players
 SWEP.AllowDrop = true
 
 -- Set to true if weapon kills silently (no death scream)
 SWEP.IsSilent = false
+
+-- DO NOT set SWEP.WeaponID. Only the standard TTT weapons can have it. Custom
+-- SWEPs do not need it for anything.
+--  SWEP.WeaponID = nil
 
 ---- YE OLDE SWEP STUFF
 
@@ -50,7 +83,6 @@ SWEP.Category           = "TTT"
 SWEP.Spawnable          = false
 SWEP.AdminSpawnable     = false
 
-SWEP.AutoSpawnable      = false
 SWEP.IsGrenade = false
 
 SWEP.Weight             = 5
@@ -337,12 +369,18 @@ function SWEP:Initialize()
    if CLIENT and self.Weapon:Clip1() == -1 then
       self.Weapon:SetClip1(self.Primary.DefaultClip)
    elseif SERVER then
-      self:SetWeaponHoldType( self.HoldType )
-
       self.fingerprints = {}
    end
    
-   self.Weapon:SetNetworkedBool( "Ironsights", false )
+   -- compat for gmod update
+   if self.SetWeaponHoldType then
+      self:SetWeaponHoldType(self.HoldType or "pistol")
+   end
+
+   -- can avoid this nwbool for some guns
+   if self.NoSights != true then
+      self.Weapon:SetNetworkedBool( "Ironsights", false )
+   end
 end
 
 function SWEP:Think()

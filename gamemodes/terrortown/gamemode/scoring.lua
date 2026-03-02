@@ -44,7 +44,15 @@ local function CopyDmg(dmg)
    d.h = false
 
    if wep then
-      d.g = WepToEnum(wep)
+      local id = WepToEnum(wep)
+      if id then
+         d.g = id
+      else
+         -- we can convert each standard TTT weapon name to a preset ID, but
+         -- that's not workable with custom SWEPs from people, so we'll just
+         -- have to pay the byte tax there
+         d.g = wep:GetClass()
+      end
    else
       d.g = -1
    end
@@ -66,7 +74,6 @@ function SCORE:HandleKill( victim, attacker, dmginfo )
    end
 
    if victim:IsPlayer() then
---      Msg("Kill headshot val: " .. tostring(victim.was_headshot) .. "\n")
       e.dmg.h = victim.was_headshot
    end
 
@@ -216,7 +223,6 @@ function SCORE:StreamToClients()
    end
    
    local parts = #cut
---   Msg("Sending msg in parts: " .. parts.. "\n")
    for k, bit in pairs(cut) do
       
       umsg.Start("report_stream")
@@ -224,6 +230,4 @@ function SCORE:StreamToClients()
       umsg.String(bit)
       umsg.End()
    end
-   
---   Msg("Message fully sent\n")
 end

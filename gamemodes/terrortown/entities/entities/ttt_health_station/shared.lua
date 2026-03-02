@@ -2,6 +2,12 @@
 
 if SERVER then AddCSLuaFile("shared.lua") end
 
+if CLIENT then
+   -- this entity can be DNA-sampled so we need some display info
+   ENT.Icon = "VGUI/ttt/icon_health"
+   ENT.PrintName = "Health Station"
+end
+
 ENT.Type = "anim"
 ENT.Model = Model("models/props/cs_office/microwave.mdl")
 

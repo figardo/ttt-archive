@@ -2,6 +2,11 @@ if SERVER then
    AddCSLuaFile("shared.lua")
 end
 
+if CLIENT then
+   -- this entity can be DNA-sampled so we need some display info
+   ENT.Icon = "VGUI/ttt/icon_beacon"
+   ENT.PrintName = "Beacon"
+end
 
 ENT.Type = "anim"
 ENT.Model = Model("models/props_lab/reciever01b.mdl")

@@ -1,7 +1,8 @@
 if SERVER then
    AddCSLuaFile( "shared.lua" )
-   SWEP.HoldType			= "normal"
 end
+
+SWEP.HoldType			= "normal"
 
 if CLIENT then
    SWEP.PrintName			= "Holstered"
@@ -29,6 +30,8 @@ SWEP.Kind = WEAPON_UNARMED
 
 SWEP.AllowDelete = false
 SWEP.AllowDrop = false
+
+SWEP.NoSights = true
 
 local hidden = false
 

@@ -552,7 +552,7 @@ function ShowRagdollSearch(ply, rag, covert, long_range)
    local eq = rag.equipment or EQUIP_NONE
    local code = rag.bomb_code or ""
    local dmg = rag.dmgtype or DMG_GENERIC
-   local wep = rag.dmgwep or -1
+   local wep = rag.dmgwep or ""
    local words = rag.last_words or ""
    local hshot = rag.was_headshot or false
    local dtime = rag.time or 0
@@ -618,7 +618,7 @@ function ShowRagdollSearch(ply, rag, covert, long_range)
    umsg.Char(role)    -- 1 byte
    umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
    umsg.Long(dmg)     -- 4 bytes, enum goes high
-   umsg.Char(wep)     -- 1 byte
+   umsg.String(wep)   -- 2 bytes(?)
    umsg.Bool(hshot)   -- 1 byte
    umsg.Short(dtime)  -- 2 bytes
 
@@ -722,7 +722,10 @@ local function MakeRagdoll(ply, dmginfo)
       rag.was_role = ply:GetRole()
       rag.bomb_code = ply.bomb_code
       rag.dmgtype = dmginfo:GetDamageType()
-      rag.dmgwep = WepToEnum(util.WeaponFromDamage(dmginfo))
+
+      local wep = util.WeaponFromDamage(dmginfo)
+      rag.dmgwep = wep and wep:GetClass() or ""
+
       rag.was_headshot = ply.was_headshot
       rag.time = CurTime()
       rag.kills = table.Copy(ply.kills)

@@ -1,8 +1,15 @@
 
+-- Pool all SWEP classnames, as we will be sending some over the wire regularly
+for k, w in pairs(weapons.GetList()) do
+   if w then
+      umsg.PoolString(w.Classname)
+   end
+end
+
 ---- Weapon system, pickup limits, etc
 
 function TypeForWeapon(class)
-   local tbl = weapons.Get(class)
+   local tbl = util.WeaponForClass(class)
    return tbl and tbl.Kind or WEAPON_NONE
 end
 
@@ -276,7 +283,11 @@ function GM:WeaponEquip(wep)
    if ValidEntity(wep) then
       local cls = string.sub(wep:GetClass(), 8, 9)
       if cls != "zm" and cls != "tt" then
-         wep:Remove()
+         -- only remove if they lack critical stuff
+         if not wep.Kind then
+            Warning("Equipped weapon " .. wep:GetClass() .. " is not compatible with TTT\n")
+            wep:Remove()
+         end
       end
    end
 end

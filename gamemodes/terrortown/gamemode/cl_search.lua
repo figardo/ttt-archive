@@ -51,6 +51,11 @@ local function DmgToMat(d)
    end
 end
 
+local function WeaponToIcon(d)
+   local wep = util.WeaponForClass(d)
+   return wep and wep.Icon or "VGUI/ttt/icon_nades"
+end
+
 local TypeToMat = {
    nick="id",
    words="halp",
@@ -61,7 +66,7 @@ local TypeToMat = {
    role={[ROLE_TRAITOR]="traitor", [ROLE_DETECTIVE]="det", [ROLE_INNOCENT]="inno"},
    code="code",
    dmg=DmgToMat,
-   wep=EnumToIcon,
+   wep=WeaponToIcon,
    head="head",
    dtime="time",
    lastid="lastid",
@@ -145,9 +150,11 @@ function PreprocSearch(raw)
          search[t].text = "From his wounds you could tell " .. DmgToText(d) .. "."
          search[t].p = 12
       elseif t == "wep" then
-         local wep = EnumToWep(d)
-         if wep then
-            search[t].text = "It appeared a " .. wep .. " was used to kill him."
+         local wep = util.WeaponForClass(d)
+         local wname = wep and wep.PrintName
+
+         if wname then
+            search[t].text = "It appeared a " .. wname .. " was used to kill him."
          end
       elseif t == "head" then
          if d then
@@ -423,7 +430,7 @@ local function ReceiveRagdollSearch(um)
 
    -- Kill info
    search.dmg = um:ReadLong()
-   search.wep = um:ReadChar()
+   search.wep = um:ReadString()
    search.head = um:ReadBool()
    search.dtime = um:ReadShort()
 
