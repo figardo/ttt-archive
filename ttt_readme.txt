@@ -404,6 +404,8 @@ ttt_idle_limit (def. 180):
 Time in seconds a player is allowed to be idle after a round has started before
 he is moved to spectator.
 
+ttt_locational_voice (def. 0):
+Toggles locational 3D voicechat sound for living players.
 
 *** Concommands:
 
@@ -430,7 +432,7 @@ logging. Then use this command to print out the log of the current round. Note
 that this is a lot of data.
 
 ttt_highlight_admins:
-Run "ttt_highlight admins 0" to make admins not appear gold/yellow on the
+Run "ttt_highlight_admins 0" to make admins not appear gold/yellow on the
 scoreboard.
 
 

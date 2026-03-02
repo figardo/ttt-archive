@@ -11,8 +11,11 @@ ENT.Model = Model("models/weapons/w_eq_flashbang_thrown.mdl")
 
 AccessorFunc( ENT, "thrower", "Thrower")
 
-AccessorFuncNW( ENT, "explode_time", "ExplodeTime", 0 )
+AccessorFuncDT( ENT, "explode_time", "ExplodeTime" )
 
+function ENT:SetupDataTables()
+   self:DTVar("Float", 0, "explode_time")
+end
 
 function ENT:Initialize()
    self.Entity:SetModel(self.Model)
@@ -22,6 +25,9 @@ function ENT:Initialize()
    self.Entity:SetSolid(SOLID_BBOX)
    self.Entity:SetCollisionGroup(COLLISION_GROUP_PROJECTILE)
 
+   if SERVER then
+      self:SetExplodeTime(0)
+   end
 end
 
 
@@ -30,7 +36,7 @@ function ENT:SetDetonateTimer(length)
 end
 
 function ENT:SetDetonateExact(t)
-   self:SetExplodeTime(t)
+   self:SetExplodeTime(t or CurTime())
 end
 
 -- override to describe what happens when the nade explodes
@@ -40,13 +46,11 @@ end
 
 function ENT:Think()
 
-   local etime = self:GetExplodeTime()
+   local etime = self:GetExplodeTime() or 0
    if etime != 0 and etime < CurTime() then
       -- find the ground if it's near and pass it to the explosion
       local spos = self.Entity:GetPos()
       local tr = util.TraceLine({start=spos, endpos=spos + Vector(0,0,-32), mask=MASK_SHOT_HULL, filter=self.thrower})
-
---      self:Explode(tr)
 
       local success, err = pcall(self.Explode, self, tr)
       if not success then

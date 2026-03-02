@@ -982,16 +982,32 @@ function GM:PlayerDeathThink(ply)
    end
 end
 
-function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
-   -- For unknown reasons, damage is doubled after we see it. Compensate for
-   -- that here.
+function GM:PlayerTraceAttack(ply, dmginfo, dir, trace)
+   --if SERVER then
+   --   GAMEMODE:ScalePlayerDamage(ply, trace.HitGroup, dmginfo)
+   --end
+
+   -- derp. ScalePlayerDamage is basically broken, called twice and ignored
+   -- etc., so we work around it by logging the hitgroup here and then scaling
+   -- damage in entitytakedamage
+   ply.last_hitgroup = trace.HitGroup
+
+   return false
+end
+
+function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
+   -- There's a phantom call to this function made by gmod, ignore it.
+   if not real then return end
+
+   -- For unknown reasons, damage is doubled by gmod. Compensate for that here.
    dmginfo:SetDamage(dmginfo:GetBaseDamage() / 2)
+
 
    ply.was_headshot = false
 
    if dmginfo:IsBulletDamage() and ply:HasEquipmentItem(EQUIP_ARMOR) then
-      -- Body armor nets you a 20% damage reduction
-      dmginfo:ScaleDamage(0.8)
+      -- Body armor nets you a damage reduction.
+      dmginfo:ScaleDamage(0.7)
    end
 
    -- actual damage scaling
@@ -1001,8 +1017,8 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
 
       local wep = util.WeaponFromDamage(dmginfo)
       local cls = wep and wep:GetClass() or ""
-      -- standard multiplier is three times the damage for headshots
-      local s = 3
+      -- standard multiplier is about three times the damage for headshots
+      local s = 2.7
 
       if cls == "weapon_zm_shotgun" then
          -- scale random headshots made at longer range down
@@ -1010,9 +1026,9 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
          if not ValidEntity(att) then return end
 
          local dist = ply:GetPos():Distance(att:GetPos())
-         local d = math.max(0, dist - 150)
+         local d = math.max(0, dist - 140)
          
-         -- decay from 3.1 to 1 slowly as distance increases past 150 units
+         -- decay from 3.1 to 1 slowly as distance increases
          s = 1 + math.max(0, (2.1 - 0.002 * (d ^ 1.25)))
 
       elseif cls == "weapon_zm_rifle" or cls == "weapon_zm_revolver" then
@@ -1029,6 +1045,13 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo)
       
       dmginfo:ScaleDamage(0.55)
    end
+
+   -- Keep ignite-burn damage etc on old levels
+   if dmginfo:IsDamageType(DMG_DIRECT) or dmginfo:IsExplosionDamage() then
+      dmginfo:ScaleDamage(2)
+   end
+
+   print(SERVER, "after scaling", dmginfo:GetDamage(), dmginfo:GetBaseDamage())
 end
 
 -- The GetFallDamage hook does not get called until around 600 speed, which is a
@@ -1099,6 +1122,13 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          dmginfo:SetDamage(0)
       end
    elseif ent:IsPlayer() then
+      -- Perform damage scaling
+      GAMEMODE:ScalePlayerDamage(ent, ent.last_hitgroup or HIT_GROUP_GENERIC, dmginfo, true)
+
+      -- Clear out hitgroup hack
+      ent.last_hitgroup = nil
+
+      -- Logging
       if IsValid(att) and ent != att and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
          DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
       end
@@ -1154,6 +1184,8 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          KARMA.Hurt(att, ent, dmginfo)
       end
    end
+
+   --print("TD: ", ent, att, dmginfo:GetDamage(), dmginfo:GetBaseDamage())
 end
 
 -- Drowning and such

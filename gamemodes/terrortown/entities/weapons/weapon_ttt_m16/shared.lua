@@ -26,11 +26,11 @@ SWEP.AdminSpawnable = true
 SWEP.Kind = WEAPON_HEAVY
 SWEP.WeaponID = AMMO_M16
 
-SWEP.Primary.Delay			= 0.2
-SWEP.Primary.Recoil			= 1.9
+SWEP.Primary.Delay			= 0.19
+SWEP.Primary.Recoil			= 1.8
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "Pistol"
-SWEP.Primary.Damage = 18
+SWEP.Primary.Damage = 23
 SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 20
 SWEP.Primary.ClipMax = 60

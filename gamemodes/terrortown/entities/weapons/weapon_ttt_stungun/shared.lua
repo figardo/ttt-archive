@@ -28,9 +28,9 @@ SWEP.WeaponID = AMMO_STUN
 SWEP.CanBuy = {ROLE_DETECTIVE}
 SWEP.LimitedStock = true
 
-SWEP.Primary.Damage = 2
+SWEP.Primary.Damage = 4
 SWEP.Primary.Delay = 0.11
-SWEP.Primary.Cone = 0.025
+SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 30
 SWEP.Primary.ClipMax = 60
 SWEP.Primary.DefaultClip	= 30

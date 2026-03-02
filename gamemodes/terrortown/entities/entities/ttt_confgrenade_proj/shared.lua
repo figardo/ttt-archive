@@ -31,13 +31,15 @@ local function PushPullRadius(pos, pusher)
    end
 
    local phexp = ents.Create("env_physexplosion")
-   phexp:SetPos(pos)
-   phexp:SetKeyValue("magnitude", 100) --max
-   phexp:SetKeyValue("radius", radius)
-   -- 1 = no dmg, 2 = push ply, 4 = push radial, 8 = los, 16 = viewpunch
-   phexp:SetKeyValue("spawnflags", 1 + 2 + 16)
-   phexp:Spawn()
-   phexp:Fire("Explode", "", 0.2)
+   if IsValid(phexp) then
+      phexp:SetPos(pos)
+      phexp:SetKeyValue("magnitude", 100) --max
+      phexp:SetKeyValue("radius", radius)
+      -- 1 = no dmg, 2 = push ply, 4 = push radial, 8 = los, 16 = viewpunch
+      phexp:SetKeyValue("spawnflags", 1 + 2 + 16)
+      phexp:Spawn()
+      phexp:Fire("Explode", "", 0.2)
+   end
 end
 
 local zapsound = Sound("npc/assassin/ball_zap1.wav")

@@ -15,6 +15,9 @@ function util.WeaponFromDamage(dmg)
    if IsValid(inf) then
       if inf:IsWeapon() or inf.Projectile then
          wep = inf
+      elseif dmg:IsDamageType(DMG_DIRECT) then
+         -- DMG_DIRECT is the player burning, no weapon involved
+         wep = nil
       elseif inf:IsPlayer() then
          wep = inf:GetActiveWeapon()
          if not IsValid(wep) then

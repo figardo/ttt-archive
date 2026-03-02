@@ -105,6 +105,18 @@ local function HasLoadoutWeapons(ply)
    return true
 end
 
+-- Give loadout items.
+local function GiveLoadoutItems(ply)
+   local items = EquipmentItems[ply:GetRole()]
+   if items then
+      for _, item in pairs(items) do
+         if item.loadout and item.id then
+            ply:GiveEquipmentItem(item.id)
+         end
+      end
+   end
+end
+
 -- Sometimes, in cramped map locations, giving players weapons fails. A timer
 -- calling this function is used to get them the weapons anyway as soon as
 -- possible.
@@ -126,10 +138,14 @@ end
 
 -- Note that this is called both when a player spawns and when a round starts
 function GM:PlayerLoadout( ply )
-   if not ply:IsSpec() then
+   if IsValid(ply) and (not ply:IsSpec()) then
       -- clear out equipment flags
       ply:ResetEquipment()
 
+      -- give default items
+      GiveLoadoutItems(ply)
+
+      -- hand out weaponry
       GiveLoadoutWeapons(ply)
 
       if not HasLoadoutWeapons(ply) then

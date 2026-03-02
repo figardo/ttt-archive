@@ -16,13 +16,8 @@ function ENT:Initialize()
    return self.BaseClass.Initialize(self)
 end
 
-local function randb(n)
-   return math.Rand(-n, n)
-end
+local function randb(n) return math.Rand(-n, n) end
 
---local smokeparticle = "particle/particle_smokegrenade"
---local smokeparticle = "particle/snow"
-local smokeparticle = "particle/sphere"
 
 local smokeparticles = {
    "particle/particle_smokegrenade",

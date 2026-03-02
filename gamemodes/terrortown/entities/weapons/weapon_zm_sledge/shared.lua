@@ -28,7 +28,7 @@ SWEP.Kind = WEAPON_HEAVY
 SWEP.WeaponID = AMMO_M249
 
 
-SWEP.Primary.Damage = 9
+SWEP.Primary.Damage = 11
 SWEP.Primary.Delay = 0.055
 SWEP.Primary.Cone = 0.067
 SWEP.Primary.ClipSize = 150

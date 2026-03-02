@@ -30,6 +30,16 @@ local mat_dir = "VGUI/ttt/"
 
 EquipmentItems = {
    [ROLE_DETECTIVE] = {
+      -- body armor
+      {  id       = EQUIP_ARMOR,
+         custom   = false,
+         loadout  = true, -- default equipment for detectives
+         type     = "Passive effect item",
+         material = mat_dir .. "icon_armor",
+         name     = "Body Armor",
+         desc     = "Reduces bullet damage by 20% when\nyou get hit.\n\nDefault equipment for Detectives."
+      },
+
       -- radar
       {  id       = EQUIP_RADAR,
          custom   = false,

@@ -191,7 +191,7 @@ function SWEP:PrimaryAttack()
          end
 
          local dmg = DamageInfo()
-         dmg:SetDamage(25)
+         dmg:SetDamage(30)
          dmg:SetAttacker(self.Owner)
          dmg:SetInflictor(self.Weapon)
          dmg:SetDamageForce(self.Owner:GetAimVector() * 1500)

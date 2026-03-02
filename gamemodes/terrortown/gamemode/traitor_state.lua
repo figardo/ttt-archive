@@ -226,15 +226,12 @@ end
 concommand.Add("ttt_print_adminreport", PrintReport)
 
 -- TODO: separate all the admin stuff out sometime
-local function SetAdminHighlight(ply, cmd, args)
-   if not IsValid(ply) or ply:IsAdmin() then
-      if #args == 1 then
-         local state = tobool(args[1])
-         SetGlobalBool("ttt_adminhl", state)
-      end
-   end
+
+CreateConVar("ttt_highlight_admins", "1")
+local function ApplyHighlightAdmins(cv, old, new)
+   SetGlobalBool("ttt_highlight_admins", tobool(tonumber(new)))
 end
-concommand.Add("ttt_highlight_admins", SetAdminHighlight)
+cvars.AddChangeCallback("ttt_highlight_admins", ApplyHighlightAdmins)
 
 local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
 

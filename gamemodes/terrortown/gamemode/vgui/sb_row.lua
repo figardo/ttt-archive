@@ -61,7 +61,7 @@ local function ColorForPlayer(ply)
    if IsValid(ply) then
       if ply:SteamID() == "STEAM_0:0:1963640" then
          return namecolor.dev
-      elseif ply:IsAdmin() and GetGlobalBool("ttt_adminhl", true) then
+      elseif ply:IsAdmin() and GetGlobalBool("ttt_highlight_admins", true) then
          return namecolor.admin
       end
    end

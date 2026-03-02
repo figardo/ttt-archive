@@ -252,7 +252,7 @@ if SERVER then
       -- first ensure entity validity
       local tbl = {}
       for k,v in ipairs(self.ItemSamples) do
-         -- we have no use for invalid sources, so just remove them
+         -- we can't show invalid sources, so just remove them
          if IsValid(v.source) then
             tbl[k] = v
          end

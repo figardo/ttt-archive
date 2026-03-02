@@ -1,13 +1,12 @@
-
 -- common code for all types of grenade
 
 if SERVER then
 
    AddCSLuaFile( "shared.lua" )
-  
+
 end
 
-   
+
 SWEP.HoldReady = "grenade"
 SWEP.HoldNormal = "slam"
 
@@ -42,7 +41,7 @@ SWEP.Primary.Delay = 1.0
 SWEP.Primary.Ammo		= "none"
 SWEP.Secondary.ClipSize		= -1
 SWEP.Secondary.DefaultClip	= -1
-SWEP.Secondary.Automatic	= true
+SWEP.Secondary.Automatic	= false
 SWEP.Secondary.Ammo		= "none"
 
 SWEP.IsGrenade = true
@@ -54,12 +53,17 @@ SWEP.detonate_timer = 5
 
 SWEP.DeploySpeed = 1.5
 
-AccessorFuncNW( SWEP, "pin_pulled", "Pin", false, FORCE_BOOL )
-AccessorFuncNW( SWEP, "throw_time", "ThrowTime", 0 )
+AccessorFuncDT( SWEP, "pin_pulled", "Pin")
+AccessorFuncDT( SWEP, "throw_time", "ThrowTime")
 
 AccessorFunc(SWEP, "det_time", "DetTime")
 
 CreateConVar("ttt_no_nade_throw_during_prep", "0")
+
+function SWEP:SetupDataTables()
+   self:DTVar("Bool", 0, "pin_pulled")
+   self:DTVar("Int", 0, "throw_time")
+end
 
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire(CurTime() + self.Primary.Delay)
@@ -72,7 +76,6 @@ function SWEP:PrimaryAttack()
 end
 
 function SWEP:SecondaryAttack()
-
 end
 
 function SWEP:PullPin()
@@ -123,13 +126,13 @@ end
 
 function SWEP:BlowInFace()
    local ply = self.Owner
-   if not ValidEntity(ply) then return end   
+   if not ValidEntity(ply) then return end
 
    -- drop the grenade so it can immediately explode
 
    local ang = ply:GetAngles()
    local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())
-   src = src + (ang:Right() * 10)   
+   src = src + (ang:Right() * 10)
 
    self:CreateGrenade(src, Angle(0,0,0), Vector(0,0,1), Angle(0,0,1), ply)
 
@@ -164,7 +167,7 @@ function SWEP:Throw()
       local vfw = ang:Forward()
       local vrt = ang:Right()
       --      local vup = ang:Up()
-      
+
       local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())
       src = src + (vfw * 8) + (vrt * 10)
 
@@ -199,9 +202,6 @@ function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
    gren:SetFriction(0.2)
    gren:SetElasticity(0.45)
 
-   --   gren:SetDetonateTimer(self.detonate_timer)
-   gren:SetDetonateExact(self:GetDetTime())
-
    gren:Spawn()
 
    gren:PhysWake()
@@ -211,7 +211,10 @@ function SWEP:CreateGrenade(src, ang, vel, angimp, ply)
       phys:SetVelocity(vel)
       phys:AddAngleVelocity(angimp)
    end
-   
+
+   -- This has to happen AFTER Spawn() calls gren's Initialize()
+   gren:SetDetonateExact(self:GetDetTime())
+
    return gren
 end
 
@@ -258,5 +261,3 @@ function SWEP:OnRemove()
       RunConsoleCommand("use", "weapon_ttt_unarmed")
    end
 end
-
-

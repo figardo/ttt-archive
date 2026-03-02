@@ -133,17 +133,14 @@ function GM:Initialize()
 
    GAMEMODE.DamageLog = {}
 
+   GAMEMODE.LastRole = {}
+
    -- Initialize game state that is synced with client
    SetGlobalFloat("ttt_round_end", -1)
    SetGlobalFloat("ttt_haste_end", -1)
-   SetGlobalBool("ttt_detective", ttt_detective:GetBool())
-   SetGlobalBool("ttt_haste", ttt_haste:GetBool())
-   -- I wish convar replication would work
-   SetGlobalInt("ttt_idle_limit", GetConVar("ttt_idle_limit"):GetInt())
    SetGlobalInt("ttt_rounds_left", GetConVar("ttt_round_limit"):GetInt())
-   SetGlobalInt("ttt_time_limit_minutes", GetConVar("ttt_time_limit_minutes"):GetInt())
-   SetGlobalBool("ttt_adminhl", true)
-   SetGlobalBool("ttt_locational_voice", GetConVar("ttt_locational_voice"):GetBool())
+
+   GAMEMODE:SyncGlobals()
 
    KARMA.InitState()
 
@@ -163,6 +160,17 @@ function GM:Initialize()
    if not table.HasValue(GetMountedContent(), "cstrike") then
       ErrorNoHalt("WARNING: CS:S does not appear to be mounted by GMod. Things may break in strange ways. Server admin? Check the TTT readme for help.\n")
    end
+
+end
+
+-- Convar replication is broken in gmod, so we do this
+function GM:SyncGlobals()
+   SetGlobalBool("ttt_detective", ttt_detective:GetBool())
+   SetGlobalBool("ttt_haste", ttt_haste:GetBool())
+   SetGlobalInt("ttt_time_limit_minutes", GetConVar("ttt_time_limit_minutes"):GetInt())
+   SetGlobalBool("ttt_highlight_admins", GetConVar("ttt_highlight_admins"):GetBool())
+   SetGlobalBool("ttt_locational_voice", GetConVar("ttt_locational_voice"):GetBool())
+   SetGlobalInt("ttt_idle_limit", GetConVar("ttt_idle_limit"):GetInt())
 
 end
 
@@ -234,7 +242,7 @@ function FixSpectators()
 end
 
 -- Used to be in think, now a timer
-function WinChecker()
+local function WinChecker()
    if GetRoundState() == ROUND_ACTIVE then
       if CurTime() > GetGlobalFloat("ttt_round_end", 0) then
          EndRound(WIN_TIMELIMIT)
@@ -478,8 +486,7 @@ function SpawnWillingPlayers(dead_only)
 end
 
 function BeginRound()
-   SetGlobalBool("ttt_detective", ttt_detective:GetBool())
-   SetGlobalBool("ttt_haste", ttt_haste:GetBool())
+   GAMEMODE:SyncGlobals()
 
    if CheckForAbort() then return end
 
@@ -681,7 +688,7 @@ function CheckForWin()
    return WIN_NONE
 end
 
-function GetTraitorCount(ply_count)
+local function GetTraitorCount(ply_count)
    -- get number of traitors: pct of players rounded down
    local traitor_count = math.floor(ply_count * GetConVar("ttt_traitor_pct"):GetFloat())
    -- make sure there is at least 1 traitor
@@ -691,7 +698,7 @@ function GetTraitorCount(ply_count)
 end
 
 
-function GetDetectiveCount(ply_count)
+local function GetDetectiveCount(ply_count)
    if ply_count < GetConVar("ttt_detective_min_players"):GetInt() then return 0 end
 
    local det_count = math.floor(ply_count * GetConVar("ttt_detective_pct"):GetFloat())
@@ -709,11 +716,19 @@ function SelectRoles()
       [ROLE_TRAITOR] = {},
       [ROLE_DETECTIVE] = {}
    };
+
+   if not GAMEMODE.LastRole then GAMEMODE.LastRole = {} end
+
    for k,v in pairs(player.GetAll()) do
       -- everyone on the spec team is in specmode
       if IsValid(v) and (not v:IsSpec()) then
          -- save previous role and sign up as possible traitor/detective
-         table.insert(prev_roles[v:GetRole() or ROLE_INNOCENT], v)
+
+         local r = GAMEMODE.LastRole[v:UniqueID()] or v:GetRole() or ROLE_INNOCENT
+
+         print(GAMEMODE.LastRole[v:UniqueID()], v:GetRole())
+
+         table.insert(prev_roles[r], v)
 
          table.insert(choices, v)
       end
@@ -769,14 +784,19 @@ function SelectRoles()
       end
    end
 
-   -- initialize credit count for everyone based on their role
+   GAMEMODE.LastRole = {}
+
    for _, ply in pairs(player.GetAll()) do
+      -- initialize credit count for everyone based on their role
       ply:SetDefaultCredits()
+
+      -- store a uid -> role map
+      GAMEMODE.LastRole[ply:UniqueID()] = ply:GetRole()
    end
 end
 
 
-function ForceRoundRestart(ply, command, args)
+local function ForceRoundRestart(ply, command, args)
    -- ply is nil on dedicated server console
    if (not IsValid(ply)) or ply:IsAdmin() or ply:IsSuperAdmin() or server_settings.Bool("sv_cheats", 0) then
       GameMsg("THE ROUND HAS BEEN FORCED TO RESTART BY WAY OF THE CONSOLE.")
@@ -791,6 +811,7 @@ function ForceRoundRestart(ply, command, args)
 end
 concommand.Add("ttt_roundrestart", ForceRoundRestart)
 
+-- Version announce also used in Initialize
 function ShowVersion(ply)
    local text = Format("This is TTT version %s (%s)\n", GAMEMODE.Version, GAMEMODE.VerboseVersion)
    if ValidEntity(ply) then

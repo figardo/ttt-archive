@@ -260,7 +260,9 @@ function CheckIdle()
    end
 
    if GetRoundState() == ROUND_ACTIVE and client:IsTerror() and client:Alive() then
-      local idle_limit = GetGlobalInt("ttt_idle_limit", 300)
+      local idle_limit = GetGlobalInt("ttt_idle_limit", 300) or 300
+      if idle_limit <= 0 then idle_limit = 300 end -- networking sucks sometimes
+
 
       if client:GetAngles() != idle.ang then
          -- Normal players will move their viewing angles all the time

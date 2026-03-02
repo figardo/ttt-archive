@@ -27,7 +27,7 @@ end
 
 SWEP.Base = "weapon_tttbase"
 SWEP.Primary.Recoil	= 4
-SWEP.Primary.Damage = 5
+SWEP.Primary.Damage = 7
 SWEP.Primary.Delay = 1.0
 SWEP.Primary.Cone = 0.01
 SWEP.Primary.ClipSize = 4

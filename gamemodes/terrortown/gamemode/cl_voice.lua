@@ -2,6 +2,18 @@
 
 -- special processing for certain special chat types
 function GM:ChatText(idx, name, text, type)
+
+   -- Detect and filter namechanges
+   if type == "namechange" then
+      if LocalPlayer():IsAdmin() then
+         chat.AddText(Color(255,0,0), text, Color(255,255,255), " [Filtered out for non-admin players]")
+      end
+      return true
+   elseif idx == 0 and string.find(text, "changed name to") then
+      return true
+   end
+
+
    if idx == 0 and type == "none" then
       if string.sub(text, 1, 9) == "(TRAITOR)" then
          -- do some extra handling because of our weird chat features
