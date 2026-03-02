@@ -176,6 +176,7 @@ skins\example.lua
 terrortown\gamemode\cl_init.lua
 terrortown\gamemode\shared.lua
 terrortown\gamemode\scoring_shd.lua
+terrortown\gamemode\corpse_shd.lua
 terrortown\gamemode\util.lua
 terrortown\gamemode\player_ext_shd.lua
 terrortown\gamemode\cl_search.lua

@@ -1,7 +1,7 @@
 "Gamemode"
 {
         "name"  "Trouble in Terrorist Town"
-        "version "See GAMEMODE.Version"
+        "version "Run ttt_version"
         "up_date "2010"
         "author_name" "Bad King Urgrain"
         "author_email" "thegreenbunny@gmail.com"
@@ -13,24 +13,24 @@
 
         "mappattern"
         {
-			"1" "^zm_"
-			"2" "^ttt_"
+            "1" "^zm_"
+            "2" "^ttt_"
         }
         
         "fretta_maps"
         {
-			"1" "^zm_"
-			"2" "^ttt_"
+            "1" "^zm_"
+            "2" "^ttt_"
             "3" "^dm_"
             "4" "^cs_"
             "5" "^de_"
         }
-		
-		"GCFRequires"
-		{
-			"1"		"240"
-		}
         
-        "selectable"	"1"
-        "description"	"Terrorists are getting killed by Traitors and must defend themselves, but who are the Traitors?"
+        "GCFRequires"
+        {
+            "1" "240"
+        }
+        
+        "selectable"    "1"
+        "description"   "Terrorists are getting killed by Traitors and must defend themselves, but who are the Traitors?"
 }

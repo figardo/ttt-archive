@@ -182,7 +182,7 @@ function SWEP:AddPlayerSample(corpse, killer)
       if not table.HasTable(self.ItemSamples, prnt) then
          table.insert(self.ItemSamples, prnt)
 
-         DamageLog("SAMPLE:\t " .. self.Owner:Nick() .. " retrieved DNA of " .. (IsValid(killer) and killer:Nick() or "<disconnected>") .. " from corpse of " .. (IsValid(corpse) and corpse:GetNWString("nick") or "<invalid>"))
+         DamageLog("SAMPLE:\t " .. self.Owner:Nick() .. " retrieved DNA of " .. (IsValid(killer) and killer:Nick() or "<disconnected>") .. " from corpse of " .. (IsValid(corpse) and CORPSE.GetPlayerNick(corpse) or "<invalid>"))
       end
       return true
    end
@@ -382,9 +382,10 @@ if CLIENT then
       local ent = tr.Entity
       if IsValid(ent) then
          -- weapon or dropped equipment
-         if ((tr.Entity:IsWeapon() or tr.Entity.CanHavePrints) or
+         if ((ent:IsWeapon() or ent.CanHavePrints) or
              -- knife in corpse, or a ragdoll
-             ent:GetNWBool("HasPrints", false) or ent:GetNWString("nick", false)) then
+             ent:GetNWBool("HasPrints", false) or
+             (ent:GetClass() == "prop_ragdoll" and CORPSE.GetPlayerNick(ent, false))) then
 
             surface.SetDrawColor(0, 255, 0, 255)
             gap = 0
@@ -410,7 +411,7 @@ if CLIENT then
          surface.SetFont("DefaultFixedDropShadow")
          surface.SetTextColor(0, 255, 0, 255)
          surface.SetTextPos( x + length*2, y - length*2 )
-         surface.DrawText("TYPE: " .. (ent:GetNWString("nick", false) and "BODY" or "ITEM"))
+         surface.DrawText("TYPE: " .. (ent:GetClass() == "prop_ragdoll" and "BODY" or "ITEM"))
          surface.SetTextPos( x + length*2, y - length*2 + 15)
          surface.DrawText("ID:   #" .. ent:EntIndex())
       end
@@ -478,7 +479,7 @@ if CLIENT then
 
                                if v:GetClass() == "prop_ragdoll" then
                                   img = basedir .. "corpse"
-                                  name = v:GetNWString("nick")
+                                  name = CORPSE.GetPlayerNick(v)
                                end
 
                                ic:SetIcon(img)

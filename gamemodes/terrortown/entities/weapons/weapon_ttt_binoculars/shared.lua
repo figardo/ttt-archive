@@ -60,9 +60,9 @@ SWEP.ZoomLevels = {
 SWEP.ProcessingDelay = 5
 
 function SWEP:SetupDataTables()
-   self:DTVar("Bool", 0, "processing")
+   self:DTVar("Bool",  0, "processing")
    self:DTVar("Float", 0, "start_time")
-   self:DTVar("Int", 1, "zoom")
+   self:DTVar("Int",   1, "zoom")
 
    return self.BaseClass.SetupDataTables(self)
 end
@@ -139,14 +139,14 @@ function SWEP:IsTargetingCorpse()
    local ent = tr.Entity
 
    return (IsValid(ent) and ent:GetClass() == "prop_ragdoll" and
-           ent:GetNWBool("nick", false) != false)
+           CORPSE.GetPlayerNick(ent, false) != false)
 end
 
 local confirm = Sound("npc/turret_floor/click1.wav")
 function SWEP:IdentifyCorpse()
    if SERVER then
       local tr = self.Owner:GetEyeTrace(MASK_SHOT)
-      ShowRagdollSearch(self.Owner, tr.Entity, false, true)
+      CORPSE.ShowSearch(self.Owner, tr.Entity, false, true)
    elseif IsFirstTimePredicted() then
       LocalPlayer():EmitSound(confirm)
    end

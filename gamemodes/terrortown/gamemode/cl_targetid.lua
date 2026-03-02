@@ -160,10 +160,10 @@ function GM:HUDDrawTargetID()
 
    elseif cls == "prop_ragdoll" then
       -- only show this if the ragdoll has a nick, else it could be a mattress
-      if ent:GetNWString("nick", false) == false then return end
+      if CORPSE.GetPlayerNick(ent, false) == false then return end
 
-      if ent:GetNWBool("found", false) or not DetectiveMode() then
-         text = ent:GetNWString("nick", "A Terrorist")
+      if CORPSE.GetFound(ent, false) or not DetectiveMode() then
+         text = CORPSE.GetPlayerNick(ent, "A Terrorist")
       else
          text = "Unidentified body"
          color = COLOR_YELLOW
@@ -278,7 +278,7 @@ function GM:HUDDrawTargetID()
    elseif ent.sb_tag and ent.sb_tag.txt != nil then
       text = ent.sb_tag.txt
       clr = ent.sb_tag.color
-   elseif client:IsActiveTraitor() and ent:GetNWInt("credits", 0) > 0 then
+   elseif client:IsActiveTraitor() and CORPSE.GetCredits(ent, 0) > 0 then
       text = "Search to receive unspent credits."
       clr = COLOR_YELLOW
    end

@@ -54,7 +54,7 @@ SWEP.Constr = nil
 SWEP.PrevOwner = nil
 
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
-local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9000")
+local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9500")
 
 -- Allowing weapon pickups can allow players to cause a crash in the physics
 -- system (ie. not fixable). Tuning the range seems to make this more
@@ -65,6 +65,8 @@ local wep_range = CreateConVar("ttt_weapon_carrying_range", "50")
 -- not customizable via convars as some objects rely on not being carryable for
 -- gameplay purposes
 CARRY_WEIGHT_LIMIT = 45
+
+local SNAP_BONE = "ValveBiped.Bip01_Pelvis"
 
 function SWEP:reset()
    -- debug
@@ -159,7 +161,7 @@ function SWEP:MoveObject(phys, pdir, maxforce, is_ragdoll)
    local force = maxforce + (1 - maxforce) * (speed / 125)
    
    if is_ragdoll then
-      force = force * 5
+      force = force * 2
    end
    
    pdir = pdir * force
@@ -187,9 +189,10 @@ function SWEP:AllowPickup(target)
 
    return (IsValid(phys) and IsValid(ply) and
            phys:GetMass() < CARRY_WEIGHT_LIMIT and
-           ply:GetGroundEntity() != target and
-           (target:GetClass() != "prop_ragdoll" or allow_rag:GetBool()) and
-           ((not target:IsWeapon()) or allow_wep:GetBool()))
+              ply:GetGroundEntity() != target and
+              (target.CanPickup != false) and
+              (target:GetClass() != "prop_ragdoll" or allow_rag:GetBool()) and
+              ((not target:IsWeapon()) or allow_wep:GetBool()))
 end
 
 function SWEP:DoAttack(pickup)
@@ -211,6 +214,23 @@ function SWEP:DoAttack(pickup)
       local ent = trace.Entity
       local phys = trace.Entity:GetPhysicsObject()
 
+      if CLIENT and pickup and IsFirstTimePredicted() then
+         if ent:GetClass() == "prop_ragdoll" and (ply:EyePos() - trace.HitPos):Length() < self:GetRange(ent) then
+            local bone = ent:LookupBone(SNAP_BONE)
+            if bone then
+               local bonepos, boneang = ent:GetBonePosition(bone)
+
+               -- push up the snap pos a bit so we don't have the ragdoll push
+               -- into the ground, esp. when crouching
+               bonepos.z = bonepos.z + (ply:Crouching() and 10 or 5)
+
+               local snapang = (bonepos - ply:GetShootPos()):Angle()
+               ply:SetEyeAngles(snapang)
+            end
+         end
+      end
+
+
       if not ValidEntity(phys) or not phys:IsMoveable() or phys:HasGameFlag(FVPHYSICS_PLAYER_HELD) then
          return
       end
@@ -228,7 +248,9 @@ function SWEP:DoAttack(pickup)
                self.Weapon:SendWeaponAnim( ACT_VM_HITCENTER )
                
                -- make the refire slower to avoid immediately dropping
-               self.Weapon:SetNextSecondaryFire(CurTime() + 0.4)
+               local delay = (ent:GetClass() == "prop_ragdoll") and 0.8 or 0.5
+               
+               self.Weapon:SetNextSecondaryFire(CurTime() + delay)
                return
             else
                local is_ragdoll = trace.Entity:GetClass() == "prop_ragdoll"
@@ -239,15 +261,14 @@ function SWEP:DoAttack(pickup)
                local pdir = trace.Normal * -1
 
                if is_ragdoll then
-
-                  if ValidEntity(phys) then
-                     self:MoveObject(phys, pdir, 3000, is_ragdoll)   
-                  end
+                  --if ValidEntity(phys) then
+                  --   self:MoveObject(phys, pdir, 3000, is_ragdoll)   
+                  --end
 
                   phys = ent:GetPhysicsObjectNum(trace.PhysicsBone)
 
                   -- increase refire to make rags easier to drag
-                  self.Weapon:SetNextSecondaryFire(CurTime() + 0.04)
+                  --self.Weapon:SetNextSecondaryFire(CurTime() + 0.04)
                end
 
                if ValidEntity(phys) then
@@ -320,8 +341,12 @@ function SWEP:Pickup()
          local bone = math.Clamp(trace.PhysicsBone, 0, 1)
 
          if ent:GetClass() == "prop_ragdoll" then
-            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, rag_force:GetInt(), true)
+            --self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, trace.PhysicsBone, rag_force:GetInt(), true)
 
+            -- this bone seems to work best in practice, so just clamp to it
+            bone = ent:LookupBone(SNAP_BONE) or bone
+
+            self.Constr = constraint.Weld(self.CarryHack, self.EntHolding, 0, bone, rag_force:GetInt(), true)
          else
             --print("creating constraint between", self.CarryHack, self.EntHolding)
 

@@ -10,6 +10,7 @@ COLOR_LGRAY = Color(200, 200, 200, 255)
 COLOR_BLUE = Color(0,0,255, 255)
 
 include("scoring_shd.lua")
+include("corpse_shd.lua")
 include("player_ext_shd.lua")
 
 include("vgui/SimpleIcon.lua")
@@ -194,7 +195,7 @@ usermessage.Hook("clearclientstate", GM.ClearClientState)
 function GM:CleanUpMap()
    -- Ragdolls sometimes stay around
    for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
-      if ValidEntity(ent) and ent:GetNWString("nick", "") != "" then
+      if ValidEntity(ent) and CORPSE.GetPlayerNick(ent, "") != "" then
          ent:SetNoDraw(true)
          ent:SetSolid(SOLID_NONE)
          ent:SetCollisionGroup(COLLISION_GROUP_DEBRIS)

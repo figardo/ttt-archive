@@ -3,24 +3,6 @@
 -- Buyable weapons are loaded automatically. Buyable items are defined in
 -- equip_items_shd.lua
 
--- Weapons that come with TTT. Weapons that are not in this list will get a
--- little marker on their icon showing they are custom and unique to the server.
-local default_weapons = {
-   "weapon_ttt_binoculars",
-   "weapon_ttt_c4",
-   "weapon_ttt_defuser",
-   "weapon_ttt_flaregun",
-   "weapon_ttt_health_station",
-   "weapon_ttt_knife",
-   "weapon_ttt_phammer",
-   "weapon_ttt_push",
-   "weapon_ttt_radio",
-   "weapon_ttt_sipistol",
-   "weapon_ttt_stungun",
-   "weapon_ttt_teleport",
-   "weapon_ttt_wtester"
-};
-
 local Equipment = nil
 function GetEquipmentForRole(role)
    -- need to build equipment cache?
@@ -34,7 +16,7 @@ function GetEquipmentForRole(role)
             local data = v.EquipMenuData or {}
             local base = {
                id       = v.Classname,
-               custom   = not table.HasValue(default_weapons, v.Classname),
+               --custom   = not table.HasValue(default_weapons, v.Classname),
                name     = v.PrintName or "Unnamed",
                limited  = v.LimitedStock,
                material = v.Icon or "VGUI/ttt/icon_id",
@@ -56,6 +38,15 @@ function GetEquipmentForRole(role)
             -- add this buyable weapon to all relevant equipment tables
             for _, r in pairs(v.CanBuy) do
                table.insert(tbl[r], base)
+            end
+         end
+      end
+
+      -- mark custom items
+      for r, is in pairs(tbl) do
+         for _, i in pairs(is) do
+            if i and i.id then
+               i.custom = not table.HasValue(DefaultEquipment[r], i.id)
             end
          end
       end

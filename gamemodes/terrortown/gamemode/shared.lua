@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "2"
+GM.Version = "3"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -21,6 +21,8 @@ GM.NoNonPlayerPlayerDamage = false
 GM.TakeFragOnSuicide = true
 GM.SelectColor = false
 GM.NoAutomaticSpawning = true -- doing our own spawning, thanks
+
+GM.Customized = false
 
 -- Round status consts
 ROUND_WAIT   = 1
@@ -121,3 +123,58 @@ function GM:PlayerFootstep(ply, pos, foot, sound, volume, rf)
       return true
    end
 end
+
+function GM:GetGameDescription()
+   return self.Name .. " v" .. self.Version .. (self.Customized and "*" or "")
+end
+
+
+-- Weapons and items that come with TTT. Weapons that are not in this list will
+-- get a little marker on their icon if they're buyable, showing they are custom
+-- and unique to the server.
+DefaultEquipment = {
+   -- traitor-buyable by default
+   [ROLE_TRAITOR] = {
+      "weapon_ttt_c4",
+      "weapon_ttt_flaregun",
+      "weapon_ttt_knife",
+      "weapon_ttt_phammer",
+      "weapon_ttt_push",
+      "weapon_ttt_radio",
+      "weapon_ttt_sipistol",
+      "weapon_ttt_teleport",
+      EQUIP_ARMOR,
+      EQUIP_RADAR,
+      EQUIP_DISGUISE
+   },
+
+   -- detective-buyable by default
+   [ROLE_DETECTIVE] = {
+      "weapon_ttt_binoculars",
+      "weapon_ttt_defuser",
+      "weapon_ttt_health_station",
+      "weapon_ttt_stungun",
+      EQUIP_ARMOR,
+      EQUIP_RADAR
+   },
+
+   -- non-buyable
+   [ROLE_NONE] = {
+      "weapon_ttt_confgrenade",
+      "weapon_ttt_m16",
+      "weapon_ttt_smokegrenade",
+      "weapon_ttt_unarmed",
+      "weapon_ttt_wtester",
+      "weapon_tttbase",
+      "weapon_tttbasegrenade",
+      "weapon_zm_carry",
+      "weapon_zm_improvised",
+      "weapon_zm_mac10",
+      "weapon_zm_molotov",
+      "weapon_zm_pistol",
+      "weapon_zm_revolver",
+      "weapon_zm_rifle",
+      "weapon_zm_shotgun",
+      "weapon_zm_sledge"      
+   }
+};

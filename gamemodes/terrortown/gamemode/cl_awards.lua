@@ -240,6 +240,16 @@ local function FallDeath(events, scores, players, traitors)
    return nil
 end
 
+local function FallKill(events, scores, players, traitors)
+   for k, e in pairs(events) do
+      if e.id == EVENT_KILL and (e.dmg.t & DMG_CRUSH == DMG_CRUSH) then
+         if e.att.ni != "" then
+            return {title="The Human Meteorite", nick=e.att.ni, text="killed a man by falling on him from a great height.", priority=math.random(10, 15)}
+         end
+      end
+   end
+end
+
 local function Headshots(events, scores, players, traitors)
    local hs = {}
    for k, e in pairs(events) do
@@ -714,4 +724,4 @@ local function TestAward(events, scores, players)
 end
 
 -- new award functions must be added to this to be used by CLSCORE
-AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User, M16User, CreditFound }
+AWARDS = { FirstSuicide, ExplosiveGrant, ExplodedSelf, FirstBlood, AllKills, NumKills_Traitor, NumKills_Inno, FallDeath, Headshots, PistolUser, ShotgunUser, RifleUser, DeagleUser, MAC10User, CrowbarUser, TeamKiller, Burner, SilencedPistolUser, KnifeUser, FlareUser, Coroner, M249User, M16User, CreditFound, FallKill }

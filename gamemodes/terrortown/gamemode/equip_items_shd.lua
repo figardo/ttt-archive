@@ -32,7 +32,6 @@ EquipmentItems = {
    [ROLE_DETECTIVE] = {
       -- body armor
       {  id       = EQUIP_ARMOR,
-         custom   = false,
          loadout  = true, -- default equipment for detectives
          type     = "Passive effect item",
          material = mat_dir .. "icon_armor",
@@ -42,7 +41,6 @@ EquipmentItems = {
 
       -- radar
       {  id       = EQUIP_RADAR,
-         custom   = false,
          type     = "Active use item",
          material = mat_dir .. "icon_radar",
          name     = "Radar",
@@ -54,7 +52,6 @@ EquipmentItems = {
    [ROLE_TRAITOR] = {
       -- body armor
       {  id       = EQUIP_ARMOR,
-         custom   = false,
          type     = "Passive effect item",
          material = mat_dir .. "icon_armor",
          name     = "Body Armor",
@@ -63,7 +60,6 @@ EquipmentItems = {
 
       -- radar
       {  id       = EQUIP_RADAR,
-         custom   = false,
          type     = "Active use item",
          material = mat_dir .. "icon_radar",
          name     = "Radar",
@@ -72,7 +68,6 @@ EquipmentItems = {
 
       -- disguiser
       {  id       = EQUIP_DISGUISE,
-         custom   = false,
          type     = "Active use item",
          material = mat_dir .. "icon_disguise",
          name     = "Disguiser",

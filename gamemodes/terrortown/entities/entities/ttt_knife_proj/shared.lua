@@ -18,6 +18,7 @@ ENT.Stuck = false
 ENT.Weaponised = false
 ENT.CanHavePrints = true
 ENT.IsSilent = true
+ENT.CanPickup = false
 
 ENT.WeaponID = AMMO_KNIFE
 
@@ -134,6 +135,25 @@ end
 -- When this entity touches anything that is not a player, it should turn into a
 -- weapon ent again. If it touches a player it sticks in it.
 if SERVER then
+   function ENT:BecomeWeapon()
+      self.Weaponised = true
+
+      local wep = ents.Create("weapon_ttt_knife")
+      wep:SetPos(self:GetPos())
+      wep:SetAngles(self:GetAngles())
+      wep.IsDropped = true
+
+      local prints = self.fingerprints or {}
+      
+      self:Remove()
+
+      wep:Spawn()
+      wep.fingerprints = wep.fingerprints or {}
+      table.Add(wep.fingerprints, prints)
+
+      return wep
+   end
+
    function ENT:PhysicsCollide(data, phys)
       if self.Stuck then return false end
 
@@ -150,20 +170,7 @@ if SERVER then
       end
 
       if not self.Weaponised then
-         self.Weaponised = true
-
-         local wep = ents.Create("weapon_ttt_knife")
-         wep:SetPos(self:GetPos())
-         wep:SetAngles(self:GetAngles())
-         wep.IsDropped = true
-
-         local prints = self.fingerprints or {}
-         
-         self:Remove()
-
-         wep:Spawn()
-         wep.fingerprints = wep.fingerprints or {}
-         table.Add(wep.fingerprints, prints)
+         self:BecomeWeapon()
       end
    end
 end

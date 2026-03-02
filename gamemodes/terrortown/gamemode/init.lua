@@ -19,6 +19,7 @@ AddCSLuaFile("cl_tips_text.lua")
 AddCSLuaFile("cl_voice.lua")
 AddCSLuaFile("scoring_shd.lua")
 AddCSLuaFile("util.lua")
+AddCSLuaFile("corpse_shd.lua")
 AddCSLuaFile("player_ext_shd.lua")
 AddCSLuaFile("cl_radio.lua")
 AddCSLuaFile("cl_radar.lua")
@@ -47,6 +48,7 @@ include("weaponry.lua")
 include("gamemsg.lua")
 include("ent_replace.lua")
 include("scoring.lua")
+include("corpse.lua")
 include("player_ext_shd.lua")
 include("player_ext.lua")
 include("player.lua")
@@ -167,6 +169,10 @@ function GM:Initialize()
 
 end
 
+function GM:InitPostEntity()
+   GAMEMODE.Customized = WEPS.HasCustomEquipment()
+end
+
 -- Convar replication is broken in gmod, so we do this
 function GM:SyncGlobals()
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
@@ -269,8 +275,8 @@ local function NameChangeKick()
 
    if GetRoundState() == ROUND_ACTIVE then
       for _, ply in pairs(player.GetHumans()) do
-         if ply.spawn_nick and IsValid(ply) then 
-            if ply.spawn_nick != ply:Nick() then
+         if ply.spawn_nick then 
+            if ply.has_spawned and ply.spawn_nick != ply:Nick() then
                local t = GetConVar("ttt_namechange_bantime"):GetInt()
                local msg = "Changed name during a round"
                if t > 0 then
@@ -346,6 +352,8 @@ local function SpawnEntities()
       -- Populate CS:S/TF2 maps with extra guns
       et.PlaceExtraWeapons()
    end
+
+   --et.MarkAreaPortalDoors()
 
    -- Finally, get players in there
    SpawnWillingPlayers()

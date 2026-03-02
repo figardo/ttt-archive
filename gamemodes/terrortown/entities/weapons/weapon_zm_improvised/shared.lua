@@ -41,6 +41,7 @@ SWEP.WeaponID = AMMO_CROWBAR
 SWEP.InLoadoutFor = {ROLE_INNOCENT, ROLE_TRAITOR, ROLE_DETECTIVE}
 
 SWEP.NoSights = true
+SWEP.IsSilent = true
 
 SWEP.AutoSpawnable = false
 

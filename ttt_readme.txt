@@ -26,7 +26,9 @@ enable it even when Fretta is on using ttt_always_use_mapcycle.
 
 
 *** Installation:
-Extract .zip contents into:
+If you're looking at a version of TTT included in gmod, you're already done!
+
+If you're dealing with a .zip version, extract .zip contents into:
   X:\Steam\steamapps\your@account\garrysmod\garrysmod\
 
 Or for a dedicated server:
@@ -36,8 +38,7 @@ So that you get a \garrysmod\gamemodes\terrortown\ directory, and several files
 are placed elsewhere, such as a number of textures under \garrysmod\materials\
 (eg. \materials\VGUI\ttt\*).
 
-Only the server needs to manually install it. Clients will automatically
-receive the necessary files when they connect.
+Installing is never necessary if you only want to play on servers.
 
 
 *** Dedicated server (srcds) preparation:
@@ -62,14 +63,9 @@ try moving the "cstrike" directory into the "orangebox" one, so you get
 You'll also want to turn off sv_alltalk if it's on. It will override TTT's
 voice handling, and let dead people talk to living players during a round (bad).
 
-Note that in order to run the game in "Sherlock mode" (ie. extra detective-
-like gameplay elements such as hiding who died until the body has been found)
-you should enable GMod's ScriptEnforcer functionality. Without it, cheating
-will be very easy.
-
-The gamemode includes a ScriptEnforcer manifest file (which defines what
-scripts clients are allowed to run), so ideally all you should need to do is
-set sv_scriptenforcer to 1.
+Note that you should enable GMod's ScriptEnforcer functionality. Without it,
+cheating will be very easy. All you should need to do is set sv_scriptenforcer
+to 1.
 
 
 *** Modding the gamemode:
@@ -84,7 +80,7 @@ take a look at some of the standard TTT weapons that you can find in:
   \gamemodes\terrortown\entities\weapons\
 
 The script for weapon_tttbase has a bunch of documentation you might find
-useful. If there is demand for it, I may write a tutorial in the future.
+useful. There is a guide available at http://ttt.badking.net/
 
 **** Hooks:
 TTT has a couple of hooks relating to its round structure:
@@ -132,6 +128,7 @@ in \garrysmod\lua\autorun\ on the server, called scoreboardcolors.lua:
 
 Edit in a SteamID to test with, of course. Adding more players and changing
 colors should be easy from there.
+
 
 *** Convars:
 (Scroll down for concommands)
@@ -429,10 +426,10 @@ he is moved to spectator.
 ttt_locational_voice (def. 0):
 Toggles locational 3D voicechat sound for living players.
 
-ttt_namecheck_kick (def. 1):
+ttt_namechange_kick (def. 1):
 Check for name changes during an active round, and kick players who did one.
 
-ttt_namecheck_bantime (def. 10):
+ttt_namechange_bantime (def. 10):
 Time in minutes to ban players who changed their name. Set to 0 to disable.
 
 

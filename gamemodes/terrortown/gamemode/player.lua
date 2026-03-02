@@ -26,6 +26,7 @@ end
 
 -- First spawn on the server
 function GM:PlayerInitialSpawn( ply )
+   ply.has_spawned = false
 
    ply:SetTeam(SelectTeam())
 
@@ -95,6 +96,7 @@ function GM:PlayerSpawn(ply)
    end
 
    ply.spawn_nick = ply:Nick()
+   ply.has_spawned = true
 
    -- let the client do things on spawn
    SendUserMessage("plyspawned", ply, ply:IsSpec())
@@ -387,7 +389,7 @@ function GM:KeyRelease(ply, key)
                return true
             end
          elseif tr.Entity.player_ragdoll then
-            ShowRagdollSearch(ply, tr.Entity, (ply:KeyDown(IN_WALK) or ply:KeyDownLast(IN_WALK)))
+            CORPSE.ShowSearch(ply, tr.Entity, (ply:KeyDown(IN_WALK) or ply:KeyDownLast(IN_WALK)))
             return true
          end
       end
@@ -404,7 +406,7 @@ local function SpecUseKey(ply, cmd, arg)
       local tr = util.QuickTrace(ply:GetShootPos(), ply:GetAimVector() * 128, ply)
       if tr.Hit and ValidEntity(tr.Entity) then
          if tr.Entity.player_ragdoll then
-            ShowRagdollSearch(ply, tr.Entity)
+            CORPSE.ShowSearch(ply, tr.Entity)
          else
             PROPSPEC.Target(ply, tr.Entity)
          end
@@ -440,215 +442,6 @@ end
 
 ---- Death affairs
 
--- If detective mode, announce when someone's body is found
-local bodyfound = CreateConVar("ttt_announce_body_found", "1")
-
-function IdentifyBody(ply, rag)
-   if not ply:IsTerror() then return end
-
-   -- simplified case for those who die and get found during prep
-   if GetRoundState() == ROUND_PREP then
-      rag:SetNWBool("found", true)
-      return
-   end
-
-   local finder = ply:Nick()
-   local nick = rag:GetNWString("nick", "")
-   local traitor = (rag.was_role == ROLE_TRAITOR)
-
-   -- Announce body
-   if bodyfound:GetBool() and not rag:GetNWBool("found", false) then
-      local text = finder .. " FOUND THE BODY OF " .. nick .. "."
-      local role = rag.was_role
-      if role == ROLE_TRAITOR then
-         text = text .. " HE WAS A TRAITOR!"
-      elseif role == ROLE_DETECTIVE then
-         text = text .. " HE WAS A DETECTIVE."
-      else
-         text = text .. " HE WAS INNOCENT."
-      end
-
-      GameMsg(text)
-   end
-
-   -- Register find
-   if not rag:GetNWBool("found", false) then
-      -- will return either false or a valid ply
-      local deadply = player.GetByUniqueID(rag.uqid)
-      if deadply then
-         deadply:SetNWBool("body_found", true)
-
-         if traitor then
-            -- update innocent's list of traitors
-            SendConfirmedTraitors(GetInnocentFilter(false))
-         end
-
-         SCORE:HandleBodyFound(ply, deadply)
-      end
-
-      rag:SetNWBool("found", true)
-   end
-
-   -- Handle kill list
-   for k, vicid in pairs(rag.kills) do
-      -- filter out disconnected
-      local vic = player.GetByUniqueID(vicid)
-
-      -- is this an unconfirmed dead?
-      if ValidEntity(vic) and not vic:GetNWBool("body_found", false) then
-         GameMsg(finder .. " CONFIRMED THE DEATH OF " .. vic:Nick() .. ".")
-
-         -- update scoreboard status
-         vic:SetNWBool("body_found", true)
-
-         -- however, do not mark body as found. This lets players find the
-         -- body later and get the benefits of that
-         --local vicrag = vic.server_ragdoll
-         --vicrag:SetNWBool("found", true)
-      end
-   end
-end
-
--- Send a usermessage to client containing search results
-function ShowRagdollSearch(ply, rag, covert, long_range)
-   if not ValidEntity(ply) or not ValidEntity(rag) then return end
-
-   local nick = rag:GetNWString("nick")
-   local traitor = (rag.was_role == ROLE_TRAITOR)
-   local role = rag.was_role
-   -- these might be nil
-   local eq = rag.equipment or EQUIP_NONE
-   local code = rag.bomb_code or ""
-   local dmg = rag.dmgtype or DMG_GENERIC
-   local wep = rag.dmgwep or ""
-   local words = rag.last_words or ""
-   local hshot = rag.was_headshot or false
-   local dtime = rag.time or 0
-
-   local owner = player.GetByUniqueID(rag.uqid)
-   owner = IsValid(owner) and owner:EntIndex() or -1
-
-   -- basic sanity check
-   if nick == nil or eq == nil or role == nil then return end
-
-   if DetectiveMode() and not covert then
-      IdentifyBody(ply, rag)
-   end
-
-   local credits = rag:GetNWInt("credits", 0)
-   if ply:IsActiveSpecial() and credits > 0 and (not long_range) then
-      local text = "YOU FOUND " .. credits .. ((credits == 1) and " CREDIT" or " CREDITS") .. " ON THE BODY!"
-      TraitorMsg(ply, text)
-      ply:AddCredits(credits)
-
-      rag:SetNWInt("credits", 0)
-
-      ServerLog(ply:Nick() .. " took " .. credits .. " from the body of " .. nick .. "\n")
-      SCORE:HandleCreditFound(ply, nick, credits)
-   end
-
-   -- identifier so we know whether a ttt_confirm_death was legit
-   ply.search_id = rag:EntIndex() + dtime
-
-   -- time of death relative to current time (saves bits)
-   if dtime != 0 then
-      dtime = math.Round(CurTime() - dtime)
-   end
-
-   -- time of dna sample decay relative to current time
-   local stime = 0
-   if rag.killer_sample then
-      stime = math.max(0, rag.killer_sample.t - CurTime())
-   end
-
-   -- build list of people this traitor killed
-   local kill_entids = {}
-   for k, vicid in pairs(rag.kills) do
-      -- also send disconnected players as a marker
-      local vic = player.GetByUniqueID(vicid)
-      table.insert(kill_entids, IsValid(vic) and vic:EntIndex() or -1)
-   end
-
-   local lastid = -1
-   if rag.lastid and ply:IsActiveDetective() then
-      -- if the person this victim last id'd has since disconnected, send -1 to
-      -- indicate this
-      lastid = IsValid(rag.lastid.ent) and rag.lastid.ent:EntIndex() or -1
-   end
-
-   -- If found by detective, send to all, else just the finder
-   local receiver = ply 
-   if ply:IsActiveDetective() then receiver = nil end
-
-   -- Send a message with basic info
-   umsg.Start("ragsrch", receiver)
-   umsg.Short(rag:EntIndex()) -- 2 bytes
-   umsg.Short(owner)  -- 2 bytes
-   umsg.String(nick)
-   umsg.Char(eq)      -- 1 byte
-   umsg.Char(role)    -- 1 byte
-   umsg.String(code)  -- 3 bytes minimum (assuming codelength 3)
-   umsg.Long(dmg)     -- 4 bytes, enum goes high
-   umsg.String(wep)   -- 2 bytes(?)
-   umsg.Bool(hshot)   -- 1 byte
-   umsg.Short(dtime)  -- 2 bytes
-   umsg.Short(stime)  -- 2 bytes
-
-   umsg.Char(#kill_entids)  -- 1 byte + (2 * #kills) bytes
-   for k, idx in pairs(kill_entids) do
-      -- might be possible to use chars here but this is safer
-      umsg.Short(idx)
-   end
-
-   umsg.Short(lastid)
-
-   -- Who found this, so if we get this from a detective we can decide not to
-   -- show a window
-   umsg.Short(ply:EntIndex())
-
-   -- Will there be a last words umsg coming up?
-   umsg.Bool(words != "") -- 1b
-   umsg.End()
-
-   if words != "" then
-      -- umsgs only have 128 bytes of room, so if last words is really long we
-      -- have to truncate
-      if string.len(words) > 127 then
-         words = string.sub(words, -127)
-      end
-
-      umsg.Start("ragsrch_lw", ply)
-      umsg.String(words)
-      umsg.End()
-   end
-end
-
-local function IdentifyCommand(ply, cmd, args)
-   if not ValidEntity(ply) then return end
-   if not #args == 2 then return end
-   
-   local eidx = tonumber(args[1])
-   local id = tonumber(args[2])
-   if not eidx or not id then return end
-
-   if not ply.search_id == eidx + id then
-      print(ply, "attempted faulty identify")
-      return
-   end
-
-   ply.search_id = nil
-
-   local rag = Entity(eidx)
-   if ValidEntity(rag) then
-      if not rag:GetNWBool("found", false) then
-         IdentifyBody(ply, rag)
-      else
-         ply:ChatPrint("The death of this player has already been confirmed!")
-      end
-   end
-end
-concommand.Add("ttt_confirm_death", IdentifyCommand)
-
 local function CreateDeathEffect(ent, marked)
    local pos = ent:GetPos() + Vector(0, 0, 20)
 
@@ -661,99 +454,6 @@ local function CreateDeathEffect(ent, marked)
 
    if marked then
       util.PaintDown(pos, "Cross", ent)
-   end
-end
-
--- Returns a sample for use in dna scanner if the kill fits certain constraints,
--- else returns nil
-local function GetKillerSample(victim, attacker, dmg)
-   -- only guns and melee damage, not explosions
-   if not (dmg:IsBulletDamage() or dmg:IsDamageType(DMG_SLASH) or dmg:IsDamageType(DMG_CLUB)) then
-      return nil
-   end
-
-   if (not IsValid(victim)) or (not IsValid(attacker)) then return end
-
-   local dist = victim:GetPos():Distance(attacker:GetPos())
-
-   if dist > GetConVarNumber("ttt_killer_dna_range") then return nil end
-
-   local sample = {}
-   sample.killer = attacker
-   sample.victim = victim
-   sample.t      = CurTime() + (-1 * (0.019 * dist)^2 + GetConVarNumber("ttt_killer_dna_basetime"))
-
-   return sample
-end
-
-local rag_collide = CreateConVar("ttt_ragdoll_collide", "0")
-
--- Creates client or server ragdoll depending on settings
-local function MakeRagdoll(ply, attacker, dmginfo)
-   if not GetConVar("ttt_server_ragdolls"):GetBool() then
-      ply:CreateRagdoll()
-      return nil -- signifies we should spectate GetRagdollEntity
-   else
-      local rag = ents.Create("prop_ragdoll")
-      if not ValidEntity(rag) then return nil end
-
-      rag:SetPos(ply:GetPos())
-      rag:SetModel(ply:GetModel())
-      rag:SetAngles(ply:GetAngles())
-
-      rag:Spawn()
-      rag:Activate()
-
-      -- nonsolid to players, but can be picked up and shot
-      rag:SetCollisionGroup(rag_collide:GetBool() and COLLISION_GROUP_WEAPON or COLLISION_GROUP_DEBRIS_TRIGGER)
-
-      -- flag this ragdoll as being a player's
-      rag.player_ragdoll = true
-      rag:SetNWString("nick", ply:Nick())
-      rag.uqid = ply:UniqueID()
-      rag:SetNWBool("found", false)
-
-      -- if someone searches this body they can find info on the ply
-      rag.equipment = ply:GetEquipmentItems()
-      rag.was_role = ply:GetRole()
-      rag.bomb_code = ply.bomb_code
-      rag.dmgtype = dmginfo:GetDamageType()
-
-      local wep = util.WeaponFromDamage(dmginfo)
-      rag.dmgwep = wep and wep:GetClass() or ""
-
-      rag.was_headshot = ply.was_headshot
-      rag.time = CurTime()
-      rag.kills = table.Copy(ply.kills)
-
-      rag:SetNWInt("credits", ply:GetCredits())
-
-      rag.killer_sample = GetKillerSample(ply, attacker, dmginfo)
-
-      -- position the bones
-      local num = rag:GetPhysicsObjectCount()-1
-      local v = ply:GetVelocity() / (num / 2)
-      for i=0, num do
-         local bone = rag:GetPhysicsObjectNum(i)
-         if ValidEntity(bone) then
-            local bp, ba = ply:GetBonePosition(rag:TranslatePhysBoneToBone(i))
-            bone:SetPos(bp)
-            bone:SetAngle(ba)
-            -- not sure if this will work:
-            bone:SetVelocity(v)
-
-            -- increase their weight
---            bone:SetMass( 40 )
-         end
-      end
-
-      -- create advanced death effects (knives)
-      if ply.effect_fn then
-         timer.Simple(0, ply.effect_fn, rag)
---         ply.effect_fn(rag)
-      end
-
-      return rag -- we'll be speccing this
    end
 end
 
@@ -879,7 +579,7 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
    end
 
    -- Create ragdoll and hook up marking effects
-   local rag = MakeRagdoll(ply, attacker, dmginfo)
+   local rag = CORPSE.Create(ply, attacker, dmginfo)
    ply.server_ragdoll = rag -- nil if clientside
    
    CreateDeathEffect(ply, false)
@@ -1050,7 +750,11 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
    end
 
    -- Keep ignite-burn damage etc on old levels
-   if dmginfo:IsDamageType(DMG_DIRECT) or dmginfo:IsExplosionDamage() or dmginfo:IsDamageType(DMG_SLASH) or dmginfo:IsDamageType(DMG_FALL) then
+   if (dmginfo:IsDamageType(DMG_DIRECT) or
+       dmginfo:IsExplosionDamage() or
+       dmginfo:IsDamageType(DMG_SLASH) or
+       dmginfo:IsDamageType(DMG_FALL) or
+       (dmginfo:IsDamageType(DMG_CRUSH) and IsValid(dmginfo:GetAttacker()) and dmginfo:GetAttacker():IsPlayer())) then
       dmginfo:ScaleDamage(2)
    end
 end
@@ -1077,6 +781,24 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
    -- I don't know exactly when on_floater is true, but it's probably when
    -- landing on something that is in water.
    if on_floater then damage = damage / 2 end
+
+   -- if we fell on a dude, that hurts (him)
+   local ground = ply:GetGroundEntity()
+   if IsValid(ground) and ground:IsPlayer() then
+      if math.floor(damage) > 0 then
+         local dmg = DamageInfo()
+         dmg:SetDamageType(DMG_CRUSH)
+         dmg:SetAttacker(ply)
+         dmg:SetInflictor(ply)
+         dmg:SetDamageForce(Vector(0,0,-1))
+         dmg:SetDamage(damage)
+
+         ground:TakeDamageInfo(dmg)
+      end
+
+      -- our own falling damage is cushioned
+      damage = damage / 2
+   end
 
    if math.floor(damage) > 0 then
       local dmg = DamageInfo()
@@ -1134,8 +856,8 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
          DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
       end
 
-      -- scale phys damage
-      if dmginfo:IsDamageType(DMG_CRUSH) then
+      -- scale phys damage caused by props
+      if dmginfo:IsDamageType(DMG_CRUSH) and IsValid(att) and (not att:IsPlayer()) then
          dmginfo:ScaleDamage(0.25)
          if ValidEntity(infl) and ValidEntity(infl:GetOwner()) and infl:GetOwner():IsPlayer() then
             dmginfo:ScaleDamage(0)

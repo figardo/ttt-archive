@@ -252,12 +252,12 @@ function RADIO:GetTargetNick()
       else
          return ent:Nick(), false
       end
-   elseif ent:GetClass() == "prop_ragdoll" and ent:GetNWString("nick") != "" then
+   elseif ent:GetClass() == "prop_ragdoll" and CORPSE.GetPlayerNick(ent, "") != "" then
 
-      if DetectiveMode() and not ent:GetNWBool("found", false) then
+      if DetectiveMode() and not CORPSE.GetFound(ent, false) then
          return "an unidentified corpse", true
       else
-         return ent:GetNWString("nick") .. "'s corpse", false
+         return CORPSE.GetPlayerNick(ent, "A Terrorist") .. "'s corpse", false
       end
    end
 end
