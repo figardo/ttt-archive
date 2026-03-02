@@ -4,8 +4,8 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "29-06-10"
-GM.VerboseVersion = "29th of June, 2010"
+GM.Version = "01-07-10"
+GM.VerboseVersion = "1st of July, 2010"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -75,16 +75,9 @@ OPEN_ROT  = 2
 OPEN_BUT  = 3
 OPEN_NOTOGGLE = 4 --movelinear
 
--- Special equipment bitflags
-EQUIP_NONE     = 0
-EQUIP_ARMOR    = 1
-EQUIP_RADAR    = 2
-EQUIP_DISGUISE = 4
---EQUIP_FOOTSTEPS = 8
-EQUIP_MAX = 8 -- id is valid if EQUIP_NONE < id < EQUIP_MAX
-
 
 include("util.lua")
+include("equip_items_shd.lua")
 
 -- Install the Fretta bits and bobs we use, while overriding/removing the rest
 -- (ie. most of it)

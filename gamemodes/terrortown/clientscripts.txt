@@ -193,6 +193,7 @@ includes\modules\glon.lua
 terrortown\gamemode\cl_awards.lua
 terrortown\gamemode\cl_popups.lua
 terrortown\gamemode\cl_equip.lua
+terrortown\gamemode\equip_items_shd.lua
 terrortown\gamemode\cl_voice.lua
 terrortown\gamemode\cl_targetid.lua
 terrortown\gamemode\cl_radio.lua

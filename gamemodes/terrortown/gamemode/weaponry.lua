@@ -207,7 +207,6 @@ function DropActiveWeapon(ply)
 
    DropNotifiedWeapon(ply, wep)
 end
-
 concommand.Add("ttt_dropweapon", DropActiveWeapon)
 
 -- Give a weapon to a player. If the initial attempt fails due to heisenbugs in
@@ -246,23 +245,6 @@ local function GiveEquipmentWeapon(uid, cls)
    end
 end
 
--- List of equipment ids traitors are allowed to buy. Necessary to make sure
--- they don't buy detective-only stuff and vice versa.
--- Previously both items and weapons had to be in here. Now it's only items.
-local traitor_whitelist = {
-   -- items
-   EQUIP_ARMOR,
-   EQUIP_RADAR,
-   EQUIP_DISGUISE,
-
-   -- weapons now define this themselves in their CanBuy table
-};
-
-local detective_whitelist = {
-   -- item
-   EQUIP_RADAR,
---   EQUIP_FOOTSTEPS,
-};
 
 function OrderEquipment(ply, cmd, args)
    if not ValidEntity(ply) or #args != 1 then return end
@@ -292,20 +274,19 @@ function OrderEquipment(ply, cmd, args)
    local received = false
 
    if is_item then
+      id = tonumber(id)
+
       -- item whitelist check
-      local whitelist = (ply:GetTraitor() and traitor_whitelist) or (ply:GetDetective() and detective_whitelist) or nil
+      local allowed = GetEquipmentItem(ply:GetRole(), id)
 
-      if not whitelist then return end
-
-      if not table.HasValue(whitelist, is_item or id) then
+      if not allowed then
          TraitorMsg(ply, "YOU ARE NOT ALLOWED TO BUY THIS ITEM.")
-         print(ply, "tried to buy item not buyable for his class.")
+         print(ply, "tried to buy item not buyable for his class:", id)
          return
       end
 
       -- ownership check and finalise
-      id = tonumber(id)
-      if id and EQUIP_NONE < id and id < EQUIP_MAX then
+      if id and EQUIP_NONE < id then
          if not ply:HasEquipmentItem(id) then
             ply:GiveEquipmentItem(id)
             received = true

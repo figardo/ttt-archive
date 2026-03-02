@@ -1,60 +1,7 @@
 ---- Traitor equipment menu
 
--- If an equipment item in the big list below specifies a material, it will be
--- loaded from this directory. It is possible to have items that do not have a
--- special icon, in which case they must have a model set so that a sandbox
--- spawn menu style icon can be used.
-local mat_dir = "VGUI/ttt/"
-
--- Previously all buyable things were specified in a big table here. Now all
--- weapons have their information set in their SWEP table, which is pulled in
--- here. All non-weapon items are still here.
-
--- stick to around 35 chars per description line
-local traitor_items = {
-   -- body armor
-   {  id=EQUIP_ARMOR,
-      custom=false,
-      type="Passive effect item",
-      model="models/player/t_phoenix.mdl",
-      material= mat_dir .. "icon_armor",
-      name="Body Armor",
-      desc="Reduces bullet damage by 20% when\nyou get hit.\n\nThe effect is automatic and always-on."
-   },
-
-   -- radar
-   {  id=EQUIP_RADAR,
-      custom=false,
-      type="Active use item",
-      model="models/props_lab/eyescanner.mdl",
-      material= mat_dir .. "icon_radar",
-      name="Radar",
-      desc="Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
-   },
-
-   -- Identity hider
-   {  id=EQUIP_DISGUISE,
-      custom=false,
-      type="Active use item",
-      model="models/props/cs_office/projector_remote.mdl",
-      material= mat_dir .. "icon_disguise",
-      name="Disguiser",
-      desc="Hides your ID info while on. Also avoids\nbeing seen last by a victim.\n\nToggle in the Disguise tab of this menu\nor press Numpad Enter."
-   }
-};
-
---- Detective stuff, some of it same as traitors
-local detective_items = {
-   -- radar
-   {  id=EQUIP_RADAR,
-      custom=false,
-      type="Active use item",
-      model="models/props_lab/eyescanner.mdl",
-      material= mat_dir .. "icon_radar",
-      name="Radar",
-      desc="Allows you to scan for life signs.\n\nStarts automatic scans as soon as you\nbuy it. Configure it in Radar tab of this\nmenu."
-   }
-};
+-- Buyable weapons are loaded automatically. Buyable items are defined in
+-- equip_items_shd.lua
 
 -- Weapons that come with TTT. Weapons that are not in this list will get a
 -- little marker on their icon showing they are custom and unique to the server.
@@ -79,10 +26,7 @@ function GetEquipmentForRole(role)
    -- need to build equipment cache?
    if not Equipment then
       -- start with all the non-weapon goodies
-      local tbl = {
-         [ROLE_TRAITOR] = traitor_items,
-         [ROLE_DETECTIVE] = detective_items
-      };
+      local tbl = table.Copy(EquipmentItems)
 
       -- find buyable weapons to load info from
       for k, v in pairs(weapons.GetList()) do

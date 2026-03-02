@@ -851,16 +851,7 @@ local function CheckCreditAward(victim, attacker)
 end
 
 function GM:DoPlayerDeath(ply, attacker, dmginfo)
-   if ply:IsSpec() then
-      return
-   end
-
-   -- Glitch in engine/physics/whatever causes player who stands on dying person
-   -- to gain massive fall speed. Workaround places him such that he is no
-   -- longer standing on the victim the moment he kills.
-   if IsValid(attacker) and attacker:IsPlayer() and ply == attacker:GetGroundEntity() then
-      attacker:SetPos(attacker:GetPos() - Vector(0, 0, 1))
-   end
+   if ply:IsSpec() then return end
 
    -- Experimental: Fire a last shot if ironsighting and not headshot
    if GetConVar("ttt_dyingshot"):GetBool() then

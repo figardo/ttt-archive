@@ -174,7 +174,7 @@ end
 function plymeta:GiveEquipmentItem(id)
    if self:HasEquipmentItem(id) then
       return false
-   elseif id and id > EQUIP_NONE and id < EQUIP_MAX then
+   elseif id and id > EQUIP_NONE then
       self:AddEquipmentItem(id)
       return true
    end

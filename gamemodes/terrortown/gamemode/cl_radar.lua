@@ -135,13 +135,13 @@ function RADAR:Draw(client)
       end
    end
 
-   if client:GetTraitor() then
-      for _, p in pairs(player.GetAll()) do
-         if p:IsActiveTraitor() and p != client then
-            DrawTraitorIndicatorScreen(p)
-         end
-      end
-   end
+--   if client:GetTraitor() then
+--      for _, p in pairs(player.GetAll()) do
+--         if p:IsActiveTraitor() and p != client then
+--            DrawTraitorIndicatorScreen(p)
+--         end
+--      end
+--   end
 
    -- Player radar
    if (not self.enable) or (not client:IsActiveSpecial()) then return end
@@ -276,7 +276,6 @@ end
 local indicator_mat = Material("VGUI/ttt/sprite_traitor")
 local indicator_col = Color(255, 255, 255, 75)
 
--- UNUSED until gmod peeps give Pre/PostPlayerDraw render scope
 local function DrawTraitorIndicator(ply)
    if not IsValid(ply) then return end
    local client = LocalPlayer()
@@ -289,7 +288,7 @@ local function DrawTraitorIndicator(ply)
       render.DrawQuadEasy(pos, client:GetForward() * -1, 8, 8, indicator_col, 180)
    end
 end
---hook.Add( "PrePlayerDraw", "TTTTraitorIndicator", DrawTraitorIndicatorScreen)
+hook.Add( "PrePlayerDraw", "TTTTraitorIndicator", DrawTraitorIndicator)
 
 local indicator_tex = surface.GetTextureID("VGUI/ttt/sprite_traitor")
 function DrawTraitorIndicatorScreen(ply)
