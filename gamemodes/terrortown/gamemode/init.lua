@@ -23,6 +23,7 @@ AddCSLuaFile("corpse_shd.lua")
 AddCSLuaFile("player_ext_shd.lua")
 AddCSLuaFile("cl_radio.lua")
 AddCSLuaFile("cl_radar.lua")
+AddCSLuaFile("cl_tbuttons.lua")
 AddCSLuaFile("cl_disguise.lua")
 AddCSLuaFile("cl_search.lua")
 AddCSLuaFile("cl_targetid.lua")
@@ -56,6 +57,7 @@ include("player.lua")
 CreateConVar("ttt_roundtime_minutes", "10", FCVAR_NOTIFY)
 CreateConVar("ttt_preptime_seconds", "30", FCVAR_NOTIFY)
 CreateConVar("ttt_posttime_seconds", "30", FCVAR_NOTIFY)
+CreateConVar("ttt_firstpreptime", "60")
 
 local ttt_haste = CreateConVar("ttt_haste", "1", FCVAR_NOTIFY)
 CreateConVar("ttt_haste_starting_minutes", "5", FCVAR_NOTIFY)
@@ -136,6 +138,8 @@ function GM:Initialize()
    GAMEMODE.MapWin = WIN_NONE
    GAMEMODE.AwardedCredits = false
    GAMEMODE.AwardedCreditsDead = 0
+
+   GAMEMODE.FirstRound = true
 
    GAMEMODE.DamageLog = {}
 
@@ -423,6 +427,11 @@ function PrepareRound()
 
    -- Schedule round start
    local ptime = GetConVar("ttt_preptime_seconds"):GetInt()
+   if GAMEMODE.FirstRound then
+      ptime = GetConVar("ttt_firstpreptime"):GetInt()
+      GAMEMODE.FirstRound = false
+   end
+
    timer.Create("prep2begin", ptime, 1, BeginRound)
 
    -- Mute for a second around traitor selection, to counter a dumb exploit
@@ -660,16 +669,13 @@ function EndRound(type)
          switchmap = true
       end
    else
+      -- we only get here if fretta_voting is on and always_use_mapcycle off
       if rounds_left <= 0 or time_left <= 0 then
-         if GetConVar("fretta_voting"):GetBool() then
-            GameMsg("ROUND OR TIME LIMIT REACHED, VOTING TIME!")
+         GameMsg("ROUND OR TIME LIMIT REACHED, VOTING TIME!")
 
-            GAMEMODE:StartGamemodeVote()
+         GAMEMODE:StartGamemodeVote()
 
-            limit_vote = true
-         else
-            GameMsg("ROUND OR TIME LIMIT REACHED, BUT MAPCYCLE IS DISABLED.")
-         end
+         limit_vote = true
       end
    end
 
@@ -891,5 +897,7 @@ function AnnounceVersion()
    end
 end
 
-
+function GM:AcceptStream(ply, handler, id)
+   return false -- not used, so reject all to avoid "unhandled stream" errors
+end
 

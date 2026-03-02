@@ -168,7 +168,7 @@ function GM:PlayerCanHearPlayersVoice( listener, speaker )
    end
    
    -- Specific mute
-   if listener.mute_team == speaker:Team() then
+   if listener:IsSpec() and listener.mute_team == speaker:Team() then
       return false, false
    end
 
@@ -218,6 +218,10 @@ concommand.Add("tvog", TraitorGlobalVoice)
 local function MuteTeam(ply, cmd, args)
    if not ValidEntity(ply) then return end
    if not #args == 1 and tonumber(args[1]) then return end
+   if not ply:IsSpec() then
+      ply.mute_team = -1
+      return
+   end
 
    local t = tonumber(args[1])
    ply.mute_team = t

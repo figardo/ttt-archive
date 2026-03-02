@@ -41,6 +41,13 @@ function GM:PlayerBindPress(ply, bind, pressed)
       ply.traitor_gvoice = false
       RunConsoleCommand("tvog", "0")
       return true
+   elseif bind == "+use" and pressed then
+      if ply:IsSpec() then
+         RunConsoleCommand("ttt_spec_use")
+         return true
+      elseif TBHUD:PlayerIsFocused() then
+         return TBHUD:UseFocused()
+      end
    elseif string.find(bind, "slot") and pressed then
       local idx = tonumber(string.sub(bind, 5, -1))
 
@@ -54,9 +61,6 @@ function GM:PlayerBindPress(ply, bind, pressed)
    elseif string.find(bind, "zoom") and pressed then
       -- open or close radio
       RADIO:ShowRadioCommands(not RADIO.Show)
-      return true
-   elseif bind == "+use" and pressed and ply:IsSpec() then
-      RunConsoleCommand("ttt_spec_use")
       return true
    elseif bind == "gm_showteam" and pressed and ply:IsSpec() then
       local m = CycleMuteState()

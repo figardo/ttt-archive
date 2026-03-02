@@ -149,3 +149,27 @@
 	// Inputs
 	input Display(void) : "Display the message text."
 ]
+
+@PointClass base(Targetname, Parentname, Origin) = ttt_traitor_button :
+	"A button only usable by traitors, and only shown on their HUD. Can be used from any point within 1024 units of the button."
+[
+	description(string) : "Description" : "" : "Text describing the function of this button, shown on player HUD."
+
+	wait(integer) : "Delay Before Reset" : 0 : "Amount of time in seconds, after the button has been used, before it can be used again. If the value is negative it will be single-use (same as Remove On Press)."
+	
+	RemoveOnPress(choices) : "Remove On Press" : 0 : "Button is single-use: removed after the first time it is pressed." =
+	[
+		0 : "No"
+		1 : "Yes"
+	]
+
+	input Lock(void) : "Lock and hide the button, preventing it from being used."
+	input Unlock(void) : "Unlock the button, showing it to players and allowing it to function."
+	
+	output OnPressed(void) : "Fired when the button is pressed."
+	
+	spawnflags(flags) =
+	[
+		2048: "Starts locked" : 0
+	]
+]

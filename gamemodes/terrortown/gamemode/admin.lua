@@ -26,6 +26,8 @@ end
 
 function PrintTraitors(ply)
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
+      ServerLog(Format("%s used ttt_print_traitors", ply and ply:Nick() or "console"))
+
       local pr = GetPrintFn(ply)
 
       local ps = player.GetAll()
@@ -54,6 +56,8 @@ function PrintReport(ply)
    local pr = GetPrintFn(ply)
 
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
+      ServerLog(Format("%s used ttt_print_adminreport", ply and ply:Nick() or "console"))
+
       for k, e in pairs(SCORE.Events) do
          if e.id == EVENT_KILL then
             if e.att.uid == -1 then
@@ -84,7 +88,8 @@ local dmglog = CreateConVar("ttt_log_damage_for_console", "0")
 local function PrintDamageLog(ply)
    local pr = GetPrintFn(ply)
 
-   if not ValidEntity(ply) or ply:IsSuperAdmin() then
+   if (not ValidEntity(ply)) or ply:IsSuperAdmin() then
+      ServerLog(Format("%s used ttt_print_damagelog", ply and ply:Nick() or "console"))
       pr("*** Damage log:\n")
 
       if not dmglog:GetBool() then

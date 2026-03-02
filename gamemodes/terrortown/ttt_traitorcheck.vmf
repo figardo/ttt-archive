@@ -1,8 +1,8 @@
 versioninfo
 {
 	"editorversion" "400"
-	"editorbuild" "4940"
-	"mapversion" "6"
+	"editorbuild" "5004"
+	"mapversion" "10"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -20,7 +20,7 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "6"
+	"mapversion" "10"
 	"classname" "worldspawn"
 	"detailmaterial" "detail/detailsprites"
 	"detailvbsp" "detail.vbsp"
@@ -1350,13 +1350,68 @@ entity
 		"logicalpos" "[0 1500]"
 	}
 }
+entity
+{
+	"id" "237"
+	"classname" "ttt_traitor_button"
+	"description" "Open Traitor-only door"
+	"origin" "200 384 -240"
+	"targetname" "traitorbutton1"
+	"wait" "0"
+	connections
+	{
+		"OnPressed" "traitordoor,Unlock,,0,-1"
+		"OnPressed" "traitordoor,Open,,0.01,-1"
+		"OnPressed" "traitordoor,Lock,,0.02,-1"
+	}
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"comments" "The door will Lock this button to hide it as soon as it opens, and Unlock when it's closed again."
+		"logicalpos" "[0 0]"
+	}
+}
+entity
+{
+	"id" "247"
+	"classname" "prop_door_rotating"
+	"ajarangles" "0 0 0"
+	"angles" "0 270 0"
+	"axis" "176 440 -240, 176 400 -240"
+	"distance" "90"
+	"hardware" "1"
+	"model" "models/props_c17/door01_left.mdl"
+	"opendir" "0"
+	"returndelay" "10"
+	"skin" "5"
+	"soundcloseoverride" "Doors.FullClose3"
+	"soundopenoverride" "Doors.FullOpen1"
+	"spawnflags" "2048"
+	"speed" "100"
+	"targetname" "traitordoor"
+	connections
+	{
+		"OnOpen" "traitorbutton1,Lock,,0,-1"
+		"OnFullyClosed" "traitorbutton1,Unlock,,0,-1"
+	}
+	"origin" "176 400 -240"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 500]"
+	}
+}
 cameras
 {
 	"activecamera" "0"
 	camera
 	{
-		"position" "[231.278 -161.596 -215.002]"
-		"look" "[231.558 -160.669 -215.25]"
+		"position" "[131.063 -55.2381 -85.9696]"
+		"look" "[131.134 -54.3058 -86.3241]"
 	}
 }
 cordon

@@ -95,6 +95,13 @@ end
 -- Color unpacking
 function clr(color) return color.r, color.g, color.b, color.a; end
 
+if CLIENT then
+   -- Is screenpos on screen?
+   function IsOffScreen(scrpos)
+      return scrpos.x < 0 or scrpos.y < 0 or scrpos.x > ScrW() or scrpos.y > ScrH()
+   end
+end
+
 function AccessorFuncDT(tbl, varname, name)
    tbl["Get" .. name] = function(s) return s.dt and s.dt[varname] end
    tbl["Set" .. name] = function(s, v) if s.dt then s.dt[varname] = v end end

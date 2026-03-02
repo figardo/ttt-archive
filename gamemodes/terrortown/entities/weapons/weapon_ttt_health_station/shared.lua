@@ -124,12 +124,11 @@ if CLIENT then
       draw.TextShadow(hudtxt, 2)
    end
 end
--- Invisible, same hacks as holstered weapon
 
-local hidden = false
 function SWEP:Deploy()
-   hidden = false
-   return true
+   if SERVER and IsValid(self.Owner) then
+      self.Owner:DrawViewModel(false)
+   end
 end
 
 function SWEP:DrawWorldModel()
@@ -138,11 +137,3 @@ end
 function SWEP:DrawWorldModelTranslucent()
 end
 
--- not able to do DrawModel stuff in Deploy, so here's a hack
-function SWEP:Think()
-   if SERVER and not hidden and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
-      self.Owner:DrawViewModel(false)
-      self.Owner:DrawWorldModel(false)
-      hidden = true
-   end
-end

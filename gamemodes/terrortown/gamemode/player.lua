@@ -402,6 +402,9 @@ local function SpecUseKey(ply, cmd, arg)
       if tr.Hit and ValidEntity(tr.Entity) then
          if tr.Entity.player_ragdoll then
             CORPSE.ShowSearch(ply, tr.Entity)
+         elseif tr.Entity:IsPlayer() and tr.Entity:IsActive() then
+            ply:Spectate(ply.spec_mode or OBS_MODE_CHASE)
+            ply:SpectateEntity(tr.Entity)
          else
             PROPSPEC.Target(ply, tr.Entity)
          end
@@ -574,6 +577,11 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       wep:DampenDrop()
    end
 
+   if IsValid(ply.hat) then
+      ply.hat:Drop()
+      ply.hat = nil
+   end
+
    -- Create ragdoll and hook up marking effects
    local rag = CORPSE.Create(ply, attacker, dmginfo)
    ply.server_ragdoll = rag -- nil if clientside
@@ -715,26 +723,9 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
       ply.was_headshot = dmginfo:IsBulletDamage()
 
       local wep = util.WeaponFromDamage(dmginfo)
-      local cls = wep and wep:GetClass() or ""
+
       -- standard multiplier is about three times the damage for headshots
-      local s = 2.7
-
-      if cls == "weapon_zm_shotgun" then
-         -- scale random headshots made at longer range down
-         local att = dmginfo:GetAttacker()
-         if not ValidEntity(att) then return end
-
-         local dist = ply:GetPos():Distance(att:GetPos())
-         local d = math.max(0, dist - 140)
-         
-         -- decay from 3.1 to 1 slowly as distance increases
-         s = 1 + math.max(0, (2.1 - 0.002 * (d ^ 1.25)))
-
-      elseif cls == "weapon_zm_rifle" or cls == "weapon_zm_revolver" then
-         -- these weapons have instakill headshots
-         s = 4 
-      end
-
+      local s = wep:GetHeadshotMultiplier(ply, dmginfo) or 2
       dmginfo:ScaleDamage(s)
    elseif (hitgroup == HITGROUP_LEFTARM or
        hitgroup == HITGROUP_RIGHTARM or 
@@ -848,11 +839,6 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
       -- Clear out hitgroup hack
       ent.last_hitgroup = nil
 
-      -- Logging
-      if IsValid(att) and ent != att and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
-         DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
-      end
-
       -- scale phys damage caused by props
       if dmginfo:IsDamageType(DMG_CRUSH) and IsValid(att) then
 
@@ -879,6 +865,11 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
                dmginfo:SetInflictor(ent.ignite_info.infl)
             end
          end
+      end
+
+      -- Logging
+      if IsValid(att) and ent != att and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
+         DamageLog(Format("DMG:\t %s [%s] damaged %s [%s] for %d dmg", att:Nick(), (att:GetTraitor() and "TRAITOR" or "innocent"), ent:Nick(), (ent:GetTraitor() and "TRAITOR" or "innocent"), dmginfo:GetDamage()))
       end
 
       -- try to work out if this was push-induced leech-water damage (common on
@@ -919,11 +910,12 @@ end
 function GM:OnNPCKilled() end
 
 -- Drowning and such
+local tm = nil
+local ply = nil
+local plys = nil
 function GM:Tick()
    -- three cheers for micro-optimizations
-   local tm = nil
-   local ply = nil
-   local plys = player.GetAll()
+   plys = player.GetAll()
    for i= 1, #plys do
       ply = plys[i]
       tm = ply:Team()
@@ -958,6 +950,11 @@ function GM:Tick()
             ply:SetSpeed(true)
          else
             ply:SetSpeed(false)
+         end
+
+         -- Run DNA Scanner think also when it is not deployed
+         if IsValid(ply.scanner_weapon) and wep != ply.scanner_weapon then
+            ply.scanner_weapon:Think()
          end
       elseif tm == TEAM_SPEC and ply.propspec then
          PROPSPEC.Recharge(ply)

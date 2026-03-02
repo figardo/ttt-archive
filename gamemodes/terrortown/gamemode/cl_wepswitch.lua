@@ -13,8 +13,12 @@ WSWITCH.Selected = -1
 WSWITCH.NextSwitch = -1
 WSWITCH.WeaponCache = {}
 
+WSWITCH.cv = {}
+WSWITCH.cv.stay = CreateConVar("ttt_weaponswitcher_stay", "0", FCVAR_ARCHIVE)
+WSWITCH.cv.fast = CreateConVar("ttt_weaponswitcher_fast", "0", FCVAR_ARCHIVE)
+
 local delay = 0.075
-local showtime = 2
+local showtime = 3
 
 local margin = 10
 local width = 300
@@ -23,15 +27,25 @@ local height = 20
 local barcorner = surface.GetTextureID( "gui/corner8" )
 
 local col_active = {
-   tip = Color(55, 170, 50, 255),
-   bg = Color(20, 20, 20, 240),
+   tip = {
+      [ROLE_INNOCENT]  = Color(55, 170, 50, 255),
+      [ROLE_TRAITOR]   = Color(180, 50, 40, 255),
+      [ROLE_DETECTIVE] = Color(50, 60, 180, 255)
+   },
+
+   bg = Color(20, 20, 20, 250),
 
    text_empty = Color(200, 20, 20, 255),
    text = Color(255, 255, 255, 255)
 };
 
 local col_dark = {
-   tip = Color(60, 160, 50, 155),
+   tip = {
+      [ROLE_INNOCENT]  = Color(60, 160, 50, 155),
+      [ROLE_TRAITOR]   = Color(160, 50, 60, 155),
+      [ROLE_DETECTIVE] = Color(50, 60, 160, 155),
+   },
+
    bg = Color(20, 20, 20, 200),
 
    text_empty = Color(200, 20, 20, 100),
@@ -40,7 +54,7 @@ local col_dark = {
 
 -- Draw a bar in the style of the the weapon pickup ones
 local round = math.Round
-function WSWITCH:DrawBarBg(x, y, w, h, c)
+function WSWITCH:DrawBarBg(x, y, w, h, col)
    local rx = round(x - 4)
    local ry = round(y - (h / 2)-4)
    local rw = round(w + 9)
@@ -49,10 +63,14 @@ function WSWITCH:DrawBarBg(x, y, w, h, c)
    local b = 8 --bordersize
    local bh = b / 2
 
+   local role = LocalPlayer():GetRole() or ROLE_INNOCENT
+
+   local c = col.tip[role]
+
    -- Draw the colour tip
    surface.SetTexture(barcorner)
 
-   surface.SetDrawColor(clr(c.tip))
+   surface.SetDrawColor(c.r, c.g, c.b, c.a)
    surface.DrawTexturedRectRotated( rx + bh , ry + bh, b, b, 0 ) 
    surface.DrawTexturedRectRotated( rx + bh , ry + rh -bh, b, b, 90 ) 
    surface.DrawRect( rx, ry+b, b, rh-b*2 )
@@ -61,7 +79,8 @@ function WSWITCH:DrawBarBg(x, y, w, h, c)
    -- Draw the remainder
    -- Could just draw a full roundedrect bg and overdraw it with the tip, but
    -- I don't have to do the hard work here anymore anyway
-   surface.SetDrawColor(clr(c.bg))
+   c = col.bg
+   surface.SetDrawColor(c.r, c.g, c.b, c.a)
 
    surface.DrawRect( rx+b+h-4, ry,  rw - (h - 4) - b*2,  rh )
    surface.DrawTexturedRectRotated( rx + rw - bh , ry + rh - bh, b, b, 180 ) 
@@ -71,9 +90,9 @@ function WSWITCH:DrawBarBg(x, y, w, h, c)
 end
 
 function WSWITCH:DrawWeapon(x, y, c, wep)
-   if not ValidEntity(wep) then return end
+   if not ValidEntity(wep) then return false end
 
-   local name = wep:GetPrintName() or wep.PrintName
+   local name = wep:GetPrintName() or wep.PrintName or "..."
    local cl1, am1 = wep:Clip1(), wep:Ammo1()
    local ammo = false
 
@@ -102,11 +121,13 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
 
       -- Ammo
       spec.text   = ammo
-      spec.pos[1]  = ScrW() - margin*3
+      spec.pos[1] = ScrW() - margin*3
       spec.xalign = TEXT_ALIGN_RIGHT
       spec.color  = col
       draw.Text(spec)
    end
+
+   return true
 end
 
 function WSWITCH:Draw(client)
@@ -126,7 +147,11 @@ function WSWITCH:Draw(client)
       end
 
       self:DrawBarBg(x, y, width, height, col)
-      self:DrawWeapon(x, y, col, wep)
+      if not self:DrawWeapon(x, y, col, wep) then
+         
+         self:UpdateWeaponCache()
+         return
+      end
 
       y = y + height + margin
    end
@@ -145,11 +170,9 @@ local function CopyVals(src, dest)
    end   
 end
 
-function WSWITCH:SetSelected(idx)
-   self.Selected = idx
-
+function WSWITCH:UpdateWeaponCache()
    -- GetWeapons does not always return a proper numeric table it seems
---   self.WeaponCache = LocalPlayer():GetWeapons()
+   --   self.WeaponCache = LocalPlayer():GetWeapons()
    -- So copy over the weapon refs
    self.WeaponCache = {}
    CopyVals(LocalPlayer():GetWeapons(), self.WeaponCache)
@@ -157,16 +180,22 @@ function WSWITCH:SetSelected(idx)
    table.sort(self.WeaponCache, SlotSort)
 end
 
+function WSWITCH:SetSelected(idx)
+   self.Selected = idx
+
+   self:UpdateWeaponCache()
+end
+
 function WSWITCH:SelectNext()
    if self.NextSwitch > CurTime() then return end
-
    self:Enable()
 
    local s = self.Selected + 1
    if s > #self.WeaponCache then
       s = 1
    end
-   self:SetSelected(s)
+
+   self:DoSelect(s)
 
    self.NextSwitch = CurTime() + delay
 end
@@ -180,25 +209,32 @@ function WSWITCH:SelectPrev()
       s = #self.WeaponCache
    end
 
-   self:SetSelected(s)
+   self:DoSelect(s)
 
    self.NextSwitch = CurTime() + delay
+end
+
+-- Select by index
+function WSWITCH:DoSelect(idx)
+   self:SetSelected(idx)
+
+   if self.cv.fast:GetBool() then
+      -- immediately confirm if fastswitch is on
+      self:ConfirmSelection()
+   end   
 end
 
 -- Numeric key access to direct slots
 function WSWITCH:SelectSlot(slot)
    self:Enable()
 
-   local ply = LocalPlayer()
-
-   local weps = {}
-   CopyVals(ply:GetWeapons(), weps)
-   table.sort(weps, SlotSort)
+   self:UpdateWeaponCache()
 
    slot = slot - 1
 
+   -- find which idx in the weapon table has the slot we want
    local toselect = self.Selected
-   for k, w in pairs(weps) do
+   for k, w in pairs(self.WeaponCache) do
       if w.Slot == slot then
          toselect = k
          break
@@ -210,17 +246,18 @@ function WSWITCH:SelectSlot(slot)
    self.NextSwitch = CurTime() + delay
 end
 
+-- Show the weapon switcher
 function WSWITCH:Enable()
    if self.Show == false then
       self.Show = true
-      local ply = LocalPlayer()
-      local wep_active = ply:GetActiveWeapon()
-      local weps = {}
-      CopyVals(ply:GetWeapons(), weps)
-      table.sort(weps, SlotSort)
 
+      local wep_active = LocalPlayer():GetActiveWeapon()
+
+      self:UpdateWeaponCache()
+
+      -- make our active weapon the initial selection
       local toselect = 1
-      for k, w in pairs(weps) do
+      for k, w in pairs(self.WeaponCache) do
          if w == wep_active then
             toselect = k
             break
@@ -228,14 +265,19 @@ function WSWITCH:Enable()
       end
       self:SetSelected(toselect)
    end
+
+   -- cache for speed, checked every Think
+   self.Stay = self.cv.stay:GetBool()
 end
 
+-- Hide switcher
 function WSWITCH:Disable()
-   WSWITCH.Show = false
+   self.Show = false
 end
 
+-- Switch to the currently selected weapon
 function WSWITCH:ConfirmSelection()
-   WSWITCH.Show = false
+   self:Disable()
 
    local ply = LocalPlayer()
    for k, w in pairs(self.WeaponCache) do
@@ -247,11 +289,18 @@ function WSWITCH:ConfirmSelection()
 end
 
 function WSWITCH:Think()
-   if WSWITCH.Show == false then return end
+   if (not self.Show) or self.Stay then return end
 
-   if WSWITCH.NextSwitch < CurTime() - showtime then
-      WSWITCH.Show = false
+   -- hide after period of inaction
+   if self.NextSwitch < (CurTime() - showtime) then
+      self:Disable()
    end
+end
+
+-- Instantly select a slot and switch to it, without spending time in menu
+function WSWITCH:SelectAndConfirm(slot)
+   WSWITCH:SelectSlot(slot)
+   WSWITCH:ConfirmSelection()
 end
 
 local function QuickSlot(ply, cmd, args)
@@ -261,7 +310,6 @@ local function QuickSlot(ply, cmd, args)
    if not slot then return end
 
 
-   WSWITCH:SelectSlot(slot)
-   WSWITCH:ConfirmSelection()
+   WSWITCH:SelectAndConfirm(slot)
 end
 concommand.Add("ttt_quickslot", QuickSlot)

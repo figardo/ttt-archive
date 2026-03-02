@@ -40,6 +40,8 @@ SWEP.Primary.Sound			= Sound( "Weapon_mac10.Single" )
 SWEP.ViewModel			= "models/weapons/v_smg_mac10.mdl"
 SWEP.WorldModel			= "models/weapons/w_smg_mac10.mdl"
 
+SWEP.HeadshotMultiplier = 2
+
 SWEP.IronSightsPos 		= Vector( 6.62, -3, 2.9 )
 SWEP.IronSightsAng 		= Vector( 0.7, 5.3, 7 )
 

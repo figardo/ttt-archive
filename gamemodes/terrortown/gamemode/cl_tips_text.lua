@@ -1,6 +1,6 @@
 
 TIPS = {
-   "Spectators can press WALK (Alt) to cycle through muting other spectators or living players.",
+   "Spectators can press F2 to cycle through muting other spectators or living players.",
 
    "Traitors can search a corpse silently, without confirming the death, by holding WALK and pressing USE on the corpse.",
 
@@ -27,6 +27,8 @@ TIPS = {
    "The Detectives' DNA Scanner can be used to gather DNA samples from weapons and items and then scan to find the location of the player who used them. Useful when you can get a sample from a knife in a corpse or from a disarmed C4!",
 
    "When you are close to someone you kill, some of your DNA is left on the corpse. This DNA can be used with a Detective's DNA Scanner to find your current location. Better hide the body after you knife someone!",
+
+   "The further you are away from someone you kill, the faster your DNA sample on their body will decay.",
 
    "The Traitor's Knife can be a guaranteed silent kill, but leaves evidence on the body and can only be used once. The Silenced Pistol doesn't have those downsides.",
 

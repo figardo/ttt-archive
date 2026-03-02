@@ -68,3 +68,8 @@ resource.AddFile("materials/VGUI/ttt/icon_wtester.vmt")
 resource.AddFile("materials/VGUI/ttt/sample_scan.vmt")
 resource.AddFile("materials/VGUI/ttt/score_logo.vmt")
 resource.AddFile("materials/VGUI/ttt/sprite_traitor.vmt")
+resource.AddFile("materials/VGUI/ttt/tbut_hand_line.vmt")
+resource.AddFile("materials/VGUI/ttt/tbut_hand_filled.vmt")
+
+resource.AddFile("materials/models/ttt/deerstalker/deerstalker.vmt")
+resource.AddFile("models/ttt/deerstalker.mdl")

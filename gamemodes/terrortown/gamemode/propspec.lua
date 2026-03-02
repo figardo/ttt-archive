@@ -25,6 +25,7 @@ end
 
 local function IsBlacklistedClass(cls)
    return cls == "prop_ragdoll" or
+      cls == "player" or
       string.match(cls, "ttt_*") or
       string.match(cls, "weapon_*") or
       string.match(cls, "item_*") or
@@ -35,14 +36,14 @@ end
 
 function PROPSPEC.Target(ply, ent)
    if not propspec_toggle:GetBool() then return end
-   if not IsValid(ply) or not ply:IsSpec() or not IsValid(ent) then return end
+   if (not IsValid(ply)) or (not ply:IsSpec()) or (not IsValid(ent)) then return end
 
    if IsValid(ent:GetNWEntity("spec_owner", nil)) then return end
 
    local phys = ent:GetPhysicsObject()
 
-   if ent:GetName() != "" and not GAMEMODE.propspec_allow_named then return end
-   if not ValidEntity(phys) or not phys:IsMoveable() then return end
+   if ent:GetName() != "" and (not GAMEMODE.propspec_allow_named) then return end
+   if (not ValidEntity(phys)) or (not phys:IsMoveable()) then return end
 
    if IsBlacklistedClass(ent:GetClass()) then return end
 
@@ -70,7 +71,7 @@ local propspec_force = CreateConVar("ttt_spec_prop_force", "110")
 function PROPSPEC.Key(ply, key)
    local ent = ply.propspec.ent
    local phys = IsValid(ent) and ent:GetPhysicsObject()
-   if not IsValid(ent) or not IsValid(phys) then 
+   if (not IsValid(ent)) or (not IsValid(phys)) then 
       PROPSPEC.End(ply)
       return false
    end
@@ -83,6 +84,12 @@ function PROPSPEC.Key(ply, key)
       if key == IN_DUCK then
          PROPSPEC.End(ply)
       end
+      return true
+   end
+
+   -- always allow leaving
+   if key == IN_DUCK then
+      PROPSPEC.End(ply)
       return true
    end
 
@@ -114,9 +121,6 @@ function PROPSPEC.Key(ply, key)
    elseif key == IN_MOVERIGHT then
       phys:AddAngleVelocity(Angle(0, 0, -120))
       phys:ApplyForceCenter(Vector(0,0, mf / 3))
-   elseif key == IN_DUCK then
-      PROPSPEC.End(ply)
-      return true
    else
       return true -- eat other keys, and do not decrement punches
    end

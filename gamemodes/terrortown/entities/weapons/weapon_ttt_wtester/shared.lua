@@ -330,15 +330,11 @@ if SERVER then
 
             self.NextCharge = CurTime() + CHARGE_DELAY
          end
-      elseif self.NowRepeating then
+      elseif self.NowRepeating and IsValid(self.Owner) then
          self:PerformScan(self.ScanningSample, true)
       end
 
-      if (not hidden) and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
-         self.Owner:DrawViewModel(false)
-         self.Owner:DrawWorldModel(false)
-         hidden = true
-      end
+      return true
    end
 end
 
@@ -530,7 +526,7 @@ if CLIENT then
 
       local delhlp = vgui.Create("DLabel", delwrap)
       delhlp:SetPos(bw + m, 0)
-      delhlp:SetText("These are DNA samples collected from items.\nMax. " .. MAX_ITEM .. " item samples can be stored at one time.")
+      delhlp:SetText("These are DNA samples collected from items.")
       delhlp:SizeToContents()
 
 
@@ -545,7 +541,7 @@ if CLIENT then
       mwrap:SetSize(370, 90)
 
       
-      local bar = vgui.Create("DProgressBar", mwrap)
+      local bar = vgui.Create("TTTProgressBar", mwrap)
       bar:SetSize(370, 35)
       bar:SetPos(0, 0)
       bar:CenterHorizontal()
@@ -751,17 +747,23 @@ function SWEP:OnRemove()
 end
 
 function SWEP:OnDrop()
-   hidden = false
+end
+
+function SWEP:PreDrop()
+   if IsValid(self.Owner) then
+      self.Owner.scanner_weapon = nil
+   end
 end
 
 function SWEP:Reload()
    return false
 end
 
-local hidden = false
 function SWEP:Deploy()
-   hidden = false
-   return true
+   if SERVER and IsValid(self.Owner) then
+      self.Owner:DrawViewModel(false)
+      self.Owner.scanner_weapon = self.Weapon
+   end
 end
 
 if CLIENT then

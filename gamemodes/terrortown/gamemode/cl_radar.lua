@@ -46,11 +46,6 @@ function RADAR.CacheEnts()
    end
 end
 
--- Is screenpost on screen? Also used in targetid for spec labels
-function IsOffScreen(scrpos)
-   return not scrpos.visible or scrpos.x < 0 or scrpos.y < 0 or scrpos.x > ScrW() or scrpos.y > ScrH()
-end
-
 local function DrawTarget(tgt, size, offset)
    local scrpos = tgt.pos:ToScreen() -- sweet
    local sz = IsOffScreen(scrpos) and size/2 or size
@@ -88,8 +83,8 @@ local function DrawTarget(tgt, size, offset)
    end
 end
 
-local indicator = surface.GetTextureID("effects/select_ring")
-local c4warn = surface.GetTextureID("VGUI/ttt/icon_c4warn")
+local indicator   = surface.GetTextureID("effects/select_ring")
+local c4warn      = surface.GetTextureID("VGUI/ttt/icon_c4warn")
 local sample_scan = surface.GetTextureID("VGUI/ttt/sample_scan")
 function RADAR:Draw(client)
    if not client then return end

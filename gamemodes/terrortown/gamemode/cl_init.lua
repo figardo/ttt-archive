@@ -22,6 +22,7 @@ include("cl_disguise.lua")
 include("cl_targetid.lua")
 include("cl_search.lua")
 include("cl_radar.lua")
+include("cl_tbuttons.lua")
 include("cl_scoreboard.lua")
 include("cl_tips.lua")
 include("cl_help.lua")
@@ -65,7 +66,17 @@ function GM:InitPostEntity()
       GAMEMODE:ClearClientState()
    end
 
-   timer.Create("cache_ents", 1, 0, RADAR.CacheEnts)
+   timer.Create("cache_ents", 1, 0, GAMEMODE.DoCacheEnts)
+end
+
+function GM:DoCacheEnts()
+   RADAR:CacheEnts()
+   TBHUD:CacheEnts()
+end
+
+function GM:HUDClear()
+   RADAR:Clear()
+   TBHUD:Clear()
 end
 
 KARMA = {}
@@ -170,7 +181,7 @@ usermessage.Hook("round_state", ReceiveRoundState)
 
 -- Cleanup at start of new round
 function GM:ClearClientState()
-   RADAR:Clear()
+   GAMEMODE:HUDClear()
 
    local client = LocalPlayer()
    if not client.SetRole then return end -- code not loaded yet
@@ -201,14 +212,26 @@ end
 usermessage.Hook("clearclientstate", GM.ClearClientState)
 
 function GM:CleanUpMap()
-   -- Ragdolls sometimes stay around
-   for k, ent in pairs(ents.FindByClass("prop_ragdoll")) do
+   -- Ragdolls sometimes stay around on clients. Deleting them can create issues
+   -- so all we can do is try to hide them.
+   for _, ent in pairs(ents.FindByClass("prop_ragdoll")) do
       if ValidEntity(ent) and CORPSE.GetPlayerNick(ent, "") != "" then
          ent:SetNoDraw(true)
          ent:SetSolid(SOLID_NONE)
-         ent:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
+         ent:SetCollisionGroup(COLLISION_GROUP_WORLD)
+         ent:SetColor(0,0,0,0)
       end
    end
+
+   -- NPCs drop clientside ragdolls we need to clear out
+   for _, cls in pairs({"class C_ClientRagdoll", "gib"}) do
+      for _, ent in pairs(ents.FindByClass(cls)) do
+         if IsValid(ent) then
+            ent:Remove()
+         end
+      end
+   end
+   
 
    -- Kill all decals including sprays, which need a second clear
    RunConsoleCommand("r_cleardecals")
@@ -237,8 +260,11 @@ function GM:AddDeathNotice() end
 function GM:DrawDeathNotice() end
 
 function GM:Tick()
-   WSWITCH:Think()
-   RADIO:StoreTarget()
+   local client = LocalPlayer()
+   if IsValid(client) and client:Alive() and client:Team() != TEAM_SPEC then
+      WSWITCH:Think()
+      RADIO:StoreTarget()
+   end
 end
 
 

@@ -30,12 +30,12 @@ SWEP.Primary.DefaultClip	= -1
 SWEP.Primary.Automatic		= true
 SWEP.Primary.Delay = 3
 SWEP.Primary.Ammo  = "none"
-SWEP.Primary.Cone  = 0.02
+SWEP.Primary.Cone  = 0.015
 SWEP.Secondary.ClipSize		= -1
 SWEP.Secondary.DefaultClip	= -1
 SWEP.Secondary.Automatic	= false
 SWEP.Secondary.Ammo  = "none"
-SWEP.Secondary.Delay = 1
+SWEP.Secondary.Delay = 0.5
 
 SWEP.AutoSpawnable = false
 SWEP.NoSights = true
@@ -45,12 +45,42 @@ SWEP.CanBuy = {ROLE_TRAITOR}
 
 SWEP.WeaponID = AMMO_PUSH
 
-SWEP.Primary.Sound = Sound( "Weapon_AR2.Double" )
+SWEP.Primary.Sound = Sound( "weapons/ar2/fire1.wav" )
 SWEP.ViewModel  = "models/weapons/v_rpg.mdl"
 SWEP.WorldModel	= "models/weapons/w_rocket_launcher.mdl"
 
+AccessorFuncDT(SWEP, "charge", "Charge")
+
+SWEP.IsCharging = false
+SWEP.NextCharge = 0
+
+local CHARGE_AMOUNT = 0.02
+local CHARGE_DELAY = 0.025
+
+local math = math
+
+function SWEP:SetupDataTables()
+   self:DTVar("Float", 0, "charge")
+end
+
 function SWEP:PrimaryAttack()
    self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
+
+   self:FirePulse(600, 300)
+end
+
+function SWEP:SecondaryAttack()
+   if self.IsCharging then return end
+
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
+
+   self.IsCharging = true
+end
+
+function SWEP:FirePulse(force_fwd, force_up)
+   if not IsValid(self.Owner) then return end
 
    local cone = self.Primary.Cone or 0.1
    local num = 6
@@ -61,50 +91,117 @@ function SWEP:PrimaryAttack()
    bullet.Dir    = self.Owner:GetAimVector()
    bullet.Spread = Vector( cone, cone, 0 )
    bullet.Tracer = 1
-   bullet.Force  = 50
+   bullet.Force  = force_fwd / 10
    bullet.Damage = 1
    bullet.TracerName = "AirboatGunHeavyTracer"
+
+   local owner = self.Owner
+   local fwd = force_fwd / num
+   local up = force_up / num
    bullet.Callback = function(att, tr, dmginfo)
                         local ply = tr.Entity
                         if SERVER and IsValid(ply) and ply:IsPlayer() and (not ply:IsFrozen()) then
-                           local pushvel = tr.Normal * (600 / num) -- TODO: convar
+                           local pushvel = tr.Normal * fwd
 
-                           pushvel.z = math.max(pushvel.z, (300 / num))
+                           pushvel.z = math.max(pushvel.z, up)
 
                            ply:SetGroundEntity(nil)
                            ply:SetLocalVelocity(ply:GetVelocity() + pushvel)
 
-                           ply.was_pushed = {att=self.Owner, t=CurTime()}
+                           ply.was_pushed = {att=owner, t=CurTime()}
 
                         end
                      end
 
    self.Owner:FireBullets( bullet )
 
-   if SERVER then
+   if SERVER and IsValid(self.Owner) then
       self.Owner:SetAnimation( PLAYER_ATTACK1 )
+
+      WorldSound(self.Primary.Sound, self.Weapon:GetPos(), 71)
    end
 
-   self.Weapon:EmitSound(self.Primary.Sound)
    self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
+end
+
+
+local CHARGE_FORCE_FWD_MIN = 300
+local CHARGE_FORCE_FWD_MAX = 700
+local CHARGE_FORCE_UP_MIN = 100
+local CHARGE_FORCE_UP_MAX = 350
+function SWEP:ChargedAttack()
+   local charge = math.Clamp(self:GetCharge(), 0, 1)
+   
+   self.IsCharging = false
+   self:SetCharge(0)
+
+   if charge <= 0 then return end
+
+   local max = CHARGE_FORCE_FWD_MAX
+   local diff = max - CHARGE_FORCE_FWD_MIN
+
+   local force_fwd = ((charge * diff) - diff) + max
+
+   max = CHARGE_FORCE_UP_MAX
+   diff = max - CHARGE_FORCE_UP_MIN
+
+   local force_up = ((charge * diff) - diff) + max
+
+   self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+   self.Weapon:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
+
+   self:FirePulse(force_fwd, force_up)
+end
+
+function SWEP:PreDrop()
+   if self.IsCharging then
+      self:ChargedAttack()
+   end
+end
+
+function SWEP:Deploy()
+   self.IsCharging = false
+   self:SetCharge(0)
+end
+
+function SWEP:Holster()
+   return not self.IsCharging
+end
+
+function SWEP:Think()
+   if self.IsCharging and IsValid(self.Owner)then
+
+      -- on client this is prediction
+      if not self.Owner:KeyDown(IN_ATTACK2) then
+         self:ChargedAttack()
+         return true
+      end
+
+      
+      if SERVER and self:GetCharge() < 1 and self.NextCharge < CurTime() then
+         self:SetCharge(math.min(1, self:GetCharge() + CHARGE_AMOUNT))
+
+         self.NextCharge = CurTime() + CHARGE_DELAY
+      end
+   end
 end
 
 if CLIENT then
    local surface = surface
-   local math = math
    function SWEP:DrawHUD()
       local x = ScrW() / 2.0
       local y = ScrH() / 2.0
 
       local nxt = self.Weapon:GetNextPrimaryFire()
+      local charge = self.dt.charge
 
-      if self.Owner:IsTraitor() then
+      if LocalPlayer():IsTraitor() then
          surface.SetDrawColor(255, 0, 0, 255)
       else
          surface.SetDrawColor(0, 255, 0, 255)
       end
 
-      if nxt < CurTime() or CurTime() % 0.5 < 0.2 then
+      if nxt < CurTime() or CurTime() % 0.5 < 0.2 or charge > 0 then
          local length = 20
          local gap = 10
 
@@ -114,7 +211,7 @@ if CLIENT then
          surface.DrawLine( x, y + length, x, y + gap )
       end
 
-      if nxt > CurTime() then
+      if nxt > CurTime() and charge == 0 then
          local w = 40
 
          w = (w * ( math.max(0, nxt - CurTime()) /  self.Primary.Delay )) / 2
@@ -126,5 +223,25 @@ if CLIENT then
          surface.DrawLine(bx, y - w, bx, y + w) 
       end
 
+      if charge > 0 then
+         y = y + (y / 3)
+
+         local w, h = 100, 20
+
+         surface.DrawOutlinedRect(x - w/2, y - h, w, h)
+
+         if LocalPlayer():IsTraitor() then
+            surface.SetDrawColor(255, 0, 0, 155)
+         else
+            surface.SetDrawColor(0, 255, 0, 155)
+         end
+
+         surface.DrawRect(x - w/2, y - h, w * charge, h)
+
+         surface.SetFont("TabLarge")
+         surface.SetTextColor(255, 255, 255, 180)
+         surface.SetTextPos( (x - w / 2) + 3, y - h - 15)
+         surface.DrawText("FORCE")
+      end
    end
 end

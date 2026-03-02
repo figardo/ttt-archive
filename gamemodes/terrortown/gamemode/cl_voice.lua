@@ -104,7 +104,15 @@ function ChatInterrupt(um)
    local id = um:ReadLong()
 
    local last_seen = IsValid(client.last_id) and client.last_id:EntIndex() or 0
-   local last_words = (last_chat == "") and "." or last_chat
+
+   local last_words = "."
+   if last_chat == "" then
+      if RADIO.LastRadio.t > CurTime() - 2 then
+         last_words = RADIO.LastRadio.msg
+      end
+   else
+      last_words = last_chat
+   end
 
    RunConsoleCommand("_deathrec", tostring(id), tostring(last_seen), last_words)
 end
@@ -116,6 +124,7 @@ RADIO = {}
 RADIO.Show = false
 
 RADIO.StoredTarget = {nick="", t=0}
+RADIO.LastRadio = {msg="", t=0}
 
 -- [key] -> command
 RADIO.Commands = {
@@ -279,14 +288,13 @@ end
 
 -- Radio commands are a console cmd instead of directly sent from RADIO, because
 -- this way players can bind keys to them
-local lastradio = 0
 local function RadioCommand(ply, cmd, arg)
    if not ValidEntity(ply) or #arg != 1 then 
       print("ttt_radio failed, too many arguments?")
       return
    end
 
-   if lastradio > (CurTime() - 0.5) then return end
+   if RADIO.LastRadio.t > (CurTime() - 0.5) then return end
 
    local type = arg[1]
    local text = ""
@@ -315,7 +323,8 @@ local function RadioCommand(ply, cmd, arg)
       text = util.Capitalize(text)
    end
 
-   lastradio = CurTime()
+   RADIO.LastRadio.t = CurTime()
+   RADIO.LastRadio.msg = text
 
    RunConsoleCommand("say", text)
 end
@@ -422,17 +431,14 @@ local function ReceiveVoiceState(um)
 
    -- prevent glitching due to chat starting/ending across round boundary
    if GAMEMODE.round_state != ROUND_ACTIVE then return end
-   if not ValidEntity(LocalPlayer()) or not LocalPlayer():IsActiveTraitor() then return end
+   if (not ValidEntity(LocalPlayer())) or (not LocalPlayer():IsActiveTraitor()) then return end
 
    local ply = player.GetByID(idx)
    if ValidEntity(ply) then
       ply.traitor_gvoice = state
-      
-      --MsgN("V: Received tvo for ".. tostring(ply) .. ", gvoice now " .. tostring(state))
 
       if IsValid(PlayerVoicePanels[ply]) then
          PlayerVoicePanels[ply].Color = state and Color(0,200,0) or Color(200, 0, 0)
-         --MsgN("V: Colouring existing panel")
       end
    end
 end
@@ -459,13 +465,15 @@ function GM:PlayerEndVoice(ply, no_reset)
       ply.traitor_gvoice = false
    end
 
-   local client = LocalPlayer()
-   if client == ply and client:IsActiveTraitor() then
-      if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
-         client.traitor_gvoice = false
-         RunConsoleCommand("tvog", "0")
-      end
-   end
+   -- this was inactive due to a bug for a long time, and started causing
+   -- problems when enabled, so now commented out
+--   local client = LocalPlayer()
+--   if client == ply and client:IsActiveTraitor() then
+--      if (not client:KeyDown(IN_SPEED)) and (not client:KeyDownLast(IN_SPEED)) then
+--         client.traitor_gvoice = false
+--         RunConsoleCommand("tvog", "0")
+--      end
+--   end
 end
 
 local function CreateVoiceVGUI()

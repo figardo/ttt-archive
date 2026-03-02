@@ -119,7 +119,10 @@ function PreprocSearch(raw)
          search[t].p = 2
       elseif t == "words" then
          if d != "" then
-            search[t].text = "Something tells you some of this person's last words were: \"" .. d .. "--.\""
+            -- only append "--" if there's no ending interpunction
+            local final = string.match(d, "[\.\!\?]$") != nil
+
+            search[t].text = "Something tells you some of this person's last words were: \"" .. d .. (final and "" or "--.") .. "\""
          end
       elseif t == "eq_armor" then
          if d then

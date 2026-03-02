@@ -7,8 +7,15 @@ GM.PickupHistoryTop = ScrH() / 2
 GM.PickupHistoryWide = 300
 GM.PickupHistoryCorner  = surface.GetTextureID( "gui/corner8" )
 
+local pickupclr = {
+   [ROLE_INNOCENT]  = Color(55, 170, 50, 255),
+   [ROLE_TRAITOR]   = Color(180, 50, 40, 255),
+   [ROLE_DETECTIVE] = Color(50, 60, 180, 255)
+}
+
 function GM:HUDWeaponPickedUp( wep )
-   if not LocalPlayer():Alive() then return end
+   local client = LocalPlayer()
+   if (not IsValid(client)) or (not client:Alive()) then return end
 
    local name = wep.GetPrintName and wep:GetPrintName() or "MASSIVE PHASER ARRAY"
 
@@ -19,7 +26,9 @@ function GM:HUDWeaponPickedUp( wep )
    pickup.font      = "DefaultBold"
    pickup.fadein    = 0.04
    pickup.fadeout   = 0.3
-   pickup.color     = Color( 55, 170, 50, 255 )
+
+   local role = client.GetRole and client:GetRole() or ROLE_INNOCENT
+   pickup.color = pickupclr[role]
 
    pickup.upper = true
 

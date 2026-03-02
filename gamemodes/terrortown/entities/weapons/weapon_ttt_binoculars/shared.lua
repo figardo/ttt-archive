@@ -123,10 +123,10 @@ function SWEP:Holster()
     return true
 end
 
-local hidden = false
 function SWEP:Deploy()
-   hidden = false
-   return true
+   if SERVER and IsValid(self.Owner) then
+      self.Owner:DrawViewModel(false)
+   end
 end
 
 
@@ -165,13 +165,6 @@ function SWEP:Think()
          self.dt.processing = false
          self.dt.start_time = 0
       end
-   end
-
-
-   if SERVER and not hidden and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
-      self.Owner:DrawViewModel(false)
-      self.Owner:DrawWorldModel(false)
-      hidden = true
    end
 end
 

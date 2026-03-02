@@ -122,6 +122,8 @@ SWEP.Secondary.DefaultClip  = 1
 SWEP.Secondary.Automatic    = false
 SWEP.Secondary.Ammo         = "none"
 
+SWEP.HeadshotMultiplier = 2.7
+
 SWEP.StoredAmmo = 0
 SWEP.IsDropped = false
 
@@ -145,18 +147,21 @@ if CLIENT then
 
 
    function SWEP:DrawHUD()
-      if disable_crosshair:GetBool() then return end
+      local client = LocalPlayer()
+      if disable_crosshair:GetBool() or (not IsValid(client)) then return end
 
       local x = ScrW() / 2.0
       local y = ScrH() / 2.0
       local scale = math.max(0.2,  10 * self.Primary.Cone)
       
-      local LastShootTime = self.Weapon:GetNetworkedFloat( "LastShootTime", 0 )
+      local LastShootTime = self.Weapon:LastShootTime()
       scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
       
       local alphafactor = self:GetIronsights() and sights_opacity:GetFloat() or 1
-      
-      if self.Owner and self.Owner:IsTraitor() then
+
+      -- somehow it seems this can be called before my player metatable
+      -- additions have loaded
+      if client.IsTraitor and client:IsTraitor() then
          surface.SetDrawColor( 255, 50, 50, 255 * alphafactor)
       else
          surface.SetDrawColor( 0, 255, 0, 255 * alphafactor)
@@ -182,7 +187,7 @@ function SWEP:PrimaryAttack(worldsnd)
    
    if not worldsnd then
       self.Weapon:EmitSound( self.Primary.Sound )
-   else
+   elseif SERVER then
       WorldSound(self.Primary.Sound, self:GetPos())
    end
 
@@ -193,11 +198,6 @@ function SWEP:PrimaryAttack(worldsnd)
    if not ValidEntity(self.Owner) or self.Owner:IsNPC() or (not self.Owner.ViewPunch) then return end
    
    self.Owner:ViewPunch( Angle( math.Rand(-0.2,-0.1) * self.Primary.Recoil, math.Rand(-0.1,0.1) *self.Primary.Recoil, 0 ) )
-   
-   if ( (SinglePlayer() and SERVER) or CLIENT ) then
-      self.Weapon:SetNetworkedFloat( "LastShootTime", CurTime() )
-   end
-
 end
 
 function SWEP:DryFire(setnext)
@@ -284,6 +284,10 @@ function SWEP:ShootBullet( dmg, recoil, numbul, cone )
       self.Owner:SetEyeAngles( eyeang )
    end
 
+end
+
+function SWEP:GetHeadshotMultiplier(victim, dmginfo)
+   return self.HeadshotMultiplier
 end
 
 function SWEP:DrawWeaponSelection() end

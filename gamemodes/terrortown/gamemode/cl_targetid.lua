@@ -254,7 +254,7 @@ function GM:HUDDrawTargetID()
    end
 
    -- Draw key hint
-   if hint then
+   if hint and hint.hint then
       if not hint.fmt then
          text = hint.hint
       else

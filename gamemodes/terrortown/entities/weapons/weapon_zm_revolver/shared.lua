@@ -32,6 +32,8 @@ SWEP.Primary.ClipMax = 36
 SWEP.Primary.DefaultClip = 8
 SWEP.Primary.Automatic = true
 
+SWEP.HeadshotMultiplier = 4
+
 SWEP.AutoSpawnable      = true
 SWEP.AmmoEnt = "item_ammo_revolver_ttt"
 SWEP.Primary.Sound			= Sound( "Weapon_Deagle.Single" )

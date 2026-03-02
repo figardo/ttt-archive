@@ -208,7 +208,7 @@ function GM:HUDPaint()
    
    GAMEMODE:HUDDrawTargetID()
    
-   if not client:Alive() or client:Team() == TEAM_SPEC then 
+   if (not client:Alive()) or client:Team() == TEAM_SPEC then 
       SpecHUDPaint(client)
 
       MSTACK:Draw(client)
@@ -218,6 +218,7 @@ function GM:HUDPaint()
    MSTACK:Draw(client)
 
    RADAR:Draw(client)
+   TBHUD:Draw(client)
    WSWITCH:Draw(client)
 
    DISGUISE.Draw(client)

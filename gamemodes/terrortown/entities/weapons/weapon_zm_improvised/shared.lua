@@ -131,7 +131,9 @@ function SWEP:PrimaryAttack()
 
    if not IsValid(self.Owner) then return end
 
-   self.Owner:LagCompensation(true)
+   if self.Owner.LagCompensation then -- for some reason not always true
+      self.Owner:LagCompensation(true)
+   end
 
    local spos = self.Owner:GetShootPos()
    local sdest = spos + (self.Owner:GetAimVector() * 60)
@@ -220,7 +222,9 @@ function SWEP:PrimaryAttack()
       end
    end
 
-   self.Owner:LagCompensation(false)
+   if self.Owner.LagCompensation then
+      self.Owner:LagCompensation(false)
+   end
 end
 
 function SWEP:SecondaryAttack()

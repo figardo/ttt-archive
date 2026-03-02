@@ -34,9 +34,7 @@ If you're dealing with a .zip version, extract .zip contents into:
 Or for a dedicated server:
   X:\srcds\orangebox\garrysmod\
 
-So that you get a \garrysmod\gamemodes\terrortown\ directory, and several files
-are placed elsewhere, such as a number of textures under \garrysmod\materials\
-(eg. \materials\VGUI\ttt\*).
+So that you get a \garrysmod\gamemodes\terrortown\ directory.
 
 Installing is never necessary if you only want to play on servers.
 
@@ -66,6 +64,14 @@ voice handling, and let dead people talk to living players during a round (bad).
 Note that you should enable GMod's ScriptEnforcer functionality. Without it,
 cheating will be very easy. All you should need to do is set sv_scriptenforcer
 to 1.
+
+For sv_downloadurl/FastDL, the gamemode files will also have to be on the
+download server. This includes an up-to-date version of the Lua cache in
+\garrysmod\cache\. You may also have to move the stuff in:
+  \garrysmod\gamemodes\terrortown\contents\
+.. into the main \garrysmod\ directory of the download server. In practice,
+players probably don't need to download those files though, because their
+gmod will include them.
 
 
 *** Modding the gamemode:
@@ -176,6 +182,11 @@ either fretta_voting 0 or ttt_always_use_mapcycle 1).
 ttt_time_limit_minutes (def. 75):
 The max number of minutes until the map is switched (needs mapcycle.txt, see
 above)
+
+ttt_firstpreptime (def. 60):
+The length of the preparation phase for ONLY the first round after a map loads.
+It is useful to make this higher than ttt_preptime_seconds so that players do
+not have to sit out a round just because they loaded slightly too slowly.
 
 ttt_haste (def. 1):
 Enables Haste Mode. In Haste Mode, the initial round time is short. Every death
@@ -429,6 +440,9 @@ Number of seconds for one point in the punch-o-meter to recharge.
 
 
 **** Misc. convars:
+
+ttt_detective_hats (def. 1):
+Disable to make detectives not get their special hat.
 
 ttt_ragdoll_collide (def. 0):
 By default ragdolls will not collide with other ragdolls and some small physics

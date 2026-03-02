@@ -119,6 +119,30 @@ local function GiveLoadoutItems(ply)
    end
 end
 
+CreateConVar("ttt_detective_hats", "1")
+-- Just hats right now
+local function GiveLoadoutSpecial(ply)
+   if ply:IsDetective() and GetConVar("ttt_detective_hats"):GetBool() then
+      local hat = ents.Create("ttt_hat_deerstalker")
+      if not IsValid(hat) then return end
+
+      hat:SetPos(ply:GetPos() + Vector(0,0,70))
+      hat:SetAngles(ply:GetAngles())
+
+      hat:SetParent(ply)
+
+      ply.hat = hat
+
+      hat:Spawn()
+
+      hat:SetSolid(SOLID_NONE)
+   else
+      SafeRemoveEntity(ply.hat)
+
+      ply.hat = nil
+   end
+end
+
 -- Sometimes, in cramped map locations, giving players weapons fails. A timer
 -- calling this function is used to get them the weapons anyway as soon as
 -- possible.
@@ -149,6 +173,8 @@ function GM:PlayerLoadout( ply )
 
       -- hand out weaponry
       GiveLoadoutWeapons(ply)
+
+      GiveLoadoutSpecial(ply)
 
       if not HasLoadoutWeapons(ply) then
          MsgN("Could not spawn all loadout weapons for " .. ply:Nick() .. ", will retry.")

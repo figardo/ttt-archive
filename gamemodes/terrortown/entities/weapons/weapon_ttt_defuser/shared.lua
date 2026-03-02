@@ -84,33 +84,24 @@ if CLIENT then
       draw.Text(hudtxt)
       draw.TextShadow(hudtxt, 2)
    end
+
+   function SWEP:DrawWorldModel()
+      if not IsValid(self.Owner) then
+         self:DrawModel()
+      end
+   end
 end
 
 function SWEP:Reload()
    return false
 end
 
-local hidden = false
 function SWEP:Deploy()
-   hidden = false
-   return true
-end
-
---function SWEP:DrawWorldModel()
---end
-
---function SWEP:DrawWorldModelTranslucent()
---end
-
--- not able to do DrawModel stuff in Deploy, so here's a hack
-function SWEP:Think()
-   if SERVER and not hidden and ValidEntity(self.Owner) and self.Owner:GetActiveWeapon() == self.Weapon then
+   if SERVER and IsValid(self.Owner) then
       self.Owner:DrawViewModel(false)
-      self.Owner:DrawWorldModel(false)
-      hidden = true
    end
 end
 
+
 function SWEP:OnDrop()
-   hidden = false
 end

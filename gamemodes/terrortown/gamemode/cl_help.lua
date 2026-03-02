@@ -70,11 +70,14 @@ function HELPSCRN:Show()
    dgui:StretchToParent(padding,padding,padding,padding)
    dgui:SetName("Interface settings")
 
+   local cb = nil
+
    dgui:CheckBox("Show gameplay tips at the bottom of the screen while spectating", "ttt_tips_enable")
 
    dgui:CheckBox("Show voicechat indicators in the top-left", "ttt_voicechat_topleft")
 
-   dgui:NumSlider("Start of round info popup duration", "ttt_startpopup_duration", 0, 60, 0)
+   cb = dgui:NumSlider("Start of round info popup duration", "ttt_startpopup_duration", 0, 60, 0)
+   cb:SetTooltip("When the round starts, a small popup appears at the bottom of your screen for a few seconds. Change the time it displays for here.")
 
    dgui:NumSlider("Crosshair opacity while using ironsights", "ttt_ironsights_crosshair_opacity", 0, 1, 1)
 
@@ -82,7 +85,14 @@ function HELPSCRN:Show()
 
    dgui:CheckBox("Minimalist Target ID under crosshair (no karma text, hints, etc)", "ttt_minimal_targetid")
 
-   dgui:CheckBox("Fire graphics fallback (use only if fire is invisible for you)", "ttt_fire_fallback")
+   cb = dgui:CheckBox("Fast weapon switch", "ttt_weaponswitcher_fast")
+   cb:SetTooltip("Enable to cycle through weapons when you scroll without opening the weapon switcher menu.")
+
+   cb = dgui:CheckBox("Disable weapon switch menu auto-closing", "ttt_weaponswitcher_stay")
+   cb:SetTooltip("By default the weapon switcher automatically closes a few seconds after you last scroll. Enable this to make it stay up.")
+
+   cb = dgui:CheckBox("Use fire graphics fallback", "ttt_fire_fallback")
+   cb:SetTooltip("Fire sometimes doesn't work on old graphics cards. This option will at least let you void walking into it if fire is invisible to you.")
 
    dgui:PerformLayout()
 
@@ -92,13 +102,15 @@ function HELPSCRN:Show()
    dplay:SetPos(padding, gh + padding)
    dplay:SetName("Gameplay settings")
 
-   dplay:CheckBox("Spectate-only mode (always stay spectator)", "ttt_spectator_mode")
+   cb = dplay:CheckBox("Spectate-only mode (always stay spectator)", "ttt_spectator_mode")
+   cb:SetTooltip("Spectate-only mode will prevent you from respawning when a new round starts, instead you stay Spectator.")
 
    -- For some reason this one defaulted to on, unlike other checkboxes, so
    -- force it to the actual value of the cvar (which defaults to off)
-   local mute = dplay:CheckBox("Mute living players", "ttt_mute_team_check")
+   local mute = dplay:CheckBox("Mute living players when dead", "ttt_mute_team_check")
    mute:SetValue(GetConVar("ttt_mute_team_check"):GetBool())
-   
+   mute:SetTooltip("Enable to mute living players while you are dead/spectator.")
+
    dplay:CopyWidth(dgui)
 
    dtabs:AddSheet("Settings", dsettings, "gui/silkicons/wrench", false, false, "Client-side settings")
@@ -171,7 +183,7 @@ function HELPSCRN:CreateTutorial(parent)
 
    local bw, bh = 100, 30
 
-   local bar = vgui.Create("DProgressBar", parent)
+   local bar = vgui.Create("TTTProgressBar", parent)
    bar:SetSize(200, bh)
    bar:SetPos(0, 330)
    bar:CenterHorizontal()
