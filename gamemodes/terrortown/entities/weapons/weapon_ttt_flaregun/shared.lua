@@ -55,7 +55,6 @@ SWEP.Tracer = "AR2Tracer"
 
 -- models\weapons\flare.mdl
 
-
 function IgniteTarget(att, path, dmginfo)
    if SERVER and IsValid(path.Entity) then
       local ent = path.Entity
@@ -75,9 +74,8 @@ function IgniteTarget(att, path, dmginfo)
                                        ent.ignite_info = nil
                                     end
                                  end)
-      end
 
-      if ent:GetClass() == "prop_ragdoll" then
+      elseif ent:GetClass() == "prop_ragdoll" then
          local mid = ent:LocalToWorld(ent:OBBCenter())
          mid.z = mid.z + 25
          util.PaintDown(mid, "Scorch", ent)

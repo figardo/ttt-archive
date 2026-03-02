@@ -432,8 +432,7 @@ logging. Then use this command to print out the log of the current round. Note
 that this is a lot of data.
 
 ttt_highlight_admins:
-Run "ttt_highlight_admins 0" to make admins not appear gold/yellow on the
-scoreboard.
+Set to 0 to make admins not appear gold/yellow on the scoreboard.
 
 
 **** General commands:

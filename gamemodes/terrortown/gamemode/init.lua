@@ -726,8 +726,6 @@ function SelectRoles()
 
          local r = GAMEMODE.LastRole[v:UniqueID()] or v:GetRole() or ROLE_INNOCENT
 
-         print(GAMEMODE.LastRole[v:UniqueID()], v:GetRole())
-
          table.insert(prev_roles[r], v)
 
          table.insert(choices, v)

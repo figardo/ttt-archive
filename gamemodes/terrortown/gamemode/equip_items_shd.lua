@@ -37,7 +37,7 @@ EquipmentItems = {
          type     = "Passive effect item",
          material = mat_dir .. "icon_armor",
          name     = "Body Armor",
-         desc     = "Reduces bullet damage by 20% when\nyou get hit.\n\nDefault equipment for Detectives."
+         desc     = "Reduces bullet damage by 30% when\nyou get hit.\n\nDefault equipment for Detectives."
       },
 
       -- radar
@@ -58,7 +58,7 @@ EquipmentItems = {
          type     = "Passive effect item",
          material = mat_dir .. "icon_armor",
          name     = "Body Armor",
-         desc     = "Reduces bullet damage by 20% when\nyou get hit.\n\nThe effect is automatic and always-on."
+         desc     = "Reduces bullet damage by 30% when\nyou get hit.\n\nThe effect is automatic and always-on."
       },
 
       -- radar

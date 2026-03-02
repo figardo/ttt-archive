@@ -1047,11 +1047,9 @@ function GM:ScalePlayerDamage(ply, hitgroup, dmginfo, real)
    end
 
    -- Keep ignite-burn damage etc on old levels
-   if dmginfo:IsDamageType(DMG_DIRECT) or dmginfo:IsExplosionDamage() then
+   if dmginfo:IsDamageType(DMG_DIRECT) or dmginfo:IsExplosionDamage() or dmginfo:IsDamageType(DMG_SLASH) then
       dmginfo:ScaleDamage(2)
    end
-
-   print(SERVER, "after scaling", dmginfo:GetDamage(), dmginfo:GetBaseDamage())
 end
 
 -- The GetFallDamage hook does not get called until around 600 speed, which is a

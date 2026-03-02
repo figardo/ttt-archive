@@ -15,6 +15,67 @@ if anything looks like it was supposed to be a link, it probably was one.
 
 --------
 
+v10-07-10:
+
+- Body armor is now default equipment for Detectives, meaning they get it for free when the round starts.
+
+- Body armor now reduces damage by 30% instead of 20%.
+
+- "X changed his name to Y" messages are now filtered out of the chat for normal players, and highlighted for admins (who can take appropriate action).
+
+- Fixed longstanding weirdness in how weapon damage got scaled (caused by certain gmod things not working as they should). This means:
+  * Body armor now scales damage the proper amount, where before the reduction could be too low for body shots and too high for headshots.
+  * Weapons now do exactly as much damage as they are set to do in their code, rather than slightly more. Custom weapons should have their damage increased by about 20% to compensate.
+  * Default TTT weapons have already been adjusted to compensate.
+
+- Tiny balance tweaks: UMP does a little more damage, M16 does a little more damage and fires a little faster.
+
+- Grenades now use DT vars for networking. Should help with smoke grenades sometimes not creating smoke and other nade issues.
+
+- Fixed corpse showing wrong "weapon" entries when killed by flare gun fire.
+
+- Reconnecting during post/prep phases will no longer make the game forget you were traitor last round. Prevents traitors who reconnect after a round from having the same chance of becoming traitor again as those who were innocent, when their chance should be slightly lower.
+
+- Some boring small things:
+  * Idle time limit now never defaults to 0 even if not getting a time limit setting from the server.
+  * A number of settings that were only synchronized to clients after a map load will now get synced every round start.
+  * ttt_highlight_admins is now a proper convar instead of a command, easier to set in a .cfg.
+
+---
+v02-07-10:
+
+- Fixed traitor chat being audible to innocents.
+
+- Fixed Lua error in DNA scanner if sample source was an invalid entity.
+
+---
+v01-07-10:
+
+- Experimental: locational/3D voicechat. Servers can enable this feature (recently added to gmod) with "ttt_locational_voice 1" (defaults to 0 for now). Voicechat indicators will fade according to distance. Traitor chat and spectator voicechat is never locational.
+
+- Made Detectives not appear blue on Traitors' radars to make them a slightly harder target to find.
+
+- Fixed flaregun still igniting/damaging after the round has ended even if post-round DM is off.
+
+- Fixed rounds/time left indicators on scoreboard not matching the server's settings.
+
+- Improved knife-in-corpse effects. Should get less of the random floating in the air, and knives are now properly deleted if corpse is destroyed.
+
+- Improved networking of iron sights, may fix issues where it acts odd if you spend a long time sighting.
+
+- Fixed lag compensation warning in crowbar.
+
+- Fixed tutorial getting unnecessary scrollbars since gmod switched to webkit. Will probably only help new players, as gmod doesn't redownload files (that are not Lua scripts) if they are updated.
+
+- Removed workaround for attacker dying if he's standing on victim's head. This issue has been fixed in gmod itself now.
+
+- Custom weapons are now marked with a little "c" on their icon so players now they're server-specific.
+
+- It's no longer necessary to modify ammo entities in order to make custom weapons work with ammo pickups, it all listens to SWEP.AmmoEnt now.
+
+- Equipment items (like radar and armor) are now defined in a separate file and generally easier to mess around with.
+
+---
 v13-06-10:
 
 - Fixed ragdolls sometimes becoming un-interactable (ie. couldn't be searched or picked up, didn't show on target ID).
