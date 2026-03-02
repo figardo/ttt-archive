@@ -15,6 +15,17 @@ function GameMsg(msg)
    umsg.End()
 end
 
+function CustomMsg(ply_or_rfilter, msg, clr)
+   clr = clr or COLOR_WHITE
+
+   umsg.Start("game_msg_color", ply_or_rfilter)
+   umsg.String(msg)
+   umsg.Short(clr.r)
+   umsg.Short(clr.g)
+   umsg.Short(clr.b)
+   umsg.End()
+end
+
 -- Basic status message to single player or a recipientfilter
 function PlayerMsg(ply_or_rfilter, msg, traitor_only)
    umsg.Start("game_msg", ply_or_rfilter)

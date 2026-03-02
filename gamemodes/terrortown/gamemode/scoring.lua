@@ -61,30 +61,30 @@ local function CopyDmg(dmg)
 end
 
 function SCORE:HandleKill( victim, attacker, dmginfo )
+   if not (IsValid(victim) and victim:IsPlayer()) then return end
+
    local e = {
       id=EVENT_KILL, 
       att={ni="", uid=-1, tr=false}, 
       vic={ni=victim:Nick(), uid=victim:UniqueID(), tr=false}, 
       dmg=CopyDmg(dmginfo)};
 
-   if ValidEntity(attacker) and attacker:IsPlayer() then
-      e.att.ni = attacker:Nick()
-      e.att.uid = attacker:UniqueID()
-      e.att.tr = attacker:GetTraitor()
-   end
-
-   if victim:IsPlayer() then
-      e.dmg.h = victim.was_headshot
-   end
+   e.dmg.h = victim.was_headshot
 
    e.vic.tr = victim:GetTraitor()
 
-   -- If a traitor gets himself killed by another traitor's C4, it's his own
-   -- damn fault for ignoring the indicator.
-   if dmginfo:IsExplosionDamage() and attacker:GetTraitor() and victim:GetTraitor() then
-      local infl = dmginfo:GetInflictor()
-      if IsValid(infl) and infl:GetClass() == "ttt_c4" then
-         e.att = table.Copy(e.vic)
+   if IsValid(attacker) and attacker:IsPlayer() then
+      e.att.ni = attacker:Nick()
+      e.att.uid = attacker:UniqueID()
+      e.att.tr = attacker:GetTraitor()
+
+      -- If a traitor gets himself killed by another traitor's C4, it's his own
+      -- damn fault for ignoring the indicator.
+      if dmginfo:IsExplosionDamage() and attacker:GetTraitor() and victim:GetTraitor() then
+         local infl = dmginfo:GetInflictor()
+         if IsValid(infl) and infl:GetClass() == "ttt_c4" then
+            e.att = table.Copy(e.vic)
+         end
       end
    end
 

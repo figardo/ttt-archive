@@ -93,8 +93,18 @@ end
 
 function plymeta:SendBought()
    -- Send all as string, even though equipment are numbers, for simplicity
-   util.SendTable("bought", self, self.bought, "String")
+   umsg.Start("bought", self)
+   umsg.Short(#self.bought)
+   for k,v in pairs(self.bought) do
+      umsg.String(v)
+   end
+   umsg.End()
 end
+
+local function ResendBought(ply)
+   if IsValid(ply) then ply:SendBought() end
+end
+concommand.Add("ttt_resend_bought", ResendBought)
 
 function plymeta:ResetBought()
    self.bought = {}

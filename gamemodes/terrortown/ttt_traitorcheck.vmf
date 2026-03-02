@@ -1,8 +1,8 @@
 versioninfo
 {
 	"editorversion" "400"
-	"editorbuild" "4715"
-	"mapversion" "4"
+	"editorbuild" "4940"
+	"mapversion" "6"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -20,7 +20,7 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "4"
+	"mapversion" "6"
 	"classname" "worldspawn"
 	"detailmaterial" "detail/detailsprites"
 	"detailvbsp" "detail.vbsp"
@@ -1101,7 +1101,7 @@ entity
 	"id" "40"
 	"classname" "info_player_deathmatch"
 	"angles" "0 180 0"
-	"origin" "288 0 -288"
+	"origin" "240 0 -288"
 	editor
 	{
 		"color" "0 255 0"
@@ -1145,6 +1145,8 @@ entity
 	{
 		"OnPass" "detlight,Color,0 255 0,0,-1"
 		"OnFail" "detlight,Color,255 0 0,0,-1"
+		"OnPass" "showresult_pass,Display,,0,-1"
+		"OnFail" "showresult_fail,Display,,0,-1"
 	}
 	editor
 	{
@@ -1302,13 +1304,59 @@ entity
 		"logicalpos" "[0 1000]"
 	}
 }
+entity
+{
+	"id" "179"
+	"classname" "ttt_game_text"
+	"color" "255 255 0"
+	"message" "YOU ARE A DETECTIVE!"
+	"targetname" "showresult_pass"
+	"origin" "-80.2829 -352 -224"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 500]"
+	}
+}
+entity
+{
+	"id" "202"
+	"classname" "ttt_game_text"
+	"color" "255 255 0"
+	"message" "YOU ARE NOT A DETECTIVE."
+	"targetname" "showresult_fail"
+	"origin" "-64.2829 -354.31 -223.104"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 500]"
+	}
+}
+entity
+{
+	"id" "215"
+	"classname" "info_player_deathmatch"
+	"angles" "0 180 0"
+	"origin" "240 -144 -276"
+	editor
+	{
+		"color" "0 255 0"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 1500]"
+	}
+}
 cameras
 {
 	"activecamera" "0"
 	camera
 	{
-		"position" "[226.315 -366.98 -201.87]"
-		"look" "[225.326 -367.119 -201.918]"
+		"position" "[231.278 -161.596 -215.002]"
+		"look" "[231.558 -160.669 -215.25]"
 	}
 }
 cordon

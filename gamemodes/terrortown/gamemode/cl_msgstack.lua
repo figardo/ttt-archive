@@ -45,18 +45,14 @@ local msgcolors = {
 -- Total width we take up on screen, for other elements to read
 MSTACK.width = msg_width + margin
 
--- Add a given message to the stack, will be rendered in a different font if it
--- is a special traitor-only message that traitors should pay attention to
-function MSTACK:AddMessage(text, traitor_only)
-   --if not LocalPlayer():Alive() then return end
-
+function MSTACK:AddColoredMessage(text, clr)
    local item = {}
    item.text = self:WrapText(text, text_width)
    -- Height depends on number of lines, which is equal to number of table
    -- elements of the wrapped item.text
    item.height = (#item.text * text_height) + (margin * (1 + #item.text))
 
-   item.col = traitor_only and msgcolors.traitor_text or msgcolors.generic_text
+   item.col = clr or msgcolors.generic_text
    item.time = CurTime()
    item.sounded = false
    item.move_y = -item.height
@@ -70,6 +66,13 @@ function MSTACK:AddMessage(text, traitor_only)
    table.insert(self.msgs, 1, item)
 
    self.last = item.time
+end
+
+-- Add a given message to the stack, will be rendered in a different color if it
+-- is a special traitor-only message that traitors should pay attention to.
+-- Use the newer AddColoredMessage if you want special colours.
+function MSTACK:AddMessage(text, traitor_only)
+   self:AddColoredMessage(text, traitor_only and msgcolors.traitor_text or msgcolors.generic_text)
 end
 
 -- Oh joy, I get to write my own wrapping function. Thanks Lua!
@@ -180,4 +183,29 @@ function MSTACK:Draw(client)
       end
    end
 end
+
+-- Game state message channel
+local function ReceiveGameMsg(um)
+   local text = um:ReadString()
+   local special = um:ReadBool()
+
+   print(text)
+
+   MSTACK:AddMessage(text, special)
+end
+usermessage.Hook("game_msg", ReceiveGameMsg)
+
+local function ReceiveCustomMsg(um)
+   local text = um:ReadString()
+   local clr = Color(255, 255, 255)
+
+   clr.r = um:ReadShort()
+   clr.g = um:ReadShort()
+   clr.b = um:ReadShort()
+
+   print(text)
+
+   MSTACK:AddColoredMessage(text, clr)
+end
+usermessage.Hook("game_msg_color", ReceiveCustomMsg)
 

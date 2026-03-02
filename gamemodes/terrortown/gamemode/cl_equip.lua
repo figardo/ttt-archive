@@ -413,14 +413,28 @@ local function ReceiveCredits(um)
 end
 usermessage.Hook("credits", ReceiveCredits)
 
+local r = 0
 local function ReceiveBought(um)
    local ply = LocalPlayer()
    if not ValidEntity(ply) then return end
 
    ply.bought = {}
-   local num = um:ReadChar()
+   local num = um:ReadShort()
    for i=1,num do
-      table.insert(ply.bought, um:ReadString())
+      local s = um:ReadString()
+      if s != "" then
+         table.insert(ply.bought, s)
+      end
+   end
+
+   -- This usermessage sometimes fails to contain the last weapon that was
+   -- bought, even though resending then works perfectly. Possibly a bug in
+   -- bf_read. Anyway, this hack is a workaround: we just request a new umsg.
+   if num != #ply.bought and r < 10 then -- r is an infinite loop guard
+      RunConsoleCommand("ttt_resend_bought")
+      r = r + 1
+   else
+      r = 0
    end
 end
 usermessage.Hook("bought", ReceiveBought)

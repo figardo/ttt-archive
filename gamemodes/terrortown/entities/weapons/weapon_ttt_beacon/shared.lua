@@ -1,6 +1,14 @@
 
+-- DISABLED: Beacons are meant to signal locations. In practice no one uses
+-- them. I'm leaving the weapon in in case I think of a way to make it useful,
+-- or if you want to experiment with it. Uncomment the two lines that say
+-- "DISABLED" above them (ie. the AddCSLua and SWEP.CanBuy) and the weapon will
+-- appear in the detective's equipment menu. Do the same for the ttt_beacon
+-- entity to make it all work.
+
 if SERVER then
-   AddCSLuaFile( "shared.lua" )
+   -- DISABLED
+   --AddCSLuaFile( "shared.lua" )
 end
 
 SWEP.HoldType = "normal"
@@ -44,7 +52,8 @@ SWEP.Secondary.Ammo     = "none"
 SWEP.Secondary.Delay = 1.0
 
 SWEP.Kind = WEAPON_EQUIP
-SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
+-- DISABLED
+--SWEP.CanBuy = {ROLE_DETECTIVE} -- only detectives can buy
 SWEP.LimitedStock = true -- only buyable once
 SWEP.WeaponID = AMMO_BEACON
 

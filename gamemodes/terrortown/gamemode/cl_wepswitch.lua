@@ -1,6 +1,11 @@
 
 -- we need our own weapon switcher because the hl2 one skips empty weapons
 
+local math = math
+local draw = draw
+local surface = surface
+local table = table
+
 WSWITCH = {}
 
 WSWITCH.Show = false
@@ -35,8 +40,6 @@ local col_dark = {
 
 -- Draw a bar in the style of the the weapon pickup ones
 function WSWITCH:DrawBarBg(x, y, w, h, c)
-
-
    local rx = math.Round(x - 4)
    local ry = math.Round(y - (h / 2)-4)
    local rw = math.Round(w + 9)
@@ -87,7 +90,6 @@ function WSWITCH:DrawWeapon(x, y, c, wep)
    -- Name
    local spec = {text=name, font="TimeLeft", pos={x+8+tm+height, y}, xalign=0, yalign=TEXT_ALIGN_CENTER, color=c.text}
    draw.Text(spec)
---   draw.TextShadow(spec, 1, c.text.a)
 
    if ammo != false then
       local col = c.text
@@ -125,9 +127,8 @@ function WSWITCH:Draw(client)
    end
 end
 
-
 local function SlotSort(a, b)
-   return a.Slot < b.Slot
+   return a and b and a.Slot and b.Slot and a.Slot < b.Slot
 end
 
 local function CopyVals(src, dest)

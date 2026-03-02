@@ -55,7 +55,8 @@ function GM:InitPostEntity()
       timer.Create("idlecheck", 5, 0, CheckIdle)
    end
 
-   -- player class extensions are not always loaded yet?
+   -- make sure player class extensions are loaded up, and then do some
+   -- initialization on them
    if IsValid(LocalPlayer()) and LocalPlayer().GetTraitor then
       ClearClientState()
    end
@@ -102,6 +103,10 @@ local function ReceiveRole(um)
    local client = LocalPlayer()
    local role = um:ReadChar()
 
+   -- after a mapswitch, server might have sent us this before we are even done
+   -- loading our code
+   if not client.SetRole then return end
+
    client:SetRole(role)
 
    Msg("You are: ")
@@ -119,7 +124,7 @@ local function ReceiveRoleList(um)
       local eidx = um:ReadShort()
 
       local ply = player.GetByID(eidx)
-      if ValidEntity(ply) then
+      if ValidEntity(ply) and ply.SetRole then
          ply:SetRole(role)
 
          if ply:IsTraitor() then
@@ -145,22 +150,13 @@ local function ReceiveRoundState(um)
 end
 usermessage.Hook("round_state", ReceiveRoundState)
 
--- Game state message channel
-local function ReceiveGameMsg(um)
-   local text = um:ReadString()
-   local special = um:ReadBool()
-
-   print(text)
-
-   MSTACK:AddMessage(text, special)
-end
-usermessage.Hook("game_msg", ReceiveGameMsg)
-
 -- Cleanup at start of new round
 function ClearClientState()
    RADAR:Clear()
 
    local client = LocalPlayer()
+   if not client.SetRole then return end -- code not loaded yet
+
    client:SetRole(ROLE_INNOCENT)
 
    client.equipment_items = EQUIP_NONE

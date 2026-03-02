@@ -889,6 +889,13 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       return
    end
 
+   -- Glitch in engine/physics/whatever causes player who stands on dying person
+   -- to gain massive fall speed. Workaround places him such that he is no
+   -- longer standing on the victim the moment he kills.
+   if IsValid(attacker) and attacker:IsPlayer() and ply == attacker:GetGroundEntity() then
+      attacker:SetPos(attacker:GetPos() - Vector(0, 0, 1))
+   end
+
    -- Experimental: Fire a last shot if ironsighting and not headshot
    if GetConVar("ttt_dyingshot"):GetBool() then
       local wep = ply:GetActiveWeapon()
@@ -1080,7 +1087,7 @@ local fallsounds = {
 };
 
 function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
-   if in_water or speed < 425 or not ValidEntity(ply) then return end
+   if in_water or speed < 425 or not IsValid(ply) then return end
 
    -- Everything over a threshold hurts you, rising exponentially with speed
    local damage = math.pow(0.05 * (speed - 425), 1.75)

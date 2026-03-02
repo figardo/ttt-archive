@@ -129,3 +129,23 @@
 	output OnFail(void) : "Fired in response to TestActivator input if the activator player is NOT of the role set in this ent."
 ]
 
+
+@PointClass base(Targetname) iconsprite("editor/game_text.vmt") = ttt_game_text : 
+	"An entity that displays a message in the top right message area."
+[
+	receive(choices) : "Players that should receive the message" : 0 : "Specifies what player or group of players should receive this message." =
+	[
+		0 : "Activator only"
+		1 : "All players"
+		2 : "Detectives only"
+		3 : "Traitors only"
+		4 : "All except traitors"
+	] 
+
+	message(string) : "Message Text" : "" : "Message to display in the top right."
+
+	color(color255) : "Color" : "255 255 0"
+
+	// Inputs
+	input Display(void) : "Display the message text."
+]

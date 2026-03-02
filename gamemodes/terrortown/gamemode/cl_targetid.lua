@@ -74,7 +74,6 @@ local minimalist = CreateConVar("ttt_minimal_targetid", "0", FCVAR_ARCHIVE)
 local magnifier = surface.GetTextureID("gui/silkicons/magnifier")
 local ring_tex = surface.GetTextureID("effects/select_ring")
 
-local CREDIT_HINT_RANGE_SQ = math.pow(200, 2)
 function GM:HUDDrawTargetID()
    local client = LocalPlayer()
 --   local tr = utilx.GetPlayerTrace(client, client:GetCursorAimVector())
@@ -250,13 +249,9 @@ function GM:HUDDrawTargetID()
    elseif ent.sb_tag and ent.sb_tag.txt != nil then
       text = ent.sb_tag.txt
       clr = ent.sb_tag.color
-   elseif client:IsActiveSpecial() and ent:GetNWInt("credits", 0) > 0 then
-      -- only show this if nearby
-      local diff = trace.StartPos - ent:GetPos()
-      if diff:DotProduct(diff) < CREDIT_HINT_RANGE_SQ then
-         text = "Search to receive unspent credits."
-         clr = COLOR_YELLOW
-      end
+   elseif client:IsActiveTraitor() and ent:GetNWInt("credits", 0) > 0 then
+      text = "Search to receive unspent credits."
+      clr = COLOR_YELLOW
    end
 
    if text then

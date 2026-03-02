@@ -1,5 +1,8 @@
+-- DISABLED: see weapon_ttt_beacon
+
 if SERVER then
-   AddCSLuaFile("shared.lua")
+   -- DISABLED
+   --AddCSLuaFile("shared.lua")
 end
 
 if CLIENT then

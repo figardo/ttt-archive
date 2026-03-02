@@ -686,7 +686,7 @@ function SelectRoles()
       -- everyone on the spec team is in specmode
       if IsValid(v) and (not v:IsSpec()) then
          -- save previous role and sign up as possible traitor/detective
-         table.insert(prev_roles[v:GetRole()], v)
+         table.insert(prev_roles[v:GetRole() or ROLE_INNOCENT], v)
 
          table.insert(choices, v)
       end
