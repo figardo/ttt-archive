@@ -56,17 +56,17 @@ function ENT:SetupDataTables()
 end
 
 function ENT:Initialize()
-   self.Entity:SetModel(self.Model)
+   self:SetModel(self.Model)
 
    if SERVER then
-      self.Entity:PhysicsInit(SOLID_VPHYSICS)
+      self:PhysicsInit(SOLID_VPHYSICS)
    end
-   self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
-   self.Entity:SetSolid(SOLID_BBOX)
-   self.Entity:SetCollisionGroup(COLLISION_GROUP_WEAPON)
+   self:SetMoveType(MOVETYPE_VPHYSICS)
+   self:SetSolid(SOLID_BBOX)
+   self:SetCollisionGroup(COLLISION_GROUP_WEAPON)
 
    if SERVER then
-      self.Entity:SetUseType(SIMPLE_USE)
+      self:SetUseType(SIMPLE_USE)
    end
 
    self.SafeWires = nil
@@ -193,23 +193,23 @@ end
 local c4boom = Sound("c4.explode")
 function ENT:Explode(tr)
    if SERVER then
-      self.Entity:SetNoDraw(true)
-      self.Entity:SetSolid(SOLID_NONE)
+      self:SetNoDraw(true)
+      self:SetSolid(SOLID_NONE)
 
       -- pull out of the surface
       if tr.Fraction != 1.0 then
-         self.Entity:SetPos(tr.HitPos + tr.HitNormal * 0.6)
+         self:SetPos(tr.HitPos + tr.HitNormal * 0.6)
       end
 
-      local pos = self.Entity:GetPos()
+      local pos = self:GetPos()
+      if util.PointContents(pos) == CONTENTS_WATER or GetRoundState() != ROUND_ACTIVE then
+         self:Remove()
+         self:SetExplodeTime(0)
+         return
+      end
 
       local dmgowner = self:GetThrower()
       dmgowner = IsValid(dmgowner) and dmgowner or self.Entity
-
-      if util.PointContents(pos) == CONTENTS_WATER then
-         self:Remove()
-         return
-      end
 
       local r_inner = 750
       local r_outer = self:GetRadius()
@@ -262,7 +262,7 @@ function ENT:Explode(tr)
 
       self:Remove()
    else
-      local spos = self.Entity:GetPos()
+      local spos = self:GetPos()
       local trs = util.TraceLine({start=spos + Vector(0,0,64), endpos=spos + Vector(0,0,-128), filter=self})
       util.Decal("Scorch", trs.HitPos + trs.HitNormal, trs.HitPos - trs.HitNormal)
 
@@ -298,7 +298,7 @@ function ENT:Think()
    local etime = self:GetExplodeTime()
    if self:GetArmed() and etime != 0 and etime < CurTime() then
       -- find the ground if it's near and pass it to the explosion
-      local spos = self.Entity:GetPos()
+      local spos = self:GetPos()
       local tr = util.TraceLine({start=spos, endpos=spos + Vector(0,0,-32), mask=MASK_SHOT_HULL, filter=self:GetThrower()})
 
       local success, err = pcall(self.Explode, self, tr)
@@ -346,10 +346,10 @@ if SERVER then
    -- Inform traitors about us
    function ENT:SendWarn(armed)
       umsg.Start("c4_warn", GetTraitorFilter(true))
-      umsg.Short(self.Entity:EntIndex())
+      umsg.Short(self:EntIndex())
       umsg.Bool(armed)
       if armed then
-         umsg.Vector(self.Entity:GetPos())
+         umsg.Vector(self:GetPos())
          umsg.Float(self:GetExplodeTime())
       end
       umsg.End()
@@ -439,7 +439,7 @@ if SERVER then
    function ENT:ShowC4Config(ply)
       -- show menu to player to configure or disarm us
       umsg.Start("c4_config", ply)
-      umsg.Short(self.Entity:EntIndex())
+      umsg.Short(self:EntIndex())
       umsg.End()
    end
 
@@ -561,7 +561,7 @@ if CLIENT then
    local strtime = string.FormattedTime
    local max = math.max
    function ENT:Draw()
-      self.Entity:DrawModel()
+      self:DrawModel()
 
       if self:GetArmed() then
          local angpos_ur = self:GetAttachment(self:LookupAttachment("controlpanel0_ur"))

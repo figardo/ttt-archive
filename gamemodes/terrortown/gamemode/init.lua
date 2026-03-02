@@ -726,7 +726,7 @@ function EndRound(type)
    SCORE:RoundComplete(type)
 
    -- update player scores
-   SCORE:ApplyEventLogScores()
+   SCORE:ApplyEventLogScores(type)
 
    -- send the clients the round log, players will be shown the report
    SCORE:StreamToClients()

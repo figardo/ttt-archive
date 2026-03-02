@@ -242,6 +242,8 @@ local function DropActiveWeapon(ply)
       return
    end
 
+   ply:AnimPerformGesture(ACT_ITEM_PLACE)
+
    WEPS.DropNotifiedWeapon(ply, wep)
 end
 concommand.Add("ttt_dropweapon", DropActiveWeapon)
@@ -255,7 +257,10 @@ local function DropActiveAmmo(ply)
    if not wep.AmmoEnt then return end
 
    local amt = wep:Clip1()
-   if amt < 1 or amt < (wep.Primary.ClipSize * 0.25) then return end
+   if amt < 1 or amt <= (wep.Primary.ClipSize * 0.25) then
+      LANG.Msg(ply, "drop_no_ammo")
+      return
+   end
 
    local pos, ang = ply:GetShootPos(), ply:EyeAngles()
    local dir = (ang:Forward() * 32) + (ang:Right() * 6) + (ang:Up() * -5)
@@ -264,6 +269,8 @@ local function DropActiveAmmo(ply)
    if tr.HitWorld then return end
 
    wep:SetClip1(0)
+
+   ply:AnimPerformGesture(ACT_ITEM_GIVE)
 
    local box = ents.Create(wep.AmmoEnt)
    if not IsValid(box) then box:Remove() end
@@ -456,7 +463,7 @@ local function TransferCredits(ply, cmd, args)
 
       credits = math.Clamp(credits, 0, ply:GetCredits())
       if credits == 0 then return end
-      
+
       ply:SubtractCredits(credits)
       target:AddCredits(credits)
 

@@ -47,6 +47,13 @@ end
 function ENT:Think()
    local etime = self:GetExplodeTime() or 0
    if etime != 0 and etime < CurTime() then
+      -- if thrower disconnects before grenade explodes, just don't explode
+      if SERVER and (not IsValid(self:GetThrower())) then
+         self:Remove()
+         etime = 0
+         return
+      end
+
       -- find the ground if it's near and pass it to the explosion
       local spos = self.Entity:GetPos()
       local tr = util.TraceLine({start=spos, endpos=spos + Vector(0,0,-32), mask=MASK_SHOT_HULL, filter=self.thrower})

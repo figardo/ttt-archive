@@ -1063,3 +1063,6 @@ L.set_splash = "Disable splash screen shown after joining a server"
 L.set_avoid_det     = "Avoid being selected as Detective"
 L.set_avoid_det_tip = "Enable this to ask the server not to select you as Detective if possible. Does not mean you are Traitor more often."
 
+--- v24
+L.drop_no_ammo = "Insufficient ammo in your weapon's clip to drop as an ammo box."
+

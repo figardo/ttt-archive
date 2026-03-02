@@ -489,23 +489,12 @@ local function ImportSettings(map)
    local lines = string.Explode("\n", buf)
    for k, line in pairs(lines) do
       if string.match(line, "^setting") then
-         local data = string.Explode("\t", line)
+         local key, val = string.match(line, "^setting:\t(%w*) ([0-9]*)$")
+         val = tonumber(val)
 
-         local fail = true
-
-         if #data == 2 then 
-            local raw = string.Explode(" ", data[2])
-            local key = raw[1]
-            local val = tonumber(raw[2])
-
-            if key and val then
-               settings[key] = val
-
-               fail = false
-            end
-         end
-
-         if fail then
+         if key and val then 
+            settings[key] = val
+         else
             ErrorNoHalt("Invalid line " .. k .. " in " .. fname .. "\n")
          end
       end
@@ -527,7 +516,7 @@ local function ImportEntities(map)
    local lines = string.Explode("\n", buf)
    local num = 0
    for k, line in ipairs(lines) do
-      if not string.match(line, "^#") and not string.match(line, "^setting") and line != "" then
+      if (not string.match(line, "^#")) and (not string.match(line, "^setting")) and line != "" then
          local data = string.Explode("\t", line)
 
          local fail = true -- pessimism

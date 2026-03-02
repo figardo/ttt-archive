@@ -147,9 +147,19 @@ function CLSCORE:BuildScorePanel(dpanel)
       end
    end
 
+   -- the type of win condition triggered is relevant for team bonus
+   local wintype = WIN_NONE
+   for i=#self.Events, 1, -1 do
+      local e = self.Events[i]
+      if e.id == EVENT_FINISH then
+         wintype = e.win
+         break
+      end
+   end
+
    local scores = self.Scores
    local nicks = self.Players
-   local bonus = ScoreTeamBonus(scores)
+   local bonus = ScoreTeamBonus(scores, wintype)
 
    for id, s in pairs(scores) do
       if id != -1 then
@@ -165,8 +175,8 @@ function CLSCORE:BuildScorePanel(dpanel)
             surv:SetSize(16,16)
          end
 
-         local points_own = KillsToPoints(s, was_traitor)
-         local points_team = (was_traitor and bonus.traitors or bonus.innos)
+         local points_own   = KillsToPoints(s, was_traitor)
+         local points_team  = (was_traitor and bonus.traitors or bonus.innos)
          local points_total = points_own + points_team
 
          local l = dlist:AddLine(surv, nicks[id], role, s.innos, s.traitors, points_own, points_team, points_total)
@@ -239,7 +249,8 @@ function CLSCORE:BuildHilitePanel(dpanel)
 
    local title = wintitle[WIN_INNOCENT]
    local endtime = self.StartTime
-   for k, e in pairs(self.Events) do
+   for i=#self.Events, 1, -1 do
+      local e = self.Events[i]
       if e.id == EVENT_FINISH then
          endtime = e.t
 
@@ -248,6 +259,7 @@ function CLSCORE:BuildHilitePanel(dpanel)
          if wintype == WIN_TIMELIMIT then wintype = WIN_INNOCENT end
 
          title = wintitle[wintype]
+         break
       end
    end
 

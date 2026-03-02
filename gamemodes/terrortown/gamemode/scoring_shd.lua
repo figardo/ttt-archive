@@ -71,7 +71,7 @@ function ScoreEventLog(events, scores, traitors, detectives)
 end
 
 
-function ScoreTeamBonus(scores)
+function ScoreTeamBonus(scores, wintype)
    local alive = {traitors = 0, innos = 0}
    local dead = {traitors = 0, innos = 0}
 
@@ -88,6 +88,11 @@ function ScoreTeamBonus(scores)
    bonus.traitors = (alive.traitors * 1) + math.ceil(dead.innos * 0.5)
    bonus.innos = alive.innos * 1
    
+   -- running down the clock must never be beneficial for traitors
+   if wintype == WIN_TIMELIMIT then
+      bonus.traitors = math.floor(alive.innos * -0.5) + math.ceil(dead.innos * 0.5)
+   end
+
    return bonus
 end
 

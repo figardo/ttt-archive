@@ -99,7 +99,7 @@ local function TraitorUseCmd(ply, cmd, args)
       local idx = tonumber(args[1])
       if idx then
          local ent = Entity(idx)
-         if IsValid(ent) then
+         if IsValid(ent) and ent.TraitorUse then
             ent:TraitorUse(ply)
          end
       end

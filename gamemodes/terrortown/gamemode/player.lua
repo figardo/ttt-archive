@@ -678,6 +678,7 @@ function GM:PlayerDeathSound() return true end
 
 
 function GM:SpectatorThink(ply)
+   -- when spectating a ragdoll after death
    if ply:GetRagdollSpec() then
       local to_switch, to_chase, to_roam = 2, 5, 8
       local elapsed = CurTime() - ply.spec_ragdoll_start
@@ -708,17 +709,25 @@ function GM:SpectatorThink(ply)
 
       if not IsValid(ply.server_ragdoll) then ply:SetRagdollSpec(false) end
 
+   -- when roaming and messing with ladders
    elseif ply:GetMoveType() < MOVETYPE_NOCLIP and ply:GetMoveType() > 0 or ply:GetMoveType() == MOVETYPE_LADDER then
       ply:Spectate(OBS_MODE_ROAMING)
    end
 
-
+   -- when speccing a player
    if ply:GetObserverMode() != OBS_MODE_ROAMING and (not ply.propspec) and (not ply:GetRagdollSpec()) then
       local tgt = ply:GetObserverTarget()
-      -- stop speccing as soon as target dies
-      if IsValid(tgt) and tgt:IsPlayer() and ((not tgt:IsTerror()) or (not tgt:Alive())) then
-         ply:Spectate(OBS_MODE_ROAMING)
-         ply:SpectateEntity(nil)
+      if IsValid(tgt) and tgt:IsPlayer() then
+         if (not tgt:IsTerror()) or (not tgt:Alive()) then
+            -- stop speccing as soon as target dies
+            ply:Spectate(OBS_MODE_ROAMING)
+            ply:SpectateEntity(nil)
+         else
+            -- Sync position to target. Uglier than parenting, but unlike
+            -- parenting this is less sensitive to breakage: if we are
+            -- no longer spectating, we will never sync to their position.
+            ply:SetPos(tgt:GetPos())
+         end
       end
    end
 end

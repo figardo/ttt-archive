@@ -26,7 +26,7 @@ function ENT:Initialize()
    self:SetSolid( SOLID_BBOX )
 
    self:SetCollisionGroup( COLLISION_GROUP_WEAPON)
-   local b = 32
+   local b = 26
    self:SetCollisionBounds(Vector(-b, -b, -b), Vector(b,b,b))
 
    if SERVER then

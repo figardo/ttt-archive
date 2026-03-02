@@ -143,7 +143,7 @@ function SCORE:HandleCreditFound(finder, found_nick, credits)
    self:AddEvent({id=EVENT_CREDITFOUND, ni=finder:Nick(), uid=finder:UniqueID(), b=found_nick, cr=credits})
 end
 
-function SCORE:ApplyEventLogScores()
+function SCORE:ApplyEventLogScores(wintype)
    local scores = {}
    local traitors = {}
    local detectives = {}
@@ -170,7 +170,7 @@ function SCORE:ApplyEventLogScores()
    end
 
    -- team scores
-   local bonus = ScoreTeamBonus(scored_log)
+   local bonus = ScoreTeamBonus(scored_log, wintype)
 
    for id, s in pairs(scored_log) do
       ply = player.GetByUniqueID(id)

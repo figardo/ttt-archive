@@ -338,7 +338,9 @@ local styledmessages = {
       "tele_no_ground",
       "tele_no_crouch",
       "tele_no_mark_ground",
-      "tele_no_mark_crouch"
+      "tele_no_mark_crouch",
+
+      "drop_no_ammo"
    }
 };
 

@@ -298,6 +298,10 @@ local function LastWords(ply, cmd, args)
 end
 concommand.Add("_deathrec", LastWords)
 
+-- Override or hook in plugin for spam prevention and whatnot. Return true
+-- to block a command.
+function GM:TTTPlayerRadioCommand(ply, msg_name, msg_target)
+end
 
 local function RadioCommand(ply, cmd, args)
    if IsValid(ply) and ply:IsTerror() and #args == 2 then
@@ -318,9 +322,15 @@ local function RadioCommand(ply, cmd, args)
                rag_name = CORPSE.GetPlayerNick(ent, "A Terrorist")
             end
          end
+
+         msg_target = ent
       else
          -- lang string
          name = LANG.NameParam(msg_target)
+      end
+
+      if hook.Call("TTTPlayerRadioCommand", GAMEMODE, ply, msg_name, msg_target) then
+         return
       end
 
       umsg.Start("ttt_radio_msg")

@@ -81,7 +81,7 @@ end
 function GM:HUDAmmoPickedUp( itemname, amount )
    if (not IsValid(LocalPlayer())) or (not LocalPlayer():Alive()) then return end
 
-   local itemname_trans = GetTranslation(string.lower("ammo_" .. itemname))
+   local itemname_trans = LANG.TryTranslation(string.lower("ammo_" .. itemname))
 
    if self.PickupHistory then
 

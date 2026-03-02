@@ -105,6 +105,7 @@ function SWEP:DropDevice()
       if ValidEntity(cse) then
          cse:SetPos(vsrc + vang * 10)
          cse:SetOwner(ply)
+         cse:SetThrower(ply)
          cse:Spawn()
 
          cse:PhysWake()

@@ -153,7 +153,7 @@ function PANEL:UpdatePlayerData()
    end
 
    self.nick:SetText(ply:Nick())
-
+   self.nick:SizeToContents()
    self.nick:SetFGColor(ColorForPlayer(ply))
 
    local ptag = ply.sb_tag

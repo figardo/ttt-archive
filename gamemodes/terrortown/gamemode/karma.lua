@@ -287,7 +287,7 @@ function KARMA.InitPlayer(ply)
 end
 
 function KARMA.Remember(ply)
-   if not ply:IsFullyAuthenticated() then return end
+   if ply.karma_kicked or (not ply:IsFullyAuthenticated()) then return end
 
    -- use sql if persistence is on
    if config.persist:GetBool() then
@@ -332,9 +332,13 @@ function KARMA.CheckAutoKick(ply)
    if ply:GetBaseKarma() <= config.kicklevel:GetInt() then
       ServerLog(ply:Nick() .. " autokicked/banned for low karma.\n")
 
+      -- flag player as autokicked so we don't perform the normal player
+      -- disconnect logic
+      ply.karma_kicked = true
+
       if config.persist:GetBool() then
-         local k = config.max:GetFloat() * 0.8
-         ply:SetPData("karma_stored", config.max:GetFloat() * 0.8)
+         local k = math.Clamp(config.starting:GetFloat() * 0.8, config.kicklevel:GetFloat() * 1.1, config.max:GetFloat())
+         ply:SetPData("karma_stored", k)
          KARMA.RememberedPlayers[ply:UniqueID()] = k
       end
 

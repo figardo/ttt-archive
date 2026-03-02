@@ -279,6 +279,10 @@ local function InfoPaint(client)
                -- innocent or blinking "overtime"
                text = L.overtime
                font = "Trebuchet19"
+
+               -- need to hack the position a little because of the font switch
+               ry = ry + 5
+               rx = rx - 3
             else
                -- traitor and not blinking "overtime" right now, so standard endtime display
                text  = string.FormattedTime(math.max(0, endtime), "%02i:%02i")

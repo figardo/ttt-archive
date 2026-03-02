@@ -354,6 +354,8 @@ local function RadioMsgRecv(um)
    local msg    = um:ReadString()
    local param  = um:ReadString()
 
+   GAMEMODE:PlayerSentRadioCommand(sender, msg, param)
+
    -- if param is a language string, translate it
    -- else it's a nickname
    local lang_param = LANG.GetNameParam(param)
@@ -382,6 +384,23 @@ local function RadioMsgRecv(um)
    end
 end
 usermessage.Hook("ttt_radio_msg", RadioMsgRecv)
+
+
+local radio_gestures = {
+   quick_yes     = ACT_GMOD_GESTURE_AGREE,
+   quick_no      = ACT_GMOD_GESTURE_DISAGREE,
+   quick_see     = ACT_GMOD_GESTURE_WAVE,
+   quick_check   = ACT_SIGNAL_GROUP,
+   quick_suspect = ACT_SIGNAL_HALT
+};
+
+function GM:PlayerSentRadioCommand(ply, name, target)
+   local act = radio_gestures[name]
+   if act then
+      ply:AnimPerformGesture(act)
+   end
+end
+
 
 --- voicechat stuff
 VOICE = {}
@@ -473,6 +492,11 @@ function GM:PlayerStartVoice( ply )
    g_VoicePanelList:AddItem( pnl )
    
    PlayerVoicePanels[ply] = pnl
+
+   -- run ear gesture
+   if not (ply:IsActiveTraitor() and (not ply.traitor_gvoice)) then
+      ply:AnimPerformGesture(ACT_GMOD_IN_CHAT)
+   end
 end
 
 local function ReceiveVoiceState(um)
@@ -518,16 +542,6 @@ function GM:PlayerEndVoice(ply, no_reset)
    if ply == LocalPlayer() then
       VOICE.SetSpeaking(false)
    end
-
-   -- this was inactive due to a bug for a long time, and started causing
-   -- problems when enabled, so now commented out
---   local client = LocalPlayer()
---   if client == ply and client:IsActiveTraitor() then
---      if (not client:KeyDown(IN_SPEED)) and (not client:KeyDownLast(IN_SPEED)) then
---         client.traitor_gvoice = false
---         RunConsoleCommand("tvog", "0")
---      end
---   end
 end
 
 local function CreateVoiceVGUI()

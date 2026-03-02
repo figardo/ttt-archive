@@ -48,7 +48,11 @@ function ENT:Initialize()
 
    self:PhysicsInit(SOLID_VPHYSICS)
    self:SetMoveType(MOVETYPE_VPHYSICS)
-   self:SetSolid(SOLID_VPHYSICS)
+   self:SetSolid(SOLID_BBOX)
+
+   local b = 32
+   self:SetCollisionBounds(Vector(-b, -b, -b), Vector(b,b,b))
+
    self:SetCollisionGroup(COLLISION_GROUP_WEAPON)
    if SERVER then
       self:SetMaxHealth(200)
