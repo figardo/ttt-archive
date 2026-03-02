@@ -35,27 +35,32 @@ end
 function ENT:CreateSmoke(center)
    local em = ParticleEmitter(center)
 
-   for i=1, 50 do
+   for i=1, 20 do
       local prpos = Vector(randb(self:GetRadius()), randb(self:GetRadius()), randb(self:GetRadius()))
       prpos.z = prpos.z + 32
       local p = em:Add(table.Random(smokeparticles), center + prpos)
       if p then
-         local gray = math.random(105, 205)
+         local gray = math.random(75, 200)
          p:SetColor(gray, gray, gray)
-         p:SetStartAlpha(math.Rand(250, 255))
-         p:SetEndAlpha(190)
-         p:SetVelocity(VectorRand() * math.Rand(900, 2700))
+         p:SetStartAlpha(255)
+         p:SetEndAlpha(200)
+         p:SetVelocity(VectorRand() * math.Rand(900, 1300))
          p:SetLifeTime(0)
-         p:SetDieTime(math.Rand(50, 60))
-         p:SetStartSize(math.random(120, 144))
-         p:SetEndSize(math.random(80, 110))
+    
+         p:SetDieTime(math.Rand(50, 70))
+
+         p:SetStartSize(math.random(140, 150))
+         p:SetEndSize(math.random(1, 40))
          p:SetRoll(math.random(-180, 180))
-         p:SetRollDelta(math.Rand(-0.25, 0.25))
-         p:SetAirResistance(math.random(500, 600))
-         p:SetGravity(Vector(randb(10), randb(10), math.Rand(-20, -45)))
+         p:SetRollDelta(math.Rand(-0.1, 0.1))
+         p:SetAirResistance(600)
+
+         --p:SetGravity(Vector(randb(10), randb(10), math.Rand(-20, -45)))
+
          p:SetCollide(true)
          p:SetBounce(0.4)
-         p:SetLighting(0)
+
+         p:SetLighting(false)
       end
    end
 

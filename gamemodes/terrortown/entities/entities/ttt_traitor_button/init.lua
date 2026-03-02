@@ -71,7 +71,7 @@ function ENT:TraitorUse(ply)
    if not (IsValid(ply) and ply:IsActiveTraitor()) then return false end
    if not self:IsUsable() then return false end
 
-   if self:GetPos():Distance(ply:GetPos()) > 1024 then return false end
+   if self:GetPos():Distance(ply:GetPos()) > range then return false end
 
    -- confirm with an empty packet
    SendUserMessage("ttt_confirm_use_tbutton", ply)

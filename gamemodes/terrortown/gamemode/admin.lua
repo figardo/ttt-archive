@@ -26,7 +26,7 @@ end
 
 function PrintTraitors(ply)
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
-      ServerLog(Format("%s used ttt_print_traitors", ply and ply:Nick() or "console"))
+      ServerLog(Format("%s used ttt_print_traitors\n", IsValid(ply) and ply:Nick() or "console"))
 
       local pr = GetPrintFn(ply)
 
@@ -56,7 +56,7 @@ function PrintReport(ply)
    local pr = GetPrintFn(ply)
 
    if not ValidEntity(ply) or ply:IsSuperAdmin() then
-      ServerLog(Format("%s used ttt_print_adminreport", ply and ply:Nick() or "console"))
+      ServerLog(Format("%s used ttt_print_adminreport\n", IsValid(ply) and ply:Nick() or "console"))
 
       for k, e in pairs(SCORE.Events) do
          if e.id == EVENT_KILL then
@@ -89,7 +89,7 @@ local function PrintDamageLog(ply)
    local pr = GetPrintFn(ply)
 
    if (not ValidEntity(ply)) or ply:IsSuperAdmin() or GetRoundState() == ROUND_POST then
-      ServerLog(Format("%s used ttt_print_damagelog", ply and ply:Nick() or "console"))
+      ServerLog(Format("%s used ttt_print_damagelog\n", IsValid(ply) and ply:Nick() or "console"))
       pr("*** Damage log:\n")
 
       if not dmglog:GetBool() then

@@ -58,9 +58,19 @@ if CLIENT then
          end
       end
    end
+
+   function ENT:OnRemove()
+      if IsValid(self.HatObj) then
+         self.HatObj:Remove()
+      end
+   end
 end
 
 if SERVER then
+   function ENT:OnRemove()
+      self:SetBeingWorn(false)
+   end
+   
    function ENT:Drop()
       local ply = self:GetParent()
 
