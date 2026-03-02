@@ -12,6 +12,7 @@ MSTACK.last = 0
 local table = table
 local surface = surface
 local draw = draw
+local pairs = pairs
 
 -- Constants for configuration
 local msgfont = "DefaultBold"

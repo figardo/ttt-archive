@@ -788,7 +788,7 @@ function GM:OnPlayerHitGround(ply, in_water, on_floater, speed)
    if IsValid(ground) and ground:IsPlayer() then
       if math.floor(damage) > 0 then
          local dmg = DamageInfo()
-         -- hijack airboat damage as a marker of this type of kill
+         -- hijack physgun damage as a marker of this type of kill
          dmg:SetDamageType(DMG_CRUSH + DMG_PHYSGUN)
          dmg:SetAttacker(ply)
          dmg:SetInflictor(ply)

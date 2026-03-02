@@ -10,6 +10,8 @@ if CLIENT then
    -- this entity can be DNA-sampled so we need some display info
    ENT.Icon = "VGUI/ttt/icon_c4"
    ENT.PrintName = "C4"
+
+   ENT.TargetIDHint = {name="C4", hint="USE to arm or disarm."}
 end
 
 CODELENGTH = 3

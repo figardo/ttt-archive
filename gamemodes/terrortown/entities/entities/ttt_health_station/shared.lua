@@ -6,6 +6,14 @@ if CLIENT then
    -- this entity can be DNA-sampled so we need some display info
    ENT.Icon = "VGUI/ttt/icon_health"
    ENT.PrintName = "Health Station"
+
+   ENT.TargetIDHint = {
+      name="Health Station",
+      hint="USE to receive health. Charge: %d.",
+      fmt=function(ent, str)
+             return Format(str, IsValid(ent) and ent:GetStoredHealth() or 0)
+          end
+   };
 end
 
 ENT.Type = "anim"

@@ -56,15 +56,7 @@ end
 
 
 local ClassHint = {
-   prop_ragdoll = {name="Corpse", hint="USE to search. WALK + USE to search covertly."},
-   ttt_c4 = {name="C4", hint="USE to arm or disarm."},
-   ttt_health_station = {
-      name="Health Station",
-      hint="USE to receive health. Charge: %d.",
-      fmt=function(ent, str)
-             return Format(str, IsValid(ent) and ent:GetStoredHealth() or "0")
-          end
-   }
+   prop_ragdoll = {name="Corpse", hint="USE to search. WALK + USE to search covertly."}
 };
 
 -- Basic access for servers to add/modify hints. They override hints stored on
@@ -118,8 +110,11 @@ function GM:HUDDrawTargetID()
    local ent = trace.Entity
    if not IsValid(ent) then return end
 
+   -- some bools for caching what kind of ent we are looking at
    local target_traitor = false
    local target_detective = false
+   local target_corpse = false
+
    local text = nil
    local color = COLOR_WHITE
 
@@ -132,7 +127,7 @@ function GM:HUDDrawTargetID()
 
    local cls = ent:GetClass()
    local minimal = minimalist:GetBool()
-   local hint = (not minimal) and ClassHint[cls]
+   local hint = (not minimal) and (ent.TargetIDHint or ClassHint[cls])
 
    if ent:IsPlayer() then
       if ent:GetNWBool("disguised", false) then
@@ -165,6 +160,8 @@ function GM:HUDDrawTargetID()
    elseif cls == "prop_ragdoll" then
       -- only show this if the ragdoll has a nick, else it could be a mattress
       if CORPSE.GetPlayerNick(ent, false) == false then return end
+
+      target_corpse = true
 
       if CORPSE.GetFound(ent, false) or not DetectiveMode() then
          text = CORPSE.GetPlayerNick(ent, "A Terrorist")
@@ -282,7 +279,7 @@ function GM:HUDDrawTargetID()
    elseif ent.sb_tag and ent.sb_tag.txt != nil then
       text = ent.sb_tag.txt
       clr = ent.sb_tag.color
-   elseif client:IsActiveTraitor() and CORPSE.GetCredits(ent, 0) > 0 then
+   elseif target_corpse and client:IsActiveTraitor() and CORPSE.GetCredits(ent, 0) > 0 then
       text = "Search to receive unspent credits."
       clr = COLOR_YELLOW
    end
@@ -296,17 +293,3 @@ function GM:HUDDrawTargetID()
       draw.SimpleText( text, font, x, y, clr )
    end
 end
-
-local function DebugTargetID()
-   local out = ""
-
-   local trace = LocalPlayer():GetEyeTrace(MASK_SHOT)
-   local ent = trace.Entity
-
-   if IsValid(ent) then
-      print(ent:GetClass(), ent:GetCollisionGroup(), ent:GetSolid(), ent.search_result and ent.search_result.dtime or -1)
-   else
-      print(ent)
-   end
-end
-concommand.Add("ttt_dbg_targetid", DebugTargetID)

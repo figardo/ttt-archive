@@ -18,12 +18,17 @@ local function PushPullRadius(pos, pusher)
          local dir = (target:GetPos() - pos):GetNormal()
          local phys = target:GetPhysicsObject()
 
-         if target:IsPlayer() and (not target:IsFrozen()) then
+         if target:IsPlayer() and (not target:IsFrozen()) and ((not target.was_pushed) or target.was_pushed.t != CurTime()) then
             local push = dir * push_force
-            push.z = math.max(push.z, push_force)
-            target:SetVelocity(target:GetVelocity() + push)
+
+            -- try to prevent excessive upwards force
+            local vel = target:GetVelocity() + push
+            vel.z = math.max(vel.z, push_force)
+
+            target:SetVelocity(vel)
 
             target.was_pushed = {att=pusher, t=CurTime()}
+
          elseif ValidEntity(phys) then
             phys:ApplyForceCenter(dir * -1 * phys_force)
          end

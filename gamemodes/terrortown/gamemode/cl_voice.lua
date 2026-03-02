@@ -379,6 +379,8 @@ function GM:PlayerStartVoice( ply )
    -- There'd be an extra one if voice_loopback is on, so remove it.
    GAMEMODE:PlayerEndVoice(ply, true)
 
+   if not IsValid(ply) then return end
+
    -- Tell server this is global
    if client == ply and client:IsActiveTraitor() then
       if (not client:KeyDown(IN_SPEED)) and (not client:KeyDownLast(IN_SPEED)) then
@@ -466,6 +468,7 @@ function GM:PlayerEndVoice(ply, no_reset)
       ply.traitor_gvoice = false
    end
 
+   local client = LocalPlayer()
    if client == ply and client:IsActiveTraitor() then
       if not client:KeyDown(IN_SPEED) and not client:KeyDownLast(IN_SPEED) then
          client.traitor_gvoice = false

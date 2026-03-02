@@ -54,6 +54,7 @@ function PANEL:Init()
 
    self.tiptext = vgui.Create("Label", self)
    self.tiptext:SetContentAlignment(5)
+   self.tiptext:SetText("Tips")
 
    self.bwrap = vgui.Create("Panel", self)
 
@@ -82,18 +83,28 @@ function PANEL:Init()
 
    self.buttons.close:SetTooltip("Hide tips (use the F1 settings to disable permanently)")
 
-   self.TipIndex = math.random(1, #TIPS)
+   self.TipIndex = math.random(1, TIPS and #TIPS or 1)
    self:SetTip(self.TipIndex)
 end
 
 function PANEL:SetTip(idx)
+   if not TIPS then
+      self:SetVisible(false)
+      return
+   end
+
    self.TipIndex = idx
-   self.tiptext:SetText("Tip: " .. TIPS[idx])
+   self.tiptext:SetText("Tip: " .. TIPS[idx] or "")
 
    self:InvalidateLayout(true)
 end
 
 function PANEL:NextTip(auto)
+   if not TIPS then
+      self:SetVisible(false)
+      return
+   end
+
    local idx = self.TipIndex + 1
    if idx > #TIPS then
       idx = 1
@@ -105,6 +116,11 @@ function PANEL:NextTip(auto)
 end
 
 function PANEL:PrevTip(auto)
+   if not TIPS then
+      self:SetVisible(false)
+      return
+   end
+
    local idx = self.TipIndex - 1
    if idx < 1 then
       idx = #TIPS
@@ -186,7 +202,7 @@ function PANEL:ApplySchemeSettings()
 end
 
 function PANEL:Paint()
-   draw.RoundedBox(8, 0, 0, self:GetWide(), self:GetTall(), self.BgColor or tips_bg)
+   draw.RoundedBox(8, 0, 0, self:GetWide(), self:GetTall(), self.BgColor)
 end
 
 function PANEL:Think()
@@ -210,7 +226,7 @@ function TipsCreate()
    tips_panel = vgui.Create("TTTTips")
 
    -- workaround for layout oddities, give it a poke next tick
-   timer.Simple(0, TipsNext)
+   timer.Simple(0.1, TipsNext)
 end
 
 function TipsShow()
