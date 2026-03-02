@@ -69,6 +69,16 @@ function GM:PlayerInitialSpawn( ply )
    GAMEMODE:CheckPlayerReconnected(ply)
 end
 
+function GM:NetworkIDValidated( name, steamid )
+   -- edge case where player authed after initspawn
+   for _, p in pairs(player.GetAll()) do
+      if IsValid(p) and ply:SteamID() == steamid and ply.delay_karma_recall then
+         KARMA.LateRecallAndSet(p)
+         return
+      end
+   end
+end
+
 function GM:PlayerReconnected(ply)
    -- karma loading used to happen here, now in ply:InitKarma
 end
@@ -686,6 +696,13 @@ function GM:PlayerDeathThink(ply)
       end
    elseif ply:GetMoveType() < MOVETYPE_NOCLIP and ply:GetMoveType() > 0 or ply:GetMoveType() == MOVETYPE_LADDER then
       ply:Spectate(OBS_MODE_ROAMING)
+   elseif ply:GetObserverMode() != OBS_MODE_ROAMING then
+      local tgt = ply:GetObserverTarget()
+      -- stop speccing as soon as target dies
+      if (not IsValid(tgt)) or (not tgt:IsPlayer()) or (not tgt:IsTerror()) then
+         ply:Spectate(OBS_MODE_ROAMING)
+         ply:SpectateEntity(nil)
+      end
    end
 end
 

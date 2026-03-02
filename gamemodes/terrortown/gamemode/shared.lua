@@ -4,7 +4,7 @@ GM.Name = "Trouble in Terrorist Town"
 GM.Author = "Bad King Urgrain"
 GM.Email = "thegreenbunny@gmail.com"
 GM.Website = "ttt.badking.net"
-GM.Version = "16"
+GM.Version = "17"
 
 -- This is for Fretta but won't interfere with anything. Many of them will
 -- probably go unused due to overrides but I'm lazy.
@@ -46,6 +46,7 @@ EVENT_BODYFOUND   = 6
 EVENT_C4PLANT     = 7
 EVENT_C4EXPLODE   = 8
 EVENT_CREDITFOUND = 9
+EVENT_C4DISARM    = 10
 
 WIN_NONE      = 1
 WIN_TRAITOR   = 2

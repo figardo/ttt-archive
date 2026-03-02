@@ -2,6 +2,10 @@
 ---- VGUI panel version of the scoreboard, based on TEAM GARRY's sandbox mode
 ---- scoreboard.
 
+local surface = surface
+local draw = draw
+local math = math
+
 include("sb_team.lua")
 
 surface.CreateFont("coolvetica", 20, 400, true, false, "cool_small" )
@@ -12,15 +16,17 @@ local logo = surface.GetTextureID("VGUI/ttt/score_logo")
 
 local PANEL = {}
 
+local max = math.max
+local floor = math.floor
 local function UntilMapChange()
-   local rounds_left = math.max(0, GetGlobalInt("ttt_rounds_left", 6))
-   local time_left = math.floor(math.max(0, ((GetGlobalInt("ttt_time_limit_minutes") or 60) * 60) - CurTime()))
+   local rounds_left = max(0, GetGlobalInt("ttt_rounds_left", 6))
+   local time_left = floor(max(0, ((GetGlobalInt("ttt_time_limit_minutes") or 60) * 60) - CurTime()))
 
-   local h = math.floor(time_left / 3600)
-   time_left = time_left - math.floor(h * 3600)
-   local m = math.floor(time_left / 60)
-   time_left = time_left - math.floor(m * 60)
-   local s = math.floor(time_left)
+   local h = floor(time_left / 3600)
+   time_left = time_left - floor(h * 3600)
+   local m = floor(time_left / 60)
+   time_left = time_left - floor(m * 60)
+   local s = floor(time_left)
 
    return rounds_left, h, m, s
 end
@@ -42,9 +48,10 @@ function ScoreGroup(p)
             return GROUP_FOUND
          else
             local client = LocalPlayer()
-            local ractive = GAMEMODE.round_state == ROUND_ACTIVE
             -- To terrorists, missing players show as alive
-            if client:IsSpec() or client:IsActiveTraitor() or (not ractive and client:IsTerror()) then
+            if client:IsSpec() or
+               client:IsActiveTraitor() or
+               ((GAMEMODE.round_state != ROUND_ACTIVE) and client:IsTerror()) then
                return GROUP_NOTFOUND
             else
                return GROUP_TERROR
@@ -52,8 +59,8 @@ function ScoreGroup(p)
          end
       end
    end
-   
-   if p:IsTerror() then return GROUP_TERROR else return GROUP_SPEC end
+
+   return p:IsTerror() and GROUP_TERROR or GROUP_SPEC
 end
 
 function PANEL:Init()

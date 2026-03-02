@@ -63,6 +63,7 @@ function ENT:Initialize()
 
    self.SafeWires = nil
    self.Beep = 0
+   self.DisarmCausedExplosion = false
 
    self:SetTimerLength(0)
    self:SetExplodeTime(0)
@@ -90,10 +91,10 @@ local math = math
 function ENT.SafeWiresForTime(t)
    local m = t / 60
 
-   if m > 6 then     return 1
-   elseif m > 4 then return 2
-   elseif m > 3 then return 3
-   elseif m > 2 then return 4
+   if m > 4 then     return 1
+   elseif m > 3 then return 2
+   elseif m > 2 then return 3
+   elseif m > 1 then return 4
    else              return 5
    end
 end
@@ -193,18 +194,26 @@ function ENT:Explode(tr)
          return
       end
 
+      local r_inner = 750
+      local r_outer = self:GetRadius()
+
+      if self.DisarmCausedExplosion then
+         r_inner = r_inner / 2.5
+         r_outer = r_outer / 2.5
+      end
+
       -- damage through walls
-      self:SphereDamage(pos, 750)
+      self:SphereDamage(pos, r_inner)
 
       -- explosion damage
-      util.BlastDamage(self, self:GetThrower(), pos, self:GetRadius(), self:GetDmg())
+      util.BlastDamage(self, self:GetThrower(), pos, r_outer, self:GetDmg())
 
       local effect = EffectData()
       effect:SetStart(pos)
       effect:SetOrigin(pos)
       -- these don't have much effect with the default Explosion
-      effect:SetScale(self:GetRadius())
-      effect:SetRadius(self:GetRadius())
+      effect:SetScale(r_outer)
+      effect:SetRadius(r_outer)
       effect:SetMagnitude(self:GetDmg())
 
       if tr.Fraction != 1.0 then
@@ -221,7 +230,7 @@ function ENT:Explode(tr)
       local phexp = ents.Create("env_physexplosion")
       phexp:SetPos(pos)
       phexp:SetKeyValue("magnitude", self:GetDmg())
-      phexp:SetKeyValue("radius", self:GetRadius())
+      phexp:SetKeyValue("radius", r_outer)
       phexp:SetKeyValue("spawnflags", "19")
       phexp:Spawn()
       phexp:Fire("Explode", "", 0)
@@ -333,11 +342,24 @@ if SERVER then
       self:SendWarn(false)
    end
 
-   function ENT:Disarm()
+   function ENT:Disarm(ply)
+      SCORE:HandleC4Disarm(ply, self:GetOwner(), true)
+
       self:SetExplodeTime(0)
       self:SetArmed(false)
       self:WeldToGround(false)
       self:SendWarn(false)
+
+      self.DisarmCausedExplosion = false
+   end
+
+   function ENT:FailedDisarm(ply)
+      self.DisarmCausedExplosion = true
+
+      SCORE:HandleC4Disarm(ply, self:GetOwner(), false)
+
+      -- tiny moment of zen and realization before the bang
+      self:SetExplodeTime(CurTime() + 0.1)
    end
 
    function ENT:ShowC4Config(ply)
@@ -355,7 +377,7 @@ if SERVER then
       if not idx or not time then return end
 
       local bomb = ents.GetByIndex(idx)
-      if ValidEntity(bomb) and not bomb:GetArmed()then
+      if ValidEntity(bomb) and (not bomb:GetArmed()) then
 
          if bomb:GetPos():Distance(ply:GetPos()) > 256 then
             PlayerMsg(ply, string.upper("You are too far from the bomb to arm it."), false)
@@ -366,12 +388,14 @@ if SERVER then
          else
             PlayerMsg(ply, string.upper("You have successfully armed the bomb."), false)
 
+            -- should move the below into a fn on ENT
             bomb:SetDetonateTimer(time)
             bomb:SetArmed(true)
             bomb:WeldToGround(true)
             bomb:SetArmTime(CurTime())
 
             bomb.SafeWires = {}
+            bomb.DisarmCausedExplosion = false
 
             -- list of possible wires to make safe
             local choices = {}
@@ -422,13 +446,13 @@ if SERVER then
 
       local bomb = ents.GetByIndex(idx)
       if ValidEntity(bomb) and bomb:GetArmed() then
-         if bomb.SafeWires[wire] or ply:IsTraitor() then
+         if bomb.SafeWires[wire] or ply:IsTraitor() or ply == bomb:GetOwner() then
 
             if bomb:GetPos():Distance(ply:GetPos()) > 256 then
                PlayerMsg(ply, string.upper("You are too far from the bomb to disarm it."), false)
             else
                PlayerMsg(ply, string.upper("You have successfully disarmed the bomb."), false)
-               bomb:Disarm()
+               bomb:Disarm(ply)
 
                -- only case with success umsg
                SendDisarmResult(ply, idx, true)
@@ -437,7 +461,7 @@ if SERVER then
             SendDisarmResult(ply, idx, false)
 
             -- wrong wire = bomb goes boom
-            bomb:SetExplodeTime(CurTime() + 0.1)
+            bomb:FailedDisarm(ply)
          end
       end
    end
@@ -458,14 +482,15 @@ if SERVER then
             PlayerMsg(ply, string.upper("You cannot carry this C4."), false)
          else
             local prints = bomb.fingerprints or {}
-            bomb:Remove()
 
             local wep = ply:Give("weapon_ttt_c4")
             if IsValid(wep) then
                wep.fingerprints = wep.fingerprints or {}
                table.Add(wep.fingerprints, prints)
+
+               bomb:Remove()
+
             end
-            return
          end
       end
    end

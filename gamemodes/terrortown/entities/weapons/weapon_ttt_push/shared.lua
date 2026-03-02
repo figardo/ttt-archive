@@ -13,7 +13,7 @@ if CLIENT then
       desc="Push people from a safe distance.\n\nInfinite ammo, but slow to fire."
    };
 
-   SWEP.Icon = "VGUI/ttt/icon_rpg"
+   SWEP.Icon = "VGUI/ttt/icon_launch"
 
    SWEP.ViewModelFlip = false
    SWEP.ViewModelFOV = 54

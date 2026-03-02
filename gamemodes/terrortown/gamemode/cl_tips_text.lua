@@ -76,6 +76,8 @@ TIP_TEXT = {
 
    "Many of the placeable equipment items (such as C4, Radio) can be stuck on walls using secondary fire.",
 
+   "C4 that explodes due to a mistake in disarming it has a smaller explosion than C4 that reaches zero on its timer.",
+
    "If it says 'HASTE MODE' above the round timer, the round will at first be only a few minutes long, but with every death the available time increases (like capturing a point in TF2). This mode puts the pressure on the traitors to keep things moving."
 };
 

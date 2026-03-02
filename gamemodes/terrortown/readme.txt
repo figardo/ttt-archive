@@ -177,12 +177,13 @@ The round report is displayed at the start of this phase. During this phase,
 stats/points are no longer tracked. Specified in seconds again.
 
 ttt_round_limit (def. 6): 
-The max number of rounds until the map is switched (needs a mapcycle.txt, and
-either fretta_voting 0 or ttt_always_use_mapcycle 1).
+The max number of rounds until the map is switched or a fretta vote starts.
+For the map to switch a mapcycle.txt is needed, and either "fretta_voting 0"
+or "ttt_always_use_mapcycle 1". Otherwise it will run a fretta vote.
 
 ttt_time_limit_minutes (def. 75):
-The max number of minutes until the map is switched (needs mapcycle.txt, see
-above)
+The max number of minutes until the map is switched or a vote is started (see
+above).
 
 ttt_firstpreptime (def. 60):
 The length of the preparation phase for ONLY the first round after a map loads.

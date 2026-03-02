@@ -2,7 +2,7 @@
 
 include("shared.lua")
 
-local starttime = 60
+local starttime = C4_MINIMUM_TIME
 
 local beep = Sound("weapons/c4/c4_click.wav")
 
@@ -323,7 +323,6 @@ function ShowC4Disarm(bomb)
    dtimer.Bomb = bomb
    dtimer.Stop = false
 
-   local dbg_etime = CurTime() + 600
    dtimer.Think = function(s)
                      if not ValidEntity(bomb) then return end
                      if s.Stop then return end
@@ -388,6 +387,8 @@ function ShowC4Disarm(bomb)
    ddesc:SetWrap(true)
    if LocalPlayer():IsTraitor() then
       ddesc:SetText("Cut a wire to disarm the bomb. As you are Traitor, every wire is safe. Innocents don't have it so easy!")
+   elseif LocalPlayer() == bomb:GetOwner() then
+      ddesc:SetText("Cut a wire to disarm the bomb. It's your bomb, so every wire will disarm it.")
    else
       ddesc:SetText("Cut a safe wire to disarm the bomb. It will explode if you get it wrong!")
    end

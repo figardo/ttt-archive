@@ -48,6 +48,8 @@ SWEP.WeaponID = AMMO_TELEPORT
 SWEP.AllowDrop = true
 SWEP.NoSights = true
 
+SWEP.CSMuzzleFlashes = false
+
 local delay_beamup = 1
 local delay_beamdown = 1
 
@@ -344,10 +346,12 @@ function SWEP:Deploy()
    return true
 end
 
+function SWEP:ShootEffects() end
+
 if CLIENT then
-   function SWEP:DrawWorldModel()
-      if not IsValid(self.Owner) then
-         self:DrawModel()
-      end
-   end
+--   function SWEP:DrawWorldModel()
+--      if not IsValid(self.Owner) then
+--         self:DrawModel()
+--      end
+--   end
 end

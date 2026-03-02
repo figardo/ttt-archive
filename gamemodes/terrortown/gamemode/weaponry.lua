@@ -444,10 +444,10 @@ local function TransferCredits(ply, cmd, args)
       target:AddCredits(credits)
 
       TraitorMsg(ply, "CREDIT TRANSFER TO " .. target:Nick() .. " SUCCEEDED.")
-      TraitorMsg(target, ply:Nick() .. " HAS GIVEN YOU " .. credits .. " CREDIT" .. (credits > 1) and "S." or ".")
+      TraitorMsg(target, ply:Nick() .. " HAS GIVEN YOU " .. credits .. " CREDIT" .. ((credits > 1) and "S." or "."))
    end
 end
-concommand.Add("ttt_transfer_Credits", TransferCredits)
+concommand.Add("ttt_transfer_credits", TransferCredits)
 
 -- Protect against non-TTT weapons that may break the HUD
 function GM:WeaponEquip(wep)

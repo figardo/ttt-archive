@@ -75,6 +75,22 @@ function PrintReport(ply)
 end
 concommand.Add("ttt_print_adminreport", PrintReport)
 
+local function PrintKarma(ply)
+   local pr = GetPrintFn(ply)
+
+   if (not IsValid(ply)) or ply:IsSuperAdmin() then
+      ServerLog(Format("%s used ttt_print_karma\n", IsValid(ply) and ply:Nick() or "console"))
+
+      KARMA.PrintAll(pr)
+
+   else
+      if ValidEntity(ply) then
+         pr("You do not appear to be RCON or a superadmin!")
+      end      
+   end
+end
+concommand.Add("ttt_print_karma", PrintKarma)
+
 
 CreateConVar("ttt_highlight_admins", "1")
 local function ApplyHighlightAdmins(cv, old, new)

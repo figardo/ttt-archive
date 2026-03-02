@@ -29,6 +29,7 @@ local shield_icon = Material("gui/silkicons/shield")
 local star_icon = Material("gui/silkicons/star")
 local app_icon = Material("gui/silkicons/application")
 local refresh_icon = Material("gui/silkicons/arrow_refresh")
+local wrench_icon = Material("gui/silkicons/wrench")
 
 surface.CreateFont("Trebuchet24", 72, 1000, true, false, "WinHuge", true)
 
@@ -128,6 +129,11 @@ function CLSCORE:TextForEvent(e)
       return fmt("%s planted C4", e.ni)
    elseif e.id == EVENT_C4EXPLODE then
       return fmt("The C4 planted by %s exploded", e.ni)
+   elseif e.id == EVENT_C4DISARM then
+      local txt = e.ni or "Someone"
+      txt = txt .. (e.s and " disarmed" or " failed to disarm")
+      txt = txt .. " C4" .. (e.own and fmt(" planted by %s", e.own) or ".")
+      return txt
    elseif e.id == EVENT_CREDITFOUND then
       return fmt("%s found %d credit(s) on the corpse of %s", e.ni, e.cr, e.b)
    elseif e.id == EVENT_GAME then
@@ -186,6 +192,8 @@ function CLSCORE:IconForEvent(e)
       return bomb_icon, "C4 planted"
    elseif e.id == EVENT_C4EXPLODE then
       return bomb_icon, "C4 exploded"
+   elseif e.id == EVENT_C4DISARM then
+      return wrench_icon, "C4 disarm"
    elseif e.id == EVENT_CREDITFOUND then
       return refresh_icon, "Credit found"
    end
@@ -217,7 +225,7 @@ function CLSCORE:FillDList(dlst)
             eicon:SetMaterial(mat)
             eicon:SetTooltip(ttip)
             eicon:SetKeepAspect(true)
-            eicon:SetSize(16,16)
+            eicon:SizeToContents()
          end
          
 

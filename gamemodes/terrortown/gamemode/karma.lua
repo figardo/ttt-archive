@@ -299,14 +299,26 @@ function KARMA.Remember(ply)
 end
 
 function KARMA.Recall(ply)
-   if config.persist:GetBool() and ply:IsFullyAuthenticated() then
-      local k = tonumber(ply:GetPData("karma_stored", nil))
-      if k then
-         return k
+   if config.persist:GetBool()then 
+      ply.delay_karma_recall = not ply:IsFullyAuthenticated()
+
+      if ply:IsFullyAuthenticated() then
+         local k = tonumber(ply:GetPData("karma_stored", nil))
+         if k then
+            return k
+         end
       end
    end
 
    return KARMA.RememberedPlayers[ply:UniqueID()]
+end
+
+function KARMA.LateRecallAndSet(ply)
+   local k = tonumber(ply:GetPData("karma_stored", KARMA.RememberedPlayers[ply:UniqueID()]))
+   if k and k < ply:GetLiveKarma() then
+      ply:SetBaseKarma(k)
+      ply:SetLiveKarma(k)
+   end
 end
 
 function KARMA.RememberAll()
@@ -321,7 +333,9 @@ function KARMA.CheckAutoKick(ply)
       ServerLog(ply:Nick() .. " autokicked/banned for low karma.\n")
 
       if config.persist:GetBool() then
+         local k = config.max:GetFloat() * 0.8
          ply:SetPData("karma_stored", config.max:GetFloat() * 0.8)
+         KARMA.RememberedPlayers[ply:UniqueID()] = k
       end
 
       if config.autoban:GetBool() then
@@ -332,3 +346,11 @@ function KARMA.CheckAutoKick(ply)
    end
 end
 
+function KARMA.PrintAll(printfn)
+   for _, ply in pairs(player.GetAll()) do
+      printfn(Format("%s : Live = %f -- Base = %f -- Dmg = %f\n",
+                     ply:Nick(),
+                     ply:GetLiveKarma(), ply:GetBaseKarma(),
+                     ply:GetDamageFactor() * 100))
+   end   
+end

@@ -117,6 +117,22 @@ function SCORE:HandleC4Explosion(planter, arm_time, exp_time)
    self:AddEvent({id=EVENT_C4EXPLODE, ni=planter:Nick()}, exp_time)
 end
 
+function SCORE:HandleC4Disarm(disarmer, owner, success)
+   if disarmer == owner then return end
+
+   local ev = {
+      id = EVENT_C4DISARM,
+      ni = disarmer:Nick(),
+      s  = success
+   };
+
+   if IsValid(owner) then
+      ev.own = owner:Nick()
+   end
+
+   self:AddEvent(ev)
+end
+
 function SCORE:HandleCreditFound(finder, found_nick, credits)
    self:AddEvent({id=EVENT_CREDITFOUND, ni=finder:Nick(), uid=finder:UniqueID(), b=found_nick, cr=credits})
 end

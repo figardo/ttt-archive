@@ -21,10 +21,10 @@ if CLIENT then
 end
 
 SWEP.Base = "weapon_tttbase"
-SWEP.Primary.Recoil	= 1.5
+SWEP.Primary.Recoil	= 1.3
 SWEP.Primary.Damage = 28
-SWEP.Primary.Delay = 0.32
-SWEP.Primary.Cone = 0.014
+SWEP.Primary.Delay = 0.35
+SWEP.Primary.Cone = 0.02
 SWEP.Primary.ClipSize = 16
 SWEP.Primary.Automatic = true
 SWEP.Primary.DefaultClip = 16
@@ -42,7 +42,6 @@ SWEP.IsSilent = true
 SWEP.ViewModel			= "models/weapons/v_pist_usp.mdl"
 SWEP.WorldModel			= "models/weapons/w_pist_usp.mdl"
 
---SWEP.Primary.Sound = Sound( "Weapon_USP.SilencedShot" )
 SWEP.Primary.Sound = Sound( "weapons/usp/usp1.wav" )
 SWEP.Primary.SoundLevel = 50
 
