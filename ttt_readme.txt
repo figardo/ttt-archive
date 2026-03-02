@@ -87,11 +87,12 @@ TTT has a couple of hooks relating to its round structure:
 - TTTPrepareRound
 - TTTBeginRound
 - TTTEndRound
+- TTTDelayRoundStartForVote
 
-These are called on both server and client when the round changes as you'd
-expect. You could use them in a server plugin to play victory music or something
-with TTTEndRound, stuff like that. Use hook.Add as you would with a GMod hook,
-for example:
+The first three are called on both server and client when the round changes as
+you'd expect. You could use them in a server plugin to play victory music or
+something with TTTEndRound, stuff like that. Use hook.Add as you would with a
+GMod hook, for example:
 
   -- if you are hooking in a clientside script, you could do this
   function MyClientHook()
@@ -106,6 +107,11 @@ for example:
   end
   hook.Add("TTTEndRound", "MyUniqueServerHookName", MyServerHook)
 
+
+The fourth hook, TTTDelayRoundStartForVote, can be used in a voting system. The
+game calls it when starting a new round, and delays that round by 30 seconds if
+the hook returns true. It is normally used for Fretta gamemode votes, but can be
+used for other voting on a TTT-only server.
 
 There's also a hook for scoreboard name colors:
 - TTTScoreboardColorForPlayer
@@ -471,6 +477,15 @@ Will drop your current weapon. By default the key that would open the GMod
 spawn menu (default: Q) instead performs this action. You can manually bind it 
 to other keys using this concommand.
 
+ttt_equipswitch:
+Switches to slot 7 (your equipment weapon) if you have one. If you have that
+weapon out, it will instead switch to your previous weapon. So you can quickly
+toggle to your equipment and back. By default the noclip key (default: V) will
+perform this command if sv_cheats is off (else it will noclip you).
+
+ttt_quickslot <slot number>:
+Switches to the given weapon slot without having to use the scroll menu.
+
 ttt_toggle_disguise:
 Toggles your Disguiser equipment if you have bought it as Traitor. Default key
 is Numpad Enter, this command can be used to rebind it.
@@ -479,7 +494,6 @@ ttt_spectate:
 Moves you onto the spectator team. You will not spawn as Terrorist until you use
 "ttt_spectate 0" to turn this off again. Recommended you use the checkbox in the
 settings menu under F1 instead.
-
 
 **** Debug/cheat commands:
 

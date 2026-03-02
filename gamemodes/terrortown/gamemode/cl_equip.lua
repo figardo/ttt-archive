@@ -357,8 +357,14 @@ local function TraitorMenuPopup()
 
    eqframe = dframe
 end
-
 concommand.Add("ttt_cl_traitorpopup", TraitorMenuPopup)
+
+local function ForceCloseTraitorMenu(ply, cmd, args)
+   if ValidPanel(eqframe) then
+      eqframe:Close()
+   end
+end
+concommand.Add("ttt_cl_traitorpopup_close", ForceCloseTraitorMenu)
 
 function GM:OnContextMenuOpen()
    local r = GetRoundState()

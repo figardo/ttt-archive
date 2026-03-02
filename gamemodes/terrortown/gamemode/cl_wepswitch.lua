@@ -197,7 +197,7 @@ function WSWITCH:SelectSlot(slot)
 
    slot = slot - 1
 
-   local toselect = 1
+   local toselect = self.Selected
    for k, w in pairs(weps) do
       if w.Slot == slot then
          toselect = k
@@ -253,3 +253,15 @@ function WSWITCH:Think()
       WSWITCH.Show = false
    end
 end
+
+local function QuickSlot(ply, cmd, args)
+   if (not IsValid(ply)) or (not args) or #args != 1 then return end
+
+   local slot = tonumber(args[1])
+   if not slot then return end
+
+
+   WSWITCH:SelectSlot(slot)
+   WSWITCH:ConfirmSelection()
+end
+concommand.Add("ttt_quickslot", QuickSlot)

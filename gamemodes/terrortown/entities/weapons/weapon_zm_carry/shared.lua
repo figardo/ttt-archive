@@ -54,7 +54,7 @@ SWEP.Constr = nil
 SWEP.PrevOwner = nil
 
 local allow_rag = CreateConVar("ttt_ragdoll_carrying", "1")
-local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "9500")
+local rag_force = CreateConVar("ttt_ragdoll_carrying_force", "10000")
 
 -- Allowing weapon pickups can allow players to cause a crash in the physics
 -- system (ie. not fixable). Tuning the range seems to make this more
@@ -118,8 +118,9 @@ function SWEP:CheckValidity()
    end   
 end
 
-local ent_diff = Vector()
+local ent_diff = vector_origin
 local ent_diff_time = CurTime()
+
 function SWEP:Think()
    if SERVER then
       if not self:CheckValidity() then return end
@@ -139,6 +140,7 @@ function SWEP:Think()
       end
 
       self.CarryHack:SetPos(self.Owner:EyePos() + self.Owner:GetAimVector() * 70)
+
       self.CarryHack:SetAngles(self.Owner:GetAngles())
 
       self.EntHolding:PhysWake()
@@ -178,6 +180,8 @@ end
 function SWEP:GetRange(target)
    if IsValid(target) and target:IsWeapon() and allow_wep:GetBool() then
       return wep_range:GetFloat()
+   elseif IsValid(target) and target:GetClass() == "prop_ragdoll" then
+      return 75
    else
       return 100
    end
@@ -278,7 +282,7 @@ function SWEP:DoAttack(pickup)
             end
          end
       else
-         if (ply:EyePos() - trace.HitPos):Length() < 125 then
+         if (ply:EyePos() - trace.HitPos):Length() < 100 then
             local phys = trace.Entity:GetPhysicsObject()
             if ValidEntity(phys) then
                if ValidEntity(phys) then
@@ -314,12 +318,19 @@ function SWEP:Pickup()
       self.CarryHack = ents.Create("prop_physics")
       if ValidEntity(self.CarryHack) then
          self.CarryHack:SetPos(self.EntHolding:GetPos())
+
          self.CarryHack:SetModel("models/weapons/w_bugbait.mdl")
+         --self.CarryHack:SetMaterial("models/props_combine/portalball001_sheet")
+         self.CarryHack:SetMaterial("models/Effects/comball_sphere")
+         self.CarryHack:SetColor(50, 250, 50, 240)
+         --self.CarryHack:SetNoDraw(true)
+         self.CarryHack:DrawShadow(false)
+
          self.CarryHack:SetHealth(999)
          self.CarryHack:SetOwner(ply)
          self.CarryHack:SetCollisionGroup(COLLISION_GROUP_NONE)
          self.CarryHack:SetSolid(SOLID_NONE)
-         self.CarryHack:SetNoDraw(true)
+
          self.CarryHack:Spawn()
 
          -- if we already are owner before pickup, we will not want to disown
@@ -334,6 +345,9 @@ function SWEP:Pickup()
          if ValidEntity(phys) then
             phys:SetMass(200)
             phys:SetDamping(0, 1000)
+            phys:EnableGravity(false)
+            phys:EnableCollisions(false)
+            phys:EnableMotion(false)
             phys:AddGameFlag(FVPHYSICS_PLAYER_HELD)
          end
 

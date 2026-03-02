@@ -219,7 +219,10 @@ local function MuteTeam(ply, cmd, args)
    if not ValidEntity(ply) then return end
    if not #args == 1 and tonumber(args[1]) then return end
 
-   ply.mute_team = tonumber(args[1])
+   local t = tonumber(args[1])
+   ply.mute_team = t
+
+   ply:ChatPrint("Muted " .. team.GetName(t) .. ".")
 end
 concommand.Add("ttt_mute_team", MuteTeam)
 

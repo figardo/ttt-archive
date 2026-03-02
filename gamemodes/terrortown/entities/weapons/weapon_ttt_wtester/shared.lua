@@ -694,6 +694,12 @@ if CLIENT then
    end
    usermessage.Hook("scanresult", RecvScan)
 
+   function SWEP:ClosePrintsPanel()
+      if ValidPanel(printspanel) then
+         printspanel:Close()
+      end
+   end
+
 else -- SERVER
 
    local function ScanPrint(ply, cmd, args)
@@ -738,6 +744,11 @@ else -- SERVER
    concommand.Add("ttt_wtester_repeat", RepeatedScanning)
 end
 
+function SWEP:OnRemove()
+   if CLIENT then
+      self:ClosePrintsPanel()
+   end
+end
 
 function SWEP:OnDrop()
    hidden = false

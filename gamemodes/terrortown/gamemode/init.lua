@@ -382,6 +382,11 @@ local function CheckForAbort()
    return false
 end
 
+function GM:TTTDelayRoundStartForVote()
+   -- by default just the fretta vote state
+   return self:InGamemodeVote()
+end
+
 function PrepareRound()
    -- Check playercount
    if CheckForAbort() then return end
@@ -390,8 +395,8 @@ function PrepareRound()
       GAMEMODE:FinishContinueVote() -- may start a gamemode vote
    end
 
-   if GAMEMODE:InGamemodeVote() then
-      GameMsg("GAMEMODE VOTE IN PROGRESS, DELAYING NEW ROUND BY 30 SECONDS...")
+   if hook.Call("TTTDelayRoundStartForVote", GAMEMODE) then
+      GameMsg("VOTE IN PROGRESS, DELAYING NEW ROUND BY 30 SECONDS...")
       timer.Create("delayedprep", 30, 1, PrepareRound)
       return
    end

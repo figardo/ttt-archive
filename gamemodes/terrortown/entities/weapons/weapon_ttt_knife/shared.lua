@@ -157,6 +157,7 @@ function SWEP:PrimaryAttack()
                                knife:SetAngles(ang)
                                knife:SetNWBool("HasPrints", true)
                                knife.fingerprints = prints
+                               knife.CanPickup = false
 
                                knife:Spawn()
 

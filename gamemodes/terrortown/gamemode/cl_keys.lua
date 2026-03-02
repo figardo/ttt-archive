@@ -58,7 +58,7 @@ function GM:PlayerBindPress(ply, bind, pressed)
    elseif bind == "+use" and pressed and ply:IsSpec() then
       RunConsoleCommand("ttt_spec_use")
       return true
-   elseif bind == "+walk" and pressed and ply:IsSpec() then
+   elseif bind == "gm_showteam" and pressed and ply:IsSpec() then
       local m = CycleMuteState()
       RunConsoleCommand("ttt_mute_team", m)
       return true
@@ -75,6 +75,11 @@ function GM:PlayerBindPress(ply, bind, pressed)
    elseif bind == "messagemode" and pressed and ply:IsSpec() then
       if GAMEMODE.round_state == ROUND_ACTIVE and DetectiveMode() then
          ply:ChatPrint("HINT: As spectator, use team chat to talk during an active round!")
+         return true
+      end
+   elseif bind == "noclip" and pressed then
+      if not GetConVar("sv_cheats"):GetBool() then
+         RunConsoleCommand("ttt_equipswitch")
          return true
       end
    elseif string.sub(bind, 1, 8) == "+gm_spec" and pressed then
@@ -114,4 +119,16 @@ function GM:KeyRelease(ply, key)
    end
 end
 
+local function SwitchToEquipment(ply, cmd, args)
+   if not IsValid(ply) then return end
 
+   local wep = ply:GetActiveWeapon()
+   if IsValid(wep) then
+      if wep.Kind == WEAPON_EQUIP then
+         RunConsoleCommand("lastinv")
+      else
+         RunConsoleCommand("ttt_quickslot", tostring(7))
+      end
+   end
+end
+concommand.Add("ttt_equipswitch", SwitchToEquipment)

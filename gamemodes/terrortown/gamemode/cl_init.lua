@@ -89,6 +89,8 @@ local function RoundStateChange(o, n)
       CycleMuteState(MUTE_NONE)
 
       CLSCORE:ClearPanel()
+   elseif n == ROUND_POST then
+      RunConsoleCommand("ttt_cl_traitorpopup_close")
    end
 
    -- stricter checks when we're talking about hooks, because this function may
