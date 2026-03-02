@@ -42,3 +42,5 @@ SWEP.WorldModel			= "models/weapons/w_smg_mac10.mdl"
 
 SWEP.IronSightsPos 		= Vector( 6.62, -3, 2.9 )
 SWEP.IronSightsAng 		= Vector( 0.7, 5.3, 7 )
+
+SWEP.DeploySpeed = 3

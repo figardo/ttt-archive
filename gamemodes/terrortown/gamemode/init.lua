@@ -187,7 +187,14 @@ function GetRoundState()
 end
 
 function EnoughPlayers()
-   return #player.GetAll() >= ttt_minply:GetInt()
+   local ready = 0
+   -- only count truly available players, ie. no forced specs
+   for _, ply in pairs(player.GetAll()) do
+      if IsValid(ply) and ply:ShouldSpawn() then
+         ready = ready + 1
+      end
+   end
+   return ready >= ttt_minply:GetInt()
 end
 
 -- Used to be in Think/Tick, now in a timer
@@ -288,14 +295,32 @@ local function SpawnEntities()
    SpawnWillingPlayers()
 end
 
-function PrepareRound()
-   -- Check playercount
+
+local function StopRoundTimers()
+   -- remove all timers
+   timer.Stop("wait2prep")
+   timer.Stop("prep2begin")
+   timer.Stop("end2begin")
+   timer.Stop("winchecker")
+end
+
+-- Make sure we have the players to do a round, people can leave during our
+-- preparations so we'll call this numerous times
+local function CheckForAbort()
    if not EnoughPlayers() then
       GameMsg("NOT ENOUGH PLAYERS TO START A NEW ROUND...")
---      SetRoundState(ROUND_WAIT)
+      StopRoundTimers()
+
       WaitForPlayers()
-      return
+      return true
    end
+
+   return false
+end
+
+function PrepareRound()
+   -- Check playercount
+   if CheckForAbort() then return end
 
    if GetGlobalBool("InContinueVote", false) then
       GAMEMODE:FinishContinueVote() -- may start a gamemode vote
@@ -323,6 +348,8 @@ function PrepareRound()
 
    -- New look. Random if no forced model set.
    GAMEMODE.playermodel = GAMEMODE.force_plymodel == "" and GetRandomPlayerModel() or GAMEMODE.force_plymodel
+
+   if CheckForAbort() then return end
 
    -- Schedule round start
    local ptime = GetConVar("ttt_preptime_seconds"):GetInt()
@@ -446,26 +473,11 @@ function SpawnWillingPlayers(dead_only)
    end
 end
 
-local function StopRoundTimers()
-   -- remove all timers
-   timer.Stop("wait2prep")
-   timer.Stop("prep2begin")
-   timer.Stop("end2begin")
-   timer.Stop("winchecker")
-end
-
 function BeginRound()
    SetGlobalBool("ttt_detective", ttt_detective:GetBool())
    SetGlobalBool("ttt_haste", ttt_haste:GetBool())
 
-   -- Make sure we have the players to do a round, people can leave during prep
-   if not EnoughPlayers() then
-      GameMsg("NOT ENOUGH PLAYERS TO START A NEW ROUND...")
-      StopRoundTimers()
---      SetRoundState(ROUND_WAIT)
-      WaitForPlayers()
-      return
-   end
+   if CheckForAbort() then return end
 
    AnnounceVersion()
 
@@ -479,15 +491,18 @@ function BeginRound()
 
    SetRoundEnd(endtime)
 
+   if CheckForAbort() then return end
+
    -- Respawn dumb people who died during prep
    SpawnWillingPlayers(true)
 
    -- Remove their ragdolls
    RemoveRagdolls(true)
 
+   if CheckForAbort() then return end
+
    -- Select traitors & co
    SelectRoles()
-
 
    GameMsg("THE TRAITORS HAVE BEEN SELECTED.")
    SendFullStateUpdate()
@@ -699,6 +714,8 @@ function SelectRoles()
    local traitor_count = GetTraitorCount(choice_count)
    local det_count = GetDetectiveCount(choice_count)
 
+   if choice_count == 0 then return end
+
    -- first select traitors
    local ts = 0
    while ts < traitor_count do
@@ -710,7 +727,8 @@ function SelectRoles()
 
       -- make this guy traitor if he was not a traitor last time, or if he makes
       -- a roll
-      if (not table.HasValue(prev_roles[ROLE_TRAITOR], pply)) or (math.random(1, 3) == 2) then
+      if IsValid(pply) and 
+         ((not table.HasValue(prev_roles[ROLE_TRAITOR], pply)) or (math.random(1, 3) == 2)) then
          pply:SetRole(ROLE_TRAITOR)
 
          table.remove(choices, pick)
@@ -728,9 +746,10 @@ function SelectRoles()
       local pply = choices[pick]
 
       -- we are less likely to be a detective unless we were innocent last round
-      if ((pply:GetBaseKarma() > min_karma and
+      if (IsValid(pply) and
+          ((pply:GetBaseKarma() > min_karma and
            table.HasValue(prev_roles[ROLE_INNOCENT], pply)) or
-          math.random(1,4) == 2) then
+           math.random(1,4) == 2)) then
          pply:SetRole(ROLE_DETECTIVE)
 
          table.remove(choices, pick)

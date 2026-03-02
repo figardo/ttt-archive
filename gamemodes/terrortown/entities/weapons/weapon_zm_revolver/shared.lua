@@ -1,5 +1,4 @@
 if SERVER then
-
    AddCSLuaFile( "shared.lua" )
 end
    
@@ -11,7 +10,7 @@ if CLIENT then
 
    SWEP.Slot				= 1
    SWEP.SlotPos			= 1
-   SWEP.IconLetter			= "f"
+
    SWEP.Icon = "VGUI/ttt/icon_deagle"
 end
 
@@ -32,11 +31,11 @@ SWEP.Primary.ClipSize = 8
 SWEP.Primary.ClipMax = 36
 SWEP.Primary.DefaultClip = 8
 SWEP.Primary.Automatic = true
+
 SWEP.AutoSpawnable      = true
 SWEP.AmmoEnt = "item_ammo_revolver_ttt"
 SWEP.Primary.Sound			= Sound( "Weapon_Deagle.Single" )
 SWEP.ViewModel			= "models/weapons/v_pist_deagle.mdl"
 SWEP.WorldModel			= "models/weapons/w_pist_deagle.mdl"
-
 
 SWEP.IronSightsPos 		= Vector( 5.15, -2, 2.6 )

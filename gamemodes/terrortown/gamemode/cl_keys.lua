@@ -35,8 +35,12 @@ function GM:PlayerBindPress(ply, bind, pressed)
          return true
       end
    elseif bind == "+sprint" then
-      --RunConsoleCommand("tvog", "0") -- just to make sure
-      --return true
+      -- set voice type here just in case shift is no longer down when the
+      -- PlayerStartVoice hook runs, which might be the case when switching to
+      -- steam overlay
+      ply.traitor_gvoice = false
+      RunConsoleCommand("tvog", "0")
+      return true
    elseif string.find(bind, "slot") and pressed then
       local idx = tonumber(string.sub(bind, 5, -1))
 

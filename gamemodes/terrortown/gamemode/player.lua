@@ -937,6 +937,9 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
       else
          DamageLog(string.format("KILL:\t <something/world> killed %s [%s]\n", ply:Nick(), (ply:GetTraitor() and "TRAITOR" or "innocent")))
       end
+
+      
+      KARMA.Killed(attacker, ply, dmginfo)
    end
 
    -- Clear out any weapon or equipment we still have
@@ -1000,8 +1003,6 @@ function GM:PlayerDeath( victim, infl, attacker)
          GameMsg("AN INNOCENT TERRORIST HAS DIED!")
       end
    end
-
-   KARMA.Killed(attacker, victim)
 
    SendUserMessage("plydied", victim)
 
@@ -1165,7 +1166,6 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
 
       -- do karma stuff with pvp damage
       if ent != att and IsValid(att) and att:IsPlayer() and rs == ROUND_ACTIVE and dmginfo:GetDamage() > 0 then
-         --print("Karma dmg pre", dmginfo:GetDamage(), att:GetDamageFactor())
 
          -- scale everything to damage factor except the knife, because it
          -- assumes a kill
@@ -1173,12 +1173,9 @@ function GM:EntityTakeDamage(ent, infl, att, amount, dmginfo)
             dmginfo:ScaleDamage(att:GetDamageFactor())
          end
 
-         --print("Karma dmg post", dmginfo:GetDamage())
-         KARMA.Hurt(att, ent, dmginfo:GetDamage())
+         KARMA.Hurt(att, ent, dmginfo)
       end
    end
-
-   --Msg("TD: " .. tostring(dmginfo:GetDamage()) .. "\n")
 end
 
 -- Drowning and such

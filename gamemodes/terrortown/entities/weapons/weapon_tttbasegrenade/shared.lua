@@ -52,6 +52,8 @@ SWEP.throw_time = 0
 
 SWEP.detonate_timer = 5
 
+SWEP.DeploySpeed = 1.5
+
 AccessorFuncNW( SWEP, "pin_pulled", "Pin", false, FORCE_BOOL )
 AccessorFuncNW( SWEP, "throw_time", "ThrowTime", 0 )
 
@@ -243,6 +245,8 @@ function SWEP:Initialize()
    if self.SetWeaponHoldType then
       self:SetWeaponHoldType(self.HoldNormal)
    end
+
+   self:SetDeploySpeed(self.DeploySpeed)
 
    self:SetDetTime(0)
    self:SetThrowTime(0)

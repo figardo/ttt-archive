@@ -1,5 +1,6 @@
 Trouble in Terrorist Town
 Garry's Mod 10 (Fretta) gamemode
+By Bad King Urgrain
 http://ttt.badking.net/
 
 
@@ -69,10 +70,19 @@ set sv_scriptenforcer to 1.
 
 
 *** Modding the gamemode:
-TTT is licensed under an open source license (BSD). You can find the license in
-the included LICENSE.txt file. In short, you have permission to modify the
-gamemode and distribute your version to others, as long as you include the
-LICENSE.txt. Refer to the license text for the exact terms.
+You should feel free to modify the gamemode in any way you want. See included
+LICENSE.txt file for details if you enjoy legalese.
+
+An easy way of customizing TTT is creating your own weapons. You can add your
+own scripted weapons without touching the TTT code, so you won't have to
+deal too much with code changes from TTT updates.
+
+To get started with custom weapons, check the GMod wiki about SWEPs, and then
+take a look at some of the standard TTT weapons that you can find in:
+  \gamemodes\terrortown\entities\weapons\
+
+The script for weapon_tttbase has a bunch of documentation you might find
+useful. If there is demand for it, I may write a tutorial in the future.
 
 **** Hooks:
 TTT has a couple of hooks relating to its round structure:
@@ -308,9 +318,22 @@ it were a full-karma innocent.
 ttt_karma_traitorkill_bonus (def. 40):
 Bonus karma for killing a traitor. Scaled by the traitordmg_ratio.
 
+ttt_karma_low_autokick (def. 0):
+Automatically kick players who get a low karma level at the end of a round.
+
+ttt_karma_low_amount (def. 400):
+The karma threshold at which players get kicked.
+
+ttt_karma_low_ban (def. 1):
+When autokicking, also ban players if this is enabled. No effect if autokick is
+off.
+
+ttt_karma_low_ban_minutes (def. 60):
+Minutes to ban players, 0 should be perma. Of course has no effect if banning
+is off.
+
 ttt_karma_debugspam (def. 0):
 Enables debug output to console about karma changes.
-
 
 **** Map-related convars:
 

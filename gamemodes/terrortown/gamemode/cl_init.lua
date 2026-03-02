@@ -44,8 +44,11 @@ end
 
 function GM:InitPostEntity()
    MsgN("TTT Client post-init...")
+
+   GAMEMODE:ShowSplash()
+
    RunConsoleCommand("ttt_spectate", GetConVar("ttt_spectator_mode"):GetInt())
-   
+
    if GetConVar("myinfo_bytes"):GetInt() < 1000 then
       MsgN("Increasing net buffer size...")
       RunConsoleCommand("myinfo_bytes", "1024")
@@ -74,6 +77,12 @@ function RoundStateChange(o, n)
       -- prep starts
       ClearClientState()
       CleanUpMap()
+
+      -- show warning to spec mode players
+      if GetConVar("ttt_spectator_mode"):GetBool() and IsValid(LocalPlayer())then
+         LocalPlayer():ChatPrint("You are in Spectator Mode and will not spawn when a round starts. To disable this mode, press F1, go to Settings and uncheck \"Spectate-only mode\".")
+      end
+
    elseif n == ROUND_ACTIVE then
       -- round starts
       CycleMuteState(MUTE_NONE)

@@ -289,7 +289,7 @@ local function PlaceWeaponsAtEnts(spots_classes)
 
    local spawnables = GetSpawnableSWEPs()
 
-   local max = #player.GetAll()
+   local max = math.max(server_settings.Int("maxplayers", 16), #player.GetAll())
    max = max + math.max(3, 0.33 * max)
 
    local num = 0

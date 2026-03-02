@@ -56,6 +56,11 @@ end
 
 ---- MISC TTT-SPECIFIC BEHAVIOUR CONFIGURATION
 
+-- ALL weapons in TTT must have weapon_tttbase as their SWEP.Base. It provides
+-- some functions that TTT expects, and you will get errors without them.
+-- Of course this is weapon_tttbase itself, so I comment this out here.
+--  SWEP.Base = "weapon_tttbase"
+
 -- If true AND SWEP.Kind is not WEAPON_EQUIP, then this gun can be spawned as
 -- random weapon by a ttt_random_weapon entity.
 SWEP.Autospawnable = false
@@ -110,6 +115,8 @@ SWEP.Secondary.Ammo         = "none"
 
 SWEP.StoredAmmo = 0
 SWEP.IsDropped = false
+
+SWEP.DeploySpeed = 1.4
 
 SWEP.PrimaryAnim = ACT_VM_PRIMARYATTACK
 SWEP.ReloadAnim = ACT_VM_RELOAD
@@ -378,6 +385,8 @@ function SWEP:Initialize()
    elseif SERVER then
       self.fingerprints = {}
    end
+
+   self:SetDeploySpeed(self.DeploySpeed)
    
    -- compat for gmod update
    if self.SetWeaponHoldType then

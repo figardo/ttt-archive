@@ -215,6 +215,7 @@ function plymeta:SetSpeed(slowed)
 end
 
 function plymeta:ResetLastWords()
+   if not IsValid(self) then return end -- timers are dangerous things
    self.last_words_id = nil
 end
 

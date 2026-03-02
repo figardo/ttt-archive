@@ -82,18 +82,33 @@ function KARMA.ApplyKarma(ply)
    end
 end
 
+-- Return true if a traitor could have avoided the damage/death
+local function WasAvoidable(attacker, victim, dmginfo)
+   -- C4 deaths are avoidable for traitors, indicated on HUD
+   if attacker:IsTraitor() and victim:IsTraitor() and dmginfo:IsExplosionDamage() then
+      local infl = dmginfo:GetInflictor()
+      if IsValid(infl) and infl:GetClass() == "ttt_c4" then
+         return true
+      end
+   end
+
+   return false
+end
+
 -- Handle karma change due to one player damaging another. Damage must not have
 -- been applied to the victim yet, but must have been scaled according to the
 -- damage factor of the attacker.
-function KARMA.Hurt(attacker, victim, dmg_amount)
+function KARMA.Hurt(attacker, victim, dmginfo)
    if not IsValid(attacker) or not IsValid(victim) then return end
    if attacker == victim then return end
    if not attacker:IsPlayer() or not victim:IsPlayer() then return end
 
    -- Ignore excess damage
-   local hurt_amount = math.min(victim:Health(), dmg_amount)
+   local hurt_amount = math.min(victim:Health(), dmginfo:GetDamage())
 
    if attacker:GetTraitor() == victim:GetTraitor() then
+      if WasAvoidable(attacker, victim, dmginfo) then return end
+
       local penalty = KARMA.GetHurtPenalty(victim:GetLiveKarma(), hurt_amount)
 
       KARMA.GivePenalty(attacker, penalty)
@@ -115,12 +130,15 @@ end
 
 
 -- Handle karma change due to one player killing another.
-function KARMA.Killed(attacker, victim)
+function KARMA.Killed(attacker, victim, dmginfo)
    if not IsValid(attacker) or not IsValid(victim) then return end
    if attacker == victim then return end
    if not attacker:IsPlayer() or not victim:IsPlayer() then return end
 
    if attacker:GetTraitor() == victim:GetTraitor() then
+      -- don't penalise attacker for stupid victims
+      if WasAvoidable(attacker, victim, dmginfo) then return end
+
       local penalty = KARMA.GetKillPenalty(victim:GetLiveKarma())
 
       KARMA.GivePenalty(attacker, penalty)
